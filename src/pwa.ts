@@ -18,7 +18,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
       // Register the service worker from root
-      const registration = await navigator.serviceWorker.register('/sw.js');
+      const registration = await navigator.serviceWorker.register('sw.js');
       console.log("[PWA] ServiceWorker registered");
 
       // Check for updates

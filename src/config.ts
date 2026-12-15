@@ -16,8 +16,8 @@ export const AppConfig = {
 
     // Data paths
     DATA_PATH: {
-        root: '/data/data.csv',
-        games: '/data/data.json'
+        root: 'data/data.csv',
+        games: 'data/data.json'
     },
 
     // Column indices for dictionaryData array
