@@ -42,7 +42,7 @@ const StudyView: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <div style={{ opacity: 0.7, marginBottom: '10px' }}>{index + 1} / {queue.length} · Box {card.box}</div>
                     <button onClick={() => setRevealed(r => !r)} aria-label="Visa översättning / أظهر الترجمة"
                         style={{ width: '100%', boxSizing: 'border-box', borderRadius: '20px', padding: '36px 20px', cursor: 'pointer',
-                            background: 'linear-gradient(135deg,#0d9488,#1d4ed8)', color: '#fff', border: 'none' }}>
+                            background: 'linear-gradient(135deg,#0d9488,#1d4ed8)', color: '#fff', border: 'none', display: 'block' }}>
                         <div style={{ fontSize: 'clamp(1.5rem,8vw,2.4rem)', fontWeight: 800, overflowWrap: 'anywhere' }}>{card.swedish}</div>
                         {revealed
                             ? <div dir="rtl" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '14px' }}>{card.arabic}</div>
