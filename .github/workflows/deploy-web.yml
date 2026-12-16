@@ -57,9 +57,13 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/snabba_deploy
           chmod 600 ~/.ssh/snabba_deploy
           printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
-          rsync -az --delete \
-            -e "ssh -i ~/.ssh/snabba_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes" \
-            dist/ root@2.24.155.38:.
+          for attempt in 1 2 3; do
+            rsync -az --delete \
+              -e "ssh -i ~/.ssh/snabba_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
+              dist/ root@2.24.155.38:. && break
+            echo "rsync attempt $attempt failed, retrying"; sleep 15
+            [ "$attempt" = 3 ] && exit 1
+          done
           rm -f ~/.ssh/snabba_deploy
 
       - name: Verify live site
