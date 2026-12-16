@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.0.3',
+        date: '16 Dec 2026',
+        titleSv: 'Ljust/Mörkt-knapp',
+        titleAr: 'زر النهاري/الداكن',
+        changes: [
+            { type: 'feature', sv: 'Temaknapp:', ar: 'زر الوضع:', detailSv: 'Stor Ljust/Mörkt-knapp överst i Inställningar', detailAr: 'زر كبير نهاري/داكن أعلى الإعدادات' }
+        ]
+    },
+    {
         version: 'v3.0.2',
         date: '15 Jan 2026',
         titleSv: 'Kodkvalitet & Stabilitet',

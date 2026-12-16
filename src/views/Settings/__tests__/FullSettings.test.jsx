@@ -17,6 +17,9 @@ describe('FullSettings Component', () => {
   it('renders correctly with title', () => {
     render(<FullSettings />);
     expect(screen.getByText(/Inställningar/i)).toBeInTheDocument();
+    // زر التبديل النهاري/الداكن ظاهر دائماً أعلى الإعدادات دون فتح أي قسم
+    expect(screen.getByRole('button', { name: /Ljust/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Mörkt/i })).toBeInTheDocument();
   });
 
   it('toggles section when clicked', () => {
@@ -28,7 +31,7 @@ describe('FullSettings Component', () => {
     const appearanceHeader = screen.getByText(/Utseende/i);
     fireEvent.click(appearanceHeader);
 
-    expect(screen.getByText(/Mörkt läge/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mobilvy/i)).toBeInTheDocument();
   });
 
   it('changes language when button clicked', () => {
@@ -40,17 +43,23 @@ describe('FullSettings Component', () => {
     expect(localStorage.getItem('appLanguage')).toBe('sv');
   });
 
-  it('toggles dark mode', () => {
+  it('toggles dark/light via the prominent segmented button', () => {
     render(<FullSettings />);
-    const appearanceHeader = screen.getByText(/Utseende/i);
-    fireEvent.click(appearanceHeader);
+    const darkBtn = screen.getByRole('button', { name: /Mörkt/i });
+    const lightBtn = screen.getByRole('button', { name: /Ljust/i });
 
-    // Find the checkbox inside the dark mode toggle item
-    const checkboxes = screen.getAllByRole('checkbox');
-    const darkModeToggle = checkboxes[0]; // First checkbox is dark mode
-    fireEvent.click(darkModeToggle);
-
+    fireEvent.click(darkBtn);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(localStorage.getItem('theme')).toBe('dark');
+    expect(JSON.parse(localStorage.getItem('userSettings')).darkMode).toBe(true);
+    expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(lightBtn).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(lightBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(localStorage.getItem('theme')).toBe('light');
+    expect(JSON.parse(localStorage.getItem('userSettings')).darkMode).toBe(false);
+    expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(darkBtn).toHaveAttribute('aria-pressed', 'false');
   });
 });

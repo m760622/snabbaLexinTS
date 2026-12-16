@@ -17,7 +17,7 @@ interface FullSettingsProps {
 const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange, onOpenChangelog, onOpenDeviceInfo }) => {
   const [expandedSection, setExpandedSection] = useState<string | null>('general');
   const [language, setLanguage] = useState('both');
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark' || localStorage.getItem('theme') === 'dark');
   const [mobileView, setMobileView] = useState(true);
   const [ttsSpeed, setTtsSpeed] = useState<number>(85);
   const [fontSize, setFontSize] = useState<number>(100); // Percentage
@@ -152,11 +152,32 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
     </div>
   );
 
+  const accent = accentColor || '#0d9488';
+  const accentText = (() => {
+    const m = /^#([0-9a-f]{6})$/i.exec(accent);
+    if (!m) return '#ffffff';
+    const n = parseInt(m[1], 16);
+    const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return lum > 0.55 ? '#14201c' : '#ffffff';
+  })();
+
   return (
     <div className="full-settings-view">
       <div style={styles.modalContent}>
         <div style={styles.headerRow}>
           <h2 style={styles.header}>Inställningar / الإعدادات</h2>
+        </div>
+
+        {/* زر تبديل الوضع النهاري/الداكن: بارز ودائم الظهور أعلى الإعدادات */}
+        <div role="group" aria-label="Ljust eller mörkt läge / الوضع النهاري أو الداكن" style={styles.themeToggle}>
+          <button type="button" aria-pressed={!darkMode} onClick={() => handleDarkMode(false)}
+            style={{ ...styles.themeBtn, ...(!darkMode ? { background: accent, color: accentText, borderColor: accent, fontWeight: 800 } : {}) }}>
+            ☀️ Ljust · نهاري
+          </button>
+          <button type="button" aria-pressed={darkMode} onClick={() => handleDarkMode(true)}
+            style={{ ...styles.themeBtn, ...(darkMode ? { background: accent, color: accentText, borderColor: accent, fontWeight: 800 } : {}) }}>
+            🌙 Mörkt · داكن
+          </button>
         </div>
 
         <div className="settings-scroll-area">
@@ -172,7 +193,6 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
           </Section>
 
           <Section id="appearance" icon="🎨" titleSv="Utseende" titleAr="المظهر">
-            <ToggleItem icon="🌙" nameSv="Mörkt läge" nameAr="الوضع الداكن" checked={darkMode} onChange={handleDarkMode} />
             <ToggleItem icon="📱" nameSv="Mobilvy" nameAr="عرض الجوال" checked={mobileView} onChange={(c) => handleToggle('mobileView', c, setMobileView, 'mobileView')} />
             <ToggleItem icon="✨" nameSv="Animationer" nameAr="تأثيرات حركية" checked={animations} onChange={(c) => handleToggle('animations', c, setAnimations)} />
 
@@ -274,7 +294,9 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
 const styles: { [key: string]: React.CSSProperties } = {
   viewContainer: { width: '100%', boxSizing: 'border-box', padding: '10px 20px', display: 'flex', flexDirection: 'column' },
   modalContent: { background: 'transparent', width: '100%', padding: '0 4px', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: '28px', border: 'none', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
-  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexShrink: 0 },
+  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexShrink: 0 },
+  themeToggle: { display: 'flex', gap: '6px', padding: '6px', marginBottom: '16px', flexShrink: 0, background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', boxSizing: 'border-box' },
+  themeBtn: { flex: 1, minHeight: '52px', padding: '10px 6px', borderRadius: '12px', borderWidth: '2px', borderStyle: 'solid', borderColor: 'transparent', background: 'transparent', color: 'var(--text-main)', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' },
   header: { fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-main)', margin: 0, paddingInlineStart: '2px', whiteSpace: 'nowrap', overflow: 'visible' },
   closeCircle: { width: '32px', height: '32px', borderRadius: '50%', border: 'none', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontSize: '1.2rem', cursor: 'pointer' },
   scrollArea: {
