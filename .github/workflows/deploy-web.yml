@@ -67,7 +67,7 @@ jobs:
           set -e
           VERSION="$(node -p "require('./package.json').version")"
           curl -fsS https://palai.cloud/snabba/ -o /tmp/index.html
-          ASSET="$(grep -oE 'assets/index-[^"]+\.js' /tmp/index.html | head -1)"
+          ASSET="$(grep -oE 'assets/main-[^"]+\.js' /tmp/index.html | head -1)"
           echo "live asset: $ASSET"
           curl -fsS "https://palai.cloud/snabba/$ASSET" -o /tmp/app.js
           grep -q "$VERSION" /tmp/app.js
