@@ -67,17 +67,16 @@ def apply():
         st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}/relationships/build",{"data":{"type":"builds","id":b["id"]}})
         print("BUILD_ATTACH",st,json.dumps(d)[:300] if st>=300 else "ok")
     info=draft_info(); print("DRAFT_INFO",info["id"],info["attributes"])
-    for rel,cat in [("primaryCategory",META["primaryCategory"]),("secondaryCategory",META["secondaryCategory"])]:
-        st,d=api("PATCH",f"/v1/appInfos/{info['id']}/relationships/{rel}",{"data":{"type":"appCategories","id":cat}})
-        print("CATEGORY",rel,cat,st,json.dumps(d)[:300] if st>=300 else "ok")
+    st,d=api("PATCH",f"/v1/appInfos/{info['id']}",{"data":{"type":"appInfos","id":info["id"],"relationships":{"primaryCategory":{"data":{"type":"appCategories","id":META["primaryCategory"]}},"secondaryCategory":{"data":{"type":"appCategories","id":META["secondaryCategory"]}}}}})
+    print("CATEGORY_PATCH",st,json.dumps(d)[:500] if st>=300 else "ok")
     # age rating
     st,d=api("GET",f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
     print("AGE_GET",st)
     if st<300:
         decl=d["data"]; attrs=decl["attributes"]
         print("AGE_ATTRS",json.dumps(attrs,ensure_ascii=False))
-        bool_fields=["gambling","unrestrictedWebAccess","parentalControls","advertising","healthOrWellnessTopics","sharedLocation","lootBox","messagingAndChat","datingAndRelationships","userGeneratedContent","contests"]
-        enum_fields=["sexualContentGraphicAndNudity","horrorOrFearThemes","violenceRealisticProlongedGraphicOrSadistic","matureOrSuggestiveThemes","violenceCartoonOrFantasy","medicalOrTreatmentInformation","alcoholTobaccoOrDrugUseOrReferences","sexualContentOrNudity","profanityOrCrudeHumor","gamblingSimulated","violenceRealistic"]
+        bool_fields=["gambling","unrestrictedWebAccess","parentalControls","advertising","healthOrWellnessTopics","sharedLocation","lootBox","messagingAndChat","datingAndRelationships","userGeneratedContent","ageAssurance","socialMedia","socialMediaAgeRestricted"]
+        enum_fields=["contests","gunsOrOtherWeapons","sexualContentGraphicAndNudity","horrorOrFearThemes","violenceRealisticProlongedGraphicOrSadistic","matureOrSuggestiveThemes","violenceCartoonOrFantasy","medicalOrTreatmentInformation","alcoholTobaccoOrDrugUseOrReferences","sexualContentOrNudity","profanityOrCrudeHumor","gamblingSimulated","violenceRealistic"]
         patch={}
         for f in bool_fields:
             if f in attrs and attrs[f] is None: patch[f]=False
@@ -119,7 +118,7 @@ def apply():
         st2,d2=api("PATCH",f"/v1/appStoreReviewDetails/{rid}",{"data":{"type":"appStoreReviewDetails","id":rid,"attributes":{"notes":META["reviewNotes"],"demoAccountRequired":False}}})
         print("REVIEW_PATCH",st2,json.dumps(d2)[:400] if st2>=300 else "ok")
     # screenshots per locale
-    shot_plan=[("APP_IPHONE_69","store/screenshots/iphone69"),("APP_IPAD_PRO_3GEN_129","store/screenshots/ipad13")]
+    shot_plan=[("APP_IPHONE_67","store/screenshots/iphone69"),("APP_IPAD_PRO_3GEN_129","store/screenshots/ipad13")]
     files=["02-search.png","03-word.png","04-games.png","05-learn.png","06-settings.png"]
     for locale,lid in vloc_ids.items():
         st,d=api("GET",f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?limit=50")
