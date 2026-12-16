@@ -352,3 +352,7 @@ html[data-theme="light"] .game-page-body .wordle-keyboard button {
 }
 .game-page-body > h1, .title-neon-search { color: var(--game-accent-text) !important; }
 .game-page-body > * { flex-shrink: 0; }
+.game-page-body .start-btn {
+  position: static !important;
+  transform: none !important;
+}

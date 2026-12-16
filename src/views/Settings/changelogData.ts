@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.3',
+        date: '17 Dec 2026',
+        titleSv: 'Startknappar på rätt plats',
+        titleAr: 'أزرار البدء في مكانها',
+        changes: [
+            { type: 'fix', sv: 'Startknapp:', ar: 'زر البدء:', detailSv: 'Startknappen i Vokalspel och Ord-Regn täcker inte längre titeln', detailAr: 'زر البدء في Vokalspel وOrd-Regn لا يغطي العنوان بعد الآن' }
+        ]
+    },
+    {
         version: 'v3.1.2',
         date: '17 Dec 2026',
         titleSv: 'Spel i ljust och mörkt',
