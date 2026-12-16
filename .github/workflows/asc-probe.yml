@@ -1,0 +1,23 @@
+name: ASC store page
+"on":
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apply or verify"
+        required: true
+        default: verify
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASC store page
+        env:
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          KEY_B64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          python3 asc_store.py "$MODE"
