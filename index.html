@@ -20,6 +20,17 @@
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1f2937">
+    <script>
+        // Apply theme before first paint: saved choice, else light default
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            // Light is the default on first open (Mohammed's choice);
+            // a saved manual choice always wins.
+            var theme = (saved === 'light' || saved === 'dark') ? saved : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="assets/images/icon.svg">
     <link rel="apple-touch-icon" href="assets/images/icon.png">
 
@@ -32,6 +43,10 @@
             /* ✅ مهم: امنع تمرير الـ body */
             /* ✅ مهم: امنع تمرير الـ bodyoverflow-y: auto;
             overflow-x: hidden; */
+        }
+
+        html[data-theme="light"] body {
+            background: #f2f6fa;
         }
 
         #react-root {

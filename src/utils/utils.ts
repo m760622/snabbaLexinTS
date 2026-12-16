@@ -287,19 +287,24 @@ export const HapticManager = {
 
 export const ThemeManager = {
     init() {
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        if (savedTheme === 'auto') {
-            this.applyAutoTheme(false);
-        } else {
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            if (savedTheme === 'dark') {
-                document.body.classList.add('dark-mode');
-            } else {
-                document.body.classList.remove('dark-mode');
-            }
-        }
+        const savedTheme = localStorage.getItem('theme');
+        // Light is the default on first open (Mohammed's choice);
+        // a saved manual choice always wins.
+        this.applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
         const colorTheme = localStorage.getItem('colorTheme') || 'default';
         this.setColorTheme(colorTheme, false);
+    },
+
+    systemTheme(): 'light' | 'dark' {
+        return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    },
+
+    applyTheme(theme: 'light' | 'dark') {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.body.classList.toggle('dark-mode', theme === 'dark');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#f2f6fa');
+        return theme;
     },
 
     isNightTime() {

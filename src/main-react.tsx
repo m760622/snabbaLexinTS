@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HomeView } from './HomeView';
+// Light theme last: must win over hardcoded dark colors
+import '../assets/css/light-theme.css';
 
 // Mount Home View
 const homeRootElement = document.getElementById('react-root');

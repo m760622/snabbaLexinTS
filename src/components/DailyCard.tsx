@@ -62,12 +62,12 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     100% { transform: translateX(-100%); }
                 }
                 @keyframes pulse-neon {
-                    0% { box-shadow: 0 0 5px ${themeColor}44; }
-                    50% { box-shadow: 0 0 20px ${themeColor}88; }
-                    100% { box-shadow: 0 0 5px ${themeColor}44; }
+                    0% { box-shadow: 0 2px 10px ${themeColor}26; }
+                    50% { box-shadow: 0 4px 18px ${themeColor}33; }
+                    100% { box-shadow: 0 2px 10px ${themeColor}26; }
                 }
                 .ticker-bar {
-                    background: #000;
+                    background: var(--surface);
                     border: 1px solid ${themeColor};
                     height: 40px;
                     display: flex;
@@ -103,7 +103,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     padding-left: 20px;
                 }
                 .cyber-panel {
-                    background: rgba(20, 20, 25, 0.95);
+                    background: var(--surface);
                     border: 1px solid ${themeColor}66;
                     border-left: 8px solid ${themeColor};
                     border-radius: 16px;

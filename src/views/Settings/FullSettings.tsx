@@ -105,6 +105,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
     setDarkMode(checked);
     const theme = checked ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
+    document.body.classList.toggle('dark-mode', checked);
     localStorage.setItem('theme', theme);
     saveSetting('darkMode', checked);
   };
@@ -122,9 +123,9 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const Section: React.FC<{ id: string, icon: string, titleSv: string, titleAr: string, children: React.ReactNode }> = ({ id, icon, titleSv, titleAr, children }) => {
     const isExpanded = expandedSection === id;
     return (
-      <section style={{ ...styles.section, borderColor: isExpanded ? `${accentColor}66` : 'rgba(255,255,255,0.1)' }}>
+      <section style={{ ...styles.section, borderColor: isExpanded ? `${accentColor}66` : 'var(--glass-border)' }}>
         <div onClick={() => setExpandedSection(isExpanded ? null : id)} style={styles.sectionHeader}>
-          <div style={{ ...styles.sectionIconContainer, background: isExpanded ? `${accentColor}33` : '#2c2c2e', color: isExpanded ? accentColor : '#fff' }}>{icon}</div>
+          <div style={{ ...styles.sectionIconContainer, background: isExpanded ? `${accentColor}33` : 'var(--surface-secondary)', color: isExpanded ? accentColor : 'var(--text-main)' }}>{icon}</div>
           <div style={{ flex: 1 }}>
             <h3 style={styles.sectionTitle}>
               <span className="sv-text">{titleSv}</span>
@@ -143,8 +144,8 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
       <div style={styles.itemLeft}>
         <span style={styles.itemIcon}>{icon}</span>
         <div>
-          <div style={{ color: '#eee', fontSize: '0.95rem' }}>{nameSv}</div>
-          <div className="ar-text" style={{ color: '#888', fontSize: '0.8rem' }}>{nameAr}</div>
+          <div style={{ color: 'var(--text-main)', fontSize: '0.95rem' }}>{nameSv}</div>
+          <div className="ar-text" style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{nameAr}</div>
         </div>
       </div>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={styles.checkbox} />
@@ -163,7 +164,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <div style={styles.grid}>
               {['sv', 'ar', 'both'].map(l => (
                 <button key={l} onClick={() => { localStorage.setItem('appLanguage', l); window.location.reload(); }}
-                  style={{ ...styles.button, borderColor: language === l ? accentColor : '#333', color: language === l ? accentColor : '#fff', background: language === l ? `${accentColor}22` : 'transparent' }}>
+                  style={{ ...styles.button, borderColor: language === l ? accentColor : 'var(--glass-border)', color: language === l ? accentColor : 'var(--text-main)', background: language === l ? `${accentColor}22` : 'transparent' }}>
                   {l === 'sv' ? '🇸🇪' : l === 'ar' ? '🇸🇦' : '🌍'}
                 </button>
               ))}
@@ -183,10 +184,10 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
               <input type="range" min="80" max="130" value={fontSize} onChange={(e: any) => handleFontSize(parseInt(e.target.value))} style={{ width: '100%', accentColor: accentColor } as any} />
             </div>
             <div style={{ marginTop: '15px' }}>
-              <div style={{ color: '#888', marginBottom: '10px', fontSize: '0.75rem' }}>Accentfärg</div>
+              <div style={{ color: 'var(--text-secondary)', marginBottom: '10px', fontSize: '0.75rem' }}>Accentfärg</div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#f43f5e'].map(c => (
-                  <button key={c} onClick={() => onAccentChange(c)} style={{ width: '35px', height: '35px', borderRadius: '10px', background: c, border: accentColor === c ? '3px solid #fff' : 'none', cursor: 'pointer' }} />
+                {['#3b82f6', '#10b981', '#f59e0b', '#0d9488', '#f43f5e'].map(c => (
+                  <button key={c} onClick={() => onAccentChange(c)} style={{ width: '35px', height: '35px', borderRadius: '10px', background: c, border: accentColor === c ? '3px solid var(--text-main)' : '2px solid var(--glass-border)', cursor: 'pointer' }} />
                 ))}
               </div>
             </div>
@@ -200,15 +201,15 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <input type="range" min="50" max="150" value={ttsSpeed} onChange={(e: any) => { setTtsSpeed(e.target.value); localStorage.setItem('ttsSpeed', e.target.value); }} style={{ width: '100%', accentColor: accentColor } as any} />
 
             <div style={{ marginTop: '15px', marginBottom: '15px' }}>
-              <div style={{ color: '#888', marginBottom: '8px', fontSize: '0.8rem' }}>Rösttyp / نوع الصوت</div>
+              <div style={{ color: 'var(--text-secondary)', marginBottom: '8px', fontSize: '0.8rem' }}>Rösttyp / نوع الصوت</div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 {['natural', 'female', 'male'].map(v => (
                   <button key={v} onClick={() => handleVoiceChange(v)}
                     style={{
                       flex: 1, padding: '8px', borderRadius: '8px',
-                      background: voiceType === v ? `${accentColor}33` : '#333',
+                      background: voiceType === v ? `${accentColor}26` : 'var(--surface-secondary)',
                       border: `1px solid ${voiceType === v ? accentColor : 'transparent'}`,
-                      color: voiceType === v ? accentColor : '#bbb'
+                      color: voiceType === v ? accentColor : 'var(--text-secondary)'
                     }}>
                     {v === 'natural' ? '✨ Natural' : v === 'female' ? '👩 Female' : '👨 Male'}
                   </button>
@@ -271,11 +272,11 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
 };
 
 const styles: { [key: string]: React.CSSProperties } = {
-  viewContainer: { width: '100%', padding: '10px 20px', display: 'flex', flexDirection: 'column' },
-  modalContent: { background: 'transparent', width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: '28px', border: 'none', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
+  viewContainer: { width: '100%', boxSizing: 'border-box', padding: '10px 20px', display: 'flex', flexDirection: 'column' },
+  modalContent: { background: 'transparent', width: '100%', padding: '0 4px', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: '28px', border: 'none', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
   headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexShrink: 0 },
-  header: { fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', margin: 0 },
-  closeCircle: { width: '32px', height: '32px', borderRadius: '50%', border: 'none', background: '#333', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' },
+  header: { fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-main)', margin: 0, paddingInlineStart: '2px', whiteSpace: 'nowrap', overflow: 'visible' },
+  closeCircle: { width: '32px', height: '32px', borderRadius: '50%', border: 'none', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontSize: '1.2rem', cursor: 'pointer' },
   scrollArea: {
     flex: 1,
     overflowY: 'scroll' as const,
@@ -285,19 +286,19 @@ const styles: { [key: string]: React.CSSProperties } = {
     touchAction: 'pan-y' as const,
     overscrollBehaviorY: 'contain' as const,
   },
-  section: { marginBottom: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '18px', border: '1px solid', transition: '0.3s' },
+  section: { marginBottom: '12px', background: 'var(--bg-glass)', borderRadius: '18px', border: '1px solid', transition: '0.3s' },
   sectionHeader: { padding: '12px 15px', display: 'flex', alignItems: 'center', cursor: 'pointer' },
   sectionIconContainer: { width: '36px', height: '36px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '12px', fontSize: '1.1rem' },
-  sectionTitle: { margin: 0, fontSize: '1rem', color: '#fff' },
+  sectionTitle: { margin: 0, fontSize: '1rem', color: 'var(--text-main)' },
   arTitle: { opacity: 0.5, fontSize: '0.8rem', marginLeft: '8px' },
-  sectionContent: { padding: '0 15px 15px', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '15px' },
+  sectionContent: { padding: '0 15px 15px', borderTop: '1px solid var(--glass-border)', paddingTop: '15px' },
   item: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' },
   itemLeft: { display: 'flex', alignItems: 'center', gap: '12px' },
   itemIcon: { fontSize: '1.2rem' },
   checkbox: { width: '20px', height: '20px', cursor: 'pointer' },
   grid: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' },
   button: { padding: '10px', border: '1px solid', borderRadius: '10px', fontWeight: 'bold' },
-  badge: { width: '45px', height: '45px', borderRadius: '50%', background: '#2c2c2e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', border: '1px solid #444' },
+  badge: { width: '45px', height: '45px', borderRadius: '50%', background: 'var(--surface-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', border: '1px solid var(--glass-border)' },
   finalBtn: { width: '100%', padding: '16px', border: 'none', borderRadius: '15px', color: '#fff', fontSize: '1rem', fontWeight: 'bold' }
 };
 

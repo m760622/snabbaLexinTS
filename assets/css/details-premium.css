@@ -1431,7 +1431,7 @@
 }
 
 [data-theme="dark"] .gender-badge.gender-ett {
-    background: linear-gradient(135deg, #a78bfa 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
 }
 
 /* Audio Button next to Badge */
@@ -8214,8 +8214,8 @@ body .quiz-options {
 .glow-religion,
 .details-hero.type-religion {
     --glow-color: #2563eb;
-    --hero-bg: radial-gradient(circle at top right, rgba(124, 58, 237, 0.15), transparent 70%),
-        radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.1), transparent 70%);
+    --hero-bg: radial-gradient(circle at top right, rgba(13, 148, 136, 0.15), transparent 70%),
+        radial-gradient(circle at bottom left, rgba(13, 148, 136, 0.1), transparent 70%);
 }
 
 /* Politics - Red */

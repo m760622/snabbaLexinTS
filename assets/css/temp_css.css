@@ -120,8 +120,8 @@
 }
 
 .details-header-sticky.glow-preposition {
-    background: linear-gradient(to bottom, rgba(168, 85, 247, 0.15), rgba(168, 85, 247, 0.05)), rgba(15, 23, 42, 0.9) !important;
-    border-bottom-color: rgba(168, 85, 247, 0.3) !important;
+    background: linear-gradient(to bottom, rgba(8, 145, 178, 0.15), rgba(8, 145, 178, 0.05)), rgba(15, 23, 42, 0.9) !important;
+    border-bottom-color: rgba(8, 145, 178, 0.3) !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
@@ -176,9 +176,9 @@
 }
 
 .details-tabs.glow-preposition {
-    background: rgba(168, 85, 247, 0.15);
-    border-color: rgba(168, 85, 247, 0.3);
-    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.1);
+    background: rgba(8, 145, 178, 0.15);
+    border-color: rgba(8, 145, 178, 0.3);
+    box-shadow: 0 4px 15px rgba(8, 145, 178, 0.1);
 }
 
 .details-tabs.glow-default {
@@ -358,8 +358,8 @@
 }
 
 .details-hero.glow-preposition {
-    box-shadow: 0 4px 30px rgba(168, 85, 247, 0.15);
-    border-color: rgba(168, 85, 247, 0.3);
+    box-shadow: 0 4px 30px rgba(8, 145, 178, 0.15);
+    border-color: rgba(8, 145, 178, 0.3);
 }
 
 .details-hero.glow-default {
@@ -1240,10 +1240,10 @@
 
 /* Ett-words (neutrum) - blue theme */
 .gender-badge.gender-ett {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(147, 51, 234, 0.2) 100%);
+    background: linear-gradient(135deg, rgba(8, 145, 178, 0.15) 0%, rgba(147, 51, 234, 0.2) 100%);
     color: #f3e8ff;
     /* Lighter text */
-    border-color: rgba(168, 85, 247, 0.4);
+    border-color: rgba(8, 145, 178, 0.4);
 }
 
 /* Verb Group Badge - Pink theme */
@@ -1268,7 +1268,7 @@
 }
 
 [data-theme="dark"] .gender-badge.gender-ett {
-    background: linear-gradient(135deg, #a78bfa 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
 }
 
 /* Audio Button next to Badge */
@@ -1447,7 +1447,7 @@
 
 /* Example Card: "Quote/Dialogue" Style */
 .example-card {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(8, 145, 178, 0.05) 100%);
     border-radius: 20px 20px 20px 0;
     /* Message bubble shape */
     padding: 1.5rem;
@@ -3218,7 +3218,7 @@ button:active,
     flex-direction: column;
     align-items: center;
     padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(168, 85, 247, 0.05));
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(8, 145, 178, 0.05));
     border: 2px solid rgba(37, 99, 235, 0.4);
     border-radius: 14px;
     text-decoration: none;
@@ -3228,7 +3228,7 @@ button:active,
 }
 
 .related-word-chip:hover {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(168, 85, 247, 0.1));
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(8, 145, 178, 0.1));
     border-color: rgba(37, 99, 235, 0.7);
     transform: translateY(-3px) scale(1.02);
     box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3), 0 0 20px rgba(37, 99, 235, 0.15);
@@ -3254,9 +3254,9 @@ button:active,
     font-family: var(--arabic-font);
     direction: rtl;
     padding: 3px 8px;
-    border: 1px dashed rgba(168, 85, 247, 0.4);
+    border: 1px dashed rgba(8, 145, 178, 0.4);
     border-radius: 6px;
-    background: rgba(168, 85, 247, 0.08);
+    background: rgba(8, 145, 178, 0.08);
     width: 85%;
     text-align: center;
     box-sizing: border-box;
@@ -5725,8 +5725,8 @@ button:active,
 
 /* Yellow */
 .flashcard-clean.glow-preposition {
-    box-shadow: 0 4px 25px rgba(168, 85, 247, 0.15);
-    border-color: rgba(168, 85, 247, 0.3);
+    box-shadow: 0 4px 25px rgba(8, 145, 178, 0.15);
+    border-color: rgba(8, 145, 178, 0.3);
 }
 
 /* blue */
@@ -5757,7 +5757,7 @@ button:active,
 }
 
 .flashcard-clean.glow-preposition:hover {
-    box-shadow: 0 8px 35px rgba(168, 85, 247, 0.25);
+    box-shadow: 0 8px 35px rgba(8, 145, 178, 0.25);
 }
 
 .flashcard-clean.glow-default:hover {
@@ -6610,8 +6610,8 @@ button:active,
 /* Adjective - blue Glow with Gentle Shimmer */
 .flashcard-pro.glow-adjective {
     box-shadow:
-        0 0 30px rgba(168, 85, 247, 0.4),
-        0 0 60px rgba(168, 85, 247, 0.2),
+        0 0 30px rgba(8, 145, 178, 0.4),
+        0 0 60px rgba(8, 145, 178, 0.2),
         0 8px 32px rgba(0, 0, 0, 0.3);
     animation: fc-glow-pulse-blue 5s ease-in-out infinite;
 }
@@ -6621,30 +6621,30 @@ button:active,
     0%,
     100% {
         box-shadow:
-            0 0 30px rgba(168, 85, 247, 0.4),
-            0 0 60px rgba(168, 85, 247, 0.2),
+            0 0 30px rgba(8, 145, 178, 0.4),
+            0 0 60px rgba(8, 145, 178, 0.2),
             0 8px 32px rgba(0, 0, 0, 0.3);
     }
 
     33% {
         box-shadow:
-            0 0 38px rgba(168, 85, 247, 0.5),
-            0 0 70px rgba(168, 85, 247, 0.28),
+            0 0 38px rgba(8, 145, 178, 0.5),
+            0 0 70px rgba(8, 145, 178, 0.28),
             0 8px 32px rgba(0, 0, 0, 0.3);
     }
 
     66% {
         box-shadow:
-            0 0 22px rgba(168, 85, 247, 0.3),
-            0 0 48px rgba(168, 85, 247, 0.15),
+            0 0 22px rgba(8, 145, 178, 0.3),
+            0 0 48px rgba(8, 145, 178, 0.15),
             0 8px 32px rgba(0, 0, 0, 0.3);
     }
 }
 
 .flashcard-pro.glow-adjective .fc-type-badge-pro {
-    background: rgba(168, 85, 247, 0.3);
+    background: rgba(8, 145, 178, 0.3);
     color: #60a5fa;
-    border: 1px solid rgba(168, 85, 247, 0.5);
+    border: 1px solid rgba(8, 145, 178, 0.5);
 }
 
 /* Adverb - Orange Glow with Medium Rhythm */

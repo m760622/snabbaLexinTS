@@ -485,7 +485,7 @@ main {
 }
 
 .topic-chip[data-topic="speech"] {
-    --topic-color: 168, 85, 247;
+    --topic-color: 8, 145, 178;
 }
 
 .topic-chip[data-topic="nature"] {

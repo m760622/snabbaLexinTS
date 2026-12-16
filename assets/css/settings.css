@@ -1491,7 +1491,7 @@ body.rtl .toast-progress {
 }
 
 .toast-item.info .toast-progress {
-    background: linear-gradient(90deg, #dc2626, #818cf8);
+    background: linear-gradient(90deg, #dc2626, #38bdf8);
 }
 
 .toast-container .toast-item:not(:last-child) {
@@ -2326,7 +2326,7 @@ body:not(.dark-mode) .toast-close:hover {
 .menu-lang-btn.active {
     background: var(--primary-color);
     border-color: var(--primary-color);
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
 }
 
 @media (max-width: 480px) {

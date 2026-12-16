@@ -183,7 +183,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                 position: 'absolute', top: 0, left: 0, width: '100%', height: '4px',
                 background: content?.isReal
                     ? 'linear-gradient(90deg, #34d399, #10b981)'
-                    : 'linear-gradient(90deg, #3b82f6, #818cf8)'
+                    : 'linear-gradient(90deg, #3b82f6, #38bdf8)'
             }}></div>
 
             {/* Tag Badge */}

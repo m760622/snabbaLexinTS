@@ -181,7 +181,11 @@ const HomeViewInner: React.FC = () => {
         }
 
         const savedColor = localStorage.getItem('snabba_accent_color');
-        if (savedColor) setAccentColor(savedColor);
+        const violet = ['#8b5cf6', '#a855f7', '#a78bfa', '#7c3aed', '#6366f1'];
+        if (savedColor && violet.includes(savedColor.toLowerCase())) {
+            setAccentColor('#0d9488');
+            localStorage.setItem('snabba_accent_color', '#0d9488');
+        } else if (savedColor) setAccentColor(savedColor);
 
         const updateStats = () => {
             const s = QuizStats.getStats();
@@ -324,7 +328,7 @@ const HomeViewInner: React.FC = () => {
                 <div style={styles.header}>
                     <div style={styles.topBar}>
                         {/* Settings moved to dock */}
-                        <div style={{ ...styles.brandCapsule, boxShadow: `0 0 20px ${accentColor}33` }}>Snabba Lexin</div>
+                        <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
                         <div style={{ ...styles.statsBadge, gap: '8px' }} className="premium-card">
                             <span className="fire-active" title="Streak" aria-label={`Streak: ${stats.streak}`}>🔥 {stats.streak}</span>
                             <span style={{ opacity: 0.3 }}>|</span>
@@ -366,11 +370,11 @@ const HomeViewInner: React.FC = () => {
                                                         key={i}
                                                         onClick={() => setSearchTerm(h)}
                                                         style={{
-                                                            background: 'rgba(255,255,255,0.05)',
-                                                            border: '1px solid rgba(255,255,255,0.1)',
+                                                            background: 'var(--surface-secondary)',
+                                                            border: '1px solid var(--glass-border)',
                                                             padding: '8px 15px',
                                                             borderRadius: '12px',
-                                                            color: '#fff',
+                                                            color: 'var(--text-main)',
                                                             fontSize: '0.9rem',
                                                             cursor: 'pointer'
                                                         }}
@@ -385,7 +389,7 @@ const HomeViewInner: React.FC = () => {
                             )}
                             {(activeTab === 'search' || activeTab === 'favorites') && (
                                 <div className="tab-content-active">
-                                    {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: '#222', opacity: 0.5 }} className="shimmer"></div>) : (
+                                    {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: 'var(--surface-hover)', opacity: 0.5 }} className="shimmer"></div>) : (
                                         <>
                                             {results.slice(0, visibleCount).map((word) => (
                                                 <WordCard key={word.id} word={word} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
@@ -453,7 +457,7 @@ const HomeViewInner: React.FC = () => {
                                         handleTabChange(tab);
                                     }
                                 }}
-                                style={{ ...styles.dockItem, backgroundColor: isActive ? `${accentColor}33` : 'transparent', color: isActive ? accentColor : '#fff', transform: isActive ? 'scale(1.1) translateY(-5px)' : 'scale(1)' }}
+                                style={{ ...styles.dockItem, backgroundColor: isActive ? `${accentColor}26` : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: isActive ? accentColor : 'var(--text-main)', transform: isActive ? 'scale(1.1) translateY(-5px)' : 'scale(1)' }}
                                 aria-label={tab === 'settings' ? 'Inställningar' : tab}
                             >
                                 {icons[tab]}{isActive && <div style={{ position: 'absolute', bottom: '5px', width: '4px', height: '4px', borderRadius: '50%', background: accentColor }} />}
@@ -468,30 +472,30 @@ const HomeViewInner: React.FC = () => {
 };
 
 const styles: { [key: string]: React.CSSProperties } = {
-    container: { height: '100dvh', width: '100%', maxWidth: 'var(--app-max-width)', position: 'fixed', inset: 0, margin: '0 auto', overflow: 'hidden', backgroundColor: 'var(--bg-app)', color: '#fff', display: 'flex', flexDirection: 'column', zIndex: 0, touchAction: 'pan-y', overscrollBehavior: 'contain', boxSizing: 'border-box' },
-    header: { flexShrink: 0, paddingBottom: '10px', zIndex: 100, position: 'relative' },
+    container: { height: '100dvh', width: '100%', maxWidth: 'var(--app-max-width)', position: 'fixed', inset: 0, margin: '0 auto', overflow: 'hidden', backgroundColor: 'var(--bg-app)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', zIndex: 0, touchAction: 'pan-y', overscrollBehavior: 'contain', boxSizing: 'border-box' },
+    header: { flexShrink: 0, paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: '10px', zIndex: 100, position: 'relative' },
     topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 20px' },
-    brandCapsule: { background: 'var(--bg-glass)', border: '1px solid rgba(255,255,255,0.1)', padding: '8px 25px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 'bold', backdropFilter: 'blur(10px)' },
-    statsBadge: { background: 'var(--bg-glass)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.8rem', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center' },
+    brandCapsule: { background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '8px 25px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 'bold', backdropFilter: 'blur(10px)' },
+    statsBadge: { background: 'var(--bg-glass)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.8rem', border: '1px solid var(--glass-border)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center' },
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
     searchRow: { display: 'flex', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 15px 14px 45px', borderRadius: '18px', border: '1px solid rgba(255,255,255,0.1)', backgroundColor: 'var(--bg-glass)', color: '#fff', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', padding: '14px 15px 14px 45px', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', left: '15px', color: '#8e8e93', fontSize: '18px' },
     resultCounterInside: { position: 'absolute', right: '15px', color: '#636366', fontSize: '0.8rem' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },
     scrollList: { flex: 1, height: '100%', overflowY: 'auto', overflowX: 'hidden', padding: '10px 0 120px 0', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', minHeight: 'calc(100% + 1px)', willChange: 'scroll-position', overscrollBehavior: 'contain' },
     emptyState: { textAlign: 'center', padding: '40px', color: '#8e8e93' },
-    card: { backgroundColor: 'var(--bg-glass)', borderRadius: '20px', marginBottom: '15px', display: 'flex', flexDirection: 'column', padding: '18px', cursor: 'pointer', border: '1px solid rgba(255,255,255,0.1)', margin: '0 20px 15px 20px', backdropFilter: 'blur(10px)', minHeight: '120px', touchAction: 'pan-y' },
-    menuCard: { flex: 1, background: 'var(--bg-glass)', borderRadius: '24px', padding: '25px', textAlign: 'center', cursor: 'pointer', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'center', backdropFilter: 'blur(10px)', touchAction: 'pan-y' },
+    card: { backgroundColor: 'var(--bg-glass)', borderRadius: '20px', marginBottom: '15px', display: 'flex', flexDirection: 'column', padding: '18px', cursor: 'pointer', border: '1px solid var(--glass-border)', margin: '0 20px 15px 20px', backdropFilter: 'blur(10px)', minHeight: '120px', touchAction: 'pan-y' },
+    menuCard: { flex: 1, background: 'var(--bg-glass)', borderRadius: '24px', padding: '25px', textAlign: 'center', cursor: 'pointer', border: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', alignItems: 'center', backdropFilter: 'blur(10px)', touchAction: 'pan-y' },
     actionRow: { display: 'flex', gap: '12px', alignItems: 'center' },
     actionBtn: { background: 'transparent', border: 'none', color: '#8e8e93', cursor: 'pointer', display: 'flex', alignItems: 'center', fontSize: '20px' },
     cardMainContent: { display: 'flex', flexDirection: 'column', gap: '4px' },
-    swedish: { fontWeight: '800', color: '#fff' },
-    arabic: { color: '#eee', textAlign: 'right' },
-    dockContainer: { position: 'fixed', bottom: '20px', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
-    dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '10px', borderRadius: '25px', border: '1px solid rgba(255,255,255,0.1)', gap: '15px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
-    dockItem: { width: '45px', height: '45px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: '#fff', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
+    swedish: { fontWeight: '800', color: 'var(--text-main)' },
+    arabic: { color: 'var(--text-arabic)', textAlign: 'right' },
+    dockContainer: { position: 'fixed', bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
+    dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '10px', borderRadius: '25px', border: '1px solid var(--glass-border)', gap: '15px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
+    dockItem: { width: '45px', height: '45px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
 };
 
 export const HomeView: React.FC = () => (<ErrorBoundary><HomeViewInner /></ErrorBoundary>);

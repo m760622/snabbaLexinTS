@@ -1013,9 +1013,9 @@ header {
 /* --- Mobile Toggle Button --- */
 /* --- Unified Header Buttons (Mobile & Restart) --- */
 .restart-btn {
-    background: rgba(168, 85, 247, 0.15);
+    background: rgba(8, 145, 178, 0.15);
     /* blue Tint */
-    border: 1px solid rgba(168, 85, 247, 0.3);
+    border: 1px solid rgba(8, 145, 178, 0.3);
     color: #93c5fd;
     width: 42px;
     height: 42px;
@@ -1030,9 +1030,9 @@ header {
 }
 
 .restart-btn:hover {
-    background: rgba(168, 85, 247, 0.8);
+    background: rgba(8, 145, 178, 0.8);
     color: white;
-    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+    box-shadow: 0 4px 15px rgba(8, 145, 178, 0.4);
     transform: translateY(-2px);
     border-color: transparent;
 }

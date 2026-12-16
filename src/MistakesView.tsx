@@ -94,7 +94,7 @@ export const MistakesView: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '12px',
-                        color: '#fff',
+                        color: 'var(--text-main)',
                         cursor: 'pointer',
                         backdropFilter: 'blur(10px)'
                     }}
@@ -216,7 +216,7 @@ const styles: { [key: string]: React.CSSProperties } = {
         cursor: 'pointer'
     },
     practiceBtn: {
-        background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
+        background: 'linear-gradient(135deg, #0284c7 0%, #0891b2 100%)',
         color: '#fff',
         border: 'none',
         padding: '8px 16px',
@@ -224,7 +224,7 @@ const styles: { [key: string]: React.CSSProperties } = {
         fontSize: '0.9rem',
         fontWeight: 'bold',
         cursor: 'pointer',
-        boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+        boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)',
         transition: 'transform 0.2s',
         textAlign: 'center'
     },

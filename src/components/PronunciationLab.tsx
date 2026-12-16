@@ -25,7 +25,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
         switch (state) {
             case 'recording': return '#f97316'; // Orange Fire
             case 'listening': return '#22d3ee'; // Cyan
-            case 'processing': return '#a855f7'; // Purple
+            case 'processing': return '#0891b2'; // Purple
             case 'result': return score && score > 80 ? '#22c55e' : '#eab308'; // Green or Yellow
             default: return '#3b82f6'; // Default Blue
         }

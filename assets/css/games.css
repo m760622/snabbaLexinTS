@@ -222,7 +222,7 @@ body.iphone-view .games-container::-webkit-scrollbar-thumb {
 }
 
 .icon-gamepad {
-    color: #818cf8;
+    color: #38bdf8;
 }
 
 /* Indigo */
@@ -1023,7 +1023,7 @@ body.iphone-view .games-container::-webkit-scrollbar-thumb {
 
 [data-theme="dark"] .high-score {
     background: rgba(37, 99, 235, 0.2);
-    color: #818cf8;
+    color: #38bdf8;
 }
 
 /* ========================================
@@ -1072,7 +1072,7 @@ body.iphone-view .games-container::-webkit-scrollbar-thumb {
 
 [data-theme="dark"] .high-score {
     background: rgba(37, 99, 235, 0.2);
-    color: #818cf8;
+    color: #38bdf8;
 }
 
 [data-theme="dark"] .back-btn,
@@ -1322,7 +1322,7 @@ html[data-theme="light"] body {
 .start-btn:hover {
     transform: translateY(-2px) scale(1.05);
     box-shadow: 0 8px 16px rgba(34, 211, 238, 0.4);
-    background: linear-gradient(135deg, #0891b2 0%, #7e22ce 100%);
+    background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
 }
 
 .start-btn:active {
@@ -1330,7 +1330,7 @@ html[data-theme="light"] body {
 }
 
 [data-theme="dark"] .start-btn {
-    background: linear-gradient(135deg, #0891b2 0%, #7e22ce 100%);
+    background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
     box-shadow: 0 4px 6px rgba(6, 182, 212, 0.4);
 }
 
@@ -1661,8 +1661,8 @@ body.iphone-view.dark-mode .game-card-item p {
 }
 
 body.iphone-view.dark-mode .high-score {
-    background: rgba(129, 140, 248, 0.2);
-    color: #818cf8;
+    background: rgba(56, 189, 248, 0.2);
+    color: #38bdf8;
 }
 
 /* Continue with existing media query... */
@@ -1911,7 +1911,7 @@ body.iphone-view.dark-mode .high-score {
 
 [data-theme="dark"] .flashcard-back {
     background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
-    border-color: #818cf8;
+    border-color: #38bdf8;
     box-shadow: 0 0 30px rgba(37, 99, 235, 0.3);
 }
 
@@ -1946,8 +1946,8 @@ body.iphone-view.dark-mode .high-score {
 }
 
 [data-theme="dark"] .flashcard-back h2 {
-    color: #818cf8;
-    -webkit-text-fill-color: #818cf8;
+    color: #38bdf8;
+    -webkit-text-fill-color: #38bdf8;
 }
 
 .tap-hint {
@@ -2099,7 +2099,7 @@ body.iphone-view.dark-mode .high-score {
 
 [data-theme="dark"] .missing-word-slot {
     background: rgba(37, 99, 235, 0.2);
-    border-color: #818cf8;
+    border-color: #38bdf8;
 }
 
 @keyframes pulse-border {
@@ -2291,7 +2291,7 @@ body.iphone-view.dark-mode .high-score {
 }
 
 [data-theme="dark"] .grammar-explanation strong {
-    color: #818cf8;
+    color: #38bdf8;
 }
 
 /* Spelling Game Styles */
@@ -2472,7 +2472,7 @@ body.iphone-view.dark-mode .high-score {
 
 [data-theme="dark"] .wheel-answer-letter {
     background: rgba(30, 41, 59, 1);
-    color: #818cf8;
+    color: #38bdf8;
     box-shadow:
         0 3px 5px rgba(0, 0, 0, 0.3),
         inset 0 -3px 0 rgba(0, 0, 0, 0.3);
@@ -4371,7 +4371,7 @@ body.iphone-view.dark-mode .high-score {
     -webkit-appearance: none;
     appearance: none;
     background-color: var(--card-bg-light);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 1rem center;
     background-size: 1.2rem;
@@ -4407,7 +4407,7 @@ body.iphone-view.dark-mode .high-score {
 }
 
 [data-theme="dark"] .game-filter-select:hover {
-    border-color: #818cf8;
+    border-color: #38bdf8;
 }
 
 
@@ -5418,11 +5418,11 @@ body.iphone-view.dark-mode .high-score {
 /* Dark mode adjustments */
 [data-theme="dark"] .wc-reward-message {
     background: rgba(31, 41, 55, 0.95);
-    border-color: #818cf8;
+    border-color: #38bdf8;
 }
 
 [data-theme="dark"] .wc-reward-word {
-    color: #818cf8;
+    color: #38bdf8;
 }
 
 [data-theme="dark"] .wc-reward-sentence {
@@ -7294,7 +7294,7 @@ body.memory-game-page::before {
 .mw-neon-container .game-option:hover,
 .mw-hex-grid .game-option:hover {
     transform: translateY(-5px) scale(1.02);
-    border-color: #818cf8;
+    border-color: #38bdf8;
     box-shadow:
         0 15px 40px rgba(37, 99, 235, 0.4),
         inset 0 0 20px rgba(37, 99, 235, 0.1);
@@ -7429,7 +7429,7 @@ body.memory-game-page::before {
 }
 
 .wordle-filter-btn:hover {
-    border-color: #818cf8;
+    border-color: #38bdf8;
     background: rgba(37, 99, 235, 0.2);
 }
 
@@ -7471,7 +7471,7 @@ body.memory-game-page::before {
 }
 
 .wordle-tile.typing {
-    border-color: #818cf8;
+    border-color: #38bdf8;
     transform: scale(1.05);
     box-shadow: 0 0 15px rgba(37, 99, 235, 0.3);
 }
@@ -7679,7 +7679,7 @@ body.memory-game-page::before {
 
 .sentence-drop-zone.premium:hover,
 .sentence-drop-zone.premium.drag-over {
-    border-color: #818cf8;
+    border-color: #38bdf8;
     border-style: solid;
     background: rgba(37, 99, 235, 0.1);
     box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
@@ -7975,13 +7975,13 @@ body.memory-game-page::before {
 
 .wc-letters .letter-btn:hover {
     transform: scale(1.15);
-    border-color: #818cf8;
+    border-color: #38bdf8;
     box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
 }
 
 .wc-letters .letter-btn.selected {
     background: linear-gradient(145deg, #2563eb, #3b82f6);
-    border-color: #818cf8;
+    border-color: #38bdf8;
     box-shadow: 0 0 25px rgba(37, 99, 235, 0.6);
     transform: scale(1.1);
 }
@@ -11851,7 +11851,7 @@ body.memory-game-page::before {
     left: -50%;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+    background: radial-gradient(circle, rgba(2, 132, 199, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
     animation: rotateGlow 15s linear infinite;
     pointer-events: none;
 }
@@ -11881,7 +11881,7 @@ body.memory-game-page::before {
 
 .wotd-badge {
     background: rgba(37, 99, 235, 0.2);
-    color: #818cf8;
+    color: #38bdf8;
     padding: 0.4rem 1rem;
     border-radius: 99px;
     font-size: 0.85rem;
