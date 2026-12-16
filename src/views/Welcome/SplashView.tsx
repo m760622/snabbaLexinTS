@@ -74,7 +74,7 @@ const SplashView: React.FC<SplashViewProps> = ({ onComplete }) => {
                 }
             };
 
-            worker.postMessage({ type: 'init', url: AppConfig.DATA_PATH.root });
+            worker.postMessage({ type: 'init', url: new URL(AppConfig.DATA_PATH.root, document.baseURI).href });
         };
 
         initData();
