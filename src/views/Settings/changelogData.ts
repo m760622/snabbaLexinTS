@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.0',
+        date: '16 Dec 2026',
+        titleSv: 'Levande startsida & studera',
+        titleAr: 'رئيسية حية ودراسة',
+        changes: [
+            { type: 'feature', sv: 'Dagens ord:', ar: 'كلمة اليوم:', detailSv: 'Startsidan visar dagens ord, nästa lektion och studera', detailAr: 'الرئيسية تعرض كلمة اليوم والدرس التالي وبطاقة ادرس' },
+            { type: 'feature', sv: 'Studera:', ar: 'ادرس:', detailSv: 'Repetition med mellanrum från favoriter och fel, helt på enheten', detailAr: 'مراجعة متباعدة من المفضلة والأخطاء، على الجهاز دون حساب' },
+            { type: 'fix', sv: 'Tydliga skärmar:', ar: 'شاشات واضحة:', detailSv: 'Profil, lägg till ord, lär och minneskort fungerar i ljust och mörkt läge', detailAr: 'الملف الشخصي وإضافة كلمة والتعلّم وبطاقات الذاكرة تعمل في الوضعين' }
+        ]
+    },
+    {
         version: 'v3.0.6',
         date: '16 Dec 2026',
         titleSv: 'Smidig rullning',
