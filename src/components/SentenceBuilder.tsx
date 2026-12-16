@@ -72,7 +72,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
 
     return (
         <div style={{
-            background: 'rgba(255,255,255,0.03)',
+            background: 'var(--card)',
             borderRadius: '16px',
             padding: '16px',
             border: `1px solid ${color}20`,
@@ -82,7 +82,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                 <span style={{ fontSize: '1.2rem' }}>🧩</span>
-                <span style={{ fontSize: '0.95rem', fontWeight: '700', color: '#fff' }}>بناء الجمل (Mening Byggare)</span>
+                <span style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--ink)' }}>بناء الجمل (Mening Byggare)</span>
             </div>
 
             {/* Success Overlay */}
@@ -96,7 +96,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
                     <div style={{ color: '#4CAF50', fontWeight: 'bold', fontSize: '1.2rem' }}>أحسنت! إجابة صحيحة</div>
                     <button onClick={resetGame} style={{
                         marginTop: '15px', padding: '8px 20px', borderRadius: '20px',
-                        background: color, border: 'none', color: '#fff', fontWeight: 'bold', cursor: 'pointer'
+                        background: color, border: 'none', color: 'var(--ink)', fontWeight: 'bold', cursor: 'pointer'
                     }}>إعادة</button>
                 </div>
             )}
@@ -104,7 +104,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
             {/* Answer Area */}
             <div style={{
                 minHeight: '60px',
-                background: 'rgba(0,0,0,0.2)',
+                background: 'var(--card-2)',
                 borderRadius: '12px',
                 padding: '10px',
                 marginBottom: '20px',
@@ -123,7 +123,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
                 {userOrder.map(word => (
                     <button key={word.id} onClick={() => handleWordClick(word, false)}
                         style={{
-                            background: color, color: '#fff', border: 'none',
+                            background: color, color: 'var(--ink)', border: 'none',
                             padding: '8px 14px', borderRadius: '10px', fontSize: '1rem', cursor: 'pointer',
                             boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
                         }}>
@@ -137,7 +137,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
                 {words.map(word => (
                     <button key={word.id} onClick={() => handleWordClick(word, true)}
                         style={{
-                            background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)',
+                            background: 'var(--card-2)', color: 'var(--ink)', border: '1px solid rgba(255,255,255,0.1)',
                             padding: '8px 14px', borderRadius: '10px', fontSize: '1rem', cursor: 'pointer',
                             transition: 'transform 0.1s'
                         }}>
@@ -147,7 +147,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
             </div>
 
             {translation && (
-                <div dir="rtl" style={{ marginTop: '16px', textAlign: 'center', fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)' }}>
+                <div dir="rtl" style={{ marginTop: '16px', textAlign: 'center', fontSize: '0.9rem', color: 'var(--ink-3)' }}>
                     💡 {translation}
                 </div>
             )}

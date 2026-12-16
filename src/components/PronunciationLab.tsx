@@ -194,7 +194,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
             <div style={{
                 position: 'relative', zIndex: 10,
                 fontSize: '3rem', fontWeight: '900',
-                color: '#fff',
+                color: 'var(--ink)',
                 textShadow: `0 0 30px ${waveColor}66`,
                 marginBottom: '20px',
                 textAlign: 'center',
@@ -222,7 +222,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                 style={{
                     width: '180px', height: '180px',
                     borderRadius: '50%',
-                    background: 'rgba(0,0,0,0.3)',
+                    background: 'var(--card-2)',
                     border: `2px solid ${waveColor}44`,
                     position: 'relative',
                     cursor: 'pointer',
@@ -240,7 +240,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                 <div style={{
                     position: 'relative', zIndex: 5,
                     fontSize: '2.5rem',
-                    color: '#fff',
+                    color: 'var(--ink)',
                     textShadow: '0 2px 10px rgba(0,0,0,0.5)',
                     pointerEvents: 'none'
                 }}>
@@ -263,8 +263,8 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                 <button
                     onClick={(e) => { e.stopPropagation(); handleListen(); }}
                     style={{
-                        background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                        color: '#fff', padding: '12px 24px', borderRadius: '30px',
+                        background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)',
+                        color: 'var(--ink)', padding: '12px 24px', borderRadius: '30px',
                         fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer',
                         display: 'flex', alignItems: 'center', gap: '8px'
                     }}
@@ -276,8 +276,8 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                     <button
                         onClick={(e) => { e.stopPropagation(); playRecording(); }}
                         style={{
-                            background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                            color: '#fff', padding: '12px 24px', borderRadius: '30px',
+                            background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)',
+                            color: 'var(--ink)', padding: '12px 24px', borderRadius: '30px',
                             fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer',
                             display: 'flex', alignItems: 'center', gap: '8px'
                         }}
@@ -287,7 +287,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                 )}
             </div>
 
-            <div style={{ marginTop: '15px', fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)' }}>
+            <div style={{ marginTop: '15px', fontSize: '0.8rem', color: 'var(--ink-3)' }}>
                 {state === 'idle' ? 'Tryck på cirkeln för att spela in' :
                     state === 'recording' ? 'Klicka för att stoppa' :
                         state === 'listening' ? 'Lyssnar...' : 'Bearbetar...'}

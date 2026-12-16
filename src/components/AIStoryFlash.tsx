@@ -160,7 +160,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                     animation: 'spin 1s linear infinite',
                     marginBottom: '20px'
                 }}></div>
-                <div style={{ color: '#aaa', fontSize: '0.9rem', letterSpacing: '1px' }}>
+                <div style={{ color: 'var(--ink-2)', fontSize: '0.9rem', letterSpacing: '1px' }}>
                     {exampleSwe ? 'HÄMTAR KONTEXT...' : 'SKAPAR MENING...'}
                 </div>
                 <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
@@ -189,8 +189,8 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
             {/* Tag Badge */}
             <div style={{
                 position: 'absolute', top: '15px', right: '15px',
-                background: 'rgba(255,255,255,0.1)', padding: '4px 12px', borderRadius: '12px',
-                fontSize: '0.75rem', color: '#fff', border: '1px solid rgba(255,255,255,0.1)'
+                background: 'var(--card-2)', padding: '4px 12px', borderRadius: '12px',
+                fontSize: '0.75rem', color: 'var(--ink)', border: '1px solid rgba(255,255,255,0.1)'
             }}>
                 {content?.tag}
             </div>
@@ -222,8 +222,8 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                     <button
                         onClick={handleGenerate}
                         style={{
-                            background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)',
-                            color: '#fff', padding: '10px 24px', borderRadius: '20px',
+                            background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.2)',
+                            color: 'var(--ink)', padding: '10px 24px', borderRadius: '20px',
                             fontSize: '0.85rem', cursor: 'pointer', fontWeight: '600',
                             transition: 'all 0.2s'
                         }}

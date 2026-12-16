@@ -68,7 +68,7 @@
  }
 
  body.iphone-view {
-     max-width: 393px;
+     max-width: var(--app-max-width, 720px);
      margin: 2rem auto;
      border: 12px solid #333;
      border-radius: 50px;

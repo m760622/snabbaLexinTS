@@ -60,12 +60,12 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
     return (
         <div style={{ background: '#1c1c1e', padding: '16px', borderRadius: '12px', border: '1px solid #333', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-                <h3 style={{ margin: 0, color: '#fff', fontSize: '1rem' }}>⚡ Snabbtest / اختبار سريع</h3>
+                <h3 style={{ margin: 0, color: 'var(--ink)', fontSize: '1rem' }}>⚡ Snabbtest / اختبار سريع</h3>
                 {streak > 0 && <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>🔥 {streak}</span>}
             </div>
 
             <div style={{ marginBottom: '20px', fontSize: '1.1rem', textAlign: 'center' }}>
-                Vad betyder <span style={{ fontWeight: 'bold', color: '#fff' }}>"{swe}"</span>?
+                Vad betyder <span style={{ fontWeight: 'bold', color: 'var(--ink)' }}>"{swe}"</span>?
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -93,7 +93,7 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
                             disabled={!!selected}
                             style={{
                                 padding: '12px', borderRadius: '8px', border: `1px solid ${borderColor}`,
-                                background: bg, color: '#fff', cursor: selected ? 'default' : 'pointer',
+                                background: bg, color: 'var(--ink)', cursor: selected ? 'default' : 'pointer',
                                 fontSize: '1rem', transition: 'all 0.2s'
                             }}
                         >
@@ -110,7 +110,7 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
                     </div>
                     <button
                         onClick={generateQuestion}
-                        style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
+                        style={{ background: '#3b82f6', color: 'var(--ink)', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
                     >
                         Nästa fråga ➡️
                     </button>

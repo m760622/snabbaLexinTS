@@ -172,13 +172,8 @@ const HomeViewInner: React.FC = () => {
     useEffect(() => {
         setFavoritesSet(new Set(FavoritesManager.getAll()));
 
-        // MOCK HISTORY for Visual Match (sr09.png)
-        const realHistory = SearchHistoryManager.get();
-        if (realHistory.length === 0) {
-            setHistory(['Km', 'يعتر', 'يعترف', 'tata', 'يس', 'محمو', 'س', 'يكت', 'مح']);
-        } else {
-            setHistory(realHistory);
-        }
+        // Real history only: a new user opens on a clean home screen
+        setHistory(SearchHistoryManager.get());
 
         const savedColor = localStorage.getItem('snabba_accent_color');
         const violet = ['#8b5cf6', '#a855f7', '#a78bfa', '#7c3aed', '#6366f1'];

@@ -74,7 +74,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
 
     return (
         <div style={{
-            background: 'rgba(255, 255, 255, 0.03)',
+            background: 'var(--card)',
             borderRadius: '16px',
             padding: '15px',
             border: '1px solid rgba(255, 255, 255, 0.05)',
@@ -82,7 +82,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                 <span style={{ fontSize: '1.2rem' }}>🧠</span>
-                <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#aaa' }}>GRAMMATIK-ANALYS / تحليل القواعد</span>
+                <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--ink-2)' }}>GRAMMATIK-ANALYS / تحليل القواعد</span>
                 <div dangerouslySetInnerHTML={{ __html: badgeHtml }} />
             </div>
 
@@ -91,16 +91,16 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
                     <li key={i} style={{
                         marginBottom: '10px',
                         padding: '10px',
-                        background: 'rgba(0,0,0,0.2)',
+                        background: 'var(--card-2)',
                         borderRadius: '8px',
                         borderLeft: '3px solid #60a5fa'
                     }}>
-                        <div style={{ color: '#fff', fontSize: '0.9rem', marginBottom: '4px', fontWeight: '500' }}>{tip.sv}</div>
-                        <div dir="rtl" style={{ color: '#94a3b8', fontSize: '0.9rem', fontFamily: '"Tajawal", sans-serif' }}>{tip.ar}</div>
+                        <div style={{ color: 'var(--ink)', fontSize: '0.9rem', marginBottom: '4px', fontWeight: '500' }}>{tip.sv}</div>
+                        <div dir="rtl" style={{ color: 'var(--ink-2)', fontSize: '0.9rem', fontFamily: '"Tajawal", sans-serif' }}>{tip.ar}</div>
                     </li>
                 ))}
                 {tips.length === 0 && (
-                    <li style={{ color: '#888', fontStyle: 'italic', fontSize: '0.85rem', textAlign: 'center', padding: '10px' }}>
+                    <li style={{ color: 'var(--ink-3)', fontStyle: 'italic', fontSize: '0.85rem', textAlign: 'center', padding: '10px' }}>
                         Ingen specifik analys tillgänglig. / لا يوجد تحليل محدد.
                     </li>
                 )}

@@ -27,7 +27,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
     else if (content.type === 'quran') themeColor = '#fbbf24';
     else if (content.type === 'asma') themeColor = '#10b981';
     else if (content.type === 'cognate') themeColor = '#f97316';
-    else if (content.type === 'joke') themeColor = '#d946ef';
+    else if (content.type === 'joke') themeColor = '#be123c';
     else if (content.type === 'fact') themeColor = '#ff0000';
     else if (content.type === 'grammar') themeColor = '#ef4444';
     else if (content.type === 'slang') themeColor = '#84cc16';
@@ -67,7 +67,8 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     100% { box-shadow: 0 2px 10px ${themeColor}26; }
                 }
                 .ticker-bar {
-                    background: var(--surface);
+                    background: var(--card, var(--surface));
+                    margin: 0 20px 16px;
                     border: 1px solid ${themeColor};
                     height: 40px;
                     display: flex;
@@ -77,7 +78,6 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     cursor: pointer;
                     animation: pulse-neon 3s infinite;
                     border-radius: 12px;
-                    margin-bottom: 16px;
                 }
                 .ticker-label {
                     background: ${themeColor};
@@ -96,27 +96,27 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     white-space: nowrap;
                     animation: marquee 20s linear infinite;
                     animation-delay: -10s;
-                    color: ${themeColor};
+                    color: var(--ink, #16283c);
                     font-family: 'Courier New', monospace;
                     font-weight: bold;
                     font-size: 0.95rem;
                     padding-left: 20px;
                 }
                 .cyber-panel {
-                    background: var(--surface);
+                    background: var(--card, var(--surface));
+                    margin: 0 20px 16px;
                     border: 1px solid ${themeColor}66;
                     border-left: 8px solid ${themeColor};
                     border-radius: 16px;
                     padding: 20px;
                     animation: slideDown 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
                     position: relative;
-                    margin-bottom: 16px;
-                    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
                 }
                 .cyber-button {
-                    background: rgba(255,255,255,0.05);
+                    background: var(--card-2, rgba(255,255,255,0.05));
                     border: 1px solid ${themeColor}44;
-                    color: #fff;
+                    color: var(--ink, #fff);
                     padding: 10px;
                     border-radius: 8px;
                     cursor: pointer;
@@ -159,7 +159,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                         <h2 style={{
                             fontSize: content.swedish.length > 12 ? '1.8rem' : '2.5rem',
                             margin: 0,
-                            color: '#fff',
+                            color: 'var(--ink, #fff)',
                             fontWeight: '900',
                             lineHeight: 1.1,
                             textShadow: `0 0 15px ${themeColor}66`
@@ -172,13 +172,13 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                                 {content.translation}
                             </div>
                             {content.type === 'proverb' && content.literal && (
-                                <div style={{ fontSize: '1rem', color: '#aaa', fontFamily: '"Tajawal", sans-serif', borderRight: `2px solid ${themeColor}`, paddingRight: '10px' }}>
-                                    <span style={{ fontSize: '0.6rem', color: '#666', display: 'block' }}>BOKSTAVLIGT / حرفياً:</span>
+                                <div style={{ fontSize: '1rem', color: 'var(--ink-2, #aaa)', fontFamily: '"Tajawal", sans-serif', borderRight: `2px solid ${themeColor}`, paddingRight: '10px' }}>
+                                    <span style={{ fontSize: '0.6rem', color: 'var(--ink-3, #666)', display: 'block' }}>BOKSTAVLIGT / حرفياً:</span>
                                     {content.literal}
                                 </div>
                             )}
                             {content.type === 'asma' && content.explanation && (
-                                <div style={{ fontSize: '1rem', color: '#ccc', fontFamily: '"Tajawal", sans-serif', borderRight: `2px solid ${themeColor}`, paddingRight: '10px' }}>
+                                <div style={{ fontSize: '1rem', color: 'var(--ink-2, #ccc)', fontFamily: '"Tajawal", sans-serif', borderRight: `2px solid ${themeColor}`, paddingRight: '10px' }}>
                                     {content.explanation}
                                 </div>
                             )}
@@ -186,19 +186,19 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     </div>
 
                     {(content.example || content.ayah) && (
-                        <div style={{ marginBottom: '25px', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', borderLeft: `3px solid ${themeColor}` }} onClick={e => e.stopPropagation()}>
+                        <div style={{ marginBottom: '25px', padding: '12px', background: 'var(--card-2, rgba(255,255,255,0.03))', borderRadius: '8px', borderLeft: `3px solid ${themeColor}` }} onClick={e => e.stopPropagation()}>
                             <div style={{ color: themeColor, fontSize: '0.65rem', fontWeight: 'bold', marginBottom: '8px' }}>
                                 {content.type === 'quran' || content.type === 'asma' ? '[ HOLY_VERSE ]' : '[ USAGE_EXAMPLE ]'}
                             </div>
 
                             {content.ayah && (
-                                <div style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '8px', fontFamily: '"Amiri", "Tajawal", serif', lineHeight: '1.6', direction: 'rtl' }}>
+                                <div style={{ fontSize: '1.2rem', color: 'var(--ink, #fff)', marginBottom: '8px', fontFamily: '"Amiri", "Tajawal", serif', lineHeight: '1.6', direction: 'rtl' }}>
                                     {content.ayah}
                                 </div>
                             )}
 
                             {content.example && (
-                                <div style={{ fontSize: '1rem', color: '#bbb', fontStyle: 'italic', lineHeight: 1.4 }}>
+                                <div style={{ fontSize: '1rem', color: 'var(--ink-2, #bbb)', fontStyle: 'italic', lineHeight: 1.4 }}>
                                     "{content.example}"
                                 </div>
                             )}

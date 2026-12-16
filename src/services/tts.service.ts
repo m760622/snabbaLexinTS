@@ -1,5 +1,6 @@
 /**
- * TTSManager - Text-to-Speech management with multi-provider fallback
+ * TTSManager - on-device text-to-speech only.
+ * No word ever leaves the device: no external TTS service, no API key.
  */
 
 export interface TTSOptions {
@@ -20,7 +21,6 @@ export const TTSManager = {
     audioUnlocked: false,
     timeoutId: null as any | null,
     isPlaying: false,
-    audioCache: new Map<string, string>(),
 
     // Device Detection
     isIOS: /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -33,9 +33,6 @@ export const TTSManager = {
     config: {
         defaultLang: 'sv-SE',
         fallbackLang: 'en-US',
-        maxCacheSize: 50,
-        timeoutMs: 3500,
-        retryAttempts: 2
     },
 
     init() {
@@ -251,139 +248,22 @@ export const TTSManager = {
     },
 
     async _speakWithProviders(text: string, lang: string, options: TTSOptions) {
-        const isOnline = navigator.onLine;
-
-        // iOS: Prioritize Local TTS (Google TTS often blocked on Safari)
-        // Slow mode: Also prioritize Local TTS for better rate control
-        const useLocalFirst = this.isIOS || (options as any).slow;
-
-        const providers = useLocalFirst
-            ? [
-                { name: 'Local TTS', fn: () => this._playLocalTTS(text, lang, options) },
-                { name: 'Google TTS', fn: () => this._playGoogleTTS(text, lang, options), requiresOnline: true },
-                { name: 'VoiceRSS', fn: () => this._playVoiceRSS(text, lang, options), requiresOnline: true }
-            ]
-            : [
-                { name: 'Google TTS', fn: () => this._playGoogleTTS(text, lang, options), requiresOnline: true },
-                { name: 'Local TTS', fn: () => this._playLocalTTS(text, lang, options) },
-                { name: 'VoiceRSS', fn: () => this._playVoiceRSS(text, lang, options), requiresOnline: true }
-            ];
-
-        for (let i = 0; i < providers.length; i++) {
-            const provider = providers[i];
-            if (provider.requiresOnline && !isOnline) continue;
-
-            try {
-                await provider.fn();
-                return;
-            } catch (e: any) {
-                console.warn(`🔊 ${provider.name} failed:`, e.message);
-                if (i === providers.length - 1) {
-                    this.isPlaying = false;
-                    if (options.onError) options.onError(e);
-                }
-            }
+        // On-device voice only (privacy): if the device has no voice for
+        // this language we say so kindly instead of sending the word out.
+        try {
+            await this._playLocalTTS(text, lang, options);
+        } catch (e: any) {
+            this.isPlaying = false;
+            this._notifyNoVoice(lang);
+            if (options.onError) options.onError(e);
         }
     },
 
-    _playVoiceRSS(text: string, lang: string, options: TTSOptions = {}) {
-        return new Promise<void>((resolve, reject) => {
-            const API_KEY = 'a28d3d026971413cba0c492136085fae';
-            const langMap: Record<string, string> = {
-                'sv-SE': 'sv-se', 'sv': 'sv-se',
-                'ar-SA': 'ar-sa', 'ar': 'ar-sa',
-                'en-US': 'en-us', 'en': 'en-us'
-            };
-
-            const voiceLang = langMap[lang] || 'sv-se';
-            this.audio = new Audio();
-            const url = `https://api.voicerss.org/?key=${API_KEY}&hl=${voiceLang}&src=${encodeURIComponent(text)}&c=MP3&f=44khz_16bit_stereo`;
-
-            this.audio.src = url;
-            this.audio.volume = options.volume || 1.0;
-            const speed = options.speed || this.getSpeed();
-
-            this.audio.oncanplay = () => {
-                try { this.audio!.playbackRate = speed; } catch { /* Rate not supported */ }
-            };
-
-            this.audio.onended = () => {
-                this.isPlaying = false;
-                if (options.onEnd) options.onEnd();
-                resolve();
-            };
-
-            this.audio.onerror = () => {
-                this.isPlaying = false;
-                reject(new Error('VoiceRSS audio error'));
-            };
-
-            const timeoutId = setTimeout(() => {
-                if (this.audio && (this.audio.readyState < 2 || this.audio.paused)) {
-                    this.audio.pause();
-                    reject(new Error('VoiceRSS timeout'));
-                }
-            }, this.config.timeoutMs);
-
-            this.audio.play().then(() => clearTimeout(timeoutId)).catch(reject);
-        });
-    },
-
-    _playGoogleTTS(text: string, lang: string, options: TTSOptions = {}) {
-        return new Promise<void>((resolve, reject) => {
-            if (this.timeoutId) {
-                clearTimeout(this.timeoutId);
-                this.timeoutId = null;
-            }
-
-            this.audio = new Audio();
-            const langCode = lang.substring(0, 2);
-            const url1 = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${langCode}&client=tw-ob&q=${encodeURIComponent(text)}`;
-            const url2 = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${langCode}&client=gtx&q=${encodeURIComponent(text)}`;
-
-            const handleFallback = () => {
-                if (!this.audio) return;
-                this.audio.src = url2;
-                this.audio.onerror = () => {
-                    this.isPlaying = false;
-                    reject(new Error('Google TTS failed'));
-                };
-                this.audio.play().catch(reject);
-            };
-
-            this.audio.src = this.audioCache.get(url1) || url1;
-            this.audio.volume = options.volume || 1.0;
-            const speed = options.speed || this.getSpeed();
-
-            this.audio.oncanplay = () => {
-                try { this.audio!.playbackRate = speed; } catch { /* Rate not supported */ }
-            };
-
-            this.audio.onended = () => {
-                this.isPlaying = false;
-                if (options.onEnd) options.onEnd();
-                resolve();
-            };
-
-            this.audio.onerror = handleFallback;
-
-            this.timeoutId = setTimeout(() => {
-                if (this.audio && (this.audio.readyState < 2 || this.audio.paused)) {
-                    this.audio.pause();
-                    reject(new Error('Google TTS timeout'));
-                }
-            }, this.config.timeoutMs);
-
-            this.audio.play().then(() => {
-                if (!this.audioCache.has(url1)) {
-                    if (this.audioCache.size >= this.config.maxCacheSize) {
-                        const firstKey = this.audioCache.keys().next().value;
-                        if (firstKey) this.audioCache.delete(firstKey);
-                    }
-                    this.audioCache.set(url1, url1);
-                }
-            }).catch(handleFallback);
-        });
+    _notifyNoVoice(lang: string) {
+        const msg = lang.startsWith('ar')
+            ? 'لا يوجد صوت عربي على هذا الجهاز / Ingen arabisk röst på enheten'
+            : 'Ingen svensk röst på enheten / لا يوجد صوت سويدي على هذا الجهاز';
+        import('../utils/utils').then(m => m.showToast(msg, 2600)).catch(() => { /* toast optional */ });
     },
 
     _playLocalTTS(text: string, lang: string, options: TTSOptions = {}) {
@@ -436,6 +316,11 @@ export const TTSManager = {
                         voice = this._findBestVoice(langCode);
                     }
 
+                    if (!voice && voices.length > 0) {
+                        this.isPlaying = false;
+                        reject(new Error('No on-device voice for ' + lang));
+                        return;
+                    }
                     if (voice) utterance.voice = voice;
 
                     // Karaoke Hook

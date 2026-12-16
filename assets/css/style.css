@@ -1,5 +1,4 @@
 /* Noto Color Emoji for cross-platform emoji support */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap');
 
 /* Consolidated CSS imports */
 @import url('points-style.css');
@@ -30,7 +29,7 @@
   --header-font: "Inter", sans-serif;
   --body-font: "Inter", sans-serif;
   /* Dimensions */
-  --app-max-width: 414px;
+  --app-max-width: 720px;
   --dock-height: 85px;
 
   /* Z-Indices */
@@ -235,12 +234,11 @@ body {
    ======================================== */
 /* ========================================
    GLOBAL MOBILE VIEW (App Mode)
-   Enforces mobile width (414px) on all devices
+   App column: full width on phones, capped for readability on large screens
    ======================================== */
 body,
 body.iphone-view {
-  max-width: 414px !important;
-  /* iPhone Max width */
+  max-width: var(--app-max-width) !important;
   margin: 0 auto !important;
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
@@ -256,7 +254,7 @@ body.iphone-view .fixed-bottom,
 body.iphone-view .navbar,
 body.iphone-view .fab-container,
 body.iphone-view .toast-container {
-  max-width: 414px;
+  max-width: var(--app-max-width);
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
@@ -270,8 +268,7 @@ body.iphone-view .toast-container {
 body.iphone-view .fab-container {
   right: auto;
   left: 50%;
-  margin-left: 140px;
-  /* Offset to right side of 414px container */
+  margin-left: calc(var(--app-max-width) / 2 - 67px);
   transform: none;
 }
 
@@ -13307,4 +13304,12 @@ body.lang-ar .sv-text {
 /* Tooltip Override - SR08 style doesn't show standard tooltip, keeping it simple or hidden */
 .dock-item::before {
   display: none;
+}
+/* Theme tokens shared by details/learn/daily surfaces (flip with data-theme) */
+html[data-theme="dark"] {
+  --card: #16181d; --card-2: #1e2128; --card-3: #262a33;
+  --line: rgba(255,255,255,0.09);
+  --ink: #ffffff; --ink-2: rgba(255,255,255,0.78); --ink-3: rgba(255,255,255,0.55);
+  --overlay: rgba(15,15,20,0.97); --header-bar: rgba(20,20,25,0.88);
+  --gold: #fbbf24; --link-blue: #60a5fa; --hero-card: rgba(25,25,30,0.55);
 }

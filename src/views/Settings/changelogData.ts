@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.0.4',
+        date: '16 Dec 2026',
+        titleSv: 'Tydligare ljust läge & integritet',
+        titleAr: 'وضع نهاري أوضح وخصوصية كاملة',
+        changes: [
+            { type: 'fix', sv: 'Ljust läge:', ar: 'الوضع النهاري:', detailSv: 'Orddetaljer och Lektioner är nu fullt läsbara i ljust läge', detailAr: 'تفاصيل الكلمة والدروس مقروءة تماماً في الوضع النهاري' },
+            { type: 'security', sv: 'Integritet:', ar: 'الخصوصية:', detailSv: 'Uttal med enhetens röst och lokala typsnitt – inga data lämnar enheten', detailAr: 'النطق بصوت الجهاز والخطوط محلية، فلا بيانات تغادر الجهاز' },
+            { type: 'improvement', sv: 'Bredare vy:', ar: 'عرض أوسع:', detailSv: 'Appen använder större skärmar bättre', detailAr: 'التطبيق يستعمل الشاشات الكبيرة بشكل أفضل' }
+        ]
+    },
+    {
         version: 'v3.0.3',
         date: '16 Dec 2026',
         titleSv: 'Ljust/Mörkt-knapp',

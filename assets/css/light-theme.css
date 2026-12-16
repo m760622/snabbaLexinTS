@@ -45,6 +45,12 @@ html[data-theme="light"] {
   --type-verb: #059669;
   --type-adj: #d97706;
 
+  --card: #ffffff; --card-2: #eef4fa; --card-3: #e2edf6;
+  --line: rgba(22,60,100,0.14);
+  --ink: #16283c; --ink-2: #42586e; --ink-3: #5b7288;
+  --overlay: rgba(242,246,250,0.97); --header-bar: rgba(255,255,255,0.92);
+  --gold: #b45309; --link-blue: #1d4ed8; --hero-card: rgba(255,255,255,0.92);
+  --card-bg: #ffffff; --bg-color: #f2f6fa; --text-color: #16283c;
   --theme-gradient-start: #0d9488;
   --theme-gradient-end: #1d4ed8;
 }
@@ -188,3 +194,83 @@ html[data-theme="light"] .splash-stats { background: rgba(255,255,255,0.75) !imp
 html[data-theme="light"] .sv-text,
 html[data-theme="light"] .ar-text { color: #16283c !important; }
 html[data-theme="light"] .cyber-button { background: #eef4fa !important; color: #16283c !important; }
+
+/* ─── Learn screen: real classes from LearnView/components ─── */
+html[data-theme="light"] .quick-access-row {
+  background: linear-gradient(135deg, #e8f1f8, #e2f2ee) !important;
+  border-bottom: 1px solid rgba(22,60,100,0.14) !important;
+}
+html[data-theme="light"] .quick-btn {
+  background: rgba(255,255,255,0.85) !important;
+  border-color: rgba(22,60,100,0.16) !important;
+  color: #16283c !important;
+}
+html[data-theme="light"] .quick-btn .sv-text,
+html[data-theme="light"] .quick-btn .ar-text { color: #16283c !important; }
+html[data-theme="light"] .filter-toggle-btn {
+  background: #ffffff !important; color: #1d4ed8 !important;
+  border-color: rgba(22,60,100,0.18) !important;
+}
+html[data-theme="light"] .filter-chip {
+  background: #eef4fa !important; color: #16283c !important;
+  border-color: rgba(22,60,100,0.16) !important;
+}
+html[data-theme="light"] .filter-chip.active {
+  background: #1d4ed8 !important; color: #ffffff !important;
+}
+html[data-theme="light"] .filter-chip.active .sv-text,
+html[data-theme="light"] .filter-chip.active .ar-text { color: #ffffff !important; }
+html[data-theme="light"] .daily-challenge {
+  background: linear-gradient(135deg, #fef6e0, #fdf0d5) !important;
+  border-color: rgba(180,83,9,0.35) !important; color: #16283c !important;
+}
+html[data-theme="light"] .challenge-title,
+html[data-theme="light"] .challenge-desc { color: #16283c !important; }
+html[data-theme="light"] .challenge-title .sv-text,
+html[data-theme="light"] .challenge-title .ar-text,
+html[data-theme="light"] .challenge-desc .sv-text,
+html[data-theme="light"] .challenge-desc .ar-text { color: #16283c !important; }
+html[data-theme="light"] .challenge-reward {
+  background: #e6f6ee !important; border: 1px solid rgba(4,120,87,0.35) !important;
+}
+html[data-theme="light"] .reward-value { color: #047857 !important; }
+html[data-theme="light"] .reward-label { color: #42586e !important; }
+html[data-theme="light"] .section-title { color: #16283c !important; }
+html[data-theme="light"] .lesson-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(22,60,100,0.14) !important;
+  color: #16283c !important;
+  box-shadow: 0 3px 14px rgba(22,60,100,0.08) !important;
+}
+html[data-theme="light"] .lesson-title { color: #16283c !important; }
+html[data-theme="light"] .lesson-subtitle-arb { color: #0f3d5c !important; }
+html[data-theme="light"] .lesson-meta-row .meta-item { color: #42586e !important; }
+html[data-theme="light"] .lesson-level-badge { color: #42586e !important; }
+html[data-theme="light"] .lesson-progress-bar { background: #e2edf6 !important; }
+html[data-theme="light"] .collapsible-section,
+html[data-theme="light"] .wod-card,
+html[data-theme="light"] .learning-path {
+  background: #ffffff !important; color: #16283c !important;
+  border-color: rgba(22,60,100,0.14) !important;
+}
+html[data-theme="light"] .expand-toggle,
+html[data-theme="light"] .wod-word,
+html[data-theme="light"] .path-name { color: #16283c !important; }
+html[data-theme="light"] .wod-translation,
+html[data-theme="light"] .wod-example-swe,
+html[data-theme="light"] .wod-example-arb,
+html[data-theme="light"] .path-desc,
+html[data-theme="light"] .path-stats { color: #42586e !important; }
+html[data-theme="light"] .activity-bar { background: #d7e2ec !important; }
+html[data-theme="light"] .activity-bar.today { background: #0d9488 !important; }
+
+/* ─── Games grid in light ─── */
+html[data-theme="light"] .games-view-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(22,60,100,0.14) !important;
+  color: #16283c !important;
+  box-shadow: 0 3px 14px rgba(22,60,100,0.08) !important;
+}
+html[data-theme="light"] .games-view-name { color: #16283c !important; }
+html[data-theme="light"] .games-view-name-ar { color: #42586e !important; }
+html[data-theme="light"] .games-view-title { color: #16283c !important; }

@@ -34,12 +34,13 @@ def draft_info():
     for v in d["data"]:
         if v["attributes"].get("state")=="PREPARE_FOR_SUBMISSION": return v
     return d["data"][0] if d.get("data") else None
-def build_303():
-    st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
+def build_for_version():
+    want=(META or {}).get("versionString")
+    st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=20&include=preReleaseVersion")
     inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}
     for b in d["data"]:
         rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
-        if inc.get(rel.get("id"))=="3.0.3" and b["attributes"].get("version")=="6.2": return b
+        if inc.get(rel.get("id"))==want and b["attributes"].get("processingState")=="VALID": return b
     return None
 
 def upload_shot(set_id, filepath):
@@ -62,7 +63,7 @@ def apply():
     ver=draft_version(); print("DRAFT_VERSION",ver["id"],ver["attributes"]["versionString"])
     st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}",{"data":{"type":"appStoreVersions","id":ver["id"],"attributes":{"versionString":META["versionString"],"copyright":META["copyright"],"releaseType":META["releaseType"],"usesIdfa":False}}})
     print("VERSION_PATCH",st,json.dumps(d)[:300] if st>=300 else d["data"]["attributes"]["versionString"])
-    b=build_303(); print("BUILD",b["id"] if b else None)
+    b=build_for_version(); print("BUILD",b["id"] if b else None, b["attributes"].get("version") if b else None)
     if b:
         st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}/relationships/build",{"data":{"type":"builds","id":b["id"]}})
         print("BUILD_ATTACH",st,json.dumps(d)[:300] if st>=300 else "ok")
