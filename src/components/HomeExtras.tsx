@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { lessonsData } from '../learn/lessonsData';
 
 /** رئيسية حية: كلمة اليوم (حتمية بالتاريخ) وأكمل درسك، دون ازدحام. */
-export const HomeExtras: React.FC<{ onOpenLearn: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onSearch }) => {
+export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
     const word = useMemo(() => {
         const data: any[][] = (window as any).dictionaryData || [];
         if (!data.length) return null;
@@ -43,6 +43,14 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onSearch: (w: strin
                     {word.type && <div style={{ fontSize: '0.8rem', opacity: 0.65, marginTop: '2px' }}>{word.type}</div>}
                 </button>
             )}
+            <button style={card} onClick={onOpenStudy} aria-label="Studera repetition / ادرس مراجعة متباعدة">
+                <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
+                    🎓 STUDERA · <span dir="rtl">ادرس</span>
+                </div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '6px' }}>
+                    Repetition från favoriter och fel · <span dir="rtl">مراجعة متباعدة من المفضلة والأخطاء</span>
+                </div>
+            </button>
             {nextLesson && (
                 <button style={card} onClick={onOpenLearn} aria-label="Fortsätt lektionen / أكمل درسك">
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>

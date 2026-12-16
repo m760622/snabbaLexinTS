@@ -11,6 +11,7 @@ import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
 import { HomeExtras } from './components/HomeExtras';
+import StudyView from './views/Study/StudyView';
 import { QuizStats } from './services/quiz-stats.service';
 import { Achievements } from './services/achievements.service';
 // @ts-ignore
@@ -355,7 +356,7 @@ const HomeViewInner: React.FC = () => {
                                 <div style={{ marginBottom: '20px' }} className="tab-content-active">
                                     <MistakesView />
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
-                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onSearch={(w) => setSearchTerm(w)} />
+                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onSearch={(w) => setSearchTerm(w)} />
 
                                     {history.length > 0 && (
                                         <div style={{ marginTop: '20px' }}>
@@ -405,6 +406,7 @@ const HomeViewInner: React.FC = () => {
                             )}
                             {activeTab === 'games' && <GamesView />}
                             {activeTab === 'learn' && <LearnView />}
+                            {activeTab === 'study' && <StudyView onClose={() => handleTabChange('search')} />}
                             {activeTab === 'profile' && <ProfileView />}
                             {activeTab === 'add' && <AddWordView onBack={() => setActiveTab('search')} />}
                         </div>
