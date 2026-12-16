@@ -1,7 +1,7 @@
 name: Build iOS (فريقي)
 
 # تطبيق «فريقي» (Capacitor 9، Swift Package Manager، لا CocoaPods).
-# معرف الحزمة: cloud.palai.snabba — فريق محمد الشخصي N77986V24E.
+# معرف الحزمة: se.nmds.snabbaLexin — فريق محمد الشخصي N77986V24E.
 # المشروع في app/ داخل مستودع m760622/muse-team، والخادم في server/
 # لا علاقة له بهذا البناء. التطبيق نافذة على الشاشة الحية
 # https://palai.cloud/muse/ فلا محتوى ويب يُزامَن مع كل إصدار.
@@ -20,7 +20,7 @@ name: Build iOS (فريقي)
 #   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_BASE64
 # خمسة منها تُعاد قيم وفاء نفسها (شهادة التوزيع وكلمة سرها ومفتاح API
 # بجزأيه)، وواحد فقط جديد خاص بهذا التطبيق: ملف التجهيز
-# APPLE_PROVISIONING_PROFILE_BASE64 لمعرف cloud.palai.snabba.
+# APPLE_PROVISIONING_PROFILE_BASE64 لمعرف se.nmds.snabbaLexin.
 # الخطوات التفصيلية لمحمد في دليل-البناء-السحابي.md.
 
 "on":
@@ -48,7 +48,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     env:
-      BUNDLE_ID: cloud.palai.snabba
+      BUNDLE_ID: se.nmds.snabbaLexin
       APP_DIR: .
       # رقم بناء فريد ومتزايد: رقم التشغيل ثم رقم المحاولة، حتى إعادة
       # التشغيل بعد فشل الرفع لا تصطدم برقم بناء سبق رفعه.
@@ -166,6 +166,18 @@ jobs:
       # وفق دليل GitHub الرسمي لتركيب شهادة Apple على مشغّلات macOS:
       # فك base64 من الأسرار، سلسلة مفاتيح مؤقتة، استيراد الشهادة وملف
       # التجهيز، ثم حذف كل ذلك في خطوة أخيرة تعمل دائماً.
+      - name: Create provisioning profile for SnabbaLexinet (old app)
+        if: steps.mode.outputs.signed == 'true'
+        env:
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          KEY_B64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+          PROFILE_OUT: ${{ runner.temp }}/snabbalexinet.mobileprovision
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          python3 asc_probe.py profile
+          echo "PROFILE_FILE=$PROFILE_OUT" >> "$GITHUB_ENV"
+
       - name: Install distribution certificate and provisioning profile
         if: steps.mode.outputs.signed == 'true'
         env:
@@ -180,7 +192,7 @@ jobs:
           PROFILE_PATH="$SIGNING_DIR/profile.mobileprovision"
           KEYCHAIN_PATH="$SIGNING_DIR/app-signing.keychain-db"
           printf %s "$APPLE_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode -o "$CERT_PATH"
-          printf %s "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode -o "$PROFILE_PATH"
+          if [ -n "$PROFILE_FILE" ] && [ -f "$PROFILE_FILE" ]; then cp "$PROFILE_FILE" "$PROFILE_PATH"; else printf %s "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode -o "$PROFILE_PATH"; fi
           chmod 600 "$CERT_PATH" "$PROFILE_PATH"
           # كلمة سر سلسلة المفاتيح المؤقتة عشوائية لهذا التشغيل فقط،
           # لا سر محفوظ لها ولا تخرج من المشغّل.
@@ -249,7 +261,7 @@ jobs:
           team = os.environ["TEAM_ID"]; profile = os.environ["PROFILE_NAME"]
           assert text.count("CODE_SIGN_STYLE = Automatic;") == 2, "تغيّر شكل project.pbxproj"
           text = text.replace("CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;")
-          anchor = "PRODUCT_BUNDLE_IDENTIFIER = cloud.palai.snabba;"
+          anchor = "PRODUCT_BUNDLE_IDENTIFIER = se.nmds.snabbaLexin;"
           assert text.count(anchor) == 2, "معرف الحزمة غير متوقع في project.pbxproj"
           extra = (anchor
                    + f'\n\t\t\t\tCODE_SIGN_IDENTITY = "iPhone Distribution";'
@@ -337,6 +349,14 @@ jobs:
 
       # حذف كل مادة حساسة مؤقتة مهما كانت النتيجة. المشغّل نفسه مؤقت
       # ويُدمَّر بعد التشغيل، وهذا حزام إضافي لا بديل عنه.
+      - name: Wait for build, encryption, internal tester
+        if: steps.mode.outputs.signed == 'true'
+        env:
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          KEY_B64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: python3 asc_probe.py postupload
+
       - name: Remove temporary signing material
         if: always()
         run: |

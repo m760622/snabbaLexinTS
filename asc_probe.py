@@ -41,3 +41,72 @@ if mode=="probe":
     for b in d.get("data",[]): print("BUNDLEID",b["id"],b["attributes"].get("identifier"),b["attributes"].get("platform"))
     st,d=api("GET","/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=10")
     for c in d.get("data",[]): print("CERT",c["id"],c["attributes"].get("name"),c["attributes"].get("expirationDate"))
+elif mode=="profile":
+    # إنشاء ملف تجهيز App Store لمعرف التطبيق القديم بشهادة التوزيع القائمة
+    st,d=api("GET","/v1/bundleIds?filter[identifier]=se.nmds.snabbaLexin")
+    bundle=d["data"][0]["id"]
+    st,d=api("GET","/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=10")
+    cert=d["data"][0]["id"]
+    st,d=api("POST","/v1/profiles",{"data":{"type":"profiles","attributes":{
+        "name":"SnabbaLexinet App Store","profileType":"IOS_APP_STORE"},
+        "relationships":{"bundleId":{"data":{"type":"bundleIds","id":bundle}},
+        "certificates":{"data":[{"type":"certificates","id":cert}]}}}})
+    print("profile create",st)
+    if st>=300:
+        print(json.dumps(d)[:600]); sys.exit(1)
+    content=d["data"]["attributes"]["profileContent"]
+    open(os.environ["PROFILE_OUT"],"wb").write(base64.b64decode(content))
+    print("PROFILE_OK",d["data"]["attributes"]["name"],d["data"]["attributes"].get("expirationDate"))
+elif mode=="postupload":
+    import time as _t
+    app="1365181853"; version="3.0.2"; build=None
+    for attempt in range(40):
+        st,d=api("GET",f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=5&include=preReleaseVersion")
+        inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}
+        for b in d.get("data",[]):
+            rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
+            if inc.get(rel.get("id"))==version:
+                build=b; break
+        if build:
+            print("BUILD_FOUND",version,build["attributes"].get("version"),build["attributes"].get("processingState"))
+            if build["attributes"].get("processingState")=="VALID": break
+            if build["attributes"].get("processingState") in ("FAILED","INVALID"):
+                print("BUILD_BAD"); sys.exit(2)
+        _t.sleep(30)
+    if not build: print("BUILD_NOT_FOUND"); sys.exit(3)
+    bid=build["id"]
+    if build["attributes"].get("usesNonExemptEncryption") is None:
+        st,d=api("PATCH",f"/v1/builds/{bid}",{"data":{"type":"builds","id":bid,"attributes":{"usesNonExemptEncryption":False}}})
+        print("encryption set",st)
+    # مجموعة داخلية «محمد» بوصول لكل البناءات
+    st,d=api("GET",f"/v1/apps/{app}/betaGroups?limit=50")
+    group=None
+    for g in d.get("data",[]):
+        if g["attributes"].get("name")=="محمد": group=g["id"]
+    if not group:
+        st,d=api("POST","/v1/betaGroups",{"data":{"type":"betaGroups","attributes":{
+            "name":"محمد","isInternalGroup":True,"hasAccessToAllBuilds":True},
+            "relationships":{"app":{"data":{"type":"apps","id":app}}}}})
+        print("group create",st)
+        if st>=300: print(json.dumps(d)[:600]); sys.exit(4)
+        group=d["data"]["id"]
+    print("GROUP_OK",group)
+    # المختبر محمد
+    email="mohnada76@gmail.com"
+    st,d=api("GET",f"/v1/betaTesters?filter[email]={email}&filter[apps]={app}")
+    tester=d["data"][0]["id"] if d.get("data") else None
+    if not tester:
+        st,d=api("POST","/v1/betaTesters",{"data":{"type":"betaTesters","attributes":{
+            "email":email,"firstName":"Mohammed","lastName":"Abunada"},
+            "relationships":{"betaGroups":{"data":[{"type":"betaGroups","id":group}]}}}})
+        print("tester create",st)
+        if st>=300: print(json.dumps(d)[:600]); sys.exit(5)
+        tester=d["data"]["id"]
+    else:
+        st,d=api("POST",f"/v1/betaGroups/{group}/relationships/betaTesters",
+            {"data":[{"type":"betaTesters","id":tester}]})
+        print("tester add to group",st)
+    st,d=api("GET",f"/v1/betaTesters/{tester}?include=apps")
+    print("TESTER_OK",tester,d.get("data",{}).get("attributes",{}).get("inviteType"))
+    st,d=api("GET",f"/v1/builds/{bid}/buildBetaDetail")
+    print("BETA_DETAIL",d.get("data",{}).get("attributes",{}).get("internalBuildState"))
