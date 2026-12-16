@@ -14,4 +14,4 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           cp /tmp/asc_probe.py . 2>/dev/null || true
-          python3 asc_probe.py probe
+          python3 asc_store.py inspect
