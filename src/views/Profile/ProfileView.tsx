@@ -38,7 +38,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
     }
 
     return (
-        <div className="profile-view-container" style={{ padding: '20px', paddingBottom: '100px', color: 'white', overflowY: 'auto', maxHeight: '100vh', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain', willChange: 'scroll-position' }}>
+        <div className="profile-view-container" style={{ padding: '20px', paddingBottom: '24px', color: 'white', touchAction: 'pan-y' }}>
             {onBack && (
                 <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.2rem', cursor: 'pointer', marginBottom: '1rem' }}>
                     ⬅️ Tillbaka

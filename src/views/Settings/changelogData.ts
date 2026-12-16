@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.0.6',
+        date: '16 Dec 2026',
+        titleSv: 'Smidig rullning',
+        titleAr: 'تمرير سلس',
+        changes: [
+            { type: 'fix', sv: 'Rullning:', ar: 'التمرير:', detailSv: 'Alla listor rullar nu hela vägen, sista raden syns ovanför dockan', detailAr: 'كل القوائم تُمرَّر حتى النهاية وآخر عنصر يظهر كاملاً فوق الشريط السفلي' }
+        ]
+    },
+    {
         version: 'v3.0.5',
         date: '16 Dec 2026',
         titleSv: 'Uppdateringen når fram',

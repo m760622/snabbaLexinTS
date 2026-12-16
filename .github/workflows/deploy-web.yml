@@ -1,0 +1,75 @@
+name: Deploy web (palai.cloud/snabba)
+
+# كل دفع إلى main ينشر الموقع الحي تلقائياً (أمر محمد 16 ديسمبر 2026).
+# فشل أي فحص يوقف النشر قبل لمس الموقع.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests
+        run: npm test
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Verify bundle (theme toggle, SW, shell version, no violet)
+        run: |
+          set -e
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version: $VERSION"
+          grep -rq "Ljust" dist/assets/*.js
+          grep -rq "snabba-lexin-v5" dist/sw.js
+          grep -rq "$VERSION" dist/assets/*.js
+          if grep -rqiE "#8b5cf6|#a855f7|#7c3aed|#6366f1|#d946ef" dist/assets/*.js dist/assets/*.css; then
+            echo "violet found in bundle"; exit 1
+          fi
+          echo "bundle verified: theme toggle, SW v5, shell $VERSION, no violet"
+
+      - name: Deploy dist to palai.cloud/snabba (restricted rsync key)
+        env:
+          DEPLOY_KEY: ${{ secrets.SNABBA_DEPLOY_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.SNABBA_DEPLOY_HOST_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/snabba_deploy
+          chmod 600 ~/.ssh/snabba_deploy
+          printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/snabba_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            dist/ root@2.24.155.38:.
+          rm -f ~/.ssh/snabba_deploy
+
+      - name: Verify live site
+        run: |
+          set -e
+          VERSION="$(node -p "require('./package.json').version")"
+          curl -fsS https://palai.cloud/snabba/ -o /tmp/index.html
+          ASSET="$(grep -oE 'assets/[^"]+\.js' /tmp/index.html | head -1)"
+          echo "live asset: $ASSET"
+          curl -fsS "https://palai.cloud/snabba/$ASSET" -o /tmp/app.js
+          grep -q "$VERSION" /tmp/app.js
+          curl -fsS https://palai.cloud/snabba/sw.js | grep -q "snabba-lexin-v5"
+          echo "live verified: palai.cloud/snabba serves shell $VERSION"

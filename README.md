@@ -152,3 +152,14 @@ To ensure a native-app feel on mobile devices, specific rules are applied:
     *   **Dock Navigation:** A persistent bottom dock handles view switching.
     *   **Smart Overlays:** Settings and other modals use intelligent overlay state (`isSettingsOpen`) to manage z-index and auto-closing behavior on navigation.
 
+
+
+## النشر التلقائي للموقع / Automatic web deploy
+
+كل دفع إلى الفرع `main` يشغّل سير عمل **Deploy web (palai.cloud/snabba)**
+(`.github/workflows/deploy-web.yml`): اختبارات، بناء، فحص الحزمة
+(زر النهاري، عامل الخدمة، رقم النسخة من الواجهة، صفر بنفسجي)، ثم نشر
+`dist/` إلى https://palai.cloud/snabba/ عبر rsync بمفتاح مخصص مقيد
+بمجلد الموقع وحده (rrsync)، ثم تحقق حي من الرابط نفسه.
+فشل أي فحص يوقف النشر قبل لمس الموقع. الأسرار في المستودع:
+`SNABBA_DEPLOY_KEY` و`SNABBA_DEPLOY_HOST_KEY`.

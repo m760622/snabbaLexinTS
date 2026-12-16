@@ -30,7 +30,7 @@
   --body-font: "Inter", sans-serif;
   /* Dimensions */
   --app-max-width: 720px;
-  --dock-height: 85px;
+  --dock-height: calc(105px + env(safe-area-inset-bottom, 0px)); /* dock 65 + offset 20 + gap 20 + safe area */
 
   /* Z-Indices */
   --z-background: -1;
@@ -225,8 +225,6 @@ body {
   touch-action: pan-y;
   will-change: scroll-position;
   overscroll-behavior: contain;
-  /* Fix #3: Force scroll activation */
-  min-height: calc(100% + 1px);
 }
 
 /* ========================================

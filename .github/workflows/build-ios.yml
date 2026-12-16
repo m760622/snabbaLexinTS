@@ -148,11 +148,12 @@ jobs:
           set -e
           grep -rq "Ljust" ios/App/App/public/assets/*.js
           grep -rq "snabba-lexin-v5" ios/App/App/public/sw.js
-          grep -rq "3.0.5" ios/App/App/public/assets/*.js
+          VERSION="$(node -p "require('./package.json').version")"
+          grep -rq "$VERSION" ios/App/App/public/assets/*.js
           if grep -rqiE "#8b5cf6|#a855f7|#7c3aed|#6366f1|#d946ef" ios/App/App/public/assets/*.js ios/App/App/public/assets/*.css; then
             echo "violet found in bundle"; exit 1
           fi
-          echo "bundle verified: theme toggle, SW v5, shell 3.0.5, no violet"
+          echo "bundle verified: theme toggle, SW v5, shell $VERSION, no violet"
 
       # ---------- وضع التحقق غير الموقّع ----------
       - name: Build unsigned app (verification only)

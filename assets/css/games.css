@@ -278,13 +278,12 @@ body.iphone-view .games-container::-webkit-scrollbar-thumb {
 
 .games-view-container {
     padding: 20px;
-    padding-bottom: 120px;
+    padding-bottom: 24px;
     /* Improved Padding */
     color: white;
     /* overflow-y: auto;  <-- Removed to prevent nested scroll */
     /* max-height: 100vh; <-- Removed to allow outer scrollList to handle scrolling */
-    min-height: calc(100% + 1px);
-    /* Force scroll activation */
+    box-sizing: border-box;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     overscroll-behavior: contain;
