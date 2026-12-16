@@ -10,6 +10,7 @@ import { DetailsView } from './DetailsView';
 import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
+import { HomeExtras } from './components/HomeExtras';
 import { QuizStats } from './services/quiz-stats.service';
 import { Achievements } from './services/achievements.service';
 // @ts-ignore
@@ -354,6 +355,7 @@ const HomeViewInner: React.FC = () => {
                                 <div style={{ marginBottom: '20px' }} className="tab-content-active">
                                     <MistakesView />
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
+                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onSearch={(w) => setSearchTerm(w)} />
 
                                     {history.length > 0 && (
                                         <div style={{ marginTop: '20px' }}>

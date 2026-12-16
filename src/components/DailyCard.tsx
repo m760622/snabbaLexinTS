@@ -80,6 +80,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     border-radius: 12px;
                 }
                 .ticker-label {
+                    flex-shrink: 0;
                     background: ${themeColor};
                     color: #000;
                     padding: 0 12px;
@@ -92,10 +93,12 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     white-space: nowrap;
                     letter-spacing: 1px;
                 }
+                .ticker-track { flex: 1; min-width: 0; overflow: hidden; }
                 .ticker-content {
+                    display: inline-block;
                     white-space: nowrap;
-                    animation: marquee 20s linear infinite;
-                    animation-delay: -10s;
+                    overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+                    
                     color: var(--ink, #16283c);
                     font-family: 'Courier New', monospace;
                     font-weight: bold;
@@ -142,9 +145,9 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
             {!isOpen ? (
                 <div className="ticker-bar" onClick={() => setIsOpen(true)}>
                     <div className="ticker-label">{content.tags?.[0]?.toUpperCase() || 'ORD'}</div>
-                    <div className="ticker-content">
-                        {`+++ ${content.swedish.toUpperCase()} (${content.rawType || 'ORD'}) >>> ${content.translation} >>> KLICKA FÖR MER INFO +++`}
-                    </div>
+                    <div className="ticker-track"><div className="ticker-content">
+                        {`${content.swedish} · ${content.translation}`}
+                    </div></div>
                 </div>
             ) : (
                 <div className="cyber-panel" onClick={() => setIsOpen(false)}>

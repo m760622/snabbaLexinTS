@@ -25,5 +25,5 @@
  "reviewNotes": "No account or login is required. The dictionary is built into the app and works fully offline. To switch between light and dark mode, open Settings (gear icon) and tap Ljust/Mörkt at the top. Pronunciation uses only the on-device voice; no data leaves the device and there are no external requests, accounts, ads or tracking.",
  "secondaryCategory": "REFERENCE",
  "supportUrl": "https://palai.cloud/snabba-support/",
- "versionString": "3.0.7"
+ "versionString": "3.0.8"
 }

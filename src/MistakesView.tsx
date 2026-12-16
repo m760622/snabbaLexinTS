@@ -45,19 +45,7 @@ export const MistakesView: React.FC = () => {
     const [isExpanded, setIsExpanded] = useState(false);
 
     const loadMistakes = () => {
-        const realMistakes = mistakesManager.getMistakes();
-        // DEMO MODE: If empty, show one mock mistake to match design
-        if (realMistakes.length === 0) {
-            setMistakes([{
-                word: 'Snabba Lexin',
-                translation: 'القاموس السريع',
-                game: 'Demo',
-                attempts: 1,
-                timestamp: Date.now()
-            }]);
-        } else {
-            setMistakes(realMistakes);
-        }
+        setMistakes(mistakesManager.getMistakes());
     };
 
     useEffect(() => {
@@ -67,7 +55,6 @@ export const MistakesView: React.FC = () => {
 
     const handleMarkLearned = (word: string) => {
         HapticManager.medium();
-        if (word === 'Snabba Lexin') return; // Don't delete demo
         mistakesManager.markAsLearned(word);
         loadMistakes();
     };
@@ -77,8 +64,7 @@ export const MistakesView: React.FC = () => {
         TTSManager.speak(word, 'sv');
     };
 
-    // Removed the early return null
-    // if (mistakes.length === 0) return null;
+    if (mistakes.length === 0) return null;
 
     if (!isExpanded) {
         return (
@@ -101,10 +87,10 @@ export const MistakesView: React.FC = () => {
                 >
                     <span style={{ fontSize: '1.2rem' }}>🎯</span>
                     <div style={{ textAlign: 'left' }}>
-                        <div style={{ fontWeight: '800', fontSize: '1rem' }}>Mina Fel ({mistakes.length})</div>
-                        <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>Öva på ord du missat</div>
+                        <div style={{ fontWeight: '800', fontSize: '1rem' }}>Mina Fel ({mistakes.length}) · <span dir="rtl">أخطائي</span></div>
+                        <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>Öva på ord du missat · <span dir="rtl">تدرّب على كلمات أخطأت فيها</span></div>
                     </div>
-                    <span style={{ marginLeft: 'auto', color: '#ef4444' }}>Visa</span>
+                    <span style={{ marginLeft: 'auto', color: '#ef4444' }}>Visa · عرض</span>
                 </button>
             </div>
         );
