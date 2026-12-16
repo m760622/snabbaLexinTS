@@ -354,10 +354,17 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         allMatches.push({ row, score: matchScore });
     }
     
-    stats.total = allMatches.length;
-
     // Sort by Score (Relevance)
     allMatches.sort((a, b) => b.score - a.score);
+
+    // إزالة بطاقات مكررة ظاهرياً: نفس الكلمة والترجمة بمعانٍ مختلفة في البيانات
+    const seenCards = new Set<string>();
+    for (let i = 0; i < allMatches.length; i++) {
+        const key = `${(allMatches[i].row[2] || '').trim().toLowerCase()}|${(allMatches[i].row[3] || '').trim()}`;
+        if (seenCards.has(key)) { allMatches.splice(i, 1); i--; }
+        else seenCards.add(key);
+    }
+    stats.total = allMatches.length;
 
     const MAX_RESULTS = 500;
     const slicedResults = allMatches.slice(0, MAX_RESULTS).map(m => ({
