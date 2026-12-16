@@ -47,6 +47,11 @@ elif mode=="profile":
     bundle=d["data"][0]["id"]
     st,d=api("GET","/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=10")
     cert=d["data"][0]["id"]
+    # حذف أي ملفات تجهيز بنفس الاسم حتى لا يتكرر التعارض 409
+    st,d=api("GET","/v1/profiles?filter[name]=SnabbaLexinet%20App%20Store&limit=200")
+    for prof in d.get("data",[]):
+        dst,_=api("DELETE",f"/v1/profiles/{prof['id']}")
+        print("deleted old profile",prof["id"],dst)
     st,d=api("POST","/v1/profiles",{"data":{"type":"profiles","attributes":{
         "name":"SnabbaLexinet App Store","profileType":"IOS_APP_STORE"},
         "relationships":{"bundleId":{"data":{"type":"bundleIds","id":bundle}},
