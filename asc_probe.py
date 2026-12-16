@@ -64,7 +64,7 @@ elif mode=="profile":
     print("PROFILE_OK",d["data"]["attributes"]["name"],d["data"]["attributes"].get("expirationDate"))
 elif mode=="postupload":
     import time as _t
-    app="1365181853"; version="3.0.4"; build=None
+    app="1365181853"; version="3.0.5"; build=None
     for attempt in range(40):
         st,d=api("GET",f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=5&include=preReleaseVersion")
         inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}

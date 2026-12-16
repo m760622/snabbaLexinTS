@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
+import { SHELL_VERSION } from '../../version';
 
 /**
  * FullSettings Component
@@ -166,6 +167,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
       <div style={styles.modalContent}>
         <div style={styles.headerRow}>
           <h2 style={styles.header}>Inställningar / الإعدادات</h2>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>v{SHELL_VERSION}</span>
         </div>
 
         {/* زر تبديل الوضع النهاري/الداكن: بارز ودائم الظهور أعلى الإعدادات */}

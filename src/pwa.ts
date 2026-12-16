@@ -13,12 +13,24 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
-// Register Service Worker
-if ("serviceWorker" in navigator) {
+// Register Service Worker (web only).
+// Inside the native Capacitor app the assets are bundled: a service
+// worker there only ever serves a stale UI after updates, so any
+// legacy registration and cache is removed and none is registered.
+const IS_NATIVE_APP = !!(window as any).Capacitor?.isNativePlatform?.();
+if ("serviceWorker" in navigator && IS_NATIVE_APP) {
+  navigator.serviceWorker.getRegistrations()
+    .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+    .catch(() => {});
+  if ("caches" in window) {
+    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {});
+  }
+} else if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      // Register the service worker from root
-      const registration = await navigator.serviceWorker.register('sw.js');
+      // updateViaCache 'none': always check the shipped sw.js bytes so
+      // a fixed worker replaces a poisoned one on the next open.
+      const registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
       console.log("[PWA] ServiceWorker registered");
 
       // Check for updates

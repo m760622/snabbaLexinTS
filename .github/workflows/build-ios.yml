@@ -112,22 +112,28 @@ jobs:
       # أيقونة التطبيق PNG ثنائية لا تدخل المستودع (لقطات UTF-8 فقط)،
       # فتُولَّد هنا بنفس رسمها: ثلاث دوائر برتقالية وفيروزية وفضية على
       # خلفية داكنة، بلا بنفسجي إطلاقاً.
-      - name: Generate app icon (recolor purple to teal, no purple rule)
+      - name: Verify app icon (teal, zero violet pixels - Mohammed rule)
         run: |
           python3 -m venv "$RUNNER_TEMP/snabba-venv"
           "$RUNNER_TEMP/snabba-venv/bin/pip" install --quiet pillow
           "$RUNNER_TEMP/snabba-venv/bin/python" - <<PY
           from PIL import Image
-          import math
+          import colorsys
+          # The committed icon is already teal; the old CI recolor missed
+          # indigo (85,94,231) because its condition required r>g.
           img = Image.open("assets/images/icon.png").convert("RGB").resize((1024,1024))
           px = img.load()
           for y in range(1024):
               for x in range(1024):
-                  r,g,b = px[x,y]
-                  if math.hypot(x-512,y-512) > 505 or (b>120 and b>r and r>g):
+                  if px[x,y] == (255,255,255) and ((x-512)**2+(y-512)**2) ** 0.5 > 505:
                       px[x,y] = (13,92,99)
+          bad = sum(1 for r,g,b in img.getdata()
+                    if (lambda h,s,v: 200 <= h*360 <= 330 and s > 0.25 and v > 0.15)
+                       (*colorsys.rgb_to_hsv(r/255,g/255,b/255)))
+          print("violet/indigo pixels:", bad)
+          assert bad == 0, "icon contains violet/indigo"
           img.save("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")
-          print("icon generated teal")
+          print("icon verified teal")
           PY
 
       - name: Build web app (data bundled for offline)
@@ -136,6 +142,17 @@ jobs:
       - name: Capacitor sync (iOS)
         working-directory: ${{ env.APP_DIR }}
         run: npx cap sync ios
+
+      - name: Verify bundled UI is the new one (no stale assets)
+        run: |
+          set -e
+          grep -rq "Ljust" ios/App/App/public/assets/*.js
+          grep -rq "snabba-lexin-v5" ios/App/App/public/sw.js
+          grep -rq "3.0.5" ios/App/App/public/assets/*.js
+          if grep -rqiE "#8b5cf6|#a855f7|#7c3aed|#6366f1|#d946ef" ios/App/App/public/assets/*.js ios/App/App/public/assets/*.css; then
+            echo "violet found in bundle"; exit 1
+          fi
+          echo "bundle verified: theme toggle, SW v5, shell 3.0.5, no violet"
 
       # ---------- وضع التحقق غير الموقّع ----------
       - name: Build unsigned app (verification only)

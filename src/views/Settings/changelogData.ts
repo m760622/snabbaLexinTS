@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.0.5',
+        date: '16 Dec 2026',
+        titleSv: 'Uppdateringen når fram',
+        titleAr: 'التحديث يصل فعلاً',
+        changes: [
+            { type: 'fix', sv: 'Gammal vy borta:', ar: 'زوال الواجهة القديمة:', detailSv: 'Appen visar alltid den nya versionen efter uppdatering, med ny turkos ikon', detailAr: 'التطبيق يعرض النسخة الجديدة دائماً بعد التحديث، مع أيقونة فيروزية جديدة' }
+        ]
+    },
+    {
         version: 'v3.0.4',
         date: '16 Dec 2026',
         titleSv: 'Tydligare ljust läge & integritet',

@@ -1,153 +1,75 @@
 /**
- * SnabbaLexin Service Worker
- * Professional Edition - High Performance Caching
+ * SnabbaLexin Service Worker v5
+ * Root-cause fix (16 Dec 2026): the old cache-first worker (unchanged
+ * cache name 'snabba-lexin-v4' across releases, precached index.html)
+ * kept serving a stale UI inside the native app after updates.
+ *
+ * Native app (Capacitor): assets are bundled, a service worker must
+ * never exist there. This worker unregisters itself, deletes every
+ * cache and reloads open clients once so the bundled UI shows.
+ * Web: navigation/HTML is network-first (cache only as offline
+ * fallback), hashed assets cache-first, old caches deleted.
  */
+const CACHE_NAME = 'snabba-lexin-v5';
+const IS_NATIVE = self.location.protocol === 'capacitor:' ||
+    self.location.hostname === 'localhost' && self.location.protocol !== 'http:' && self.location.protocol !== 'https:';
 
-const CACHE_NAME = 'snabba-lexin-v4';
-const STATIC_ASSETS = [
-    './',
-    './index.html',
-    './assets/images/icon.svg',
-    './assets/images/icon.png',
-    './manifest.json'
-];
-
-// Add data files to dynamic cache
-const DYNAMIC_ASSETS = [
-    './data/data.json'
-];
-
-const ALL_ASSETS = [...STATIC_ASSETS, ...DYNAMIC_ASSETS];
-
-// Access self
-const sw = self;
-
-// Install Event - Cache all assets
-sw.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('[SW] Caching all assets');
-                return cache.addAll(ALL_ASSETS).catch(err => console.warn('[SW] Cache addAll failed:', err));
-            })
-            .then(() => sw.skipWaiting())
-    );
+self.addEventListener('install', (event) => {
+    event.waitUntil(self.skipWaiting());
 });
 
-// Activate Event - Clean up old caches
-sw.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then((keys) => {
-                return Promise.all(
-                    keys.map((key) => {
-                        if (key !== CACHE_NAME) {
-                            console.log('[SW] Removing old cache:', key);
-                            return caches.delete(key);
-                        }
-                    })
-                );
-            })
-            .then(() => sw.clients.claim())
-    );
+self.addEventListener('activate', (event) => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        const hadOldCache = keys.some((k) => k !== CACHE_NAME);
+        await Promise.all(keys.filter((k) => IS_NATIVE || k !== CACHE_NAME).map((k) => caches.delete(k)));
+        await self.clients.claim();
+        if (IS_NATIVE) {
+            await self.registration.unregister();
+        }
+        // One reload at update/open time so a poisoned cache can never
+        // keep an old UI on screen after an app update.
+        if (IS_NATIVE || hadOldCache) {
+            const clients = await self.clients.matchAll({ type: 'window' });
+            await Promise.all(clients.map((c) => c.navigate(c.url).catch(() => {})));
+        }
+    })());
 });
 
-// Fetch Event - Cache First with Network Fallback strategy
-sw.addEventListener('fetch', (event) => {
-    // Skip non-GET requests
-    if (event.request.method !== 'GET') {
+self.addEventListener('fetch', (event) => {
+    if (IS_NATIVE || event.request.method !== 'GET') return;
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) return;
+
+    const isNavigation = event.request.mode === 'navigate' ||
+        (event.request.headers.get('accept') || '').includes('text/html');
+
+    if (isNavigation) {
+        // Network-first: a new release is seen immediately, cache is
+        // only the offline fallback.
+        event.respondWith(
+            fetch(event.request)
+                .then((res) => {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put('./index.html', clone));
+                    return res;
+                })
+                .catch(() => caches.match('./index.html'))
+        );
         return;
     }
 
-    // Skip external requests (fonts, analytics, etc.)
-    if (!event.request.url.startsWith(sw.location.origin)) {
-        return;
-    }
-
+    // Hashed assets + data: cache-first, refreshed in background.
     event.respondWith(
-        caches.match(event.request)
-            .then((cachedResponse) => {
-                if (cachedResponse) {
-                    // Return cached version immediately
-                    // Also fetch from network to update cache in background (Stale While Revalidate)
-                    fetch(event.request)
-                        .then((networkResponse) => {
-                            // Only cache successful responses
-                            if (networkResponse && networkResponse.status === 200) {
-                                const responseClone = networkResponse.clone();
-                                caches.open(CACHE_NAME)
-                                    .then((cache) => {
-                                        cache.put(event.request, responseClone);
-                                    });
-                            }
-                            return networkResponse;
-                        })
-                        .catch(() => {
-                            // Network failed, but we already returned cache
-                        });
-
-                    return cachedResponse;
+        caches.match(event.request).then((cached) => {
+            const network = fetch(event.request).then((res) => {
+                if (res && res.status === 200) {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
                 }
-
-                // No cache, fetch from network
-                return fetch(event.request)
-                    .then((networkResponse) => {
-                        if (networkResponse && networkResponse.status === 200) {
-                            const responseClone = networkResponse.clone();
-                            caches.open(CACHE_NAME)
-                                .then((cache) => {
-                                    cache.put(event.request, responseClone);
-                                });
-                        }
-                        return networkResponse;
-                    })
-                    .catch((error) => {
-                        // Network failed and no cache
-                        const acceptValue = event.request.headers.get('accept');
-                        if (acceptValue && acceptValue.includes('text/html')) {
-                            return caches.match('./index.html');
-                        }
-                        throw error;
-                    });
-            })
-    );
-});
-
-// Handle messages from main thread
-sw.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'SKIP_WAITING') {
-        sw.skipWaiting();
-    }
-
-    if (event.data && event.data.type === 'SHOW_NOTIFICATION') {
-        const { title, body, icon, badge, tag, data } = event.data;
-
-        sw.registration.showNotification(title, {
-            body: body,
-            icon: icon || './assets/images/icon.png',
-            badge: badge || './assets/images/icon.png',
-            tag: tag || 'snabba-lexin-notification',
-            data: data || { url: './' },
-            vibrate: [100, 50, 100]
-        });
-    }
-});
-
-// Handle notification click
-sw.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-    const urlToOpen = event.notification.data?.url || './';
-
-    event.waitUntil(
-        sw.clients.matchAll({ type: 'window', includeUncontrolled: true })
-            .then((windowClients) => {
-                for (let i = 0; i < windowClients.length; i++) {
-                    const client = windowClients[i];
-                    if (client.url.includes('index.html') || client.url === sw.location.origin + '/') {
-                        return client.focus();
-                    }
-                }
-                return sw.clients.openWindow(urlToOpen);
-            })
+                return res;
+            }).catch(() => cached);
+            return cached || network;
+        })
     );
 });

@@ -176,8 +176,15 @@ const HomeViewInner: React.FC = () => {
         setHistory(SearchHistoryManager.get());
 
         const savedColor = localStorage.getItem('snabba_accent_color');
-        const violet = ['#8b5cf6', '#a855f7', '#a78bfa', '#7c3aed', '#6366f1'];
-        if (savedColor && violet.includes(savedColor.toLowerCase())) {
+        // Mohammed's rule: no violet anywhere - a saved violet accent
+        // from an old version is replaced by teal (detected by hue).
+        const isViolet = (hex: string) => {
+            const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+            if (!m) return false;
+            const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+            return b > 90 && b >= r && r > g + 15;
+        };
+        if (savedColor && isViolet(savedColor)) {
             setAccentColor('#0d9488');
             localStorage.setItem('snabba_accent_color', '#0d9488');
         } else if (savedColor) setAccentColor(savedColor);
