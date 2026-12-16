@@ -17,7 +17,7 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
     const [score, setScore] = useState(0);
     const [isFinished, setIsFinished] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [autoplay, setAutoplay] = useState(localStorage.getItem('fc_autoplay') !== 'false');
+    const [autoplay, setAutoplay] = useState(localStorage.getItem('fc_autoplay') === 'true');
     const [swipeDiff, setSwipeDiff] = useState(0);
     const [animating, setAnimating] = useState<'left' | 'right' | null>(null);
 
@@ -193,7 +193,7 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
                 >
                     <div style={styles.cardFront}>
                         <span style={styles.typeBadge}>{currentCard.type}</span>
-                        <h1 style={styles.word}>{currentCard.swedish}</h1>
+                        <h1 className="flashcard-word" style={styles.word}>{currentCard.swedish}</h1>
                         <p style={styles.hint}>Tryck för att vända / اضغط للقلب</p>
                         <button
                             onClick={(e) => { e.stopPropagation(); TTSManager.speak(currentCard.swedish, 'sv'); }}
@@ -249,7 +249,7 @@ const styles: Record<string, React.CSSProperties> = {
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem', boxSizing: 'border-box'
     },
     typeBadge: { position: 'absolute', top: '1.5rem', fontSize: '0.8rem', color: '#60a5fa', textTransform: 'uppercase', letterSpacing: '1px' },
-    word: { fontSize: '2.5rem', marginBottom: '1rem', textAlign: 'center' },
+    word: { fontSize: 'clamp(1.4rem, 8vw, 2.5rem)', marginBottom: '1rem', textAlign: 'center', color: '#ffffff', maxWidth: '100%', overflowWrap: 'anywhere', lineHeight: 1.2 },
     hint: { color: '#64748b', fontSize: '0.9rem', marginTop: '2rem' },
     speakerBtn: { position: 'absolute', bottom: '1.5rem', right: '1.5rem', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' },
     wordBack: { fontSize: '1.5rem', color: '#ccc' },

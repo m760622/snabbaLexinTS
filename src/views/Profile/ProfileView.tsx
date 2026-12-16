@@ -57,7 +57,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
 
             {/* Actions */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '2rem' }}>
-                <button
+                <button className="profile-edit-btn"
                     onClick={() => setIsEditing(true)}
                     style={{ padding: '8px 20px', borderRadius: '20px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', cursor: 'pointer' }}
                 >

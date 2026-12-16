@@ -274,3 +274,76 @@ html[data-theme="light"] .games-view-card {
 html[data-theme="light"] .games-view-name { color: #16283c !important; }
 html[data-theme="light"] .games-view-name-ar { color: #42586e !important; }
 html[data-theme="light"] .games-view-title { color: #16283c !important; }
+
+
+/* ═══ إصلاح الشاشات المكسورة نهارياً (16 ديسمبر 2026) ═══ */
+/* Profile */
+html[data-theme="light"] .profile-view-container { color: #16283c !important; }
+html[data-theme="light"] .profile-hero {
+  background: linear-gradient(135deg, #0d9488, #1d4ed8) !important;
+  color: #ffffff !important; padding: 1.5rem 1rem !important;
+}
+html[data-theme="light"] .profile-hero h2,
+html[data-theme="light"] .profile-hero p { color: #ffffff !important; }
+.profile-hero .level-badge {
+  width: auto !important; max-width: 100%; white-space: nowrap;
+  background: rgba(255,255,255,0.22) !important; color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,0.45) !important; box-sizing: border-box;
+}
+html[data-theme="light"] .profile-edit-btn {
+  background: #ffffff !important; color: #16283c !important;
+  border: 1px solid rgba(22,60,100,0.25) !important;
+}
+html[data-theme="light"] .profile-view-container .stat-card,
+html[data-theme="light"] .profile-view-container .section-card {
+  background: #ffffff !important; color: #16283c !important;
+  border: 1px solid rgba(22,60,100,0.14) !important; border-left: 1px solid rgba(22,60,100,0.14) !important;
+  box-sizing: border-box; min-width: 0;
+}
+html[data-theme="light"] .profile-view-container .stat-label { color: #42586e !important; }
+/* Add word */
+.add-word-container header { background: transparent !important; position: static !important; }
+.add-word-container h2 { color: var(--text-main) !important; }
+html[data-theme="light"] .add-word-container { color: #16283c !important; }
+html[data-theme="light"] .add-word-container label { color: #42586e !important; }
+html[data-theme="light"] .add-word-container input,
+html[data-theme="light"] .add-word-container select {
+  background: #ffffff !important; color: #16283c !important;
+  border: 1px solid rgba(22,60,100,0.25) !important;
+}
+html[data-theme="light"] .add-word-container .live-preview,
+html[data-theme="light"] .add-word-container .compact-card {
+  background: #ffffff !important; color: #16283c !important;
+  border-color: rgba(22,60,100,0.14) !important;
+}
+html[data-theme="light"] .add-word-container .compact-card h3 { color: #16283c !important; }
+/* Learn: quick chips wrap in a grid, labels never clip */
+.quick-access-row { flex-wrap: wrap !important; background: transparent !important; border-bottom: none !important; }
+.quick-btn { flex: 1 1 30% !important; min-width: 0 !important; box-sizing: border-box; }
+.quick-label { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; text-align: center; line-height: 1.25; }
+html[data-theme="light"] .quick-btn { background: #ffffff !important; color: #16283c !important; border-color: rgba(22,60,100,0.14) !important; }
+.challenge-desc .sv-text, .challenge-desc .ar-text,
+.challenge-title .sv-text, .challenge-title .ar-text { display: block; unicode-bidi: isolate; }
+.challenge-desc .ar-text, .challenge-title .ar-text { direction: rtl; text-align: right; }
+.lessons-grid { grid-template-columns: 1fr !important; }
+.lesson-card { box-sizing: border-box; min-width: 0; }
+.lesson-card-header { flex-wrap: wrap; gap: 8px; }
+.lesson-title { overflow-wrap: break-word; }
+.lesson-subtitle-arb { text-align: right; unicode-bidi: isolate; }
+.lesson-meta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.flashcard-word {
+  color: #ffffff !important; background: none !important;
+  -webkit-background-clip: initial !important; background-clip: initial !important;
+  -webkit-text-fill-color: #ffffff !important;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: anywhere !important; text-transform: none !important; letter-spacing: normal !important;
+}
+.quick-btn { overflow: hidden; }
+.quick-label { font-size: 0.82rem !important; overflow-wrap: anywhere; max-width: 100%; }
+.challenge-desc, .challenge-title { display: flex !important; flex-direction: column; gap: 2px; }
+.challenge-desc .ar-text, .challenge-title .ar-text { align-self: flex-end; }
+.lesson-card { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; }
+.lesson-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.lesson-text-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lesson-subtitle-arb { margin: 0; }
