@@ -142,7 +142,7 @@ export const ToastManager = {
                 left: 0;
                 height: 3px;
                 width: 100%;
-                background: linear-gradient(90deg, #5558b8, #6b4fa0);
+                background: linear-gradient(90deg, #0d9488, #14b8a6);
                 border-radius: 0 0 14px 14px;
                 transform-origin: left;
             }

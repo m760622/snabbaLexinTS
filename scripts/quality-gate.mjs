@@ -70,7 +70,9 @@ const failures = [];
 for (const theme of ['light', 'dark']) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
-  if (theme === 'dark') { await ev(`localStorage.setItem('theme','dark'); location.reload(); 1`); await sleep(9000); }
+  await ev("localStorage.setItem('theme','" + theme + "'); location.reload(); 1"); await sleep(9000);
+  const noModal = await ev("!document.getElementById('iosAudioPrompt') && !document.body.textContent.includes('تفعيل الصوت')");
+  if (!noModal) failures.push(theme + ': blocking audio prompt present');
   for (const tab of ['home', 'games', 'learn', 'add', 'profile', 'settings']) {
     if (tab !== 'home') {
       await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='${tab}'); b&&b.click(); return !!b})()`);

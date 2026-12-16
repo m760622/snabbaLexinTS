@@ -18,7 +18,7 @@ export const TTSManager = {
     lastSpokenText: '',
     cachedSwedishVoice: null as SpeechSynthesisVoice | null,
     cachedVoices: {} as Record<string, SpeechSynthesisVoice[]>,
-    audioUnlocked: false,
+    audioUnlocked: (() => { try { return localStorage.getItem('ttsAudioUnlocked') === 'true'; } catch { return false; } })(),
     timeoutId: null as any | null,
     isPlaying: false,
 
@@ -125,77 +125,7 @@ export const TTSManager = {
         }
 
         this.audioUnlocked = true;
-    },
-
-    // Show iOS audio unlock prompt
-    _showIOSAudioPrompt(): Promise<void> {
-        return new Promise((resolve) => {
-            // Check if already shown
-            if (sessionStorage.getItem('iosAudioPromptShown')) {
-                resolve();
-                return;
-            }
-
-            const overlay = document.createElement('div');
-            overlay.id = 'iosAudioPrompt';
-            overlay.innerHTML = `
-                <div style="
-                    position: fixed;
-                    top: 0; left: 0; right: 0; bottom: 0;
-                    background: rgba(0,0,0,0.8);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    z-index: 99999;
-                    backdrop-filter: blur(5px);
-                ">
-                    <div style="
-                        background: var(--surface, #1e1e1e);
-                        padding: 2rem;
-                        border-radius: 1rem;
-                        text-align: center;
-                        max-width: 300px;
-                        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-                    ">
-                        <div style="font-size: 3rem; margin-bottom: 1rem;">🔊</div>
-                        <h3 style="color: var(--text-main, #fff); margin-bottom: 0.5rem;">تفعيل الصوت</h3>
-                        <p style="color: var(--text-secondary, #aaa); font-size: 0.9rem; margin-bottom: 1rem;">
-                            اضغط لتفعيل النطق على جهازك
-                        </p>
-                        <button id="iosAudioUnlockBtn" style="
-                            background: var(--primary, #3b82f6);
-                            color: white;
-                            border: none;
-                            padding: 0.75rem 2rem;
-                            border-radius: 0.5rem;
-                            font-size: 1rem;
-                            cursor: pointer;
-                        ">اضغط هنا ▶️</button>
-                    </div>
-                </div>
-            `;
-
-            document.body.appendChild(overlay);
-
-            const btn = document.getElementById('iosAudioUnlockBtn');
-            if (btn) {
-                btn.onclick = () => {
-                    this.unlockAudio();
-                    sessionStorage.setItem('iosAudioPromptShown', 'true');
-                    overlay.remove();
-                    resolve();
-                };
-            }
-
-            // Also allow tapping anywhere
-            overlay.onclick = (e) => {
-                if (e.target === overlay.firstElementChild) return;
-                this.unlockAudio();
-                sessionStorage.setItem('iosAudioPromptShown', 'true');
-                overlay.remove();
-                resolve();
-            };
-        });
+        try { localStorage.setItem('ttsAudioUnlocked', 'true'); } catch { /* storage optional */ }
     },
 
     async speak(text: string, lang = 'sv', options: TTSOptions & { slow?: boolean } = {}) {
@@ -220,10 +150,8 @@ export const TTSManager = {
         this.stop();
         this.isPlaying = true;
 
-        // iOS: Show audio unlock prompt on first attempt
-        if (this.isIOS && !this.audioUnlocked) {
-            await this._showIOSAudioPrompt();
-        }
+        // First speaker tap is the user gesture: unlock silently, never block.
+        if (!this.audioUnlocked) this.unlockAudio();
 
         if (options.onStart) options.onStart();
 

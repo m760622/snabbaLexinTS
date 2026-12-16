@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.1',
+        date: '16 Dec 2026',
+        titleSv: 'Uttal utan hinder',
+        titleAr: 'نطق بلا حاجب',
+        changes: [
+            { type: 'fix', sv: 'Ingen ljudruta:', ar: 'لا نافذة صوت:', detailSv: 'Uttalet aktiveras tyst vid första tryck på högtalaren', detailAr: 'يُفعَّل النطق بصمت عند أول ضغطة على السماعة دون حجب الشاشة' }
+        ]
+    },
+    {
         version: 'v3.1.0',
         date: '16 Dec 2026',
         titleSv: 'Levande startsida & studera',
