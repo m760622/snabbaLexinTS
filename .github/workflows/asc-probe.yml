@@ -3,7 +3,7 @@ name: ASC probe (temporary)
 permissions: {contents: read}
 jobs:
   probe:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Probe old app
