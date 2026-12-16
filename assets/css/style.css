@@ -6190,7 +6190,7 @@ h1 {
 }
 
 .card[data-type="abbr"] {
-  border-left: 4px solid #c4b5fd;
+  border-left: 4px solid #7dd3fc;
   /* Pale Lavender for Abbreviations */
 }
 
@@ -7099,7 +7099,7 @@ body.dark-mode .pwa-content p {
 }
 
 .pwa-btn.primary:hover {
-  background: #4f46e5;
+  background: #1d4ed8;
 }
 
 .pwa-btn.secondary {
@@ -8858,7 +8858,7 @@ html:not([data-theme="dark"]) .close-btn {
 :root:not([data-theme="dark"]) .close-btn:hover,
 html:not([data-theme="dark"]) .close-btn:hover {
   background: rgba(56, 189, 248, 0.2);
-  color: #4f46e5;
+  color: #1d4ed8;
 }
 
 /* Quiz Favorite Button - Light Mode */
@@ -8902,7 +8902,7 @@ html:not([data-theme="dark"]) #nextQuestion {
 :root:not([data-theme="dark"]) #nextQuestion:hover,
 html:not([data-theme="dark"]) .action-btn.primary:hover,
 html:not([data-theme="dark"]) #nextQuestion:hover {
-  background: linear-gradient(135deg, #4f46e5 0%, #1e3a8a 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
   box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
 }
 
@@ -10326,7 +10326,7 @@ body.dark-mode .onboarding-container {
 .challenge-progress span {
   font-size: 1.1rem;
   font-weight: 800;
-  color: #4f46e5;
+  color: #1d4ed8;
   background: #fff;
   padding: 0.4rem 1.2rem;
   border-radius: 0.8rem;
@@ -12903,7 +12903,7 @@ body.lang-ar .sv-text {
 
 .filter-btn--jamal {
   color: #93c5fd !important;
-  border-color: rgba(147, 51, 234, 0.4) !important;
+  border-color: rgba(13, 148, 136, 0.4) !important;
 }
 
 .filter-btn--kamal {

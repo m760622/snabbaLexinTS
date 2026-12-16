@@ -131,35 +131,35 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
     );
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Ord Hjulet</h2>
                     <select 
                         value={difficulty} 
                         onChange={(e) => setDifficulty(parseInt(e.target.value))}
-                        style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '0.8rem' }}
+                        style={{ background: 'transparent', border: 'none', color: 'var(--game-muted)', fontSize: '0.8rem' }}
                     >
                         {[3, 4, 5, 6, 7, 8].map(n => (
                             <option key={n} value={n}>{n} Bokstäver</option>
                         ))}
                     </select>
                 </div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>⭐ {score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>⭐ {score}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', gap: '1.5rem', alignItems: 'center', justifyContent: 'center' }}>
                 <div className="wheel-answer-box" style={{ 
-                    height: '60px', minWidth: '200px', background: 'rgba(255,255,255,0.05)', 
-                    borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)',
+                    height: '60px', minWidth: '200px', background: 'var(--game-surface)', 
+                    borderRadius: '12px', border: '1px solid var(--game-border)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
                     fontSize: '2rem', fontWeight: 'bold', letterSpacing: '2px'
                 }}>
                     {userInput || <span style={{ opacity: 0.2 }}>? ? ?</span>}
                 </div>
 
-                <div className="wheel-hint" style={{ fontSize: '1.5rem', color: '#fbbf24', fontFamily: 'Tajawal', textAlign: 'center' }}>
+                <div className="wheel-hint" style={{ fontSize: '1.5rem', color: 'var(--game-gold)', fontFamily: 'Tajawal', textAlign: 'center' }}>
                     {currentWord.arabic}
                 </div>
 
@@ -173,7 +173,7 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
                         <button 
                             onClick={handleCheck}
                             disabled={userInput.length !== difficulty || isAnswered}
-                            style={{ background: 'none', border: 'none', color: 'white', fontSize: '2rem', cursor: 'pointer', opacity: userInput.length === difficulty ? 1 : 0.3 }}
+                            style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '2rem', cursor: 'pointer', opacity: userInput.length === difficulty ? 1 : 0.3 }}
                         >
                             ✓
                         </button>
@@ -207,17 +207,17 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
                 )}
 
                 {isAnswered && (
-                    <div style={{ background: 'rgba(30, 41, 59, 0.8)', padding: '1.5rem', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.1)', width: '100%', maxWidth: '500px' }}>
-                        <div style={{ color: '#fff', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{sentenceData.s}</div>
-                        <div dir="rtl" style={{ color: '#aaa', fontSize: '1rem', fontFamily: 'Tajawal' }}>{sentenceData.a}</div>
+                    <div style={{ background: 'var(--game-surface)', padding: '1.5rem', borderRadius: '20px', border: '1px solid var(--game-border)', width: '100%', maxWidth: '500px' }}>
+                        <div style={{ color: 'var(--game-ink)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{sentenceData.s}</div>
+                        <div dir="rtl" style={{ color: 'var(--game-muted)', fontSize: '1rem', fontFamily: 'Tajawal' }}>{sentenceData.a}</div>
                     </div>
                 )}
 
                 <div className="game-controls-row" style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '500px', marginTop: 'auto' }}>
                     {!isAnswered ? (
                         <>
-                            <button onClick={handleUndo} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', fontWeight: 'bold' }}>Ångra</button>
-                            <button onClick={handleShowAnswer} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', fontWeight: 'bold' }}>Visa svar</button>
+                            <button onClick={handleUndo} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Ångra</button>
+                            <button onClick={handleShowAnswer} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Visa svar</button>
                         </>
                     ) : (
                         <button onClick={loadQuestion} style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: '#22c55e', border: 'none', color: 'white', fontWeight: 'bold' }}>Nästa ➜</button>

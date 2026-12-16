@@ -146,8 +146,8 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
     if (loading) return <div className="game-container">Laddar...</div>;
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', height: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', height: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Ord-Regn</h2>
@@ -157,7 +157,7 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
                         ))}
                     </div>
                 </div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>{score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>{score}</div>
             </header>
 
             <main style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column' }}>
@@ -171,7 +171,7 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
                 {gameState === 'start' && (
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem' }}>
                         <h1 style={{ fontSize: '3rem', color: '#3b82f6', marginBottom: '1rem' }}>Ord-Regn</h1>
-                        <p style={{ color: '#94a3b8', marginBottom: '2rem' }}>Skriv de svenska orden innan de faller ner!</p>
+                        <p style={{ color: 'var(--game-muted)', marginBottom: '2rem' }}>Skriv de svenska orden innan de faller ner!</p>
                         <button className="start-btn" onClick={startGame} style={{ padding: '1rem 3rem', fontSize: '1.5rem', borderRadius: '50px', background: '#3b82f6', border: 'none', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>Starta ▶</button>
                     </div>
                 )}
@@ -184,7 +184,7 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
                             onChange={handleInput}
                             placeholder="Skriv här..."
                             autoFocus
-                            style={{ width: '100%', padding: '1.2rem', borderRadius: '15px', border: '2px solid #3b82f6', background: 'rgba(30, 41, 59, 0.9)', color: 'white', fontSize: '1.5rem', textAlign: 'center', backdropFilter: 'blur(10px)' }}
+                            style={{ width: '100%', padding: '1.2rem', borderRadius: '15px', border: '2px solid #3b82f6', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1.5rem', textAlign: 'center', backdropFilter: 'blur(10px)' }}
                         />
                     </div>
                 )}
@@ -194,9 +194,9 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
                         <div className="modal-content" style={{ textAlign: 'center' }}>
                             <h2 style={{ fontSize: '3rem' }}>💀</h2>
                             <h3>Game Over</h3>
-                            <div style={{ fontSize: '2rem', color: '#fbbf24', margin: '1rem 0' }}>Score: {score}</div>
+                            <div style={{ fontSize: '2rem', color: 'var(--game-gold)', margin: '1rem 0' }}>Score: {score}</div>
                             <button className="modal-btn" onClick={startGame}>Spela igen</button>
-                            <button className="modal-btn" style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
+                            <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
                         </div>
                     </div>
                 )}

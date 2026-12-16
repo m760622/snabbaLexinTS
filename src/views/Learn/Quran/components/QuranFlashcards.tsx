@@ -73,7 +73,7 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(6, 78, 59, 0.95)',
+                        background: 'var(--game-surface)',
                         borderRadius: '30px',
                         padding: '2.5rem',
                         display: 'flex',
@@ -83,7 +83,7 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
                         border: '2px solid rgba(251, 191, 36, 0.3)'
                     }}>
                         <div style={{ fontSize: '1.1rem', color: 'var(--quran-gold)', position: 'absolute', top: '2rem' }}>{current.surah}</div>
-                        <div style={{ fontSize: '4.5rem', color: 'white', fontWeight: 'bold', fontFamily: 'Amiri' }}>
+                        <div style={{ fontSize: '4.5rem', color: 'var(--game-ink)', fontWeight: 'bold', fontFamily: 'Amiri' }}>
                             {current.word}
                         </div>
                         <div style={{ marginTop: '3rem', color: 'rgba(255,255,255,0.4)', fontSize: '0.9rem' }}>
@@ -97,7 +97,7 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(15, 23, 42, 0.98)',
+                        background: 'var(--game-surface)',
                         borderRadius: '30px',
                         padding: '2rem',
                         display: 'flex',
@@ -110,12 +110,12 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
                         <div style={{ fontSize: '2.2rem', color: 'var(--quran-gold)', fontWeight: 'bold', marginBottom: '1.5rem', fontFamily: 'Amiri' }}>
                             {current.word}
                         </div>
-                        <div style={{ fontSize: '1.8rem', color: 'white', marginBottom: '1rem' }}>{current.word_sv}</div>
-                        <div style={{ fontSize: '1.2rem', color: '#94a3b8', textAlign: 'center', marginBottom: '1.5rem' }}>{current.meaning_ar}</div>
+                        <div style={{ fontSize: '1.8rem', color: 'var(--game-ink)', marginBottom: '1rem' }}>{current.word_sv}</div>
+                        <div style={{ fontSize: '1.2rem', color: 'var(--game-muted)', textAlign: 'center', marginBottom: '1.5rem' }}>{current.meaning_ar}</div>
                         
-                        <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem', width: '100%', textAlign: 'center' }}>
-                            <div style={{ fontSize: '1.1rem', color: '#cbd5e1', fontStyle: 'italic', direction: 'rtl', fontFamily: 'Amiri' }}>{current.ayah_full}</div>
-                            <div style={{ fontSize: '0.9rem', color: '#64748b', marginTop: '0.5rem' }}>{current.ayah_sv}</div>
+                        <div style={{ borderTop: '1px solid var(--game-border)', paddingTop: '1.5rem', width: '100%', textAlign: 'center' }}>
+                            <div style={{ fontSize: '1.1rem', color: 'var(--game-muted)', fontStyle: 'italic', direction: 'rtl', fontFamily: 'Amiri' }}>{current.ayah_full}</div>
+                            <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)', marginTop: '0.5rem' }}>{current.ayah_sv}</div>
                         </div>
                     </div>
                 </div>
@@ -125,7 +125,7 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
                 <button 
                     onClick={(e) => { e.stopPropagation(); handlePrev(); }}
                     disabled={currentIndex === 0}
-                    style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '60px', height: '60px', color: 'white', fontSize: '1.5rem', cursor: currentIndex === 0 ? 'default' : 'pointer', opacity: currentIndex === 0 ? 0.3 : 1 }}
+                    style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '60px', height: '60px', color: 'var(--game-ink)', fontSize: '1.5rem', cursor: currentIndex === 0 ? 'default' : 'pointer', opacity: currentIndex === 0 ? 0.3 : 1 }}
                 >
                     ❮
                 </button>
@@ -139,7 +139,7 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
             
             <button 
                 onClick={onBack} 
-                style={{ width: '100%', marginTop: '2rem', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                style={{ width: '100%', marginTop: '2rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
                 Avsluta session
             </button>

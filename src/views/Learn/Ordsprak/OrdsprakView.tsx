@@ -114,17 +114,17 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <div className="ordsprak-view-container" style={{ padding: '1rem', paddingBottom: '5rem', maxWidth: '800px', margin: '0 auto', overflowY: 'auto', maxHeight: '100vh', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain', willChange: 'scroll-position' }}>
             {/* Header / Nav */}
             <div className="ordsprak-header" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.2rem', cursor: 'pointer' }}>
+                <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }}>
                     ⬅️ Tillbaka
                 </button>
-                <h2 style={{ color: '#fbbf24', margin: 0, fontFamily: 'Tajawal' }}>Svenska Ordspråk</h2>
-                <div style={{ color: 'white' }}>
+                <h2 style={{ color: 'var(--game-gold)', margin: 0, fontFamily: 'Tajawal' }}>Svenska Ordspråk</h2>
+                <div style={{ color: 'var(--game-ink)' }}>
                     <span title="Lärt">✅ {learnedProverbs.length}</span>
                 </div>
             </div>
 
             {/* Mode Selection */}
-            <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', padding: '0.5rem', borderRadius: '16px' }}>
+            <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'var(--game-surface)', padding: '0.5rem', borderRadius: '16px' }}>
                 <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📖 Browse</button>
                 <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🂴 Flashcards</button>
                 <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>✏️ Quiz</button>
@@ -139,12 +139,12 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             placeholder="Sök ordspråk..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.3)', color: 'white', fontSize: '1rem' }}
+                            style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
                         />
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value as any)}
-                            style={{ padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', background: '#1e293b', color: 'white', fontSize: '1rem' }}
+                            style={{ padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
                         >
                             <option value="all">Alla</option>
                             <option value="saved">Sparade (⭐ {savedProverbs.length})</option>
@@ -156,7 +156,7 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     {/* Content Grid */}
                     <div className="content-grid" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         {filteredProverbs.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8', background: 'rgba(255,255,255,0.02)', borderRadius: '20px' }}>
+                            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--game-muted)', background: 'var(--game-surface)', borderRadius: '20px' }}>
                                 Inga resultat hittades
                             </div>
                         ) : (
@@ -173,7 +173,7 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         )}
 
                         {displayedCount < filteredProverbs.length && (
-                            <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#64748b' }}>
+                            <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--game-muted)' }}>
                                 <span style={{ animation: 'pulse 1.5s infinite' }}>Laddar fler ordspråk...</span>
                             </div>
                         )}

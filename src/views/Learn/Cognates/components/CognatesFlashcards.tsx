@@ -44,10 +44,10 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
     return (
         <div className="flashcard-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
             <div className="flashcard-progress" style={{ marginBottom: '2rem' }}>
-                <div className="progress-text" style={{ color: '#94a3b8', marginBottom: '0.5rem', textAlign: 'center' }}>
+                <div className="progress-text" style={{ color: 'var(--game-muted)', marginBottom: '0.5rem', textAlign: 'center' }}>
                     {currentIndex + 1} / {deck.length}
                 </div>
-                <div className="progress-bar" style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div className="progress-bar" style={{ height: '6px', background: 'var(--game-soft)', borderRadius: '3px', overflow: 'hidden' }}>
                     <div 
                         className="fill" 
                         style={{ 
@@ -85,7 +85,7 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(30, 41, 59, 0.8)',
+                        background: 'var(--game-surface)',
                         borderRadius: '24px',
                         padding: '2rem',
                         display: 'flex',
@@ -93,11 +93,11 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
                         justifyContent: 'center',
                         border: '1px solid rgba(59, 130, 246, 0.3)'
                     }}>
-                        <div style={{ fontSize: '2.5rem', color: 'white', fontWeight: 'bold' }}>
+                        <div style={{ fontSize: '2.5rem', color: 'var(--game-ink)', fontWeight: 'bold' }}>
                             {current.swe}
                         </div>
-                        {current.type && <div style={{ color: '#60a5fa', marginTop: '0.5rem' }}>{current.type}</div>}
-                        <div style={{ marginTop: '2rem', color: '#64748b', fontSize: '0.9rem' }}>
+                        {current.type && <div style={{ color: 'var(--game-accent-text)', marginTop: '0.5rem' }}>{current.type}</div>}
+                        <div style={{ marginTop: '2rem', color: 'var(--game-muted)', fontSize: '0.9rem' }}>
                             Klicka för att vända / اضغط للقلب
                         </div>
                     </div>
@@ -108,7 +108,7 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(15, 23, 42, 0.9)',
+                        background: 'var(--game-surface)',
                         borderRadius: '24px',
                         padding: '2rem',
                         display: 'flex',
@@ -120,7 +120,7 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
                         <div style={{ fontSize: '2.2rem', color: '#3b82f6', fontWeight: 'bold', fontFamily: 'Tajawal' }}>
                             {current.arb}
                         </div>
-                        <div style={{ marginTop: '1rem', color: '#94a3b8' }}>{current.category}</div>
+                        <div style={{ marginTop: '1rem', color: 'var(--game-muted)' }}>{current.category}</div>
                     </div>
                 </div>
             </div>
@@ -142,7 +142,7 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
             
             <button 
                 onClick={onBack} 
-                style={{ width: '100%', marginTop: '1.5rem', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                style={{ width: '100%', marginTop: '1.5rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
                 Avsluta session
             </button>

@@ -160,17 +160,17 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
 
     if (view === 'menu') {
         return (
-            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'white' }}>
+            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)' }}>
                 <h1 className="title-neon-search">Neon Search</h1>
                 <button className="modal-btn" onClick={() => setView('topics')} style={{ marginTop: '2rem' }}>Starta Spel</button>
-                <button className="modal-btn" onClick={onBack} style={{ marginTop: '1rem', background: 'rgba(255,255,255,0.1)' }}>Tillbaka</button>
+                <button className="modal-btn" onClick={onBack} style={{ marginTop: '1rem', background: 'var(--game-soft)' }}>Tillbaka</button>
             </div>
         );
     }
 
     if (view === 'topics') {
         return (
-            <div className="game-page-body" style={{ padding: '1rem', color: 'white' }}>
+            <div className="game-page-body" style={{ padding: '1rem', color: 'var(--game-ink)' }}>
                 <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
                     <button onClick={() => setView('menu')} className="back-btn">⬅️</button>
                     <h2 style={{ fontSize: '1.2rem' }}>Välj Ämne</h2>
@@ -192,7 +192,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
     if (view === 'levels') {
         const topic = TOPICS[currentTopicIdx];
         return (
-            <div className="game-page-body" style={{ padding: '1rem', color: 'white' }}>
+            <div className="game-page-body" style={{ padding: '1rem', color: 'var(--game-ink)' }}>
                 <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
                     <button onClick={() => setView('topics')} className="back-btn">⬅️</button>
                     <h2 style={{ fontSize: '1.2rem' }}>{topic.title} - Nivåer</h2>
@@ -223,7 +223,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
                         display: 'grid', 
                         gridTemplateColumns: `repeat(${GRID_SIZE.cols}, 1fr)`,
                         gap: '2px',
-                        background: 'rgba(255,255,255,0.05)',
+                        background: 'var(--game-surface)',
                         padding: '5px',
                         borderRadius: '12px',
                         userSelect: 'none',
@@ -256,7 +256,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
                                 justifyContent: 'center',
                                 fontSize: '1.2rem',
                                 fontWeight: 'bold',
-                                color: 'white',
+                                color: 'var(--game-ink)',
                                 borderRadius: '4px'
                             }}
                         >
@@ -291,7 +291,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
                         }}>
                             Nästa Nivå
                         </button>
-                        <button className="modal-btn" style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }} onClick={() => setView('levels')}>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={() => setView('levels')}>
                             Stäng
                         </button>
                     </div>

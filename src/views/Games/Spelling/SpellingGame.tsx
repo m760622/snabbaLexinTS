@@ -107,20 +107,20 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
     );
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Skriv Ordet</h2>
-                    <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Streak: 🔥 {streak}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Streak: 🔥 {streak}</div>
                 </div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>⭐ {score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>⭐ {score}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
-                <div className="sp-question-card" style={{ width: '100%', maxWidth: '500px', background: 'rgba(30, 41, 59, 0.8)', padding: '2rem', borderRadius: '24px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.1)', position: 'relative' }}>
-                    <div style={{ fontSize: '2.5rem', color: '#fbbf24', fontWeight: 'bold', fontFamily: 'Tajawal', marginBottom: '1rem' }}>{currentWord.arabic}</div>
-                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '50px', height: '50px', color: 'white', cursor: 'pointer' }}>🔊</button>
+                <div className="sp-question-card" style={{ width: '100%', maxWidth: '500px', background: 'var(--game-surface)', padding: '2rem', borderRadius: '24px', textAlign: 'center', border: '1px solid var(--game-border)', position: 'relative' }}>
+                    <div style={{ fontSize: '2.5rem', color: 'var(--game-gold)', fontWeight: 'bold', fontFamily: 'Tajawal', marginBottom: '1rem' }}>{currentWord.arabic}</div>
+                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '50px', height: '50px', color: 'var(--game-ink)', cursor: 'pointer' }}>🔊</button>
                 </div>
 
                 <div className="sp-options-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', width: '100%', maxWidth: '500px' }}>
@@ -129,7 +129,7 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
                         const isSelected = opt === selectedOption;
                         
                         let bgColor = 'rgba(255,255,255,0.05)';
-                        let borderColor = 'rgba(255,255,255,0.1)';
+                        let borderColor = 'var(--game-border)';
                         
                         if (isAnswered) {
                             if (isCorrect) { bgColor = '#22c55e'; borderColor = 'transparent'; }
@@ -141,7 +141,7 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
                                 key={i} 
                                 onClick={() => handleAnswer(opt)}
                                 disabled={isAnswered}
-                                style={{ padding: '1rem', borderRadius: '12px', background: bgColor, border: `1px solid ${borderColor}`, color: 'white', fontWeight: 'bold', cursor: isAnswered ? 'default' : 'pointer', transition: 'all 0.2s' }}
+                                style={{ padding: '1rem', borderRadius: '12px', background: bgColor, border: `1px solid ${borderColor}`, color: 'var(--game-ink)', fontWeight: 'bold', cursor: isAnswered ? 'default' : 'pointer', transition: 'all 0.2s' }}
                             >
                                 {opt}
                             </button>
@@ -151,9 +151,9 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
 
                 {isAnswered && (
                     <div className="sp-feedback" style={{ width: '100%', maxWidth: '500px', textAlign: 'center' }}>
-                        <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                            <div style={{ color: '#fff', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{sentenceData.s}</div>
-                            <div dir="rtl" style={{ color: '#aaa', fontSize: '1rem', fontFamily: 'Tajawal' }}>{sentenceData.a}</div>
+                        <div style={{ background: 'var(--game-surface)', padding: '1.5rem', borderRadius: '20px', border: '1px solid var(--game-border)' }}>
+                            <div style={{ color: 'var(--game-ink)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{sentenceData.s}</div>
+                            <div dir="rtl" style={{ color: 'var(--game-muted)', fontSize: '1rem', fontFamily: 'Tajawal' }}>{sentenceData.a}</div>
                         </div>
                         
                         <button 

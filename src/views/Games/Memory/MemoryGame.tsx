@@ -146,13 +146,13 @@ const MemoryGame: React.FC<MemoryGameProps> = ({ onBack }) => {
     if (loading) return <div className="game-container">Laddar...</div>;
 
     return (
-        <div className="game-page-body" style={{ minHeight: '100vh', position: 'relative', background: '#0f172a' }}>
+        <div className="game-page-body" style={{ minHeight: '100vh', position: 'relative', background: 'var(--game-bg)' }}>
             <header>
                 <div className="header-nav">
                     <button className="back-btn" onClick={onBack}>⬅️</button>
                     <h1 className="game-title">Memory</h1>
                 </div>
-                <div className="stats-bar" style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '15px', padding: '1rem', display: 'flex', justifyContent: 'space-around', margin: '1rem' }}>
+                <div className="stats-bar" style={{ background: 'var(--game-surface)', borderRadius: '15px', padding: '1rem', display: 'flex', justifyContent: 'space-around', margin: '1rem' }}>
                     <div className="stat-item">
                         <div className="stat-label">Poäng</div>
                         <div className="stat-value">{score}</div>
@@ -196,10 +196,10 @@ const MemoryGame: React.FC<MemoryGameProps> = ({ onBack }) => {
                                 cursor: 'pointer'
                             }}
                         >
-                            <div className="face front" style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '12px' }}></div>
+                            <div className="face front" style={{ background: 'var(--game-soft)', borderRadius: '12px' }}></div>
                             <div className="face back" style={{ 
                                 background: card.isMatched ? 'rgba(34, 197, 94, 0.2)' : 'rgba(30, 41, 59, 0.9)',
-                                border: card.isMatched ? '2px solid #22c55e' : '1px solid rgba(255,255,255,0.1)',
+                                border: card.isMatched ? '2px solid #22c55e' : '1px solid var(--game-border)',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -231,7 +231,7 @@ const MemoryGame: React.FC<MemoryGameProps> = ({ onBack }) => {
                             </div>
                         </div>
                         <button className="restart-btn" onClick={startGame}>Spela igen</button>
-                        <button className="restart-btn" style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
+                        <button className="restart-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
                     </div>
                 </div>
             )}

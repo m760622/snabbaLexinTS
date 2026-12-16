@@ -91,18 +91,18 @@ const MissingWordGame: React.FC<MissingWordGameProps> = ({ onBack }) => {
     if (loading || !currentWord) return <div className="game-container">Laddar...</div>;
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Gissa Ordet</h2>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>💠 {score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>💠 {score}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
                 <div className="mw-holo-hud" style={{ width: '100%', maxWidth: '500px', background: 'rgba(56, 189, 248, 0.1)', padding: '2rem', borderRadius: '24px', border: '1px solid rgba(56, 189, 248, 0.3)', textAlign: 'center' }}>
-                    <div style={{ color: '#38bdf8', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '1rem' }}>Mening:</div>
+                    <div style={{ color: 'var(--game-accent-text)', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '1rem' }}>Mening:</div>
                     <p style={{ fontSize: '1.5rem', lineHeight: '1.4', marginBottom: '1.5rem' }}>{sentence}</p>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '8px 20px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '20px', color: '#fbbf24', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '8px 20px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '20px', color: 'var(--game-gold)', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
                         <span>💡</span>
                         <span style={{ fontFamily: 'Tajawal' }}>{currentWord.arabic}</span>
                     </div>
@@ -114,7 +114,7 @@ const MissingWordGame: React.FC<MissingWordGameProps> = ({ onBack }) => {
                         const isSelected = opt === selectedOption;
                         
                         let bgColor = 'rgba(255,255,255,0.05)';
-                        let borderColor = 'rgba(255,255,255,0.1)';
+                        let borderColor = 'var(--game-border)';
                         
                         if (isAnswered) {
                             if (isCorrect) { bgColor = '#22c55e'; borderColor = 'transparent'; }
@@ -126,7 +126,7 @@ const MissingWordGame: React.FC<MissingWordGameProps> = ({ onBack }) => {
                                 key={i} 
                                 onClick={() => handleAnswer(opt)}
                                 disabled={isAnswered}
-                                style={{ padding: '1rem', borderRadius: '12px', background: bgColor, border: `1px solid ${borderColor}`, color: 'white', fontWeight: 'bold', cursor: isAnswered ? 'default' : 'pointer', transition: 'all 0.2s' }}
+                                style={{ padding: '1rem', borderRadius: '12px', background: bgColor, border: `1px solid ${borderColor}`, color: 'var(--game-ink)', fontWeight: 'bold', cursor: isAnswered ? 'default' : 'pointer', transition: 'all 0.2s' }}
                             >
                                 {opt}
                             </button>

@@ -132,17 +132,17 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
     if (loading) return <div className="game-container">Laddar...</div>;
 
     return (
-        <div className="game-page-body" style={{ minHeight: '100vh', background: '#0f172a', padding: '1rem' }}>
+        <div className="game-page-body" style={{ minHeight: '100vh', background: 'var(--game-bg)', padding: '1rem' }}>
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ color: '#fbbf24', margin: 0 }}>Ordpussel</h2>
-                    <div style={{ fontSize: '0.8rem', color: '#888' }}>Streak: 🔥 {streak}</div>
+                    <h2 style={{ color: 'var(--game-gold)', margin: 0 }}>Ordpussel</h2>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Streak: 🔥 {streak}</div>
                 </div>
                 <select 
                     value={difficulty} 
                     onChange={(e) => setDifficulty(parseInt(e.target.value) as any)}
-                    style={{ background: '#1e293b', color: 'white', border: '1px solid #333', borderRadius: '8px', padding: '5px' }}
+                    style={{ background: 'var(--game-surface)', color: 'var(--game-ink)', border: '1px solid #333', borderRadius: '8px', padding: '5px' }}
                 >
                     <option value={4}>Lätt (4)</option>
                     <option value={5}>Medel (5)</option>
@@ -164,7 +164,7 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                             const char = guess ? guess[colIndex] : (rowIndex === guesses.length ? currentGuess[colIndex] : '');
                             
                             let bgColor = 'rgba(255,255,255,0.05)';
-                            let borderColor = 'rgba(255,255,255,0.1)';
+                            let borderColor = 'var(--game-border)';
                             
                             if (guess) {
                                 if (targetWord[colIndex] === char) {
@@ -187,7 +187,7 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                                     justifyContent: 'center',
                                     fontSize: '1.5rem',
                                     fontWeight: 'bold',
-                                    color: 'white',
+                                    color: 'var(--game-ink)',
                                     background: bgColor,
                                     border: `2px solid ${borderColor}`,
                                     borderRadius: '4px',
@@ -222,7 +222,7 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                                         borderRadius: '4px',
                                         border: 'none',
                                         background: bg,
-                                        color: 'white',
+                                        color: 'var(--game-ink)',
                                         fontWeight: 'bold',
                                         cursor: 'pointer',
                                         fontSize: key.length > 1 ? '0.7rem' : '1rem'
@@ -241,9 +241,9 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                     <div className="modal-content" style={{ textAlign: 'center' }}>
                         <h2 style={{ fontSize: '3rem', margin: '0' }}>{gameWon ? '🎉' : '😢'}</h2>
                         <h3>{gameWon ? 'Snyggt jobbat!' : 'Bättre lycka nästa gång'}</h3>
-                        <div style={{ fontSize: '1.5rem', margin: '1rem 0', color: '#fbbf24', fontWeight: 'bold' }}>{targetWord}</div>
+                        <div style={{ fontSize: '1.5rem', margin: '1rem 0', color: 'var(--game-gold)', fontWeight: 'bold' }}>{targetWord}</div>
                         <button className="modal-btn" onClick={startNewGame}>Spela igen</button>
-                        <button className="modal-btn" style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
                     </div>
                 </div>
             )}

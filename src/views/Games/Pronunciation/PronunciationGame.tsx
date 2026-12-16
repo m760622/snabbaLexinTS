@@ -116,17 +116,17 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
     if (loading || !currentWord) return <div className="game-container">Laddar...</div>;
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Uttalscoach</h2>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>⭐ {score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>⭐ {score}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
                 <div className="target-word-display" style={{ textAlign: 'center' }}>
-                    <h1 style={{ fontSize: '3.5rem', marginBottom: '0.5rem', color: '#fff' }}>{currentWord.swedish}</h1>
-                    <div style={{ fontSize: '1.5rem', color: '#fbbf24', fontFamily: 'Tajawal' }}>{currentWord.arabic}</div>
+                    <h1 style={{ fontSize: '3.5rem', marginBottom: '0.5rem', color: 'var(--game-ink)' }}>{currentWord.swedish}</h1>
+                    <div style={{ fontSize: '1.5rem', color: 'var(--game-gold)', fontFamily: 'Tajawal' }}>{currentWord.arabic}</div>
                 </div>
 
                 <div className="mic-container" style={{ textAlign: 'center' }}>
@@ -136,7 +136,7 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
                         style={{ 
                             width: '120px', height: '120px', borderRadius: '50%', 
                             background: isListening ? '#ef4444' : '#38bdf8', 
-                            border: 'none', color: 'white', fontSize: '3rem', cursor: 'pointer',
+                            border: 'none', color: 'var(--game-ink)', fontSize: '3rem', cursor: 'pointer',
                             boxShadow: isListening ? '0 0 30px rgba(239, 68, 68, 0.5)' : '0 0 20px rgba(56, 189, 248, 0.3)',
                             transition: 'all 0.3s',
                             display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -155,14 +155,14 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
                 </div>
 
                 {feedback && (
-                    <div style={{ textAlign: 'center', padding: '1rem', borderRadius: '15px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', width: '100%', maxWidth: '400px' }}>
+                    <div style={{ textAlign: 'center', padding: '1rem', borderRadius: '15px', background: 'var(--game-surface)', border: '1px solid var(--game-border)', width: '100%', maxWidth: '400px' }}>
                         <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: feedback.type === 'success' ? '#22c55e' : '#f59e0b' }}>{feedback.text}</div>
                         {feedback.heard && <div style={{ marginTop: '0.5rem', opacity: 0.7 }}>Du sa: "{feedback.heard}"</div>}
                     </div>
                 )}
 
                 <div style={{ marginTop: 'auto', width: '100%', maxWidth: '400px', display: 'flex', gap: '1rem' }}>
-                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', fontWeight: 'bold' }}>Lyssna 🔊</button>
+                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Lyssna 🔊</button>
                     <button onClick={loadQuestion} style={{ flex: 2, padding: '1rem', borderRadius: '12px', background: '#38bdf8', border: 'none', color: '#0f172a', fontWeight: 'bold' }}>Nästa ➜</button>
                 </div>
             </main>

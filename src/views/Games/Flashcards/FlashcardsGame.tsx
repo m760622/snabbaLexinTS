@@ -138,15 +138,15 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
         HapticManager.light();
     };
 
-    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', color: 'white' }}>Laddar...</div>;
+    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', color: 'var(--game-ink)' }}>Laddar...</div>;
 
     if (isFinished) {
         const percent = Math.round((score / cards.length) * 100);
         return (
-            <div style={{ textAlign: 'center', padding: '2rem', color: 'white', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div className="game-page-body" style={{ textAlign: 'center', padding: '2rem', color: 'var(--game-ink)', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div style={{ fontSize: '5rem', marginBottom: '1rem' }}>{percent >= 80 ? '🏆' : percent >= 50 ? '👍' : '💪'}</div>
                 <h2>Session Slutförd!</h2>
-                <p style={{ fontSize: '1.2rem', color: '#ccc' }}>Du klarade {score} av {cards.length} ord.</p>
+                <p style={{ fontSize: '1.2rem', color: 'var(--game-muted)' }}>Du klarade {score} av {cards.length} ord.</p>
                 <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
                     <button onClick={onBack} style={styles.actionBtn}>Meny</button>
                     <button onClick={() => window.location.reload()} style={{ ...styles.actionBtn, background: '#3b82f6' }}>Spela igen</button>
@@ -169,7 +169,7 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
     if (animating === 'left') cardStyle.transform = 'translateX(-500px) rotate(-30deg)';
 
     return (
-        <div style={styles.container}>
+        <div className="game-page-body" style={styles.container}>
             {/* Header */}
             <div style={styles.header}>
                 <button onClick={onBack} style={styles.iconBtn}>⬅️</button>
@@ -223,11 +223,11 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
 };
 
 const styles: Record<string, React.CSSProperties> = {
-    container: { display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', boxSizing: 'border-box', color: 'white' },
+    container: { display: 'flex', flexDirection: 'column', height: '100%', padding: '1rem', boxSizing: 'border-box', color: 'var(--game-ink)' },
     header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' },
-    iconBtn: { background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', color: 'white', fontSize: '1.2rem', cursor: 'pointer' },
-    progressRing: { fontSize: '0.9rem', color: '#aaa' },
-    masteryBadge: { textAlign: 'center', marginBottom: '1rem', background: 'rgba(255,255,255,0.1)', alignSelf: 'center', padding: '0.3rem 1rem', borderRadius: '20px', fontSize: '0.8rem' },
+    iconBtn: { background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' },
+    progressRing: { fontSize: '0.9rem', color: 'var(--game-muted)' },
+    masteryBadge: { textAlign: 'center', marginBottom: '1rem', background: 'var(--game-soft)', alignSelf: 'center', padding: '0.3rem 1rem', borderRadius: '20px', fontSize: '0.8rem' },
     cardArea: { flex: 1, position: 'relative', perspective: '1000px', display: 'flex', justifyContent: 'center', alignItems: 'center' },
     card: {
         width: '100%',
@@ -239,27 +239,27 @@ const styles: Record<string, React.CSSProperties> = {
     },
     cardFront: {
         position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden',
-        background: 'rgba(30, 41, 59, 0.9)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.1)',
+        background: 'var(--game-surface)', borderRadius: '24px', border: '1px solid var(--game-border)',
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem', boxSizing: 'border-box'
     },
     cardBack: {
         position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden',
-        background: 'rgba(15, 23, 42, 0.95)', borderRadius: '24px', border: '1px solid #3b82f6',
+        background: 'var(--game-surface)', borderRadius: '24px', border: '1px solid #3b82f6',
         transform: 'rotateY(180deg)',
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '2rem', boxSizing: 'border-box'
     },
-    typeBadge: { position: 'absolute', top: '1.5rem', fontSize: '0.8rem', color: '#60a5fa', textTransform: 'uppercase', letterSpacing: '1px' },
-    word: { fontSize: 'clamp(1.4rem, 8vw, 2.5rem)', marginBottom: '1rem', textAlign: 'center', color: '#ffffff', maxWidth: '100%', overflowWrap: 'anywhere', lineHeight: 1.2 },
-    hint: { color: '#64748b', fontSize: '0.9rem', marginTop: '2rem' },
+    typeBadge: { position: 'absolute', top: '1.5rem', fontSize: '0.8rem', color: 'var(--game-accent-text)', textTransform: 'uppercase', letterSpacing: '1px' },
+    word: { fontSize: 'clamp(1.4rem, 8vw, 2.5rem)', marginBottom: '1rem', textAlign: 'center', color: 'var(--game-ink)', maxWidth: '100%', overflowWrap: 'anywhere', lineHeight: 1.2 },
+    hint: { color: 'var(--game-muted)', fontSize: '0.9rem', marginTop: '2rem' },
     speakerBtn: { position: 'absolute', bottom: '1.5rem', right: '1.5rem', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer' },
-    wordBack: { fontSize: '1.5rem', color: '#ccc' },
+    wordBack: { fontSize: '1.5rem', color: 'var(--game-muted)' },
     translation: { fontSize: '2rem', color: '#3b82f6', margin: '1rem 0' },
-    example: { fontSize: '0.9rem', color: '#888', fontStyle: 'italic', textAlign: 'center' },
-    divider: { width: '50px', height: '2px', background: 'rgba(255,255,255,0.1)', margin: '1rem 0' },
+    example: { fontSize: '0.9rem', color: 'var(--game-muted)', fontStyle: 'italic', textAlign: 'center' },
+    divider: { width: '50px', height: '2px', background: 'var(--game-soft)', margin: '1rem 0' },
     controls: { display: 'flex', gap: '1rem', marginTop: '2rem', marginBottom: '1rem' },
     wrongBtn: { flex: 1, padding: '1rem', borderRadius: '16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', color: '#ef4444', fontWeight: 'bold', fontSize: '1rem' },
     correctBtn: { flex: 1, padding: '1rem', borderRadius: '16px', background: 'rgba(34, 197, 94, 0.1)', border: '1px solid #22c55e', color: '#22c55e', fontWeight: 'bold', fontSize: '1rem' },
-    actionBtn: { padding: '0.8rem 2rem', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', cursor: 'pointer', fontWeight: 'bold' }
+    actionBtn: { padding: '0.8rem 2rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', cursor: 'pointer', fontWeight: 'bold' }
 };
 
 export default FlashcardsGame;

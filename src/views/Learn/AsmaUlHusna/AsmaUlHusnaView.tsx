@@ -136,28 +136,28 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     };
 
     return (
-        <div className="asma-view-container" style={{ padding: '1rem', paddingBottom: '5rem', minHeight: '100vh', background: '#0f172a', maxWidth: '800px', margin: '0 auto', overflowY: 'auto', maxHeight: '100vh', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain', willChange: 'scroll-position' }}>
+        <div className="asma-view-container" style={{ padding: '1rem', paddingBottom: '5rem', minHeight: '100vh', background: 'var(--game-bg)', maxWidth: '800px', margin: '0 auto', overflowY: 'auto', maxHeight: '100vh', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain', willChange: 'scroll-position' }}>
             {/* Header */}
             <div className="asma-header" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.2rem', cursor: 'pointer' }}>
+                    <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }}>
                         ⬅️
                     </button>
-                    <button onClick={toggleLang} className="asma-nav-btn" style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '8px', padding: '0.5rem 1rem', color: 'white', cursor: 'pointer' }}>
+                    <button onClick={toggleLang} className="asma-nav-btn" style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '8px', padding: '0.5rem 1rem', color: 'var(--game-ink)', cursor: 'pointer' }}>
                         {currentLang === 'ar' ? 'ع' : 'Sv'}
                     </button>
                 </div>
                 <div className="asma-title-wrapper" style={{ textAlign: 'center' }}>
-                    <div className="asma-title-ar" style={{ fontSize: '1.2rem', color: '#fbbf24', fontFamily: 'Amiri' }}>أَسْمَاءُ اللَّهِ الْحُسْنَى</div>
-                    <div className="asma-title-sv" style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>Guds Vackraste Namn</div>
+                    <div className="asma-title-ar" style={{ fontSize: '1.2rem', color: 'var(--game-gold)', fontFamily: 'Amiri' }}>أَسْمَاءُ اللَّهِ الْحُسْنَى</div>
+                    <div className="asma-title-sv" style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Guds Vackraste Namn</div>
                 </div>
-                <div style={{ color: 'white' }}>
+                <div style={{ color: 'var(--game-ink)' }}>
                     <span title="Memorized">✓ {memorized.length}</span>
                 </div>
             </div>
 
             {/* Mode Selection */}
-            <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', padding: '0.5rem', borderRadius: '16px', justifyContent: 'center' }}>
+            <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'var(--game-surface)', padding: '0.5rem', borderRadius: '16px', justifyContent: 'center' }}>
                 <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>🔍 Browse</button>
                 <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🃏 Flashcards</button>
                 <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>❓ Quiz</button>
@@ -173,7 +173,7 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             placeholder="🔍 Sök / ابحث..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.3)', color: 'white', fontSize: '1rem' }}
+                            style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
                         />
                     </div>
 
@@ -190,7 +190,7 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     {/* Grid */}
                     <div className="asma-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
                         {filteredNames.length === 0 ? (
-                            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem', color: '#94a3b8', background: 'rgba(255,255,255,0.02)', borderRadius: '20px' }}>
+                            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem', color: 'var(--game-muted)', background: 'var(--game-surface)', borderRadius: '20px' }}>
                                 Inga resultat / لا توجد نتائج
                             </div>
                         ) : (
@@ -210,7 +210,7 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     </div>
 
                     {displayedCount < filteredNames.length && (
-                        <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#fbbf24' }}>
+                        <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--game-gold)' }}>
                             <span style={{ animation: 'pulse 1.5s infinite' }}>⏳ Laddar fler namn...</span>
                         </div>
                     )}

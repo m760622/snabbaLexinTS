@@ -4,7 +4,7 @@
 .ordsprak-bg-layer {
     position: fixed;
     inset: 0;
-    background: linear-gradient(135deg, #0a0e1a 0%, #12132a 25%, #1a1040 50%, #0a1a2a 75%, #0a0e1a 100%);
+    background: linear-gradient(135deg, #0a0e1a 0%, #12132a 25%, #0c2d3a 50%, #0a1a2a 75%, #0a0e1a 100%);
     background-size: 400% 400%;
     animation: gradientShift 15s ease infinite;
     z-index: -3;
@@ -40,7 +40,7 @@
     height: 100%;
     background-image:
         radial-gradient(2px 2px at 20px 30px, rgba(251, 191, 36, 0.4), transparent),
-        radial-gradient(2px 2px at 40px 70px, rgba(147, 51, 234, 0.3), transparent),
+        radial-gradient(2px 2px at 40px 70px, rgba(13, 148, 136, 0.3), transparent),
         radial-gradient(1px 1px at 90px 40px, rgba(59, 130, 246, 0.5), transparent),
         radial-gradient(2px 2px at 130px 80px, rgba(251, 191, 36, 0.3), transparent),
         radial-gradient(1px 1px at 160px 120px, rgba(16, 185, 129, 0.4), transparent);
@@ -1092,7 +1092,7 @@ main {
 .blank-word {
     display: inline-block;
     padding: 0.25rem 0.75rem;
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(147, 51, 234, 0.2));
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(13, 148, 136, 0.2));
     border-radius: 8px;
     border-bottom: 3px solid #3b82f6;
     color: #60a5fa;
@@ -1243,7 +1243,7 @@ main {
 
 .literal-meaning {
     padding: 0.75rem;
-    background: rgba(147, 51, 234, 0.08);
+    background: rgba(13, 148, 136, 0.08);
     border-radius: 10px;
     border-right: 3px solid #3b82f6;
 }
@@ -1256,7 +1256,7 @@ main {
 
 .literal-text {
     font-size: 0.95rem;
-    color: #c4b5fd;
+    color: #7dd3fc;
     font-family: 'Tajawal', sans-serif;
     direction: rtl;
     text-align: right;
@@ -1471,15 +1471,15 @@ body.iphone-view #playerRepeatBtn {
     border-radius: 20px;
     font-size: 0.85rem;
     font-weight: 600;
-    background: rgba(147, 51, 234, 0.15);
-    border-color: rgba(147, 51, 234, 0.3);
-    color: #c4b5fd;
+    background: rgba(13, 148, 136, 0.15);
+    border-color: rgba(13, 148, 136, 0.3);
+    color: #7dd3fc;
 }
 
 body.iphone-view .audio-btn.speed-btn:hover,
 body.iphone-view #playerRepeatBtn:hover {
-    background: rgba(147, 51, 234, 0.25);
-    border-color: rgba(147, 51, 234, 0.5);
+    background: rgba(13, 148, 136, 0.25);
+    border-color: rgba(13, 148, 136, 0.5);
     color: #e9d5ff;
 }
 

@@ -44,7 +44,7 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
     return (
         <div className="flashcard-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
             <div className="flashcard-progress" style={{ marginBottom: '2rem' }}>
-                <div style={{ color: '#fbbf24', textAlign: 'center', marginBottom: '0.5rem' }}>
+                <div style={{ color: 'var(--game-gold)', textAlign: 'center', marginBottom: '0.5rem' }}>
                     {currentIndex + 1} / {deck.length}
                 </div>
                 <div style={{ height: '4px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '2px' }}>
@@ -71,7 +71,7 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(30, 41, 59, 0.9)',
+                        background: 'var(--game-surface)',
                         borderRadius: '30px',
                         padding: '2rem',
                         display: 'flex',
@@ -81,11 +81,11 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                         border: '2px solid rgba(251, 191, 36, 0.4)',
                         boxShadow: '0 0 20px rgba(251, 191, 36, 0.1)'
                     }}>
-                        <div style={{ fontSize: '1.2rem', color: '#fbbf24', position: 'absolute', top: '2rem' }}>{current.nr}</div>
-                        <div style={{ fontSize: '4rem', color: 'white', fontWeight: 'bold', fontFamily: 'Amiri' }}>
+                        <div style={{ fontSize: '1.2rem', color: 'var(--game-gold)', position: 'absolute', top: '2rem' }}>{current.nr}</div>
+                        <div style={{ fontSize: '4rem', color: 'var(--game-ink)', fontWeight: 'bold', fontFamily: 'Amiri' }}>
                             {current.nameAr}
                         </div>
-                        <div style={{ marginTop: '2rem', color: '#64748b', fontSize: '0.9rem' }}>
+                        <div style={{ marginTop: '2rem', color: 'var(--game-muted)', fontSize: '0.9rem' }}>
                             Klicka för att se betydelsen
                         </div>
                     </div>
@@ -96,7 +96,7 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(15, 23, 42, 0.95)',
+                        background: 'var(--game-surface)',
                         borderRadius: '30px',
                         padding: '2rem',
                         display: 'flex',
@@ -106,12 +106,12 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                         transform: 'rotateY(180deg)',
                         border: '2px solid #fbbf24'
                     }}>
-                        <div style={{ fontSize: '2.5rem', color: '#fbbf24', fontWeight: 'bold', marginBottom: '1rem' }}>
+                        <div style={{ fontSize: '2.5rem', color: 'var(--game-gold)', fontWeight: 'bold', marginBottom: '1rem' }}>
                             {current.nameAr}
                         </div>
-                        <div style={{ fontSize: '1.5rem', color: 'white', marginBottom: '0.5rem' }}>{current.nameSv}</div>
-                        <div style={{ fontSize: '1.1rem', color: '#94a3b8', textAlign: 'center' }}>{current.meaningAr}</div>
-                        <div style={{ fontSize: '1rem', color: '#cbd5e1', textAlign: 'center', marginTop: '0.5rem' }}>{current.meaningSv}</div>
+                        <div style={{ fontSize: '1.5rem', color: 'var(--game-ink)', marginBottom: '0.5rem' }}>{current.nameSv}</div>
+                        <div style={{ fontSize: '1.1rem', color: 'var(--game-muted)', textAlign: 'center' }}>{current.meaningAr}</div>
+                        <div style={{ fontSize: '1rem', color: 'var(--game-muted)', textAlign: 'center', marginTop: '0.5rem' }}>{current.meaningSv}</div>
                     </div>
                 </div>
             </div>
@@ -133,7 +133,7 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
             
             <button 
                 onClick={onBack} 
-                style={{ width: '100%', marginTop: '1.5rem', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                style={{ width: '100%', marginTop: '1.5rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
                 رجوع للقائمة
             </button>

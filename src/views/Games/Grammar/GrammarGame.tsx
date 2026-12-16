@@ -104,15 +104,15 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
     if (!currentRule) return <div className="game-container">Laddar...</div>;
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Grammatik</h2>
                     <select 
                         value={category} 
                         onChange={(e) => setCategory(e.target.value)}
-                        style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '0.8rem' }}
+                        style={{ background: 'transparent', border: 'none', color: 'var(--game-muted)', fontSize: '0.8rem' }}
                     >
                         <option value="all">Alla regler</option>
                         <option value="word-order">Ordföljd</option>
@@ -120,7 +120,7 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
                         <option value="questions">Frågor</option>
                     </select>
                 </div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>⚡ {score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>⚡ {score}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '1rem', gap: '1.5rem' }}>
@@ -128,8 +128,8 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
                     <div style={{ fontSize: '1.2rem', fontFamily: 'Tajawal' }}>{currentRule.hint}</div>
                 </div>
 
-                <div className="gr-drop-zone" style={{ minHeight: '80px', background: 'rgba(255,255,255,0.05)', borderRadius: '15px', border: '2px dashed rgba(255,255,255,0.1)', padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', alignItems: 'center' }}>
-                    {currentSentence.length === 0 && <div style={{ color: '#64748b' }}>Tryck på orden nedan för att bygga meningen</div>}
+                <div className="gr-drop-zone" style={{ minHeight: '80px', background: 'var(--game-surface)', borderRadius: '15px', border: '2px dashed var(--game-border)', padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', alignItems: 'center' }}>
+                    {currentSentence.length === 0 && <div style={{ color: 'var(--game-muted)' }}>Tryck på orden nedan för att bygga meningen</div>}
                     {currentSentence.map((word, i) => (
                         <button key={i} onClick={() => handleWordClick(word, false)} className="gr-word-chip" style={{ padding: '8px 15px', background: '#38bdf8', border: 'none', borderRadius: '8px', color: '#0f172a', fontWeight: 'bold', cursor: 'pointer' }}>
                             {word}
@@ -139,7 +139,7 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
 
                 <div className="gr-word-bank" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
                     {wordBank.map((word, i) => (
-                        <button key={i} onClick={() => handleWordClick(word, true)} className="quiz-option" style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '10px', color: 'white', cursor: 'pointer' }}>
+                        <button key={i} onClick={() => handleWordClick(word, true)} className="quiz-option" style={{ padding: '10px 20px', background: 'var(--game-soft)', border: '1px solid var(--game-border)', borderRadius: '10px', color: 'var(--game-ink)', cursor: 'pointer' }}>
                             {word}
                         </button>
                     ))}
@@ -152,8 +152,8 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
                 )}
 
                 {showExplanation && (
-                    <div style={{ background: 'rgba(30, 41, 59, 0.8)', padding: '1.5rem', borderRadius: '20px', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
-                        <div style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: '#38bdf8' }}>Förklaring:</div>
+                    <div style={{ background: 'var(--game-surface)', padding: '1.5rem', borderRadius: '20px', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+                        <div style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--game-accent-text)' }}>Förklaring:</div>
                         <div style={{ fontSize: '0.95rem', lineHeight: '1.5' }}>{currentRule.explanation}</div>
                         {currentRule.explanationAr && <div dir="rtl" style={{ fontSize: '1rem', marginTop: '0.5rem', color: '#a7f3d0', fontFamily: 'Tajawal' }}>{currentRule.explanationAr}</div>}
                     </div>
@@ -162,7 +162,7 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
                 <div style={{ marginTop: 'auto', display: 'flex', gap: '1rem' }}>
                     {!isAnswered ? (
                         <>
-                            <button onClick={handleShowAnswer} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', fontWeight: 'bold' }}>Visa svar</button>
+                            <button onClick={handleShowAnswer} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Visa svar</button>
                             <button onClick={handleCheck} disabled={currentSentence.length === 0} style={{ flex: 2, padding: '1rem', borderRadius: '12px', background: '#38bdf8', border: 'none', color: '#0f172a', fontWeight: 'bold', opacity: currentSentence.length === 0 ? 0.5 : 1 }}>Kontrollera</button>
                         </>
                     ) : (

@@ -145,14 +145,14 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
     if (!levelData) return null;
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white', touchAction: 'none' }} onMouseUp={handleEnd} onTouchEnd={handleEnd}>
-            <header style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(30, 41, 59, 0.9)' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)', touchAction: 'none' }} onMouseUp={handleEnd} onTouchEnd={handleEnd}>
+            <header style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--game-surface)' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Bokstavlänk</h2>
-                    <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Nivå {chapter}-{stage}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Nivå {chapter}-{stage}</div>
                 </div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fbbf24' }}>💎 {coins}</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>💎 {coins}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '1rem', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
@@ -163,8 +163,8 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
                                 const isRevealed = foundWords.includes(word);
                                 return (
                                     <div key={i} style={{
-                                        width: '35px', height: '35px', background: isRevealed ? '#fbbf24' : 'rgba(255,255,255,0.1)',
-                                        border: '1px solid rgba(255,255,255,0.2)', borderRadius: '6px',
+                                        width: '35px', height: '35px', background: isRevealed ? '#fbbf24' : 'var(--game-border)',
+                                        border: '1px solid var(--game-border)', borderRadius: '6px',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                                         color: isRevealed ? '#1e293b' : 'transparent', fontWeight: 'bold', fontSize: '1.2rem'
                                     }}>
@@ -176,7 +176,7 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
                     ))}
                 </div>
 
-                <div style={{ height: '30px', fontSize: '1.5rem', fontWeight: 'bold', color: '#60a5fa' }}>
+                <div style={{ height: '30px', fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--game-accent-text)' }}>
                     {currentInput}
                 </div>
 
@@ -242,7 +242,7 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
                         <h3>Bra jobbat!</h3>
                         <p>Du hittade alla orden.</p>
                         <button className="modal-btn" onClick={nextLevel}>Nästa Nivå</button>
-                        <button className="modal-btn" style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
                     </div>
                 </div>
             )}

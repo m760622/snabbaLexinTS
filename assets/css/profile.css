@@ -1,6 +1,6 @@
 :root {
     --primary: #dc2626;
-    --primary-dark: #4f46e5;
+    --primary-dark: #1d4ed8;
     --bg-color: #0f172a;
     --card-bg: #1e293b;
     --text-color: #f8fafc;
@@ -102,7 +102,7 @@ header h1 {
 
 /* Profile Hero */
 .profile-hero {
-    background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #0d9488 0%, #1d4ed8 100%);
     border-radius: 20px;
     padding: 1.5rem;
     text-align: center;

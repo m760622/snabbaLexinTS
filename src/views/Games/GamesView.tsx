@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import FlashcardsGame from './Flashcards/FlashcardsGame';
 import HangmanGame from './Hangman/HangmanGame';
 import WordSearchGame from './WordSearch/WordSearchGame';
@@ -50,6 +50,20 @@ const GamesView: React.FC = () => {
         HapticManager.light();
         setActiveGame(gameId);
     };
+
+    // Opening a game starts at its header, not at the list scroll position
+    useEffect(() => {
+        if (!activeGame) return;
+        const reset = () => {
+            const el = document.querySelector('.game-page-body');
+            let n = el?.parentElement;
+            while (n) { if (n.scrollHeight > n.clientHeight) n.scrollTop = 0; n = n.parentElement; }
+        };
+        reset();
+        const raf = requestAnimationFrame(reset);
+        const timers = [setTimeout(reset, 60), setTimeout(reset, 250)];
+        return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+    }, [activeGame]);
 
     const handleBack = () => {
         setActiveGame(null);
@@ -133,11 +147,11 @@ const GamesView: React.FC = () => {
 
     if (activeGame) {
         return (
-            <div style={{ padding: '2rem', textAlign: 'center', color: 'white', display: 'flex', flexDirection: 'column', height: '100%' }}>
-                <button onClick={handleBack} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'white' }}>⬅️</button>
+            <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <button onClick={handleBack} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--game-ink)' }}>⬅️</button>
                 <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}>
                     <h2 style={{ marginBottom: '1rem' }}>Kommer snart!</h2>
-                    <p style={{ color: '#aaa' }}>Spelet "{activeGame}" är under utveckling.</p>
+                    <p style={{ color: 'var(--game-muted)' }}>Spelet "{activeGame}" är under utveckling.</p>
                 </div>
             </div>
         );

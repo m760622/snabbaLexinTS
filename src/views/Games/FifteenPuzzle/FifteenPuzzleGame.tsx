@@ -128,14 +128,14 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
     };
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', backdropFilter: 'blur(10px)', position: 'sticky', top: 0, zIndex: 10 }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', backdropFilter: 'blur(10px)', position: 'sticky', top: 0, zIndex: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                     <button onClick={onBack} style={styles.iconBtn}>⬅️</button>
                     <h1 style={{ fontSize: '1.2rem', margin: 0 }}>15 Puzzle</h1>
                     <button onClick={initGame} style={styles.iconBtn}>🔄</button>
                 </div>
-                <div className="header-stats" style={{ display: 'flex', justifyContent: 'space-around', background: 'rgba(255,255,255,0.05)', padding: '0.75rem', borderRadius: '15px' }}>
+                <div className="header-stats" style={{ display: 'flex', justifyContent: 'space-around', background: 'var(--game-surface)', padding: '0.75rem', borderRadius: '15px' }}>
                     <div className="stat-item">
                         <div style={styles.statLabel}>Drag</div>
                         <div style={styles.statVal}>{moves}</div>
@@ -158,7 +158,7 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
                     gap: '10px',
                     width: '100%',
                     maxWidth: '400px',
-                    background: 'rgba(255,255,255,0.05)',
+                    background: 'var(--game-surface)',
                     padding: '10px',
                     borderRadius: '15px',
                     aspectRatio: '1/1'
@@ -177,8 +177,8 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
                                 borderRadius: '8px',
                                 cursor: tile === 0 ? 'default' : 'pointer',
                                 background: tile === 0 ? 'transparent' : 'linear-gradient(145deg, #1e293b, #0f172a)',
-                                border: tile === 0 ? 'none' : '1px solid rgba(255,255,255,0.1)',
-                                color: 'white',
+                                border: tile === 0 ? 'none' : '1px solid var(--game-border)',
+                                color: 'var(--game-ink)',
                                 transition: 'all 0.2s',
                                 boxShadow: tile === 0 ? 'none' : '0 4px 6px rgba(0,0,0,0.3)'
                             }}
@@ -189,18 +189,18 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
                 </div>
             </div>
 
-            <div style={{ padding: '1rem', textAlign: 'center', fontSize: '0.9rem', color: '#64748b' }}>
+            <div style={{ padding: '1rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--game-muted)' }}>
                 Ordna brickorna i ordning 1 till 15
             </div>
 
             {isWon && (
                 <div className="modal-overlay active" style={{ zIndex: 100 }}>
-                    <div className="modal-content" style={{ background: '#1e293b', color: 'white', border: '1px solid #334155' }}>
+                    <div className="modal-content" style={{ background: 'var(--game-surface)', color: 'var(--game-ink)', border: '1px solid #334155' }}>
                         <h2 style={{ fontSize: '3rem' }}>🎉</h2>
                         <h3>Bra jobbat!</h3>
                         <p>Du klarade pusslet på {moves} drag och {formatTime(seconds)}.</p>
                         <button className="modal-btn" onClick={initGame} style={{ background: '#3b82f6', color: 'white' }}>Spela igen</button>
-                        <button className="modal-btn" onClick={onBack} style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }}>Meny</button>
+                        <button className="modal-btn" onClick={onBack} style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }}>Meny</button>
                     </div>
                 </div>
             )}
@@ -210,19 +210,19 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
 
 const styles = {
     iconBtn: {
-        background: 'rgba(255,255,255,0.1)',
+        background: 'var(--game-soft)',
         border: 'none',
         borderRadius: '50%',
         width: '40px',
         height: '40px',
-        color: 'white',
+        color: 'var(--game-ink)',
         fontSize: '1.2rem',
         cursor: 'pointer',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center'
     },
-    statLabel: { fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase' as 'uppercase' },
+    statLabel: { fontSize: '0.7rem', color: 'var(--game-muted)', textTransform: 'uppercase' as 'uppercase' },
     statVal: { fontSize: '1.2rem', fontWeight: 'bold' }
 };
 

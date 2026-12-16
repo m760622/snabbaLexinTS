@@ -177,10 +177,10 @@ const HangmanGame: React.FC<HangmanGameProps> = ({ onBack }) => {
                 {/* Hangman SVG */}
                 <div className="hangman-container">
                     <svg className="hangman-svg" viewBox="0 0 200 200">
-                        <line x1="20" y1="190" x2="100" y2="190" stroke="white" strokeWidth="4" />
-                        <line x1="60" y1="190" x2="60" y2="20" stroke="white" strokeWidth="4" />
-                        <line x1="60" y1="20" x2="130" y2="20" stroke="white" strokeWidth="4" />
-                        <line x1="130" y1="20" x2="130" y2="40" stroke="white" strokeWidth="4" />
+                        <line x1="20" y1="190" x2="100" y2="190" stroke="currentColor" strokeWidth="4" />
+                        <line x1="60" y1="190" x2="60" y2="20" stroke="currentColor" strokeWidth="4" />
+                        <line x1="60" y1="20" x2="130" y2="20" stroke="currentColor" strokeWidth="4" />
+                        <line x1="130" y1="20" x2="130" y2="40" stroke="currentColor" strokeWidth="4" />
                         
                         <circle className={`hangman-part ${wrongGuesses >= 1 ? 'visible' : ''}`} cx="130" cy="55" r="15" />
                         <line className={`hangman-part ${wrongGuesses >= 2 ? 'visible' : ''}`} x1="130" y1="70" x2="130" y2="120" />
@@ -196,7 +196,7 @@ const HangmanGame: React.FC<HangmanGameProps> = ({ onBack }) => {
                     <div className="main-hint" style={{ direction: 'rtl', fontFamily: 'Tajawal' }}>
                         {word.arabic} {showHintType && `(${word.type})`}
                     </div>
-                    {showHintExample && <div className="example-hint" style={{ fontSize: '0.9rem', color: '#aaa', textAlign: 'center' }}>{word.example_swe}</div>}
+                    {showHintExample && <div className="example-hint" style={{ fontSize: '0.9rem', color: 'var(--game-muted)', textAlign: 'center' }}>{word.example_swe}</div>}
                     
                     <div className="extra-hints">
                         <button className="hint-chip" onClick={() => useHint('first')} disabled={coins < 10}>

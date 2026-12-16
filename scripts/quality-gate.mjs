@@ -32,7 +32,7 @@ if (!chromeBin) {
 if (!chromeBin) { console.error('no chrome binary found'); process.exit(1); }
 console.log('chrome:', chromeBin);
 const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu',
-  '--remote-debugging-port=9231', '--user-data-dir=/tmp/chrome-quality-gate',
+  '--remote-debugging-port=9231', '--user-data-dir=' + fs.mkdtempSync('/tmp/chrome-quality-gate-'),
   '--window-size=430,932', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let targets = null;
@@ -46,27 +46,104 @@ await new Promise(r => ws.onopen = r);
 let id = 0; const pending = new Map();
 ws.onmessage = e => { const m = JSON.parse(e.data); if (pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
 const send = (method, params = {}) => new Promise(res => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async x => (await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true })).result?.result?.value;
+const ev = async x => {
+  const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true });
+  if (r.result?.exceptionDetails) throw new Error('page eval failed: ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
+  return r.result?.result?.value;
+};
 const shot = async n => { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(out, n), Buffer.from(r.result.data, 'base64')); };
 
 const CHECK = `(() => {
   const vw = innerWidth; const problems = [];
   if (document.documentElement.scrollWidth > vw + 8) problems.push('horizontal-scroll ' + document.documentElement.scrollWidth + '>' + vw);
-  for (const el of document.querySelectorAll('button, .smart-card, .lesson-card, .quick-btn, .stat-card, .profile-hero')) {
+  for (const el of document.querySelectorAll('button, .smart-card, .lesson-card, .quick-btn, .stat-card, .profile-hero, h1, h2, .game-title, .title-neon-search')) {
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && (r.left < -2 || r.right > vw + 2)) problems.push('clipped ' + el.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
+    if (r.width > 0 && r.height > 0 && (r.left < -2 || r.right > vw + 2)) problems.push('clipped ' + el.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
   }
+  // عناوين مقصوصة بنقاط/تجاوز داخلي
+  for (const el of document.querySelectorAll('h1, h2, .game-title, .title-neon-search')) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'hidden')
+      problems.push('title-truncated ' + el.textContent.trim().slice(0, 30) + ' ' + el.scrollWidth + '>' + el.clientWidth);
+  }
+  // تداخل زر الرجوع مع عنوان الترويسة
+  const back = document.querySelector('.game-page-body .back-btn, .quran-header .back-btn, .asma-header .back-btn, .ordsprak-header .back-btn, .cognates-header .back-btn');
+  const title = document.querySelector('.game-page-body header h1, .game-page-body header h2, .game-page-body .game-title, .quran-header h2, .ordsprak-header h2, .cognates-header h2, .asma-title-wrapper');
+  if (back && title) {
+    const a = back.getBoundingClientRect(), b = title.getBoundingClientRect();
+    if (a.width && b.width && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2)
+      problems.push('back-overlaps-title');
+  }
+  if (back) {
+    const a = back.getBoundingClientRect();
+    if (a.width && (a.top < -2 || a.bottom > innerHeight + 2)) problems.push('back-out-of-viewport top=' + Math.round(a.top));
+  }
+  // Memory: الإحصاء والفلاتر لا تتداخل
+  const stats = document.querySelector('.game-page-body .stats-bar');
+  const controls = document.querySelector('.game-page-body .controls-area');
+  if (stats && controls) {
+    const a = stats.getBoundingClientRect(), b = controls.getBoundingClientRect();
+    if (a.bottom > b.top + 2 && b.bottom > a.top + 2) problems.push('memory-stats-overlap-controls');
+    const items = [...stats.querySelectorAll('.stat-item')].map(e => e.getBoundingClientRect());
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++)
+      if (items[i].left < items[j].right - 2 && items[j].left < items[i].right - 2) problems.push('memory-stat-items-overlap');
+  }
+  // سمة الحاوية: نهاري فاتح وداكن داكن فعلاً
+  const theme = document.documentElement.getAttribute('data-theme');
+  const box = document.querySelector('.game-page-body, .quran-view-container, .asma-view-container, .ordsprak-view-container, .cognates-view-container');
+  if (box) {
+    const m = getComputedStyle(box).backgroundColor.match(/rgba?\\((\\d+), (\\d+), (\\d+)/);
+    if (m) {
+      const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+      if (theme === 'light' && lum < 0.55) problems.push('dark-slab-in-light lum=' + lum.toFixed(2));
+      if (theme === 'dark' && lum > 0.45) problems.push('light-slab-in-dark lum=' + lum.toFixed(2));
+    }
+  }
+  // بنفسجي: نص وخلفية وتدرج وحواف (لا النص فقط)
+  const isViolet = (r, g, b) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (!d) return false;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+    const sat = mx ? d / mx : 0, val = mx / 255;
+    return (h >= 245 && h <= 325 && sat > 0.25 && val > 0.15) ||
+           (b > 150 && r > 60 && r < 210 && g < 120 && b > r + 40);
+  };
+  let violet = null;
   for (const el of document.querySelectorAll('*')) {
-    const c = getComputedStyle(el).color.match(/rgb\\((\\d+), (\\d+), (\\d+)\\)/);
-    if (c) { const [r,g,b] = [+c[1],+c[2],+c[3]];
-      if (b > 150 && r > 60 && r < 200 && g < 110 && b > r + 40) { problems.push('violet text ' + el.className + ' rgb(' + r + ',' + g + ',' + b + ')'); break; } }
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const cs = getComputedStyle(el);
+    const sources = [cs.color, cs.backgroundColor, cs.backgroundImage, cs.borderTopColor, cs.borderLeftColor, cs.borderRightColor, cs.borderBottomColor];
+    for (const src of sources) {
+      if (!src) continue;
+      for (const m of src.matchAll(/rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?\\)/g)) {
+        if (m[4] !== undefined && +m[4] === 0) continue;
+        if (isViolet(+m[1], +m[2], +m[3])) { violet = el.className + ' ' + src.slice(0, 80); break; }
+      }
+      if (violet) break;
+    }
+    if (violet) break;
   }
+  if (violet) problems.push('violet ' + violet);
   return problems;
 })()`;
 
 await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
 const failures = [];
+const clickTab = async tab => {
+  const label = tab === 'home' ? 'search' : tab === 'settings' ? 'Inställningar' : tab;
+  const ok = await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='${label}'); b&&b.click(); return !!b})()`);
+  await sleep(1200);
+  return ok;
+};
+const checkShot = async name => {
+  await shot(`${name}.png`);
+  const problems = await ev(CHECK) || [];
+  for (const p of problems) failures.push(`${name}: ${p}`);
+  console.log(`${name}:`, problems.length ? problems.join('; ') : 'ok');
+};
 for (const theme of ['light', 'dark']) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
@@ -74,14 +151,29 @@ for (const theme of ['light', 'dark']) {
   const noModal = await ev("!document.getElementById('iosAudioPrompt') && !document.body.textContent.includes('تفعيل الصوت')");
   if (!noModal) failures.push(theme + ': blocking audio prompt present');
   for (const tab of ['home', 'games', 'learn', 'add', 'profile', 'settings']) {
-    if (tab !== 'home') {
-      await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='${tab}'); b&&b.click(); return !!b})()`);
-      await sleep(1500);
-    }
-    await shot(`${tab}-${theme}.png`);
-    const problems = await ev(CHECK) || [];
-    for (const p of problems) failures.push(`${tab}-${theme}: ${p}`);
-    console.log(`${tab}-${theme}:`, problems.length ? problems.join('; ') : 'ok');
+    if (tab !== 'home') await clickTab(tab);
+    await checkShot(`${tab}-${theme}`);
+  }
+  // كل لعبة من الألعاب الـ19 بالوضعين
+  await clickTab('games');
+  const gameCount = await ev("document.querySelectorAll('.games-view-card').length") || 0;
+  if (gameCount !== 19) failures.push(`${theme}: expected 19 games, found ${gameCount}`);
+  for (let i = 0; i < gameCount; i++) {
+    const opened = await ev(`(()=>{const c=document.querySelectorAll('.games-view-card')[${i}]; if(!c) return false; c.scrollIntoView(); c.click(); return true})()`);
+    await sleep(1100);
+    if (!opened) { failures.push(`game-${i + 1}-${theme}: card not found`); continue; }
+    await checkShot(`game-${String(i + 1).padStart(2, '0')}-${theme}`);
+    await clickTab('search'); await clickTab('games');
+  }
+  // شاشات التعلّم الفرعية الأربع
+  await clickTab('learn');
+  const learnNames = ['quran', 'asma', 'ordsprak', 'cognates'];
+  for (let i = 0; i < learnNames.length; i++) {
+    const opened = await ev(`(()=>{const c=document.querySelectorAll('.quick-btn')[${i}]; if(!c) return false; c.scrollIntoView(); c.click(); return true})()`);
+    await sleep(1100);
+    if (!opened) { failures.push(`learn-${learnNames[i]}-${theme}: quick button not found`); continue; }
+    await checkShot(`learn-${learnNames[i]}-${theme}`);
+    await clickTab('search'); await clickTab('learn');
   }
 }
 ws.close(); chrome.kill(); server.close();

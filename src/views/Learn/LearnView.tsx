@@ -106,8 +106,21 @@ const LearnView: React.FC = () => {
 
     const handleNavigate = (view: SubView) => {
         setActiveView(view);
-        window.scrollTo(0, 0);
     };
+
+    // Opening a sub-view starts at its header, not at the list scroll position
+    useEffect(() => {
+        if (activeView === 'home') return;
+        const reset = () => {
+            const el = document.querySelector('.quran-view-container, .asma-view-container, .ordsprak-view-container, .cognates-view-container');
+            let n = el?.parentElement;
+            while (n) { if (n.scrollHeight > n.clientHeight) n.scrollTop = 0; n = n.parentElement; }
+        };
+        reset();
+        const raf = requestAnimationFrame(reset);
+        const timers = [setTimeout(reset, 60), setTimeout(reset, 250)];
+        return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
+    }, [activeView]);
 
     // Render Sub-Views
     if (activeView === 'ordsprak') return <OrdsprakView onBack={() => setActiveView('home')} />;

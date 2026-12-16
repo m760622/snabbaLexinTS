@@ -81,26 +81,26 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
     if (!quizType) {
         return (
             <div className="quiz-selector" style={{ display: 'grid', gap: '1rem' }}>
-                <h3 style={{ textAlign: 'center', color: '#fbbf24' }}>Välj quiztyp</h3>
+                <h3 style={{ textAlign: 'center', color: 'var(--game-gold)' }}>Välj quiztyp</h3>
                 <button 
                     className="quiz-type-card" 
                     onClick={() => setQuizType('fill')}
-                    style={{ padding: '2rem', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', textAlign: 'center' }}
+                    style={{ padding: '2rem', borderRadius: '16px', background: 'var(--game-surface)', border: '1px solid var(--game-border)', cursor: 'pointer', textAlign: 'center' }}
                 >
                     <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>✏️</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'white' }}>Fyll i luckan</div>
-                    <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Komplettera ordspråket med rätt ord</div>
+                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--game-ink)' }}>Fyll i luckan</div>
+                    <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Komplettera ordspråket med rätt ord</div>
                 </button>
                 <button 
                     className="quiz-type-card" 
                     onClick={() => setQuizType('match')}
-                    style={{ padding: '2rem', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', textAlign: 'center' }}
+                    style={{ padding: '2rem', borderRadius: '16px', background: 'var(--game-surface)', border: '1px solid var(--game-border)', cursor: 'pointer', textAlign: 'center' }}
                 >
                     <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔗</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'white' }}>Matcha ordspråk</div>
-                    <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Hitta rätt arabiskt ordspråk</div>
+                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--game-ink)' }}>Matcha ordspråk</div>
+                    <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Hitta rätt arabiskt ordspråk</div>
                 </button>
-                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}>Avbryt</button>
+                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Avbryt</button>
             </div>
         );
     }
@@ -110,8 +110,8 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
         return (
             <div className="quiz-results" style={{ textAlign: 'center', padding: '2rem' }}>
                 <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>{percent >= 70 ? '🏆' : '📚'}</div>
-                <h2 style={{ color: 'white' }}>{percent >= 70 ? 'Bra jobbat!' : 'Fortsätt öva!'}</h2>
-                <div style={{ fontSize: '2rem', color: '#fbbf24', margin: '1rem 0' }}>{score} / {questions.length}</div>
+                <h2 style={{ color: 'var(--game-ink)' }}>{percent >= 70 ? 'Bra jobbat!' : 'Fortsätt öva!'}</h2>
+                <div style={{ fontSize: '2rem', color: 'var(--game-gold)', margin: '1rem 0' }}>{score} / {questions.length}</div>
                 <button 
                     onClick={() => {
                         setQuizType(null);
@@ -125,7 +125,7 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
                 >
                     Spela igen
                 </button>
-                <button onClick={onBack} style={{ padding: '1rem 2rem', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ padding: '1rem 2rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', cursor: 'pointer' }}>Tillbaka</button>
             </div>
         );
     }
@@ -135,20 +135,20 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
     return (
         <div className="quiz-container">
             <div className="quiz-progress" style={{ marginBottom: '2rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', marginBottom: '0.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--game-muted)', marginBottom: '0.5rem' }}>
                     <span>Fråga {currentIndex + 1} / {questions.length}</span>
                     <span>Poäng: {score}</span>
                 </div>
-                <div className="progress-bar" style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div className="progress-bar" style={{ height: '6px', background: 'var(--game-soft)', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{ height: '100%', background: '#fbbf24', width: `${((currentIndex + 1) / questions.length) * 100}%`, transition: 'width 0.3s' }} />
                 </div>
             </div>
 
-            <div className="quiz-question-card" style={{ background: 'rgba(30, 41, 59, 0.8)', padding: '2rem', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.1)', marginBottom: '2rem', textAlign: 'center' }}>
-                <div style={{ color: '#fbbf24', fontSize: '0.9rem', marginBottom: '1rem' }}>
+            <div className="quiz-question-card" style={{ background: 'var(--game-surface)', padding: '2rem', borderRadius: '20px', border: '1px solid var(--game-border)', marginBottom: '2rem', textAlign: 'center' }}>
+                <div style={{ color: 'var(--game-gold)', fontSize: '0.9rem', marginBottom: '1rem' }}>
                     {quizType === 'fill' ? 'Vilket ord saknas?' : 'Vilket ordspråk matchar?'}
                 </div>
-                <div style={{ fontSize: '1.5rem', color: 'white', fontWeight: 'bold' }}>
+                <div style={{ fontSize: '1.5rem', color: 'var(--game-ink)', fontWeight: 'bold' }}>
                     {q.question}
                 </div>
             </div>
@@ -159,7 +159,7 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
                     const isSelected = (quizType === 'fill' ? opt : opt.id) === selectedAnswer;
                     
                     let bgColor = 'rgba(255,255,255,0.05)';
-                    let borderColor = 'rgba(255,255,255,0.1)';
+                    let borderColor = 'var(--game-border)';
                     
                     if (isAnswered) {
                         if (isCorrect) {
@@ -181,7 +181,7 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
                                 borderRadius: '12px', 
                                 background: bgColor, 
                                 border: `1px solid ${borderColor}`, 
-                                color: 'white', 
+                                color: 'var(--game-ink)', 
                                 cursor: isAnswered ? 'default' : 'pointer',
                                 fontSize: '1.1rem',
                                 transition: 'all 0.2s'

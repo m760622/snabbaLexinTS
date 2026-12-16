@@ -53,7 +53,7 @@ const QuranQuiz: React.FC<QuranQuizProps> = ({ items, onBack }) => {
         return (
             <div style={{ textAlign: 'center', padding: '2rem' }}>
                 <div style={{ fontSize: '4rem' }}>{score >= 7 ? '🌟' : '📚'}</div>
-                <h2 style={{ color: 'white' }}>{score >= 7 ? 'Masha Allah!' : 'Fortsätt öva!'}</h2>
+                <h2 style={{ color: 'var(--game-ink)' }}>{score >= 7 ? 'Masha Allah!' : 'Fortsätt öva!'}</h2>
                 <div style={{ fontSize: '3rem', color: 'var(--quran-gold)', margin: '1rem 0' }}>{score} / 10</div>
                 <button 
                     onClick={() => { setCurrentIndex(0); setScore(0); setShowResults(false); }}
@@ -61,7 +61,7 @@ const QuranQuiz: React.FC<QuranQuizProps> = ({ items, onBack }) => {
                 >
                     Försök igen
                 </button>
-                <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
             </div>
         );
     }
@@ -80,9 +80,9 @@ const QuranQuiz: React.FC<QuranQuizProps> = ({ items, onBack }) => {
                 </div>
             </div>
 
-            <div style={{ background: 'rgba(6, 78, 59, 0.8)', padding: '2rem', borderRadius: '24px', border: '1px solid rgba(251, 191, 36, 0.2)', marginBottom: '2rem', textAlign: 'center' }}>
+            <div style={{ background: 'var(--game-surface)', padding: '2rem', borderRadius: '24px', border: '1px solid rgba(251, 191, 36, 0.2)', marginBottom: '2rem', textAlign: 'center' }}>
                 <div style={{ color: 'var(--quran-gold)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>ما معنى هذه الكلمة؟</div>
-                <div style={{ fontSize: '4rem', color: 'white', fontWeight: 'bold', fontFamily: 'Amiri' }}>
+                <div style={{ fontSize: '4rem', color: 'var(--game-ink)', fontWeight: 'bold', fontFamily: 'Amiri' }}>
                     {q.item.word}
                 </div>
             </div>
@@ -91,7 +91,7 @@ const QuranQuiz: React.FC<QuranQuizProps> = ({ items, onBack }) => {
                 {q.options.map((opt, idx) => {
                     const isCorrect = opt === q.correct;
                     const isSelected = opt === selectedAnswer;
-                    let border = '1px solid rgba(255,255,255,0.1)';
+                    let border = '1px solid var(--game-border)';
                     let bg = 'rgba(255,255,255,0.05)';
 
                     if (isAnswered) {
@@ -104,7 +104,7 @@ const QuranQuiz: React.FC<QuranQuizProps> = ({ items, onBack }) => {
                             key={idx}
                             onClick={() => handleAnswer(opt)}
                             disabled={isAnswered}
-                            style={{ padding: '1.2rem', borderRadius: '16px', border, background: bg, color: 'white', fontSize: '1.1rem', cursor: isAnswered ? 'default' : 'pointer', textAlign: 'center' }}
+                            style={{ padding: '1.2rem', borderRadius: '16px', border, background: bg, color: 'var(--game-ink)', fontSize: '1.1rem', cursor: isAnswered ? 'default' : 'pointer', textAlign: 'center' }}
                         >
                             {opt}
                         </button>

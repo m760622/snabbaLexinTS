@@ -36,10 +36,10 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
     return (
         <div className="flashcard-container">
             <div className="flashcard-progress" style={{ marginBottom: '2rem' }}>
-                <div className="progress-text" style={{ color: '#94a3b8', marginBottom: '0.5rem', textAlign: 'center' }}>
+                <div className="progress-text" style={{ color: 'var(--game-muted)', marginBottom: '0.5rem', textAlign: 'center' }}>
                     {currentIndex + 1} / {deck.length}
                 </div>
-                <div className="progress-bar" style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div className="progress-bar" style={{ height: '6px', background: 'var(--game-soft)', borderRadius: '3px', overflow: 'hidden' }}>
                     <div 
                         className="fill" 
                         style={{ 
@@ -76,7 +76,7 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(30, 41, 59, 0.8)',
+                        background: 'var(--game-surface)',
                         borderRadius: '20px',
                         padding: '2rem',
                         display: 'flex',
@@ -84,10 +84,10 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
                         justifyContent: 'center',
                         border: '1px solid rgba(251, 191, 36, 0.3)'
                     }}>
-                        <div className="flashcard-word" style={{ fontSize: '1.5rem', color: 'white', fontWeight: 'bold' }}>
+                        <div className="flashcard-word" style={{ fontSize: '1.5rem', color: 'var(--game-ink)', fontWeight: 'bold' }}>
                             {currentProverb.swedishProverb}
                         </div>
-                        <div className="flashcard-hint" style={{ marginTop: '2rem', color: '#64748b', fontSize: '0.9rem' }}>
+                        <div className="flashcard-hint" style={{ marginTop: '2rem', color: 'var(--game-muted)', fontSize: '0.9rem' }}>
                             Klicka för att vända / اضغط للقلب
                         </div>
                     </div>
@@ -98,7 +98,7 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
                         width: '100%',
                         height: '100%',
                         backfaceVisibility: 'hidden',
-                        background: 'rgba(15, 23, 42, 0.9)',
+                        background: 'var(--game-surface)',
                         borderRadius: '20px',
                         padding: '2rem',
                         display: 'flex',
@@ -107,10 +107,10 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
                         transform: 'rotateY(180deg)',
                         border: '1px solid #fbbf24'
                     }}>
-                        <div className="flashcard-translation" style={{ fontSize: '1.4rem', color: '#fbbf24', marginBottom: '1rem' }}>
+                        <div className="flashcard-translation" style={{ fontSize: '1.4rem', color: 'var(--game-gold)', marginBottom: '1rem' }}>
                             {currentProverb.arabicEquivalent}
                         </div>
-                        <div className="flashcard-literal" style={{ fontSize: '1rem', color: '#94a3b8' }}>
+                        <div className="flashcard-literal" style={{ fontSize: '1rem', color: 'var(--game-muted)' }}>
                             {currentProverb.literalMeaning}
                         </div>
                     </div>
@@ -136,7 +136,7 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
             
             <button 
                 onClick={onBack} 
-                style={{ width: '100%', marginTop: '1rem', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                style={{ width: '100%', marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
                 Avbryt
             </button>

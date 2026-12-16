@@ -498,8 +498,8 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
 
     if (mode === 'menu') {
         return (
-            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'white', background: '#1a1a24' }}>
-                <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', color: '#00f3ff', textShadow: '0 0 20px rgba(0, 243, 255, 0.5)' }}>Neon Blocks</h1>
+            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', background: 'var(--game-bg)' }}>
+                <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', color: 'var(--game-accent-text)', textShadow: '0 0 20px rgba(0, 243, 255, 0.5)' }}>Neon Blocks</h1>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', maxWidth: '400px', margin: '0 auto' }}>
                     <button className="mode-card" onClick={() => setMode('classic')} style={styles.modeCard}>
                         <div style={{ fontSize: '2rem' }}>🧩</div>
@@ -518,24 +518,24 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
                         <div>Färgmatch</div>
                     </button>
                 </div>
-                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: '1px solid #666', color: '#888', padding: '10px 30px', borderRadius: '20px', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: '1px solid #666', color: 'var(--game-muted)', padding: '10px 30px', borderRadius: '20px', cursor: 'pointer' }}>Tillbaka</button>
             </div>
         );
     }
 
     return (
-        <div className="game-page-body" style={{ background: '#1a1a24', height: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <header style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#2a2a35' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', height: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <header style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--game-surface)' }}>
                 <button onClick={() => setMode('menu')} style={styles.iconBtn}>⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.8rem', color: '#888' }}>BEST: {highScore}</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00f3ff' }}>{score}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>BEST: {highScore}</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--game-accent-text)' }}>{score}</div>
                 </div>
                 <button onClick={handleRotate} style={styles.iconBtn}>↻</button>
             </header>
 
             {mode === 'time' && (
-                <div style={{ textAlign: 'center', padding: '0.5rem', background: '#2a2a35', color: timeLeft < 10 ? '#ef4444' : '#fff' }}>
+                <div style={{ textAlign: 'center', padding: '0.5rem', background: 'var(--game-surface)', color: timeLeft < 10 ? '#ef4444' : '#fff' }}>
                     ⏱️ {timeLeft}s
                 </div>
             )}
@@ -555,7 +555,7 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
 
             {gameOver && (
                 <div className="modal-overlay active" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 10 }}>
-                    <div className="modal-content" style={{ background: '#2a2a35', padding: '2rem', borderRadius: '20px', textAlign: 'center', border: '1px solid #444' }}>
+                    <div className="modal-content" style={{ background: 'var(--game-surface)', padding: '2rem', borderRadius: '20px', textAlign: 'center', border: '1px solid #444' }}>
                         <h2 style={{ color: '#ef4444', fontSize: '2rem' }}>Game Over</h2>
                         <p style={{ fontSize: '1.2rem', margin: '1rem 0' }}>Score: {score}</p>
                         {score >= highScore && <p style={{ color: '#ffe600' }}>New High Score! 🏆</p>}
@@ -572,12 +572,12 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
 
 const styles = {
     modeCard: {
-        background: 'rgba(255,255,255,0.05)',
-        border: '1px solid rgba(255,255,255,0.1)',
+        background: 'var(--game-surface)',
+        border: '1px solid var(--game-border)',
         borderRadius: '16px',
         padding: '1.5rem',
         cursor: 'pointer',
-        color: 'white',
+        color: 'var(--game-ink)',
         display: 'flex',
         flexDirection: 'column' as 'column',
         alignItems: 'center',
@@ -585,12 +585,12 @@ const styles = {
         transition: 'transform 0.2s',
     },
     iconBtn: {
-        background: 'rgba(255,255,255,0.1)',
+        background: 'var(--game-soft)',
         border: 'none',
         borderRadius: '50%',
         width: '40px',
         height: '40px',
-        color: 'white',
+        color: 'var(--game-ink)',
         fontSize: '1.2rem',
         cursor: 'pointer',
         display: 'flex',
@@ -600,9 +600,9 @@ const styles = {
     actionBtn: {
         padding: '0.8rem 2rem',
         borderRadius: '12px',
-        background: 'rgba(255,255,255,0.1)',
+        background: 'var(--game-soft)',
         border: 'none',
-        color: 'white',
+        color: 'var(--game-ink)',
         cursor: 'pointer',
         fontWeight: 'bold'
     }

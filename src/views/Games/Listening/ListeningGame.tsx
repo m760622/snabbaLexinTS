@@ -135,17 +135,17 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
     const progress = Math.round((currentIndex / TOTAL_QUESTIONS) * 100);
 
     return (
-        <div className="game-page-body" style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'white' }}>
-            <header style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
+            <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button onClick={onBack} className="back-btn">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Lyssna</h2>
-                    <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Fråga {currentIndex + 1} / {TOTAL_QUESTIONS}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Fråga {currentIndex + 1} / {TOTAL_QUESTIONS}</div>
                 </div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fbbf24' }}>✅ {score}</div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>✅ {score}</div>
             </header>
 
-            <div className="progress-container" style={{ height: '4px', background: 'rgba(255,255,255,0.1)' }}>
+            <div className="progress-container" style={{ height: '4px', background: 'var(--game-soft)' }}>
                 <div style={{ height: '100%', background: '#3b82f6', width: `${progress}%`, transition: 'width 0.3s' }} />
             </div>
 
@@ -156,7 +156,7 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                             key={d} 
                             onClick={() => setDifficulty(d)} 
                             className={`diff-btn ${difficulty === d ? 'active' : ''}`}
-                            style={{ padding: '8px 20px', borderRadius: '20px', border: difficulty === d ? '2px solid #3b82f6' : '1px solid #333', background: difficulty === d ? 'rgba(59, 130, 246, 0.2)' : 'transparent', color: 'white', cursor: 'pointer' }}
+                            style={{ padding: '8px 20px', borderRadius: '20px', border: difficulty === d ? '2px solid #3b82f6' : '1px solid #333', background: difficulty === d ? 'rgba(59, 130, 246, 0.2)' : 'transparent', color: 'var(--game-ink)', cursor: 'pointer' }}
                         >
                             {d === 'easy' ? 'Lätt' : (d === 'medium' ? 'Medel' : 'Svår')}
                         </button>
@@ -170,10 +170,10 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                 >
                     🔊
                 </button>
-                <div style={{ color: '#64748b' }}>Tryck för att lyssna</div>
+                <div style={{ color: 'var(--game-muted)' }}>Tryck för att lyssna</div>
 
                 {showHint && words[currentIndex] && (
-                    <div style={{ padding: '10px 20px', background: 'rgba(251, 191, 36, 0.1)', border: '1px solid #fbbf24', borderRadius: '10px', color: '#fbbf24', fontSize: '1.2rem', fontFamily: 'Tajawal' }}>
+                    <div style={{ padding: '10px 20px', background: 'rgba(251, 191, 36, 0.1)', border: '1px solid #fbbf24', borderRadius: '10px', color: 'var(--game-gold)', fontSize: '1.2rem', fontFamily: 'Tajawal' }}>
                         💡 {words[currentIndex].arabic}
                     </div>
                 )}
@@ -185,7 +185,7 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                         onChange={(e) => setUserInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleCheck()}
                         placeholder="Skriv vad du hör..."
-                        style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.3)', color: 'white', fontSize: '1.2rem', textAlign: 'center' }}
+                        style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1.2rem', textAlign: 'center' }}
                         autoFocus
                         disabled={isProcessing}
                     />
@@ -204,9 +204,9 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                     <div className="modal-content" style={{ textAlign: 'center' }}>
                         <h2 style={{ fontSize: '3rem' }}>{score >= 8 ? '🏆' : '📚'}</h2>
                         <h3>Test slutfört!</h3>
-                        <div style={{ fontSize: '2rem', color: '#fbbf24', margin: '1rem 0' }}>{score} / {TOTAL_QUESTIONS}</div>
+                        <div style={{ fontSize: '2rem', color: 'var(--game-gold)', margin: '1rem 0' }}>{score} / {TOTAL_QUESTIONS}</div>
                         <button className="modal-btn" onClick={startGame}>Spela igen</button>
-                        <button className="modal-btn" style={{ background: 'rgba(255,255,255,0.1)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
                     </div>
                 </div>
             )}

@@ -83,13 +83,13 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                     <button 
                         key={type.id}
                         onClick={() => setQuizType(type.id as QuizType)}
-                        style={{ padding: '1.5rem', borderRadius: '16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem' }}
+                        style={{ padding: '1.5rem', borderRadius: '16px', background: 'var(--game-surface)', border: '1px solid var(--game-border)', color: 'var(--game-ink)', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '1rem' }}
                     >
                         <span style={{ fontSize: '1.5rem' }}>{type.icon}</span>
                         <span style={{ fontWeight: 'bold' }}>{type.label}</span>
                     </button>
                 ))}
-                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
             </div>
         );
     }
@@ -98,7 +98,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
         return (
             <div style={{ textAlign: 'center', padding: '2rem' }}>
                 <div style={{ fontSize: '4rem' }}>{score >= 7 ? '🎉' : '📚'}</div>
-                <h2 style={{ color: 'white' }}>Test Slutfört!</h2>
+                <h2 style={{ color: 'var(--game-ink)' }}>Test Slutfört!</h2>
                 <div style={{ fontSize: '2.5rem', color: '#3b82f6', margin: '1rem 0' }}>{score} / 10</div>
                 <button 
                     onClick={() => { setQuizType(null); setCurrentIndex(0); setScore(0); setShowResults(false); }}
@@ -106,7 +106,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                 >
                     Försök igen
                 </button>
-                <button onClick={onBack} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
             </div>
         );
     }
@@ -116,12 +116,12 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
     return (
         <div className="quiz-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
             <div className="quiz-progress" style={{ marginBottom: '2rem' }}>
-                <div style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ height: '6px', background: 'var(--game-soft)', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{ height: '100%', background: '#3b82f6', width: `${((currentIndex + 1) / 10) * 100}%`, transition: 'width 0.3s' }} />
                 </div>
             </div>
 
-            <div style={{ background: 'rgba(30, 41, 59, 0.8)', padding: '2.5rem', borderRadius: '24px', border: '1px solid rgba(59, 130, 246, 0.2)', marginBottom: '2rem', textAlign: 'center' }}>
+            <div style={{ background: 'var(--game-surface)', padding: '2.5rem', borderRadius: '24px', border: '1px solid rgba(59, 130, 246, 0.2)', marginBottom: '2rem', textAlign: 'center' }}>
                 {quizType === 'audio' ? (
                     <button 
                         onClick={playQuestionAudio}
@@ -130,7 +130,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                         🔊
                     </button>
                 ) : (
-                    <div style={{ fontSize: '2.5rem', color: 'white', fontWeight: 'bold', fontFamily: quizType === 'ar-swe' ? 'Tajawal' : 'inherit' }}>
+                    <div style={{ fontSize: '2.5rem', color: 'var(--game-ink)', fontWeight: 'bold', fontFamily: quizType === 'ar-swe' ? 'Tajawal' : 'inherit' }}>
                         {q.question}
                     </div>
                 )}
@@ -140,7 +140,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                 {q.options.map((opt, idx) => {
                     const isCorrect = opt === q.correct;
                     const isSelected = opt === selectedAnswer;
-                    let border = '1px solid rgba(255,255,255,0.1)';
+                    let border = '1px solid var(--game-border)';
                     let bg = 'rgba(255,255,255,0.05)';
 
                     if (isAnswered) {
@@ -153,7 +153,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                             key={idx}
                             onClick={() => handleAnswer(opt)}
                             disabled={isAnswered}
-                            style={{ padding: '1.2rem', borderRadius: '16px', border, background: bg, color: 'white', fontSize: '1.1rem', cursor: isAnswered ? 'default' : 'pointer', fontFamily: quizType === 'swe-ar' || quizType === 'audio' ? 'Tajawal' : 'inherit' }}
+                            style={{ padding: '1.2rem', borderRadius: '16px', border, background: bg, color: 'var(--game-ink)', fontSize: '1.1rem', cursor: isAnswered ? 'default' : 'pointer', fontFamily: quizType === 'swe-ar' || quizType === 'audio' ? 'Tajawal' : 'inherit' }}
                         >
                             {opt}
                         </button>

@@ -15,16 +15,16 @@
 
 /* --- Night Mode Theme --- */
 body.night-mode {
-    --bg-color: #0f0c29;
+    --bg-color: #0f172a;
     --board-bg: rgba(255, 255, 255, 0.05);
     --block-normal: #263238;
     --block-target: #ff4081;
     --block-fixed: #000000;
-    --border-color: #7b1fa2;
+    --border-color: #0f766e;
     --text-color: #e1bee7;
-    --shadow: 0 0 20px rgba(123, 31, 162, 0.6);
-    --header-bg: rgba(15, 12, 41, 0.9);
-    --header-border: #7b1fa2;
+    --shadow: 0 0 20px rgba(15, 118, 110, 0.6);
+    --header-bg: rgba(15, 23, 42, 0.9);
+    --header-border: #0f766e;
 }
 
 body.night-mode {
@@ -32,7 +32,7 @@ body.night-mode {
         radial-gradient(white, rgba(255, 255, 255, .2) 2px, transparent 3px),
         radial-gradient(white, rgba(255, 255, 255, .15) 1px, transparent 2px),
         radial-gradient(white, rgba(255, 255, 255, .1) 2px, transparent 3px),
-        linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+        linear-gradient(to bottom, #0f172a, #164e63, #24243e);
     background-size: 550px 550px, 350px 350px, 250px 250px, 100% 100%;
     background-position: 0 0, 40px 60px, 130px 270px, 0 0;
 }
@@ -69,13 +69,13 @@ body.night-mode .exit-arrow {
 }
 
 body.night-mode .btn {
-    background: rgba(123, 31, 162, 0.8);
-    box-shadow: 0 0 10px #7b1fa2;
+    background: rgba(15, 118, 110, 0.8);
+    box-shadow: 0 0 10px #0f766e;
     border: 1px solid #e1bee7;
 }
 
 body.night-mode .btn:active {
-    box-shadow: 0 0 5px #7b1fa2;
+    box-shadow: 0 0 5px #0f766e;
 }
 
 body.night-mode .info-bar {
@@ -469,13 +469,13 @@ h1 {
 
 /* --- Start Screen Night Mode --- */
 body.night-mode #start-screen {
-    background: rgba(15, 12, 41, 0.95);
+    background: rgba(15, 23, 42, 0.95);
 }
 
 body.night-mode .mode-card {
     background: rgba(30, 30, 40, 0.6);
-    border-color: #7b1fa2;
-    box-shadow: 0 0 15px rgba(123, 31, 162, 0.4);
+    border-color: #0f766e;
+    box-shadow: 0 0 15px rgba(15, 118, 110, 0.4);
 }
 
 body.night-mode .mode-card:hover {
@@ -485,7 +485,7 @@ body.night-mode .mode-card:hover {
 
 body.night-mode .mode-title {
     color: #e1bee7;
-    text-shadow: 0 0 5px #7b1fa2;
+    text-shadow: 0 0 5px #0f766e;
 }
 
 /* Utility Classes from Inline Styles */

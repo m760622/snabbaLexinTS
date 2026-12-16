@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.2',
+        date: '17 Dec 2026',
+        titleSv: 'Spel i ljust och mörkt',
+        titleAr: 'الألعاب بالنهاري والداكن',
+        changes: [
+            { type: 'fix', sv: 'Temat når spelen:', ar: 'السمة تصل الألعاب:', detailSv: 'Alla 19 spel och lärsektionerna följer ljust/mörkt läge med enhetlig rubrikrad', detailAr: 'الألعاب التسع عشرة وشاشات التعلّم الفرعية تتبع النهاري والداكن بشريط عنوان موحد بلا تداخل ولا قص' },
+            { type: 'fix', sv: 'Ren färgpalett:', ar: 'لوحة ألوان نظيفة:', detailSv: 'Turkos och blått i profil och spelknappar', detailAr: 'فيروزي وأزرق في الملف الشخصي وأزرار الألعاب' }
+        ]
+    },
+    {
         version: 'v3.1.1',
         date: '16 Dec 2026',
         titleSv: 'Uttal utan hinder',

@@ -190,12 +190,12 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
 
     if (view === 'menu') {
         return (
-            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'white', background: '#5d4037', display: 'flex', flexDirection: 'column', height: '100vh', justifyContent: 'center' }}>
+            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', background: 'var(--game-bg)', display: 'flex', flexDirection: 'column', height: '100vh', justifyContent: 'center' }}>
                 <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', textShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>Lås Upp</h1>
                 <div style={{ display: 'grid', gap: '1rem', maxWidth: '300px', margin: '0 auto' }}>
                     <button 
                         onClick={() => { setMode('classic'); setView('game'); }}
-                        style={{ padding: '1.5rem', borderRadius: '15px', background: '#8d6e63', border: '2px solid #a1887f', color: 'white', fontSize: '1.2rem', cursor: 'pointer', boxShadow: '0 5px 15px rgba(0,0,0,0.3)' }}
+                        style={{ padding: '1.5rem', borderRadius: '15px', background: 'var(--game-surface)', border: '2px solid #a1887f', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer', boxShadow: '0 5px 15px rgba(0,0,0,0.3)' }}
                     >
                         🧩 Klassisk
                     </button>
@@ -206,7 +206,7 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
                         ❄️ Isblock
                     </button>
                 </div>
-                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: 'none', color: '#bcaaa4', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
             </div>
         );
     }
@@ -214,14 +214,14 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
     return (
         <div 
             className="game-page-body" 
-            style={{ background: '#5d4037', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1rem' }}
+            style={{ background: 'var(--game-bg)', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1rem' }}
             onMouseMove={handleMove}
             onMouseUp={handleEnd}
             onTouchMove={handleMove}
             onTouchEnd={handleEnd}
         >
             <header style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <button onClick={() => setView('menu')} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', color: 'white' }}>⬅️</button>
+                <button onClick={() => setView('menu')} style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', color: 'var(--game-ink)' }}>⬅️</button>
                 <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Nivå {level + 1}</div>
                 <div style={{ background: 'rgba(0,0,0,0.2)', padding: '5px 15px', borderRadius: '20px' }}>Drag: {moves}</div>
             </header>
@@ -229,7 +229,7 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
             <div id="board" style={{ 
                 width: `${GRID_SIZE * (CELL_SIZE + GAP)}px`, 
                 height: `${GRID_SIZE * (CELL_SIZE + GAP)}px`, 
-                background: '#8d6e63', 
+                background: 'var(--game-surface)', 
                 position: 'relative',
                 borderRadius: '4px',
                 boxShadow: 'inset 0 0 10px rgba(0,0,0,0.5)',
