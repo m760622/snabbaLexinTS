@@ -1,0 +1,346 @@
+name: Build iOS (فريقي)
+
+# تطبيق «فريقي» (Capacitor 9، Swift Package Manager، لا CocoaPods).
+# معرف الحزمة: cloud.palai.snabba — فريق محمد الشخصي N77986V24E.
+# المشروع في app/ داخل مستودع m760622/muse-team، والخادم في server/
+# لا علاقة له بهذا البناء. التطبيق نافذة على الشاشة الحية
+# https://palai.cloud/muse/ فلا محتوى ويب يُزامَن مع كل إصدار.
+#
+# أوضاع التشغيل اليدوي:
+#   auto       توقيع ورفع TestFlight إن وُجدت الأسرار الستة كلها، وإلا بناء
+#              غير موقّع للتحقق فقط.
+#   unsigned   بناء غير موقّع للتحقق فقط، حتى لو وُجدت الأسرار.
+#   testflight توقيع ورفع TestFlight، ويفشل التشغيل إن نقص أي سر.
+# لا يوجد مشغّل push عمداً: الرفع إلى TestFlight لا يحدث إلا بتشغيل يدوي صريح.
+#
+# الأسرار الستة بأسماء وفاء نفسها (القيم في Settings > Secrets and variables >
+# Actions داخل هذا المستودع، ولا تدخل ملفات المشروع ولا المحادثة أبداً):
+#   APPLE_CERTIFICATE_BASE64, APPLE_CERTIFICATE_PASSWORD,
+#   APPLE_PROVISIONING_PROFILE_BASE64, APP_STORE_CONNECT_KEY_ID,
+#   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_BASE64
+# خمسة منها تُعاد قيم وفاء نفسها (شهادة التوزيع وكلمة سرها ومفتاح API
+# بجزأيه)، وواحد فقط جديد خاص بهذا التطبيق: ملف التجهيز
+# APPLE_PROVISIONING_PROFILE_BASE64 لمعرف cloud.palai.snabba.
+# الخطوات التفصيلية لمحمد في دليل-البناء-السحابي.md.
+
+"on":
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto = TestFlight إن وُجدت الأسرار وإلا غير موقّع، unsigned = تحقق فقط، testflight = توقيع ورفع حتماً"
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - unsigned
+          - testflight
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-snabba
+  cancel-in-progress: false
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: cloud.palai.snabba
+      APP_DIR: .
+      # رقم بناء فريد ومتزايد: رقم التشغيل ثم رقم المحاولة، حتى إعادة
+      # التشغيل بعد فشل الرفع لا تصطدم برقم بناء سبق رفعه.
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decide signing mode from secret presence
+        id: mode
+        env:
+          REQUESTED_MODE: ${{ inputs.mode }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: |
+          missing=""
+          for name in APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD \
+                      APPLE_PROVISIONING_PROFILE_BASE64 APP_STORE_CONNECT_KEY_ID \
+                      APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_BASE64; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ "$REQUESTED_MODE" = "unsigned" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "وضع التحقق غير الموقّع بطلب يدوي." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$missing" ]; then
+            if [ "$REQUESTED_MODE" = "testflight" ]; then
+              echo "::error::أسرار ناقصة لوضع testflight:$missing"
+              exit 1
+            fi
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "أسرار ناقصة ($missing)؛ بناء غير موقّع للتحقق فقط، دون رفع." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "الأسرار الستة موجودة؛ توقيع ورفع TestFlight." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          if [ "${{ steps.mode.outputs.signed }}" = "true" ]; then
+            major="$(xcodebuild -version | head -n 1 | sed -E 's/Xcode ([0-9]+).*/\1/')"
+            if [ "$major" -lt 26 ]; then
+              echo "::error::App Store Connect يشترط البناء بـXcode 26 أو أحدث، والمتاح هنا $major."
+              exit 1
+            fi
+          fi
+
+      - name: Install dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: npm ci
+
+      # أيقونة التطبيق PNG ثنائية لا تدخل المستودع (لقطات UTF-8 فقط)،
+      # فتُولَّد هنا بنفس رسمها: ثلاث دوائر برتقالية وفيروزية وفضية على
+      # خلفية داكنة، بلا بنفسجي إطلاقاً.
+      - name: Generate app icon (recolor purple to teal, no purple rule)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/snabba-venv"
+          "$RUNNER_TEMP/snabba-venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/snabba-venv/bin/python" - <<PY
+          from PIL import Image
+          import math
+          img = Image.open("assets/images/icon.png").convert("RGB").resize((1024,1024))
+          px = img.load()
+          for y in range(1024):
+              for x in range(1024):
+                  r,g,b = px[x,y]
+                  if math.hypot(x-512,y-512) > 505 or (b>120 and b>r and r>g):
+                      px[x,y] = (13,92,99)
+          img.save("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")
+          print("icon generated teal")
+          PY
+
+      - name: Build web app (data bundled for offline)
+        run: npm run build
+
+      - name: Capacitor sync (iOS)
+        working-directory: ${{ env.APP_DIR }}
+        run: npx cap sync ios
+
+      # ---------- وضع التحقق غير الموقّع ----------
+      - name: Build unsigned app (verification only)
+        if: steps.mode.outputs.signed != 'true'
+        run: |
+          xcodebuild \
+            -project "$APP_DIR/ios/App/App.xcodeproj" \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Upload unsigned .app
+        if: steps.mode.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: snabba-ios-unsigned-app
+          path: ${{ runner.temp }}/DerivedData/Build/Products/Release-iphoneos/*.app
+          if-no-files-found: error
+          retention-days: 14
+
+      # ---------- التوقيع والرفع إلى TestFlight ----------
+      # وفق دليل GitHub الرسمي لتركيب شهادة Apple على مشغّلات macOS:
+      # فك base64 من الأسرار، سلسلة مفاتيح مؤقتة، استيراد الشهادة وملف
+      # التجهيز، ثم حذف كل ذلك في خطوة أخيرة تعمل دائماً.
+      - name: Install distribution certificate and provisioning profile
+        if: steps.mode.outputs.signed == 'true'
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          SIGNING_DIR="$RUNNER_TEMP/snabba-signing"
+          mkdir -p "$SIGNING_DIR"
+          chmod 700 "$SIGNING_DIR"
+          CERT_PATH="$SIGNING_DIR/distribution.p12"
+          PROFILE_PATH="$SIGNING_DIR/profile.mobileprovision"
+          KEYCHAIN_PATH="$SIGNING_DIR/app-signing.keychain-db"
+          printf %s "$APPLE_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode -o "$CERT_PATH"
+          printf %s "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode -o "$PROFILE_PATH"
+          chmod 600 "$CERT_PATH" "$PROFILE_PATH"
+          # كلمة سر سلسلة المفاتيح المؤقتة عشوائية لهذا التشغيل فقط،
+          # لا سر محفوظ لها ولا تخرج من المشغّل.
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -t cert -f pkcs12 -k "$KEYCHAIN_PATH" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" >/dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          if ! security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -Eq "Apple Distribution|iPhone Distribution"; then
+            echo "::error::الشهادة المستوردة ليست Apple Distribution صالحة للتوقيع."
+            exit 1
+          fi
+          # قراءة بيانات ملف التجهيز والتحقق منه قبل أي بناء.
+          security cms -D -i "$PROFILE_PATH" > "$SIGNING_DIR/profile.plist"
+          python3 - "$SIGNING_DIR" "$BUNDLE_ID" <<'PY'
+          import datetime, pathlib, plistlib, sys
+          signing = pathlib.Path(sys.argv[1]); bundle_id = sys.argv[2]
+          profile = plistlib.loads((signing / "profile.plist").read_bytes())
+          name = profile["Name"]; uuid = profile["UUID"]
+          team = profile["TeamIdentifier"][0]
+          app_id = profile["Entitlements"]["application-identifier"]
+          expires = profile["ExpirationDate"]
+          if not app_id.endswith("." + bundle_id):
+              sys.exit(f"ملف التجهيز لمعرف آخر: {app_id} وليس {bundle_id}")
+          if profile["Entitlements"].get("get-task-allow"):
+              sys.exit("ملف تجهيز تطوير (get-task-allow) لا توزيع؛ أنشئ ملف App Store Connect.")
+          if profile.get("ProvisionedDevices"):
+              sys.exit("ملف التجهيز فيه أجهزة مسجلة (Ad Hoc/تطوير)؛ المطلوب ملف App Store Connect.")
+          if expires < datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None):
+              sys.exit(f"ملف التجهيز منتهٍ منذ {expires}.")
+          export_options = {
+              "method": "app-store-connect",
+              "destination": "export",
+              "signingStyle": "manual",
+              "teamID": team,
+              "signingCertificate": "iPhone Distribution",
+              "provisioningProfiles": {bundle_id: name},
+              "uploadSymbols": True,
+              "manageAppVersionAndBuildNumber": False,
+          }
+          (signing / "ExportOptions.plist").write_bytes(plistlib.dumps(export_options))
+          with open(signing / "profile.env", "w") as fh:
+              fh.write(f"PROFILE_NAME={name}\nPROFILE_UUID={uuid}\nTEAM_ID={team}\n")
+          print(f"profile ok: {name} (team {team}, expires {expires.date()})")
+          PY
+          # تركيب ملف التجهيز حيث يبحث عنه Xcode، باسمه المعياري UUID.
+          PROFILE_UUID="$(sed -n 's/^PROFILE_UUID=//p' "$SIGNING_DIR/profile.env")"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          cat "$SIGNING_DIR/profile.env" >> "$GITHUB_ENV"
+
+      - name: Point App target at manual distribution signing (CI copy only)
+        if: steps.mode.outputs.signed == 'true'
+        run: |
+          # تعديل نسخة المشغّل فقط، لا ملفات المشروع: هدف App وحده يأخذ
+          # التوقيع اليدوي وملف التجهيز، حتى لا تُفرض ملفات تجهيز على
+          # أطر Swift Package Manager التي لا تقبلها.
+          python3 - "$APP_DIR/ios/App/App.xcodeproj/project.pbxproj" <<'PY'
+          import os, pathlib, sys
+          path = pathlib.Path(sys.argv[1]); text = path.read_text()
+          team = os.environ["TEAM_ID"]; profile = os.environ["PROFILE_NAME"]
+          assert text.count("CODE_SIGN_STYLE = Automatic;") == 2, "تغيّر شكل project.pbxproj"
+          text = text.replace("CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;")
+          anchor = "PRODUCT_BUNDLE_IDENTIFIER = cloud.palai.snabba;"
+          assert text.count(anchor) == 2, "معرف الحزمة غير متوقع في project.pbxproj"
+          extra = (anchor
+                   + f'\n\t\t\t\tCODE_SIGN_IDENTITY = "iPhone Distribution";'
+                   + f"\n\t\t\t\tDEVELOPMENT_TEAM = {team};"
+                   + f'\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{profile}";')
+          path.write_text(text.replace(anchor, extra))
+          print("manual signing set on App target (Debug+Release)")
+          PY
+
+      - name: Archive signed app
+        if: steps.mode.outputs.signed == 'true'
+        run: |
+          xcodebuild \
+            -project "$APP_DIR/ios/App/App.xcodeproj" \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Snabba.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/snabba-signing/app-signing.keychain-db" \
+            archive
+
+      - name: Export signed IPA for App Store Connect
+        if: steps.mode.outputs.signed == 'true'
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Snabba.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/snabba-signing/ExportOptions.plist"
+          ls -l "$RUNNER_TEMP/export"/*.ipa
+          python3 - "$RUNNER_TEMP/export" "$BUNDLE_ID" "$BUILD_NUMBER" <<'PY'
+          import pathlib, plistlib, sys, zipfile
+          export = pathlib.Path(sys.argv[1]); bundle_id, build = sys.argv[2], sys.argv[3]
+          ipas = list(export.glob("*.ipa"))
+          assert len(ipas) == 1, f"عدد ملفات IPA غير متوقع: {ipas}"
+          with zipfile.ZipFile(ipas[0]) as z:
+              names = z.namelist()
+              info = [n for n in names if n.count("/") == 2 and n.endswith(".app/Info.plist")][0]
+              plist = plistlib.loads(z.read(info))
+              assert any(n.endswith(".app/embedded.mobileprovision") for n in names), "لا ملف تجهيز مضمّن"
+          assert plist["CFBundleIdentifier"] == bundle_id, plist["CFBundleIdentifier"]
+          assert str(plist["CFBundleVersion"]) == build, plist["CFBundleVersion"]
+          print(f"IPA ok: {ipas[0].name} {plist['CFBundleShortVersionString']} ({build})")
+          with open(pathlib.Path(__import__('os').environ["GITHUB_ENV"]), "a") as fh:
+              fh.write(f"IPA_PATH={ipas[0]}\n")
+              fh.write(f"MARKETING_VERSION={plist['CFBundleShortVersionString']}\n")
+          PY
+
+      - name: Upload signed IPA as artifact (backup copy)
+        if: steps.mode.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: snabba-ios-signed-ipa
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      # الرفع بـaltool ومفتاح App Store Connect API، وهو مسار Apple
+      # الموثق للرفع إلى App Store Connect/TestFlight. notarytool لتوثيق
+      # تطبيقات macOS خارج المتجر فقط، لا علاقة له بـTestFlight.
+      - name: Validate and upload to TestFlight (altool + API key)
+        if: steps.mode.outputs.signed == 'true'
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: |
+          # altool يبحث عن المفتاح باسم AuthKey_<KEY_ID>.p8 في هذا المجلد.
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          printf %s "$APP_STORE_CONNECT_KEY_BASE64" | tr -d '[:space:]' | base64 --decode -o "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          xcrun altool --validate-app -f "$IPA_PATH" -t ios \
+            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+          xcrun altool --upload-app -f "$IPA_PATH" -t ios \
+            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+          {
+            echo "رُفعت نسخة SnabbaLexin $MARKETING_VERSION (بناء $BUILD_NUMBER) إلى App Store Connect."
+            echo "تظهر في TestFlight بعد معالجة Apple، ويصل بريد عند اكتمالها."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # حذف كل مادة حساسة مؤقتة مهما كانت النتيجة. المشغّل نفسه مؤقت
+      # ويُدمَّر بعد التشغيل، وهذا حزام إضافي لا بديل عنه.
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/snabba-signing/app-signing.keychain-db" 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/snabba-signing"
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles"/*.mobileprovision
+          rm -f "$HOME/.appstoreconnect/private_keys"/AuthKey_*.p8

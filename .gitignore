@@ -5,3 +5,7 @@ dist/
 .aider*
 next-app/node_modules/
 next-app/.next/
+ios/App/App/public/
+ios/App/DerivedData/
+ios/App/Pods/
+*.xcuserstate
