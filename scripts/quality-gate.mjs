@@ -21,14 +21,26 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(8907, r));
 
-const chromeBin = process.env.CHROME_PATH || (process.platform === 'darwin'
-  ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome');
+import { execSync } from 'child_process';
+let chromeBin = process.env.CHROME_PATH || (process.platform === 'darwin'
+  ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '');
+if (!chromeBin) {
+  for (const c of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
+    try { chromeBin = execSync(`command -v ${c}`).toString().trim(); if (chromeBin) break; } catch { /* next */ }
+  }
+}
+if (!chromeBin) { console.error('no chrome binary found'); process.exit(1); }
+console.log('chrome:', chromeBin);
 const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu',
   '--remote-debugging-port=9231', '--user-data-dir=/tmp/chrome-quality-gate',
   '--window-size=430,932', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-await sleep(3000);
-const targets = await (await fetch('http://127.0.0.1:9231/json')).json();
+let targets = null;
+for (let i = 0; i < 20 && !targets; i++) {
+  await sleep(1000);
+  try { targets = await (await fetch('http://127.0.0.1:9231/json')).json(); } catch { /* retry */ }
+}
+if (!targets) { console.error('chrome debugging port never opened'); process.exit(1); }
 const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
 let id = 0; const pending = new Map();
