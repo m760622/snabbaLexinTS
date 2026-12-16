@@ -22,54 +22,146 @@ def api(method,path,body=None):
     except urllib.error.HTTPError as e: return e.code,json.loads(e.read() or b"{}")
 APP="1365181853"
 mode=sys.argv[1] if len(sys.argv)>1 else "inspect"
-st,d=api("GET",f"/v1/apps/{APP}")
-print("APP",st,json.dumps(d.get("data",{}).get("attributes",{}),ensure_ascii=False))
-st,d=api("GET",f"/v1/apps/{APP}/appInfos?limit=10&include=primaryCategory,secondaryCategory,ageRatingDeclaration")
-print("APPINFOS",st)
-inc={x["id"]:x for x in d.get("included",[])}
-for info in d.get("data",[]):
-    print(" INFO",info["id"],json.dumps(info["attributes"],ensure_ascii=False))
-    print("  rel",json.dumps(info.get("relationships",{}),ensure_ascii=False)[:800])
-    for cid,cat in inc.items():
-        print("  INC",cat["type"],cid,json.dumps(cat.get("attributes",{}),ensure_ascii=False)[:600])
-    st2,d2=api("GET",f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")
-    print("  INFOLOCS",st2)
-    for l in d2.get("data",[]):
-        print("   LOC",l["id"],json.dumps(l["attributes"],ensure_ascii=False))
-st,d=api("GET",f"/v1/apps/{APP}/appStoreVersions?limit=10")
-print("VERSIONS",st)
-for v in d.get("data",[]):
-    print(" VER",v["id"],json.dumps(v["attributes"],ensure_ascii=False))
-    st2,d2=api("GET",f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")
-    print("  VERLOCS",st2)
-    for l in d2.get("data",[]):
-        print("   VLOC",l["id"],json.dumps(l["attributes"],ensure_ascii=False))
-        st3,d3=api("GET",f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50&include=appScreenshots")
-        print("    SHOTSETS",st3)
-        for sset in d3.get("data",[]):
-            print("     SET",sset["id"],json.dumps(sset["attributes"],ensure_ascii=False))
-        for s in d3.get("included",[]):
-            a=s["attributes"]; print("     SHOT",s["id"],a.get("fileName"),a.get("imageAsset",{}).get("width"),a.get("imageAsset",{}).get("height"),a.get("assetDeliveryState",{}).get("state"))
-        st3,d3=api("GET",f"/v1/appStoreVersionLocalizations/{l['id']}/appPreviewSets?limit=20")
-        print("    PREVSETS",st3,len(d3.get("data",[])))
-    st2,d2=api("GET",f"/v1/appStoreVersions/{v['id']}/build")
-    print("  BUILDREL",st2,json.dumps(d2.get("data"),ensure_ascii=False)[:400])
-    st2,d2=api("GET",f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")
-    print("  REVIEWDETAIL",st2,json.dumps(d2.get("data",{}).get("attributes",{}) if d2.get("data") else d2,ensure_ascii=False)[:800])
-    st2,d2=api("GET",f"/v1/appStoreVersions/{v['id']}/ageRatingDeclaration")
-    print("  AGERATING_VER",st2,json.dumps(d2.get("data",{}).get("attributes",{}) if d2.get("data") else d2,ensure_ascii=False)[:1000])
-for path in [f"/v1/apps/{APP}/appPriceSchedule?include=baseTerritory,manualPrices,automaticPrices",
-             f"/v1/apps/{APP}/dataUsages?limit=50",
-             f"/v1/apps/{APP}/appDataUsages?limit=50",
-             f"/v1/apps/{APP}/appPrivacyDetails",
-             f"/v1/apps/{APP}/ageRatingDeclaration",
-             f"/v1/apps/{APP}/appAvailabilityV2",
-             f"/v1/apps/{APP}/inAppPurchasesV2?limit=10",
-             f"/v1/apps/{APP}/appClips?limit=5"]:
-    st,d=api("GET",path)
-    print("EXTRA",path.split("?")[0],st,json.dumps(d,ensure_ascii=False)[:1200])
-st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5&include=preReleaseVersion")
-inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}
-for b in d.get("data",[]):
-    rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
-    print("BUILD",b["id"],inc.get(rel.get("id")),b["attributes"].get("version"),b["attributes"].get("processingState"),b["attributes"].get("usesNonExemptEncryption"))
+META=json.load(open("store/store_metadata.json")) if os.path.exists("store/store_metadata.json") else None
+
+def draft_version():
+    st,d=api("GET",f"/v1/apps/{APP}/appStoreVersions?limit=10")
+    for v in d["data"]:
+        if v["attributes"]["appStoreState"]=="PREPARE_FOR_SUBMISSION": return v
+    return None
+def draft_info():
+    st,d=api("GET",f"/v1/apps/{APP}/appInfos?limit=10")
+    for v in d["data"]:
+        if v["attributes"].get("state")=="PREPARE_FOR_SUBMISSION": return v
+    return d["data"][0] if d.get("data") else None
+def build_303():
+    st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
+    inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}
+    for b in d["data"]:
+        rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
+        if inc.get(rel.get("id"))=="3.0.3" and b["attributes"].get("version")=="6.2": return b
+    return None
+
+def upload_shot(set_id, filepath):
+    data=open(filepath,"rb").read()
+    st,d=api("POST","/v1/appScreenshots",{"data":{"type":"appScreenshots","attributes":{"fileName":os.path.basename(filepath),"fileSize":len(data)},"relationships":{"appScreenshotSet":{"data":{"type":"appScreenshotSets","id":set_id}}}}})
+    if st>=300: print("SHOT_RESERVE_FAIL",filepath,st,json.dumps(d)[:400]); return False
+    shot=d["data"]; sid=shot["id"]
+    for op in shot["attributes"]["uploadOperations"]:
+        chunk=data[op["offset"]:op["offset"]+op["length"]]
+        headers={h["name"]:h["value"] for h in op["requestHeaders"]}
+        req=urllib.request.Request(op["url"],data=chunk,method=op["method"],headers=headers)
+        with urllib.request.urlopen(req) as resp: resp.read()
+    md5=hashlib.md5(data).hexdigest()
+    st,d=api("PATCH",f"/v1/appScreenshots/{sid}",{"data":{"type":"appScreenshots","id":sid,"attributes":{"uploaded":True,"sourceFileChecksum":md5}}})
+    state=(d.get("data",{}).get("attributes",{}).get("assetDeliveryState") or {}).get("state")
+    print("SHOT_UPLOADED",os.path.basename(filepath),st,state)
+    return st<300
+
+def apply():
+    ver=draft_version(); print("DRAFT_VERSION",ver["id"],ver["attributes"]["versionString"])
+    st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}",{"data":{"type":"appStoreVersions","id":ver["id"],"attributes":{"versionString":META["versionString"],"copyright":META["copyright"],"releaseType":META["releaseType"],"usesIdfa":False}}})
+    print("VERSION_PATCH",st,json.dumps(d)[:300] if st>=300 else d["data"]["attributes"]["versionString"])
+    b=build_303(); print("BUILD",b["id"] if b else None)
+    if b:
+        st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}/relationships/build",{"data":{"type":"builds","id":b["id"]}})
+        print("BUILD_ATTACH",st,json.dumps(d)[:300] if st>=300 else "ok")
+    info=draft_info(); print("DRAFT_INFO",info["id"],info["attributes"])
+    for rel,cat in [("primaryCategory",META["primaryCategory"]),("secondaryCategory",META["secondaryCategory"])]:
+        st,d=api("PATCH",f"/v1/appInfos/{info['id']}/relationships/{rel}",{"data":{"type":"appCategories","id":cat}})
+        print("CATEGORY",rel,cat,st,json.dumps(d)[:300] if st>=300 else "ok")
+    # age rating
+    st,d=api("GET",f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
+    print("AGE_GET",st)
+    if st<300:
+        decl=d["data"]; attrs=decl["attributes"]
+        print("AGE_ATTRS",json.dumps(attrs,ensure_ascii=False))
+        bool_fields=["gambling","unrestrictedWebAccess","parentalControls","advertising","healthOrWellnessTopics","sharedLocation","lootBox","messagingAndChat","datingAndRelationships","userGeneratedContent","contests"]
+        enum_fields=["sexualContentGraphicAndNudity","horrorOrFearThemes","violenceRealisticProlongedGraphicOrSadistic","matureOrSuggestiveThemes","violenceCartoonOrFantasy","medicalOrTreatmentInformation","alcoholTobaccoOrDrugUseOrReferences","sexualContentOrNudity","profanityOrCrudeHumor","gamblingSimulated","violenceRealistic"]
+        patch={}
+        for f in bool_fields:
+            if f in attrs and attrs[f] is None: patch[f]=False
+        for f in enum_fields:
+            if f in attrs and attrs[f] is None: patch[f]="NONE"
+        if patch:
+            st2,d2=api("PATCH",f"/v1/ageRatingDeclarations/{decl['id']}",{"data":{"type":"ageRatingDeclarations","id":decl["id"],"attributes":patch}})
+            print("AGE_PATCH",st2,json.dumps(d2)[:600] if st2>=300 else json.dumps(d2["data"]["attributes"],ensure_ascii=False))
+    # app info localizations
+    st,d=api("GET",f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")
+    existing={l["attributes"]["locale"]:l for l in d["data"]}
+    for locale,loc in META["locales"].items():
+        attrs={"name":loc["name"],"subtitle":loc["subtitle"],"privacyPolicyUrl":META["privacyPolicyUrl"]}
+        if locale in existing:
+            lid=existing[locale]["id"]
+            st2,d2=api("PATCH",f"/v1/appInfoLocalizations/{lid}",{"data":{"type":"appInfoLocalizations","id":lid,"attributes":attrs}})
+            print("INFOLOC_PATCH",locale,st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+        else:
+            st2,d2=api("POST","/v1/appInfoLocalizations",{"data":{"type":"appInfoLocalizations","attributes":dict(attrs,locale=locale),"relationships":{"appInfo":{"data":{"type":"appInfos","id":info["id"]}}}}})
+            print("INFOLOC_CREATE",locale,st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+    # version localizations
+    st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=50")
+    existing={l["attributes"]["locale"]:l for l in d["data"]}
+    vloc_ids={}
+    for locale,loc in META["locales"].items():
+        attrs={"description":loc["description"],"keywords":loc["keywords"],"promotionalText":loc["promotionalText"],"whatsNew":loc["whatsNew"],"supportUrl":META["supportUrl"],"marketingUrl":META["marketingUrl"]}
+        if locale in existing:
+            lid=existing[locale]["id"]; vloc_ids[locale]=lid
+            st2,d2=api("PATCH",f"/v1/appStoreVersionLocalizations/{lid}",{"data":{"type":"appStoreVersionLocalizations","id":lid,"attributes":attrs}})
+            print("VERLOC_PATCH",locale,st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+        else:
+            st2,d2=api("POST","/v1/appStoreVersionLocalizations",{"data":{"type":"appStoreVersionLocalizations","attributes":dict(attrs,locale=locale),"relationships":{"appStoreVersion":{"data":{"type":"appStoreVersions","id":ver["id"]}}}}})
+            print("VERLOC_CREATE",locale,st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+            if st2<300: vloc_ids[locale]=d2["data"]["id"]
+    # review detail notes
+    st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")
+    if st<300 and d.get("data"):
+        rid=d["data"]["id"]
+        st2,d2=api("PATCH",f"/v1/appStoreReviewDetails/{rid}",{"data":{"type":"appStoreReviewDetails","id":rid,"attributes":{"notes":META["reviewNotes"],"demoAccountRequired":False}}})
+        print("REVIEW_PATCH",st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+    # screenshots per locale
+    shot_plan=[("APP_IPHONE_69","store/screenshots/iphone69"),("APP_IPAD_PRO_3GEN_129","store/screenshots/ipad13")]
+    files=["02-search.png","03-word.png","04-games.png","05-learn.png","06-settings.png"]
+    for locale,lid in vloc_ids.items():
+        st,d=api("GET",f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?limit=50")
+        for sset in d.get("data",[]):
+            st2,d2=api("DELETE",f"/v1/appScreenshotSets/{sset['id']}")
+            print("SHOTSET_DELETE",locale,sset["attributes"]["screenshotDisplayType"],st2)
+        for dtype,folder in shot_plan:
+            st,d=api("POST","/v1/appScreenshotSets",{"data":{"type":"appScreenshotSets","attributes":{"screenshotDisplayType":dtype},"relationships":{"appStoreVersionLocalization":{"data":{"type":"appStoreVersionLocalizations","id":lid}}}}})
+            print("SHOTSET_CREATE",locale,dtype,st,json.dumps(d)[:400] if st>=300 else "ok")
+            if st>=300: continue
+            set_id=d["data"]["id"]
+            for fn in files:
+                upload_shot(set_id, os.path.join(folder,fn))
+    # privacy endpoints probe
+    for path in [f"/v1/apps/{APP}/appPrivacyDetails",f"/v1/apps/{APP}/dataUsages",f"/v1/appDataUsages?filter[app]={APP}",f"/v1/apps/{APP}/appDataUsages"]:
+        st,d=api("GET",path); print("PRIVACY_PROBE",path,st)
+
+def verify():
+    ver=draft_version()
+    print("VERIFY_VERSION",json.dumps(ver["attributes"],ensure_ascii=False) if ver else None)
+    if ver:
+        st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/build")
+        print("VERIFY_BUILD",st,(d.get("data") or {}).get("attributes",{}).get("version"))
+        st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=50")
+        for l in d["data"]:
+            a=l["attributes"]
+            print("VERIFY_VLOC",a["locale"],"desc",len(a.get("description") or ""),"kw",a.get("keywords"),"promo",len(a.get("promotionalText") or ""),"whatsNew",len(a.get("whatsNew") or ""),"support",a.get("supportUrl"),"marketing",a.get("marketingUrl"))
+            st2,d2=api("GET",f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50&include=appScreenshots")
+            for sset in d2.get("data",[]): print("VERIFY_SET",a["locale"],sset["attributes"]["screenshotDisplayType"],sset["id"])
+            for s in d2.get("included",[]):
+                at=s["attributes"]; print("VERIFY_SHOT",a["locale"],at.get("fileName"),(at.get("imageAsset") or {}).get("width"),(at.get("imageAsset") or {}).get("height"),(at.get("assetDeliveryState") or {}).get("state"))
+        st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")
+        print("VERIFY_REVIEW",st,json.dumps((d.get("data") or {}).get("attributes",{}),ensure_ascii=False)[:500])
+    info=draft_info()
+    print("VERIFY_INFO",info["id"],json.dumps(info["attributes"],ensure_ascii=False))
+    st,d=api("GET",f"/v1/appInfos/{info['id']}?include=primaryCategory,secondaryCategory,ageRatingDeclaration")
+    for inc in d.get("included",[]): print("VERIFY_INC",inc["type"],inc["id"],json.dumps(inc.get("attributes",{}),ensure_ascii=False)[:700])
+    st,d=api("GET",f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")
+    for l in d["data"]: print("VERIFY_INFOLOC",json.dumps(l["attributes"],ensure_ascii=False))
+    st,d=api("GET",f"/v1/apps/{APP}/appPriceSchedule")
+    print("VERIFY_PRICE",st,json.dumps(d)[:400])
+
+if mode=="apply": apply()
+elif mode=="verify": verify()
+else: print("unknown mode",mode)
