@@ -26,7 +26,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
     const card: React.CSSProperties = {
         background: 'var(--bg-glass)', border: '1px solid var(--glass-border)',
         borderRadius: '18px', padding: '16px 18px', margin: '0 0 14px', cursor: 'pointer',
-        color: 'var(--text-main)', textAlign: 'left', width: '100%', boxSizing: 'border-box'
+        color: 'var(--text-main)', textAlign: 'left', width: '100%', boxSizing: 'border-box', display: 'block'
     };
 
     return (

@@ -350,7 +350,7 @@ const HomeViewInner: React.FC = () => {
                     )}
                 </div>
                 <div style={styles.contentArea}>
-                    {['search', 'favorites', 'games', 'learn', 'profile', 'add'].includes(activeTab) && (
+                    {['search', 'favorites', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
                         <div style={styles.scrollList} key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
                                 <div style={{ marginBottom: '20px' }} className="tab-content-active">
