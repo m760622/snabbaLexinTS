@@ -12,6 +12,8 @@
 }
 
 @media (min-width: 768px) {
+  /* إطار الهاتف لا ينطبق على آيباد */
+  body.iphone-view { max-width: none; margin: 0; border: none; border-radius: 0; }
   :root {
     --app-max-width: 1060px;
     --dock-height: calc(118px + env(safe-area-inset-bottom, 0px));
