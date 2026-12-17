@@ -12,6 +12,9 @@ html, body {
   padding: 0;
   overflow-x: clip;
 }
+/* الهيكل ثابت والتمرير داخلي؛ body نفسه لا يمرّر (learn.css كان يفرض
+   overflow-y:auto !important فيصير body منطقة تمرير خلف الشريط). */
+html body { overflow-y: hidden !important; }
 body { display: block; }
 #react-root { overflow-x: clip; }
 .game-page-body .ambient-bg,
