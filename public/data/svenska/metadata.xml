@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resurser>
+ <resurs>
+  <id>
+   ext0305
+  </id>
+  <title>
+   Lexin: Svenska ord svenskt lexikon
+  </title>
+  <collection/>
+  <language>
+   Svenska
+  </language>
+  <description>
+   Svenska ord, Lexins svenska lexikon, fjärde versionen. Den mest omfattande revideringen som gjorts sedan första versionen 1984. Flera tusen nya ord och uttryck har lagts till. Språkexemplen har uppdaterats och fler böjningsformer och fylligare information om konstruktioner har tillkommit. Revideringen har gjorts vid Göteborgs universitet på uppdrag av Institutet för språk och folkminnen av Daniel Berg, Sture Berg, Ann-Kristin Hult, Louise Holmer, Christian Sjögreen, Emma Sköldberg och Maria Toporowska Gronostaj under ledning av professor Sven-Göran Malmgren. 
+
+Online-tjänsten Lexin på nätet: https://lexin.nada.kth.se/lexin/
+  </description>
+  <publication>
+   Publicerad: 2020-03-09
+  </publication>
+  <keywords>
+   samhälle, lexin
+  </keywords>
+  <lc/>
+  <lc>
+   Creative Commons  Attribution 4.0 International (CC BY 4.0)
+  </lc>
+ </resurs>
+</resurser>

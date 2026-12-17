@@ -28,7 +28,12 @@ describe('touch scroll (3.1.9)', () => {
       }
     }
     const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
-    expect(html).not.toContain('assets/css/');
+    // روابط index.html يضمّنها Vite فعلاً؛ الميتة حُذفت وبقيت الحية الخمسة فقط
+    const links = [...html.matchAll(/assets\/css\/([\w.-]+\.css)/g)].map(m => m[1]).sort();
+    expect(links).toEqual(['mobile-enhancements.css', 'premium-v2.css', 'search-cards.css', 'settings.css', 'style.css']);
+    for (const dead of ['details-premium.css', 'fill_blank.css', 'focus-mode.css', 'icons.css', 'listening.css', 'onboarding.css', 'temp_css.css']) {
+      expect(fs.existsSync(path.resolve('assets/css', dead)), dead).toBe(false);
+    }
   });
 
   it('unblock board keeps touch-action none, scoped to the board', () => {
