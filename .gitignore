@@ -10,3 +10,7 @@ ios/App/DerivedData/
 ios/App/Pods/
 *.xcuserstate
 quality-shots/
+public/data/arabiska.zip
+public/data/arabiska/
+public/data/svenska.zip
+public/data/svenska/
