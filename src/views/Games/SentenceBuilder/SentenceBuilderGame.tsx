@@ -148,8 +148,9 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ onBack }) => 
 
                 <div className="sentence-word-bank" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', maxWidth: '500px' }}>
                     {wordBank.map((word, i) => (
-                        <button 
-                            key={i} 
+                        <button
+                            key={i}
+                            aria-label={`Ord: ${word} · كلمة: ${word}`}
                             onClick={() => handleWordClick(word, true)}
                             style={{ padding: '10px 20px', background: 'var(--game-soft)', border: '1px solid var(--game-border)', borderRadius: '12px', color: 'var(--game-ink)', cursor: 'pointer' }}
                         >

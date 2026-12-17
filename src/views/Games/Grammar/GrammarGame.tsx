@@ -139,7 +139,7 @@ const GrammarGame: React.FC<GrammarGameProps> = ({ onBack }) => {
 
                 <div className="gr-word-bank" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
                     {wordBank.map((word, i) => (
-                        <button key={i} onClick={() => handleWordClick(word, true)} className="quiz-option" style={{ padding: '10px 20px', background: 'var(--game-soft)', border: '1px solid var(--game-border)', borderRadius: '10px', color: 'var(--game-ink)', cursor: 'pointer' }}>
+                        <button key={i} aria-label={`Ord: ${word} · كلمة: ${word}`} onClick={() => handleWordClick(word, true)} className="quiz-option" style={{ padding: '10px 20px', background: 'var(--game-soft)', border: '1px solid var(--game-border)', borderRadius: '10px', color: 'var(--game-ink)', cursor: 'pointer' }}>
                             {word}
                         </button>
                     ))}
