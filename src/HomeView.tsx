@@ -306,12 +306,14 @@ const HomeViewInner: React.FC = () => {
         }
     }, []);
 
-    const handleDataReady = (data: any[][]) => {
+    // Stable identity: a fresh callback every render used to re-run the
+    // splash boot effect and spawn duplicate init workers.
+    const handleDataReady = useCallback((data: any[][]) => {
         (window as any).dictionaryData = data;
         setIsDataReady(true);
         setDailyContent(DailyContentService.getDailyContent(data));
         searchWorkerRef.current?.postMessage({ type: 'INIT_DATA', payload: data });
-    };
+    }, []);
 
     if (!isDataReady) {
         return <SplashView onComplete={handleDataReady} />;

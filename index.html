@@ -45,6 +45,17 @@
             background: #f2f6fa;
         }
 
+        html[data-theme="light"] #instant-splash {
+            background: linear-gradient(-45deg, #e8f2f9, #fdfefe, #e2f2ee, #e8f2f9) !important;
+        }
+        html[data-theme="light"] #instant-splash h1 {
+            color: #16283c !important;
+            text-shadow: none !important;
+        }
+        html[data-theme="light"] #instant-splash p {
+            color: rgba(22, 40, 60, 0.72) !important;
+        }
+
         #react-root {
             width: 100vw;
             height: 100dvh;
@@ -61,7 +72,7 @@
         <div id="instant-splash" style="
             position: fixed;
             inset: 0;
-            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #1a1a2e);
+            background: linear-gradient(-45deg, #0b1f24, #0f2e33, #0d4f4a, #0b1f24);
             background-size: 400% 400%;
             display: flex;
             flex-direction: column;

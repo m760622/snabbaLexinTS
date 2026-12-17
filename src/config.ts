@@ -50,15 +50,15 @@ export const AppConfig = {
         SEARCH_HISTORY: 'searchHistory'
     },
 
-    // Tips displayed during loading
+    // Tips displayed during loading — every tip in both languages
     LOADING_TIPS: [
-        '💡 Visste du? Du kan söka på både svenska och arabiska!',
-        '🎮 Prova våra lärandespel för att öva ordförrådet!',
-        '⭐ Spara dina favoritord för snabb åtkomst!',
-        '🔊 Tryck på högtalarikonen för att höra uttalet!',
-        '📱 Installera appen för offline-användning!',
-        '🌙 تبديل الوضع الليلي متاح في الإعدادات!',
-        '📝 يمكنك إضافة كلماتك الخاصة!'
+        { sv: '💡 Visste du? Du kan söka på både svenska och arabiska!', ar: 'هل تعلم؟ يمكنك البحث بالسويدية والعربية معاً!' },
+        { sv: '🎮 Prova våra lärandespel för att öva ordförrådet!', ar: 'جرّب ألعاب التعلّم لتدرّب مفرداتك!' },
+        { sv: '⭐ Spara dina favoritord för snabb åtkomst!', ar: 'احفظ كلماتك المفضلة لتصل إليها بسرعة!' },
+        { sv: '🔊 Tryck på högtalarikonen för att höra uttalet!', ar: 'اضغط أيقونة السماعة لتسمع النطق!' },
+        { sv: '📱 Installera appen för offline-användning!', ar: 'ثبّت التطبيق ليعمل دون اتصال!' },
+        { sv: '🌙 Mörkt läge finns i inställningarna!', ar: 'الوضع الداكن متاح في الإعدادات!' },
+        { sv: '📝 Du kan lägga till dina egna ord!', ar: 'يمكنك إضافة كلماتك الخاصة!' }
     ]
 } as const;
 

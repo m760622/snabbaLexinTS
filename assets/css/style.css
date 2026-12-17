@@ -10889,7 +10889,7 @@ footer,
   position: absolute;
   width: 10px;
   height: 10px;
-  background: rgba(59, 130, 246, 0.6);
+  background: rgba(13, 148, 136, 0.6);
   border-radius: 50%;
   animation: floatParticle 15s infinite;
   opacity: 0;
@@ -10989,7 +10989,7 @@ footer,
   left: -50%;
   width: 200%;
   height: 100%;
-  background: linear-gradient(transparent, rgba(59, 130, 246, 0.1));
+  background: linear-gradient(transparent, rgba(13, 148, 136, 0.1));
   border-radius: 50% 50% 0 0;
   animation: waveMove 6s ease-in-out infinite;
 }
@@ -11057,7 +11057,7 @@ footer,
   width: 120px;
   height: 120px;
   background: radial-gradient(circle,
-      rgba(59, 130, 246, 0.4) 0%,
+      rgba(13, 148, 136, 0.4) 0%,
       transparent 70%);
   border-radius: 50%;
   animation: logoGlow 2s ease-in-out infinite;
@@ -11081,7 +11081,7 @@ footer,
   font-size: 5rem;
   position: relative;
   animation: logoPulse 1.5s ease-in-out infinite;
-  filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.5));
+  filter: drop-shadow(0 0 20px rgba(13, 148, 136, 0.5));
 }
 
 @keyframes logoPulse {
@@ -11162,7 +11162,7 @@ footer,
 
 #splashWordCount {
   font-weight: 700;
-  color: #60a5fa;
+  color: #2dd4bf;
 }
 
 /* Progress Container */
@@ -11196,10 +11196,10 @@ footer,
 .splash-loader-bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #3b82f6, #60a5fa, #93c5fd);
+  background: linear-gradient(90deg, #0d9488, #14b8a6, #5eead4);
   border-radius: 6px;
   transition: width 0.3s ease;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 10px rgba(13, 148, 136, 0.5);
 }
 
 .splash-progress-text {
@@ -11212,7 +11212,7 @@ footer,
 
 #splashPercent {
   font-weight: 600;
-  color: #60a5fa;
+  color: #2dd4bf;
 }
 
 /* Rotating Tips */

@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.4',
+        date: '17 Dec 2026',
+        titleSv: 'Snabb start',
+        titleAr: 'بداية فورية',
+        changes: [
+            { type: 'performance', sv: 'Sök direkt:', ar: 'ابحث فوراً:', detailSv: 'Sökningen öppnar direkt vid första start medan ordboken sparas i bakgrunden för offline-bruk', detailAr: 'البحث يفتح مباشرة عند أول تشغيل بينما يُحفظ القاموس في الخلفية للعمل دون اتصال' },
+            { type: 'improvement', sv: 'Tips på två språk:', ar: 'نصائح باللغتين:', detailSv: 'Startskärmens tips visas på svenska och arabiska med lugn turkos glöd', detailAr: 'نصائح شاشة البداية بالسويدية والعربية مع توهج فيروزي هادئ' }
+        ]
+    },
+    {
         version: 'v3.1.3',
         date: '17 Dec 2026',
         titleSv: 'Startknappar på rätt plats',

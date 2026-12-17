@@ -20,22 +20,29 @@ self.onmessage = async (e: MessageEvent) => {
 
             postProgress(30, 'Bearbetar CSV... / معالجة البيانات...');
             const data = parseCSV(text);
+            if (!data || data.length < 1000) {
+                throw new Error('Dictionary data looks incomplete');
+            }
 
-            // 2. Save
-            postProgress(40, 'Sparar data... / جاري الحفظ...');
-            
-            // We need to initialize it inside the worker context
-            await DictionaryDB.init();
-            
-            await DictionaryDB.saveWords(data, (progress: number) => {
-                // Map 0-100 save progress to 40-95 total progress
-                const totalPercent = 40 + (progress * 0.55); 
-                postProgress(totalPercent, 'Sparar data... / جاري الحفظ...');
-            });
+            // Instant start (3.1.4): hand the parsed dictionary to the UI
+            // first so search is usable in seconds. Persisting ~34k rows
+            // into IndexedDB used to block the splash for 15s+ on a clean
+            // profile; it now continues here in the background while the
+            // user already searches. The ready-flags are only set by the
+            // UI on 'complete', so closing the app mid-save simply retries
+            // the save on next open (CSV is bundled / SW-cached) — no loss.
+            postMessage({ type: 'data-ready', data });
 
-            await DictionaryDB.setDataVersion(AppConfig.DATA_VERSION);
-
-            postMessage({ type: 'complete' });
+            try {
+                await DictionaryDB.init();
+                await DictionaryDB.saveWords(data);
+                await DictionaryDB.setDataVersion(AppConfig.DATA_VERSION);
+                postMessage({ type: 'complete' });
+            } catch (persistError: any) {
+                // Search already works from memory; a failed background
+                // save must never take the app down with it.
+                postMessage({ type: 'persist-error', error: persistError?.message || 'Persist failed' });
+            }
 
         } catch (error: any) {
             postMessage({ type: 'error', error: error.message || 'Unknown error' });
