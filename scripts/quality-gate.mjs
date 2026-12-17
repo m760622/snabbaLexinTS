@@ -33,7 +33,7 @@ if (!chromeBin) { console.error('no chrome binary found'); process.exit(1); }
 console.log('chrome:', chromeBin);
 const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu',
   '--remote-debugging-port=9231', '--user-data-dir=' + fs.mkdtempSync('/tmp/chrome-quality-gate-'),
-  '--window-size=430,932', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+  '--window-size=1300,1300', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let targets = null;
 for (let i = 0; i < 20 && !targets; i++) {
@@ -198,6 +198,47 @@ for (const theme of ['light', 'dark']) {
     if (!opened) { failures.push(`learn-${learnNames[i]}-${theme}: quick button not found`); continue; }
     await checkShot(`learn-${learnNames[i]}-${theme}`);
     await clickTab('search'); await clickTab('learn');
+  }
+}
+// آيباد (3.1.7): عمودان/ثلاثة وحد عرض وشريط سفلي مناسب، بلا قص أفقي
+const IPAD_MEASURE = `(() => {
+  const cols = sel => [...new Set([...document.querySelectorAll(sel)].slice(0, 12).map(e => Math.round(e.getBoundingClientRect().left)))].length;
+  const dock = document.querySelector('.app-dock')?.getBoundingClientRect();
+  return { vw: innerWidth, bodyW: Math.round(document.body.getBoundingClientRect().width),
+    dockW: dock ? Math.round(dock.width) : 0,
+    smartCols: cols('.smart-card'), gameCols: cols('.games-view-card'), lessonCols: cols('.lesson-card') };
+})()`;
+for (const theme of ['light', 'dark']) {
+  await send('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: true });
+  await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
+  await sleep(9000);
+  await ev("localStorage.setItem('theme','" + theme + "'); location.reload(); 1"); await sleep(9000);
+  for (const [orient, w, h] of [['portrait', 820, 1180], ['landscape', 1180, 820]]) {
+    if (theme === 'dark' && orient === 'landscape') continue;
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+    await sleep(700);
+    await clickTab('home');
+    await checkShot(`ipad-${orient}-home-${theme}`);
+    let m = await ev(IPAD_MEASURE);
+    if (m.dockW < 560) failures.push(`ipad-${orient}-${theme}: dock too small ${m.dockW}`);
+    if (m.bodyW < (orient === 'portrait' ? 800 : 1000)) failures.push(`ipad-${orient}-${theme}: content too narrow ${m.bodyW}`);
+    await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
+    await sleep(2500);
+    await checkShot(`ipad-${orient}-search-${theme}`);
+    m = await ev(IPAD_MEASURE);
+    if (m.smartCols < 2) failures.push(`ipad-${orient}-${theme}: search not multi-column (${m.smartCols})`);
+    await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+    await sleep(600);
+    await clickTab('games');
+    await checkShot(`ipad-${orient}-games-${theme}`);
+    m = await ev(IPAD_MEASURE);
+    if (m.gameCols < 3) failures.push(`ipad-${orient}-${theme}: games columns ${m.gameCols}`);
+    await clickTab('learn');
+    await checkShot(`ipad-${orient}-learn-${theme}`);
+    m = await ev(IPAD_MEASURE);
+    if (m.lessonCols < 2) failures.push(`ipad-${orient}-${theme}: lessons not multi-column (${m.lessonCols})`);
+    await clickTab('settings');
+    await checkShot(`ipad-${orient}-settings-${theme}`);
   }
 }
 ws.close(); chrome.kill(); server.close();

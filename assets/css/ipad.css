@@ -1,0 +1,138 @@
+/* ═══════════════════════════════════════════════════════════════════
+   آيباد (3.1.7): عمودان/ثلاثة وحد عرض معقول بدل تجربة جوال مكبرة.
+   كل القواعد داخل min-width:768px فلا يتغير الجوال بصرياً إطلاقاً.
+   يُحمَّل أخيراً بعد games-theme. بلا بنفسجي، منطقة آمنة محفوظة.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) {
+  :root {
+    --app-max-width: 1060px;
+    --dock-height: calc(118px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ─── هيكل عام: حشوة أوسع وشريط سفلي بعرض مناسب ─── */
+  .app-shell > * { min-width: 0; }
+  .app-scroll { padding: 14px 28px 28px !important; }
+  .app-topbar { padding: 18px 28px 14px !important; }
+  .app-search-row { padding: 0 28px !important; justify-content: center; }
+  .app-search-box { max-width: 760px; }
+  .app-dock-wrap { bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+  .app-dock {
+    width: min(640px, calc(100vw - 64px));
+    justify-content: space-between;
+    padding: 12px 18px !important;
+    border-radius: 30px !important;
+    box-sizing: border-box;
+  }
+  .app-dock-item { width: 56px !important; height: 56px !important; font-size: 23px !important; border-radius: 18px !important; }
+
+  /* ─── الرئيسية: أقسام بعمودين بدل بطاقات ممتدة ─── */
+  .home-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .home-sections > * { min-width: 0; margin-bottom: 0 !important; }
+  .home-sections > :first-child,
+  .home-sections > .daily-card-container,
+  .home-sections > .home-extras,
+  .home-sections > :last-child { grid-column: 1 / -1; }
+  .home-sections > :first-child { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .home-extras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0 !important;
+    align-items: stretch;
+  }
+  .home-extras > button { margin: 0 !important; height: 100%; }
+  .home-extras > button:last-child { grid-column: 1 / -1; }
+
+  /* ─── نتائج البحث والمفضلة: شبكة بطاقات ─── */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .results-grid > * { min-width: 0; }
+  .results-grid > :not(.smart-card) { grid-column: 1 / -1; }
+  .results-grid .smart-card { margin: 0 !important; width: 100%; }
+
+  /* ─── الألعاب: ثلاثة أعمدة طولياً ─── */
+  .games-view-container { padding: 24px 4px 28px !important; }
+  .games-view-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 18px !important; }
+  .games-view-card { min-height: 168px; justify-content: center; }
+
+  /* ─── التعلّم: رقائق صف واحد ودروس بعمودين ─── */
+  .learn-view-container { padding-left: 4px; padding-right: 4px; }
+  .quick-access-row { flex-wrap: nowrap !important; gap: 12px; }
+  .quick-btn { flex: 1 1 0 !important; min-height: 92px; }
+  .lessons-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 16px !important;
+    align-items: start;
+  }
+  .lesson-card { margin: 0 !important; height: 100%; box-sizing: border-box; }
+
+  /* ─── الإعدادات: أقسام بعمودين، والمفتوح يمتد بعرض مقروء ─── */
+  .full-settings-view { padding: 14px 28px !important; }
+  .settings-modal { max-width: 980px; margin: 0 auto; }
+  .settings-theme-toggle {
+    width: min(640px, 100%);
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box;
+  }
+  .settings-scroll-area {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+    align-content: start;
+  }
+  .settings-section { margin-bottom: 0 !important; min-width: 0; }
+  .settings-section:has(> div) { grid-column: 1 / -1; }
+
+  /* ─── الملف الشخصي: إحصاء وإنجازات جنباً إلى جنب ─── */
+  .profile-view-container {
+    max-width: 920px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .profile-view-container > * { min-width: 0; margin-bottom: 0 !important; }
+  .profile-view-container > .profile-hero,
+  .profile-view-container > .back-btn { grid-column: 1 / -1; }
+  .profile-view-container > div:has(> .profile-edit-btn) { grid-column: 1 / -1; justify-self: center; }
+
+  /* ─── إضافة كلمة: حقول بعمودين ومعاينة بعرض كامل ─── */
+  .add-word-container { max-width: 880px !important; padding: 24px 8px !important; }
+  .add-form {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px !important;
+    align-items: start;
+  }
+  .add-form > * { min-width: 0; }
+  .add-form > .live-preview,
+  .add-form > .submit-btn { grid-column: 1 / -1; margin-top: 0 !important; }
+
+  /* ─── تفاصيل كلمة: عرض مقروء لا ممتد ─── */
+  .details-page-container { max-width: 880px; margin-left: auto; margin-right: auto; }
+}
+
+@media (min-width: 1024px) {
+  /* عرضي آيباد: ثلاثة أعمدة للنتائج والدروس، أربعة للألعاب */
+  .results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .results-grid > :not(.smart-card) { grid-column: 1 / -1; }
+  .games-view-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .home-sections > :first-child { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .home-extras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-extras > button:last-child { grid-column: auto; }
+  .lessons-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}

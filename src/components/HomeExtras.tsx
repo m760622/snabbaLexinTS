@@ -31,7 +31,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
     };
 
     return (
-        <div style={{ padding: '0 4px' }}>
+        <div className="home-extras" style={{ padding: '0 4px' }}>
             {word && (
                 <button style={card} onClick={() => onSearch(word.swedish)} aria-label={`Dagens ord ${word.swedish} · كلمة اليوم`}>
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>

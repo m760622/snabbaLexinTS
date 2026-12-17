@@ -125,7 +125,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const Section: React.FC<{ id: string, icon: string, titleSv: string, titleAr: string, children: React.ReactNode }> = ({ id, icon, titleSv, titleAr, children }) => {
     const isExpanded = expandedSection === id;
     return (
-      <section style={{ ...styles.section, borderColor: isExpanded ? `${accentColor}66` : 'var(--glass-border)' }}>
+      <section className="settings-section" style={{ ...styles.section, borderColor: isExpanded ? `${accentColor}66` : 'var(--glass-border)' }}>
         <button type="button" aria-expanded={isExpanded} aria-label={`${titleSv} · ${titleAr}`}
           onClick={() => setExpandedSection(isExpanded ? null : id)}
           style={{ ...styles.sectionHeader, width: '100%', background: 'transparent', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', boxSizing: 'border-box' }}>
@@ -167,14 +167,14 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
 
   return (
     <div className="full-settings-view">
-      <div style={styles.modalContent}>
-        <div style={styles.headerRow}>
+      <div style={styles.modalContent} className="settings-modal">
+        <div style={styles.headerRow} className="settings-header-row">
           <h2 style={styles.header}>Inställningar / الإعدادات</h2>
           <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>v{SHELL_VERSION}</span>
         </div>
 
         {/* زر تبديل الوضع النهاري/الداكن: بارز ودائم الظهور أعلى الإعدادات */}
-        <div role="group" aria-label="Ljust eller mörkt läge · الوضع النهاري أو الداكن" style={styles.themeToggle}>
+        <div role="group" className="settings-theme-toggle" aria-label="Ljust eller mörkt läge · الوضع النهاري أو الداكن" style={styles.themeToggle}>
           <button type="button" aria-pressed={!darkMode} onClick={() => handleDarkMode(false)}
             style={{ ...styles.themeBtn, ...(!darkMode ? { background: accent, color: accentText, borderColor: accent, fontWeight: 800 } : {}) }}>
             ☀️ Ljust · نهاري

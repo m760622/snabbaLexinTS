@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.7',
+        date: '17 Dec 2026',
+        titleSv: 'iPad-layout',
+        titleAr: 'تخطيط الآيباد',
+        changes: [
+            { type: 'feature', sv: 'Två eller tre kolumner på iPad:', ar: 'عمودان أو ثلاثة على الآيباد:', detailSv: 'Startsida, sökresultat, spel, lektioner, inställningar, profil och Lägg till ord använder hela iPad-bredden i stället för en förstorad mobilvy, med en bredare bottenmeny', detailAr: 'الرئيسية ونتائج البحث والألعاب والدروس والإعدادات والملف الشخصي وإضافة كلمة تستعمل عرض الآيباد كله بدل تجربة جوال مكبرة، مع شريط سفلي أعرض' },
+            { type: 'improvement', sv: 'Mobilen oförändrad:', ar: 'الجوال دون تغيير:', detailSv: 'iPad-layouten gäller bara från 768 px bredd; telefonvyn ser ut som förut', detailAr: 'تخطيط الآيباد يعمل من عرض 768px فقط، وعرض الهاتف كما كان تماماً' }
+        ]
+    },
+    {
         version: 'v3.1.6',
         date: '17 Dec 2026',
         titleSv: 'Två språk överallt',

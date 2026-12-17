@@ -351,8 +351,8 @@ const HomeViewInner: React.FC = () => {
 
         return (
             <>
-                <div style={styles.header}>
-                    <div style={styles.topBar}>
+                <div style={styles.header} className="app-header">
+                    <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
                         <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
                         <div style={{ ...styles.statsBadge, gap: '8px' }} className="premium-card">
@@ -362,8 +362,8 @@ const HomeViewInner: React.FC = () => {
                         </div>
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
-                        <div style={styles.searchRow}>
-                            <div style={styles.searchBox}>
+                        <div style={styles.searchRow} className="app-search-row">
+                            <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
                                 <input type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.premiumInput} />
                                 {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}>{results.length} träffar · {results.length} نتيجة</span>}
@@ -373,9 +373,9 @@ const HomeViewInner: React.FC = () => {
                 </div>
                 <div style={styles.contentArea}>
                     {['search', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
-                        <div style={styles.scrollList} key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
+                        <div style={styles.scrollList} className="app-scroll" key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
-                                <div style={{ marginBottom: '20px' }} className="tab-content-active">
+                                <div style={{ marginBottom: '20px' }} className="home-sections tab-content-active">
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '0 4px', marginBottom: '14px' }}>
                                         <button
                                             data-testid="home-favorites-entry"
@@ -445,7 +445,7 @@ const HomeViewInner: React.FC = () => {
                                 <MistakesView onBack={() => handleTabChange('search')} onOpenWord={handleOpenMistakeWord} />
                             )}
                             {(activeTab === 'search' || activeTab === 'favorites') && (
-                                <div className="tab-content-active">
+                                <div className="results-grid tab-content-active">
                                     {activeTab === 'favorites' && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '0 4px' }}>
                                             <button
@@ -506,7 +506,7 @@ const HomeViewInner: React.FC = () => {
     };
 
     return (
-        <div style={styles.container}>
+        <div style={styles.container} className="app-shell">
             {/* DEBUG: Yellow border - bottom aligns with Dock top */}
             <div style={{
                 flex: 1,
@@ -521,8 +521,8 @@ const HomeViewInner: React.FC = () => {
             </div>
 
             {/* Dock - Always visible */}
-            <div style={styles.dockContainer}>
-                <div style={styles.dock}>
+            <div style={styles.dockContainer} className="app-dock-wrap">
+                <div style={styles.dock} className="app-dock">
                     {(['search', 'games', 'learn', 'add', 'profile', 'settings'] as const).map(tab => {
                         const icons = { search: '🔍', games: '🎮', learn: '📚', add: '➕', profile: '👤', settings: '⚙️' };
                         const isActive = (activeTab === tab && !selectedWordId);
@@ -541,6 +541,7 @@ const HomeViewInner: React.FC = () => {
                                         handleTabChange(tab);
                                     }
                                 }}
+                                className="app-dock-item"
                                 style={{ ...styles.dockItem, backgroundColor: isActive ? `${accentColor}26` : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: isActive ? accentColor : 'var(--text-main)', transform: isActive ? 'scale(1.1) translateY(-5px)' : 'scale(1)' }}
                                 aria-label={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
                                 title={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
