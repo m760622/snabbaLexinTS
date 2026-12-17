@@ -9,6 +9,7 @@ import { SentenceBuilder } from './components/SentenceBuilder';
 import { MiniQuiz } from './components/MiniQuiz';
 import { AIStoryFlash } from './components/AIStoryFlash';
 import { AIAnalysis } from './components/AIAnalysis';
+import { LexinExtraSection } from './components/LexinExtraSection';
 import { t } from './utils/i18n.util';
 import { DictionaryDB } from './services/db.service';
 import { getSwedishFontSize, getArabicFontSize } from './utils/font-size.util';
@@ -610,6 +611,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             {def && <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--ink-2)', padding: '14px', background: 'var(--card-2)', borderRadius: '14px' }}><SmartLinkedText text={def} onLinkClick={handleSmartLink} /></div>}
                         </GlassCard>
 
+
+                        <LexinExtraSection wordId={wordId.toString()} color={primaryColor} />
 
                         {formsList.length > 0 && (
                             <GlassCard title={t('details.forms')} icon="🔗" color={primaryColor} delay={0.3}>
