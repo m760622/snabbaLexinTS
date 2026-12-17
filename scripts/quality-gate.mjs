@@ -370,6 +370,8 @@ const IPAD_MEASURE = `(() => {
     smartCols: cols('.smart-card'), gameCols: cols('.games-view-card'), lessonCols: cols('.lesson-card') };
 })()`;
 for (const theme of ['light', 'dark']) {
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await send('Emulation.clearDeviceMetricsOverride');
   await send('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: true });
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
