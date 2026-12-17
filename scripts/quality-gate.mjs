@@ -55,7 +55,10 @@ const shot = async n => { const r = await send('Page.captureScreenshot', { forma
 
 const CHECK = `(() => {
   const vw = innerWidth; const problems = [];
-  if (document.documentElement.scrollWidth > vw + 8) problems.push('horizontal-scroll ' + document.documentElement.scrollWidth + '>' + vw);
+  if (document.documentElement.scrollWidth > vw + 8) {
+    const wide = [...document.querySelectorAll('*')].map(e => { const r = e.getBoundingClientRect(); return { c: String(e.className).slice(0, 40), l: Math.round(r.left), r: Math.round(r.right) }; }).filter(x => x.r > vw + 2 || x.l < -2).slice(0, 6);
+    problems.push('horizontal-scroll ' + document.documentElement.scrollWidth + '>' + vw + ' ' + JSON.stringify(wide));
+  }
   for (const el of document.querySelectorAll('button, .smart-card, .lesson-card, .quick-btn, .stat-card, .profile-hero, h1, h2, .game-title, .title-neon-search')) {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && (r.left < -2 || r.right > vw + 2)) problems.push('clipped ' + el.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
