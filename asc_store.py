@@ -163,11 +163,14 @@ def verify():
     print("VERIFY_PRICE_SCHEDULE",st)
     for inc in d.get("included",[]):
         if inc["type"]=="territories": print("VERIFY_PRICE_BASE",inc["id"])
-        if inc["type"]=="appPrices":
-            st2,d2=api("GET",f"/v1/appPrices/{inc['id']}/appPricePoint?include=territory")
-            pp=(d2.get("data") or {}).get("attributes",{})
-            terr=[x["id"] for x in d2.get("included",[]) if x["type"]=="territories"]
-            print("VERIFY_PRICE",st2,"customerPrice",pp.get("customerPrice"),"proceeds",pp.get("proceeds"),"territory",terr)
+    sched=(d.get("data") or {}).get("id")
+    if sched:
+        st2,d2=api("GET",f"/v1/appPriceSchedules/{sched}/manualPrices?include=appPricePoint,territory&limit=50")
+        print("VERIFY_MANUAL_PRICES",st2,"count",len(d2.get("data",[])))
+        for inc in d2.get("included",[]):
+            if inc["type"]=="appPricePoints":
+                print("VERIFY_PRICE","customerPrice",inc["attributes"].get("customerPrice"),"proceeds",inc["attributes"].get("proceeds"))
+            if inc["type"]=="territories": print("VERIFY_PRICE_TERRITORY",inc["id"])
     # البناءات والحالة الداخلية ومجموعة محمد (VALID وحده لا يكفي)
     st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
     inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}
@@ -181,12 +184,9 @@ def verify():
     st,d=api("GET",f"/v1/apps/{APP}/betaGroups?limit=50")
     for g in d.get("data",[]):
         ga=g["attributes"]
-        st2,d2=api("GET",f"/v1/betaGroups/{g['id']}/builds?limit=50&include=preReleaseVersion")
-        inc2={x["id"]:x["attributes"].get("version") for x in d2.get("included",[])}
-        builds=[]
-        for b in d2.get("data",[]):
-            rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
-            builds.append(f"{inc2.get(rel.get('id'))}({b['attributes'].get('version')})")
+        st2,d2=api("GET",f"/v1/betaGroups/{g['id']}/builds?limit=200")
+        builds=[str(b["attributes"].get("version")) for b in d2.get("data",[])]
+        print("VERIFY_GROUP_BUILDS_QUERY",st2,"count",len(builds))
         print("VERIFY_GROUP",ga.get("name"),"internal",ga.get("isInternalGroup"),"allBuilds",ga.get("hasAccessToAllBuilds"),"builds",",".join(builds))
 
 if mode=="apply": apply()
