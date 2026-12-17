@@ -120,7 +120,7 @@ def apply():
         print("REVIEW_PATCH",st2,json.dumps(d2)[:400] if st2>=300 else "ok")
     # screenshots per locale
     shot_plan=[("APP_IPHONE_67","store/screenshots/iphone69"),("APP_IPAD_PRO_3GEN_129","store/screenshots/ipad13")]
-    files=["02-search.png","03-word.png","04-games.png","05-learn.png","06-settings.png"]
+    files=["01-home.png","02-search.png","03-games.png","04-learn.png","05-settings.png"]
     for locale,lid in vloc_ids.items():
         st,d=api("GET",f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?limit=50")
         for sset in d.get("data",[]):
@@ -159,8 +159,28 @@ def verify():
     for inc in d.get("included",[]): print("VERIFY_INC",inc["type"],inc["id"],json.dumps(inc.get("attributes",{}),ensure_ascii=False)[:700])
     st,d=api("GET",f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")
     for l in d["data"]: print("VERIFY_INFOLOC",json.dumps(l["attributes"],ensure_ascii=False))
-    st,d=api("GET",f"/v1/apps/{APP}/appPriceSchedule")
-    print("VERIFY_PRICE",st,json.dumps(d)[:400])
+    st,d=api("GET",f"/v1/apps/{APP}/appPriceSchedule?include=manualPrices,manualPrices.appPricePoint,baseTerritory")
+    print("VERIFY_PRICE",st,json.dumps(d,ensure_ascii=False)[:3000])
+    # البناءات والحالة الداخلية ومجموعة محمد (VALID وحده لا يكفي)
+    st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
+    inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}
+    for b in d.get("data",[]):
+        at=b["attributes"]; rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
+        st2,d2=api("GET",f"/v1/builds/{b['id']}/buildBetaDetail")
+        beta=(d2.get("data") or {}).get("attributes",{})
+        print("VERIFY_BUILD_LIST",inc.get(rel.get("id")),at.get("version"),at.get("processingState"),
+              "internal",beta.get("internalBuildState"),"external",beta.get("externalBuildState"),
+              "expired",at.get("expired"),"encryption",at.get("usesNonExemptEncryption"),"uploaded",at.get("uploadedDate"))
+    st,d=api("GET",f"/v1/apps/{APP}/betaGroups?limit=50")
+    for g in d.get("data",[]):
+        ga=g["attributes"]
+        st2,d2=api("GET",f"/v1/betaGroups/{g['id']}/builds?limit=50&include=preReleaseVersion")
+        inc2={x["id"]:x["attributes"].get("version") for x in d2.get("included",[])}
+        builds=[]
+        for b in d2.get("data",[]):
+            rel=b.get("relationships",{}).get("preReleaseVersion",{}).get("data") or {}
+            builds.append(f"{inc2.get(rel.get('id'))}({b['attributes'].get('version')})")
+        print("VERIFY_GROUP",ga.get("name"),"internal",ga.get("isInternalGroup"),"allBuilds",ga.get("hasAccessToAllBuilds"),"builds",",".join(builds))
 
 if mode=="apply": apply()
 elif mode=="verify": verify()
