@@ -150,6 +150,7 @@ jobs:
           grep -rq "snabba-lexin-v5" ios/App/App/public/sw.js
           VERSION="$(node -p "require('./package.json').version")"
           grep -rq "$VERSION" ios/App/App/public/assets/*.js
+          grep -q "MARKETING_VERSION = $VERSION;" ios/App/App.xcodeproj/project.pbxproj || { echo "MARKETING_VERSION != $VERSION"; exit 1; }
           if grep -rqiE "#8b5cf6|#a855f7|#7c3aed|#6366f1|#d946ef" ios/App/App/public/assets/*.js ios/App/App/public/assets/*.css; then
             echo "violet found in bundle"; exit 1
           fi

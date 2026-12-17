@@ -32,6 +32,12 @@ describe('touch scroll (3.1.9)', () => {
     expect(main).toContain('installTouchScrollGuard()');
   });
 
+  it('iOS marketing version matches package version', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
+    const pbx = fs.readFileSync(path.resolve('ios/App/App.xcodeproj/project.pbxproj'), 'utf8');
+    expect(pbx).toContain('MARKETING_VERSION = ' + pkg.version + ';');
+  });
+
   it('drag threshold: short tap activates, vertical drag does not', () => {
     expect(isDrag(100, 400, 102, 405)).toBe(false);
     expect(isDrag(100, 400, 100, 400 - DRAG_THRESHOLD_PX - 40)).toBe(true);
