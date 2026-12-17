@@ -12,6 +12,7 @@ html, body {
   padding: 0;
   overflow-x: clip;
 }
+body { display: block; }
 #react-root { overflow-x: clip; }
 .game-page-body .ambient-bg,
 .asma-view-container .ambient-bg { overflow: hidden; }
