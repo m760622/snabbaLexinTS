@@ -13,7 +13,7 @@
     --pink: #3b82f6;
 }
 
-* {
+.device-info-container, .device-info-container * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;

@@ -2396,9 +2396,10 @@
         /* Performance: Disable animations for users who prefer reduced motion */
         @media (prefers-reduced-motion: reduce) {
 
-            *,
-            *::before,
-            *::after {
+            .asma-view-container,
+            .asma-view-container *,
+            .asma-view-container *::before,
+            .asma-view-container *::after {
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;

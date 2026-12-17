@@ -255,6 +255,47 @@ const checkTouchScroll = async theme => {
   await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
   await sleep(600);
 };
+
+// لمس UnblockMe (3.2.0): سحب الكتلة داخل اللوحة يعمل، والسحب خارجها
+// يمرّر الشاشة — حصر touch-action:none باللوحة لا يكسر اللعبة ولا التمرير.
+const touchDragXY = async (x1, y1, x2, y2) => {
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1, id: 1 }] });
+  for (let i = 1; i <= 12; i++) {
+    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / 12, y: y1 + (y2 - y1) * i / 12, id: 1 }] });
+    await sleep(40);
+  }
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(700);
+};
+const checkUnblockTouch = async theme => {
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); // بلا تغيير مقاسات: تغييرها يشوّه منفذ الشاشات التالية
+  await clickTab('games');
+  const opened = await ev(`(()=>{const c=[...document.querySelectorAll('.games-view-card')].find(e=>e.textContent.includes('Lås Upp')); if(!c) return false; c.scrollIntoView(); c.click(); return true})()`);
+  await sleep(1100);
+  if (!opened) { failures.push(theme + ': unblock card not found'); return; }
+  await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.includes('Klassisk')); b&&b.click(); return !!b})()`);
+  await sleep(1100);
+  const before = await ev(`(()=>{const b=[...document.querySelectorAll('#board .block')].find(e=>e.style.transform.includes('236px, 236px')); if(!b) return null; const r=b.getBoundingClientRect(); return {x:r.left+r.width/2-visualViewport.offsetLeft,y:r.top+r.height/2-visualViewport.offsetTop,left:r.left,boardTA:getComputedStyle(document.querySelector('#board')).touchAction,bodyTA:getComputedStyle(document.querySelector('.game-page-body')).touchAction};})()`);
+  if (!before) { failures.push(theme + ': unblock target block not found'); return; }
+  if (before.boardTA !== 'none') failures.push(theme + ': unblock board touch-action=' + before.boardTA);
+  if (before.bodyTA === 'none') failures.push(theme + ': unblock page touch-action none outside board');
+  await touchDragXY(before.x, before.y, before.x - 70, before.y);
+  const after = await ev(`(()=>{const b=[...document.querySelectorAll('#board .block')].find(e=>e.style.transform.includes('177px, 236px'))||document.querySelector('#board .block.target'); const r=b.getBoundingClientRect(); return {left:r.left};})()`);
+  if (!(after.left < before.left - 20)) failures.push(theme + ': unblock block did not move by touch (' + Math.round(before.left) + '->' + Math.round(after.left) + ')');
+  console.log(theme + ' touch unblock block:', JSON.stringify({ before: Math.round(before.left), after: Math.round(after.left), boardTA: before.boardTA, bodyTA: before.bodyTA }));
+  // سحب خارج اللوحة (على الترويسة) يمرّر حاوية الشاشة إن فاضت
+  const hdr = await centerOf('.game-page-body header');
+  const sc0 = await ev(`(()=>{const sc=document.querySelector('.app-scroll'); return sc?{top:sc.scrollTop,overflow:sc.scrollHeight-sc.clientHeight}:null})()`);
+  if (hdr && sc0 && sc0.overflow > 4) {
+    await touchDragXY(hdr.x, hdr.y, hdr.x, hdr.y - 220);
+    const sc1 = await ev(`(()=>{const sc=document.querySelector('.app-scroll'); return sc?sc.scrollTop:0})()`);
+    if (sc1 < 4) failures.push(theme + ': drag outside unblock board did not scroll (top=' + sc1 + ')');
+    console.log(theme + ' touch unblock outside:', JSON.stringify({ overflow: sc0.overflow, top: sc1 }));
+  } else {
+    console.log(theme + ' touch unblock outside: no overflow, body touch-action=' + before.bodyTA);
+  }
+  await clickTab('search'); await clickTab('home');
+};
 for (const theme of ['light', 'dark']) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
@@ -262,6 +303,7 @@ for (const theme of ['light', 'dark']) {
   const noModal = await ev("!document.getElementById('iosAudioPrompt') && !document.body.textContent.includes('تفعيل الصوت')");
   if (!noModal) failures.push(theme + ': blocking audio prompt present');
   await checkTouchScroll(theme);
+  await checkUnblockTouch(theme);
   for (const tab of ['home', 'games', 'learn', 'add', 'profile', 'settings']) {
     if (tab !== 'home') await clickTab(tab);
     await checkShot(`${tab}-${theme}`);

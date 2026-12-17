@@ -83,7 +83,7 @@ body.night-mode .info-bar {
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-* {
+.game-page-body, .game-page-body * {
     box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;

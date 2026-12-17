@@ -5,6 +5,12 @@
    بلا بنفسجي إطلاقاً: فيروزي وأزرق وذهبي فقط.
    ═══════════════════════════════════════════════════════════════════ */
 
+/* 3.2.0: box-sizing مقصود للتطبيق كله لكن محصور بجذره، بعد حصر
+   قواعد * في ملفات الألعاب بنطاق مكوّنها. */
+#react-root, #react-root *, #react-root *::before, #react-root *::after {
+  box-sizing: border-box;
+}
+
 html[data-theme="light"] {
   --game-bg: #f2f6fa;
   --game-surface: #ffffff;

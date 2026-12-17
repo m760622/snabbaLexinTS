@@ -17,7 +17,7 @@
     --text-muted: #64748b;
 }
 
-* {
+.profile-view-container, .profile-view-container * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;

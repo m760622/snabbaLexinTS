@@ -283,6 +283,11 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
           <Section id="info" icon="ℹ️" titleSv="Information" titleAr="معلومات">
             <button onClick={onOpenChangelog} style={{ ...styles.button, width: '100%', marginBottom: '8px', textAlign: 'left' }}>📋 Changelog / سجل التحديثات</button>
             <button onClick={onOpenDeviceInfo} style={{ ...styles.button, width: '100%', textAlign: 'left' }}>🖥️ Enhetsinfo / معلومات الجهاز</button>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '12px 2px 2px' }}>
+              Ordbas: Lexin (svensk–arabiskt lexikon) från Institutet för språk och folkminnen (Isof), CC BY 4.0.
+              <br />
+              <span dir="rtl">قاعدة الكلمات: Lexin (القاموس السويدي–العربي) من معهد اللغة والتراث الشعبي Isof، برخصة CC BY 4.0.</span>
+            </p>
           </Section>
 
           <Section id="gamify" icon="🏆" titleSv="Framsteg" titleAr="الإنجازات">

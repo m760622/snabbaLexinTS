@@ -115,6 +115,9 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
 
         // Update visual state directly for smooth drag
         setBlocks(prev => prev.map(b => b.id === dragBlock.id ? { ...b, x: newX, y: newY } : b));
+        // 3.2.0: حدّث كتلة السحب نفسها وإلا قرأ handleEnd الموضع الأصلي
+        // فعادت الكتلة مكانها بعد كل سحب (كشفه فحص لمس البوابة).
+        setDragBlock(prev => prev ? { ...prev, x: newX, y: newY } : prev);
     };
 
     const handleEnd = () => {
@@ -190,7 +193,7 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
 
     if (view === 'menu') {
         return (
-            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', background: 'var(--game-bg)', display: 'flex', flexDirection: 'column', height: '100vh', justifyContent: 'center' }}>
+            <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', background: 'var(--game-bg)', display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'center' }}>
                 <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', textShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>Lås Upp · فك القفل</h1>
                 <div style={{ display: 'grid', gap: '1rem', maxWidth: '300px', margin: '0 auto' }}>
                     <button 
@@ -214,7 +217,7 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
     return (
         <div 
             className="game-page-body" 
-            style={{ background: 'var(--game-bg)', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1rem' }}
+            style={{ background: 'var(--game-bg)', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '1rem' }}
             onMouseMove={handleMove}
             onMouseUp={handleEnd}
             onTouchMove={handleMove}

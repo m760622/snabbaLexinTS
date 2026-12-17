@@ -54,7 +54,7 @@
     box-shadow: 0 2px 10px rgba(74, 158, 255, 0.2);
 }
 
-* {
+.game-page-body, .game-page-body * {
     box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;

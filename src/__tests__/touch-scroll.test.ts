@@ -18,6 +18,19 @@ describe('touch scroll (3.1.9)', () => {
     }
   });
 
+
+  it('no unscoped global * rule in any bundled css (3.2.0)', () => {
+    for (const f of fs.readdirSync(path.resolve('assets/css'))) {
+      if (!f.endsWith('.css')) continue;
+      const css = fs.readFileSync(path.resolve('assets/css', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const m of css.matchAll(/(?:^|[,{}\n])\s*(\*(?:::before|::after)?)\s*[,{]/gm)) {
+        throw new Error(f + ': unscoped global selector ' + m[1]);
+      }
+    }
+    const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+    expect(html).not.toContain('assets/css/');
+  });
+
   it('unblock board keeps touch-action none, scoped to the board', () => {
     const css = fs.readFileSync(path.resolve('assets/css/unblock_me.css'), 'utf8');
     expect(css).toContain('#board, #board *');

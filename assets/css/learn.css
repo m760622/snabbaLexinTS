@@ -17,7 +17,7 @@
      --text-muted: #64748b;
  }
 
- * {
+ .learn-view-container, .learn-view-container * {
      box-sizing: border-box;
      margin: 0;
      padding: 0;

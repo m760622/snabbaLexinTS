@@ -20,7 +20,7 @@
     --text-muted: #64748b;
 }
 
-* {
+.game-page-body, .game-page-body * {
     box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;

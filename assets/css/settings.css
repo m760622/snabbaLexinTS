@@ -2137,7 +2137,8 @@ body:not(.dark-mode) .toast-close:hover {
         animation: none;
     }
 
-    * {
+    .settings-scroll-area,
+    .settings-scroll-area * {
         transition-duration: 0.01ms !important;
     }
 }
