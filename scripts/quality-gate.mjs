@@ -303,7 +303,6 @@ for (const theme of ['light', 'dark']) {
   const noModal = await ev("!document.getElementById('iosAudioPrompt') && !document.body.textContent.includes('تفعيل الصوت')");
   if (!noModal) failures.push(theme + ': blocking audio prompt present');
   await checkTouchScroll(theme);
-  await checkUnblockTouch(theme);
   for (const tab of ['home', 'games', 'learn', 'add', 'profile', 'settings']) {
     if (tab !== 'home') await clickTab(tab);
     await checkShot(`${tab}-${theme}`);
@@ -400,6 +399,12 @@ for (const theme of ['light', 'dark']) {
     await checkShot(`ipad-${orient}-settings-${theme}`);
   }
 }
+// فحص لمس UnblockMe أخيراً: محاكاة اللمس تشوّه منفذ الشاشات التالية
+await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
+await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
+await sleep(9000);
+await ev("localStorage.setItem('theme','light'); location.reload(); 1"); await sleep(9000);
+await checkUnblockTouch('final');
 ws.close(); chrome.kill(); server.close();
 if (failures.length) { console.error('QUALITY GATE FAILED:\n' + failures.join('\n')); process.exit(1); }
 console.log('quality gate passed, shots in quality-shots/');
