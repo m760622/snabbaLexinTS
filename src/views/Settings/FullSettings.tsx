@@ -91,6 +91,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
       else showToast('Export module not loaded', { type: 'error' });
     } else if (action === 'clearFav') {
       if (confirm('Rensa alla favoriter? / مسح كل المفضلة؟')) {
+        localStorage.removeItem('favorites');
         localStorage.removeItem('snabbaLexin_favorites');
         window.location.reload();
       }

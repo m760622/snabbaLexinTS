@@ -17,6 +17,17 @@ const MAX_MISTAKES = 50;
 
 class MistakesManager {
     private mistakes: MistakeEntry[] = [];
+    private _listeners: Array<(count: number) => void> = [];
+
+    /** Subscribe to mistake-count changes (home counter stays real). */
+    public onChange(callback: (count: number) => void): () => void {
+        this._listeners.push(callback);
+        return () => { this._listeners = this._listeners.filter(cb => cb !== callback); };
+    }
+
+    private notify(): void {
+        this._listeners.forEach(cb => cb(this.mistakes.length));
+    }
 
     constructor() {
         this.load();
@@ -54,11 +65,13 @@ class MistakesManager {
         }
 
         this.save();
+        this.notify();
     }
 
     public markAsLearned(word: string): void {
         this.mistakes = this.mistakes.filter(m => m.word !== word);
         this.save();
+        this.notify();
     }
 
     public getMistakes(): MistakeEntry[] {
@@ -80,6 +93,7 @@ class MistakesManager {
     public clearAll(): void {
         this.mistakes = [];
         this.save();
+        this.notify();
     }
 }
 

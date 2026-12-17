@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.5',
+        date: '17 Dec 2026',
+        titleSv: 'Favoriter och Mina fel',
+        titleAr: 'المفضلة وأخطائي',
+        changes: [
+            { type: 'feature', sv: 'Två tydliga ingångar:', ar: 'مدخلان واضحان:', detailSv: 'Startsidan visar Mina favoriter och Mina fel med verkliga räknare från dina egna sparade ord', detailAr: 'الرئيسية تعرض «مفضلتي» و«أخطائي» بعدّادات حقيقية من كلماتك المحفوظة فعلاً' },
+            { type: 'feature', sv: 'Hela listan:', ar: 'القائمة كاملة:', detailSv: 'Öppna, lyssna på eller ta bort varje ord i listan; tomma listor visas ärligt på båda språken', detailAr: 'افتح كل كلمة في القائمة أو استمع إليها أو احذفها، والقائمة الفارغة تظهر بصدق باللغتين' }
+        ]
+    },
+    {
         version: 'v3.1.4',
         date: '17 Dec 2026',
         titleSv: 'Snabb start',

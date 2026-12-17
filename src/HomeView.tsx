@@ -10,6 +10,7 @@ import { DetailsView } from './DetailsView';
 import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
+import { mistakesManager } from './services/mistakes.service';
 import { HomeExtras } from './components/HomeExtras';
 import StudyView from './views/Study/StudyView';
 import { QuizStats } from './services/quiz-stats.service';
@@ -94,6 +95,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                     <div className="smart-actions">
                         <button className={`smart-btn icon-only ${isPlaying ? 'active' : ''}`}
                             onClick={(e) => handleSpeak(e as any)}
+                            aria-label={`Lyssna på ${word.swedish} / استمع إلى ${word.swedish}`}
                             title="استمع">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -102,6 +104,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                         </button>
                         <button className="smart-btn icon-only"
                             onClick={(e) => handleCopy(e as any)}
+                            aria-label={`Kopiera ${word.swedish} / انسخ ${word.swedish}`}
                             title="نسخ">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -110,6 +113,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                         </button>
                         <button className={`smart-btn icon-only ${isFav ? 'active' : ''}`}
                             onClick={(e) => handleFav(e as any)}
+                            aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
                             title={isFav ? 'محفوظ' : 'حفظ'}
                             style={isFav ? { background: '#f59e0b', borderColor: '#f59e0b', color: '#fff' } : {}}>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
@@ -162,6 +166,7 @@ const HomeViewInner: React.FC = () => {
     const [isDataReady, setIsDataReady] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [favoritesSet, setFavoritesSet] = useState<Set<string>>(new Set());
+    const [mistakesCount, setMistakesCount] = useState(0);
     const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
     const [dailyContent, setDailyContent] = useState<DailyContent | null>(null);
     const [accentColor, setAccentColor] = useState('#3b82f6');
@@ -220,9 +225,15 @@ const HomeViewInner: React.FC = () => {
             setFavoritesSet(prev => { const next = new Set(prev); if (isFav) next.add(id); else next.delete(id); return next; });
         });
 
+        // Real counters only: read the user's actual stored data,
+        // never seeded/demo entries.
+        setMistakesCount(mistakesManager.getMistakeCount());
+        const unsubscribeMistakes = mistakesManager.onChange((count) => setMistakesCount(count));
+
         return () => {
             window.removeEventListener('openQuiz', handleOpenQuiz);
             unsubscribeFavorites();
+            unsubscribeMistakes();
         };
     }, []);
 
@@ -268,6 +279,7 @@ const HomeViewInner: React.FC = () => {
         const update = () => {
             setActiveTab(tab);
             setSearchTerm('');
+            setResults([]);
             setVisibleCount(50);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -305,6 +317,14 @@ const HomeViewInner: React.FC = () => {
             change();
         }
     }, []);
+
+    const handleOpenMistakeWord = useCallback((word: string) => {
+        const data: any[][] = (window as any).dictionaryData || [];
+        const row = data.find(r => String(r[2] || '').trim().toLowerCase() === word.trim().toLowerCase());
+        // Dictionary ids are strings (Lexin003479); pass through as-is.
+        if (row) handleWordClick(row[0] as any, word);
+        else { handleTabChange('search'); setTimeout(() => setSearchTerm(word), 50); }
+    }, [handleWordClick]);
 
     // Stable identity: a fresh callback every render used to re-run the
     // splash boot effect and spawn duplicate init workers.
@@ -352,11 +372,38 @@ const HomeViewInner: React.FC = () => {
                     )}
                 </div>
                 <div style={styles.contentArea}>
-                    {['search', 'favorites', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
+                    {['search', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
                         <div style={styles.scrollList} key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
                                 <div style={{ marginBottom: '20px' }} className="tab-content-active">
-                                    <MistakesView />
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '0 4px', marginBottom: '14px' }}>
+                                        <button
+                                            data-testid="home-favorites-entry"
+                                            onClick={() => handleTabChange('favorites')}
+                                            aria-label={`مفضلتي · Mina favoriter (${favoritesSet.size})`}
+                                            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '14px 16px', minHeight: '76px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box', display: 'block', width: '100%' }}
+                                        >
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                                                <span style={{ fontSize: '1.3rem' }}>⭐</span>
+                                                <span data-testid="home-favorites-count" style={{ background: '#0d9488', color: '#fff', fontSize: '0.85rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{favoritesSet.size}</span>
+                                            </div>
+                                            <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: '6px', textAlign: 'right' }}>مفضلتي</div>
+                                            <div style={{ fontSize: '0.85rem', opacity: 0.75 }}>Mina favoriter</div>
+                                        </button>
+                                        <button
+                                            data-testid="home-mistakes-entry"
+                                            onClick={() => handleTabChange('mistakes')}
+                                            aria-label={`أخطائي · Mina fel (${mistakesCount})`}
+                                            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '14px 16px', minHeight: '76px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box', display: 'block', width: '100%' }}
+                                        >
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                                                <span style={{ fontSize: '1.3rem' }}>🎯</span>
+                                                <span data-testid="home-mistakes-count" style={{ background: '#ef4444', color: '#fff', fontSize: '0.85rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{mistakesCount}</span>
+                                            </div>
+                                            <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: '6px', textAlign: 'right' }}>أخطائي</div>
+                                            <div style={{ fontSize: '0.85rem', opacity: 0.75 }}>Mina fel</div>
+                                        </button>
+                                    </div>
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
                                     <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onSearch={(w) => setSearchTerm(w)} />
 
@@ -394,14 +441,43 @@ const HomeViewInner: React.FC = () => {
                                     )}
                                 </div>
                             )}
+                            {activeTab === 'mistakes' && (
+                                <MistakesView onBack={() => handleTabChange('search')} onOpenWord={handleOpenMistakeWord} />
+                            )}
                             {(activeTab === 'search' || activeTab === 'favorites') && (
                                 <div className="tab-content-active">
+                                    {activeTab === 'favorites' && (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '0 4px' }}>
+                                            <button
+                                                onClick={() => handleTabChange('search')}
+                                                aria-label="Tillbaka / رجوع"
+                                                style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '12px', color: 'var(--text-main)', padding: '10px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 700 }}
+                                            >
+                                                ← Tillbaka · <span dir="rtl">رجوع</span>
+                                            </button>
+                                            <h2 style={{ margin: 0, fontSize: '1.05rem', lineHeight: 1.25 }}>
+                                                <span dir="rtl" style={{ display: 'block' }}>مفضلتي</span>
+                                                <span style={{ display: 'block', fontSize: '0.85rem', opacity: 0.75, fontWeight: 700 }}>Mina favoriter</span>
+                                            </h2>
+                                            <span data-testid="favorites-list-count" style={{ background: '#0d9488', color: '#fff', fontSize: '0.8rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{favoritesSet.size}</span>
+                                        </div>
+                                    )}
                                     {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: 'var(--surface-hover)', opacity: 0.5 }} className="shimmer"></div>) : (
                                         <>
                                             {results.slice(0, visibleCount).map((word) => (
                                                 <WordCard key={word.id} word={word} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
                                             ))}
-                                            {isDataReady && results.length === 0 && searchTerm && <div style={styles.emptyState}>Inga resultat</div>}
+                                            {activeTab === 'favorites' && favoritesSet.size === 0 && (
+                                                <div data-testid="favorites-empty" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-main)', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '20px', margin: '0 4px' }}>
+                                                    <div style={{ fontSize: '2.2rem', marginBottom: '10px' }}>⭐</div>
+                                                    <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.1rem' }}>لا مفضلة بعد</div>
+                                                    <div style={{ fontWeight: 700, marginTop: '4px' }}>Inga favoriter ännu</div>
+                                                    <p dir="rtl" style={{ opacity: 0.75, margin: '10px 0 2px' }}>اضغط النجمة على أي كلمة لحفظها هنا.</p>
+                                                    <p style={{ opacity: 0.75, margin: 0 }}>Tryck på stjärnan på ett ord för att spara det här.</p>
+                                                </div>
+                                            )}
+                                            {isDataReady && activeTab === 'favorites' && results.length === 0 && searchTerm && favoritesSet.size > 0 && <div style={styles.emptyState}>Inga resultat · <span dir="rtl">لا نتائج</span></div>}
+                                            {isDataReady && activeTab === 'search' && results.length === 0 && searchTerm && <div style={styles.emptyState}>Inga resultat · <span dir="rtl">لا نتائج</span></div>}
                                         </>
                                     )}
                                 </div>
