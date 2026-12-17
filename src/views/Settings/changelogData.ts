@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.8',
+        date: '17 Dec 2026',
+        titleSv: 'Rullningen når slutet',
+        titleAr: 'التمرير يصل للنهاية',
+        changes: [
+            { type: 'fix', sv: 'Sista innehållet syns:', ar: 'آخر المحتوى يظهر:', detailSv: 'Startsidan, inställningarna och alla listor rullar nu hela vägen så att sista kortet syns helt ovanför bottenmenyn på telefonen', detailAr: 'الرئيسية والإعدادات وكل القوائم تُمرَّر الآن حتى النهاية فيظهر آخر بطاقة كاملة فوق الشريط السفلي على الهاتف' }
+        ]
+    },
+    {
         version: 'v3.1.7',
         date: '17 Dec 2026',
         titleSv: 'iPad-layout',

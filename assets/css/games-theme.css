@@ -47,6 +47,11 @@ html[data-theme="dark"] {
   box-sizing: border-box;
   max-width: 100%;
   overflow-x: hidden;
+  /* 3.1.8: min-height:100vh قديمة كانت تدفع الحاوية خلف الشريط السفلي
+     رغم حجز app-scroll له؛ الارتفاع للمحتوى والحجز للهيكل. */
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: 100% !important;
 }
 .game-page-body .ambient-bg { opacity: 0.35; }
 html[data-theme="light"] .game-page-body .ambient-bg { opacity: 0.12; }

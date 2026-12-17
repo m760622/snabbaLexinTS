@@ -154,6 +154,50 @@ const checkShot = async name => {
   for (const p of problems) failures.push(`${name}: ${p}`);
   console.log(`${name}:`, problems.length ? problems.join('; ') : 'ok');
 };
+
+// تمرير للنهاية (3.1.8): آخر محتوى في كل شاشة يجب أن يصل فوق الشريط
+// السفلي. درس محمد على هاتفه: بوابة بلا تمرير فعلي مرّرت قصاً حقيقياً.
+const SCROLL_END = `(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const dock = document.querySelector('.app-dock');
+  if (!dock) return ['scroll-end: dock not found'];
+  const dockTop = dock.getBoundingClientRect().top;
+  const scrollers = [...document.querySelectorAll('*')].filter(el => {
+    const cs = getComputedStyle(el);
+    return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') &&
+      el.scrollHeight > el.clientHeight + 4 && el.clientHeight > 120;
+  });
+  if (!scrollers.length) return [];
+  const problems = [];
+  for (const sc of scrollers) {
+    sc.scrollTop = sc.scrollHeight;
+  }
+  await sleep(450);
+  for (const sc of scrollers) {
+    const scr = sc.getBoundingClientRect();
+    // حافة الحاوية نفسها يجب ألا تنزل خلف الشريط (حجز dock-height)
+    if (scr.bottom > dockTop + 2 && scr.top < dockTop)
+      problems.push('scroll-area-behind-dock bottom=' + Math.round(scr.bottom) + ' dockTop=' + Math.round(dockTop) + ' ' + String(sc.className).slice(0, 40));
+    // آخر عنصر محتوى ظاهر داخل الحاوية بعد التمرير للنهاية فوق الشريط
+    let maxBottom = 0; let who = '';
+    for (const el of sc.querySelectorAll('*')) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.height > 500) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || cs.position === 'fixed') continue;
+      if (r.top < dockTop && r.bottom <= scr.bottom + 2 && r.bottom > maxBottom) { maxBottom = r.bottom; who = String(el.className).slice(0, 40); }
+    }
+    if (maxBottom > dockTop + 2)
+      problems.push('scroll-end-clipped bottom=' + Math.round(maxBottom) + ' dockTop=' + Math.round(dockTop) + ' ' + who);
+    sc.scrollTop = 0;
+  }
+  return problems;
+})()`;
+const checkScrollEnd = async name => {
+  const problems = await ev(SCROLL_END) || [];
+  for (const p of problems) failures.push(`${name}: ${p}`);
+  console.log(`${name} scroll-end:`, problems.length ? problems.join('; ') : 'ok');
+};
 for (const theme of ['light', 'dark']) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
@@ -163,6 +207,17 @@ for (const theme of ['light', 'dark']) {
   for (const tab of ['home', 'games', 'learn', 'add', 'profile', 'settings']) {
     if (tab !== 'home') await clickTab(tab);
     await checkShot(`${tab}-${theme}`);
+    await checkScrollEnd(`${tab}-${theme}`);
+  }
+  // مفضلتي وأخطائي: تمرير للنهاية أيضاً
+  await clickTab('home');
+  for (const tid of ['home-favorites-entry', 'home-mistakes-entry']) {
+    const opened = await ev(`(()=>{const b=document.querySelector('[data-testid="${tid}"]'); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    if (!opened) { failures.push(`${tid}-${theme}: entry not found`); continue; }
+    await checkShot(`${tid}-${theme}`);
+    await checkScrollEnd(`${tid}-${theme}`);
+    await clickTab('home');
   }
   // بحث عربي: عدّاد واضح وأزرار مسماة
   await clickTab('home');
@@ -171,6 +226,7 @@ for (const theme of ['light', 'dark']) {
   const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>/träffar/.test(e.textContent)&&/نتيجة/.test(e.textContent)); return el?el.textContent.trim():''})()`);
   if (!/\d+ träffar · \d+ نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
   await checkShot(`search-bayt-${theme}`);
+  await checkScrollEnd(`search-bayt-${theme}`);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');
   const sectionBtns = await ev(`document.querySelectorAll('button[aria-expanded]').length`) || 0;
@@ -178,6 +234,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`(()=>{document.querySelectorAll('button[aria-expanded="false"]').forEach(b=>b.click()); return 1})()`);
   await sleep(900);
   await checkShot(`settings-open-${theme}`);
+  await checkScrollEnd(`settings-open-${theme}`);
   // كل لعبة من الألعاب الـ19 بالوضعين
   await clickTab('games');
   const gameCount = await ev("document.querySelectorAll('.games-view-card').length") || 0;
@@ -187,6 +244,7 @@ for (const theme of ['light', 'dark']) {
     await sleep(1100);
     if (!opened) { failures.push(`game-${i + 1}-${theme}: card not found`); continue; }
     await checkShot(`game-${String(i + 1).padStart(2, '0')}-${theme}`);
+    await checkScrollEnd(`game-${String(i + 1).padStart(2, '0')}-${theme}`);
     await clickTab('search'); await clickTab('games');
   }
   // شاشات التعلّم الفرعية الأربع
@@ -197,6 +255,7 @@ for (const theme of ['light', 'dark']) {
     await sleep(1100);
     if (!opened) { failures.push(`learn-${learnNames[i]}-${theme}: quick button not found`); continue; }
     await checkShot(`learn-${learnNames[i]}-${theme}`);
+    await checkScrollEnd(`learn-${learnNames[i]}-${theme}`);
     await clickTab('search'); await clickTab('learn');
   }
 }

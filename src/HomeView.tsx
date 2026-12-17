@@ -513,7 +513,7 @@ const HomeViewInner: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
-                marginBottom: 'var(--dock-height)',
+                marginBottom: 'var(--dock-height, calc(105px + env(safe-area-inset-bottom, 0px)))',
                 transform: 'none',
                 backgroundColor: 'transparent'
             }}>
