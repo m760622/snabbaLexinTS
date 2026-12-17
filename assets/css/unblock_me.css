@@ -87,6 +87,11 @@ body.night-mode .info-bar {
     box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;
+    /* 3.1.9: كان هنا touch-action:none عالمياً فتسرّب لكل التطبيق ومنع
+       تمرير اللمس في الرئيسية والإعدادات (لقطتا محمد 17 ديسمبر).
+       منع التمرير للوحة اللعبة فقط. */
+}
+#board, #board * {
     touch-action: none;
 }
 

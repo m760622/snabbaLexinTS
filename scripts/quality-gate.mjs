@@ -198,12 +198,70 @@ const checkScrollEnd = async name => {
   for (const p of problems) failures.push(`${name}: ${p}`);
   console.log(`${name} scroll-end:`, problems.length ? problems.join('; ') : 'ok');
 };
+
+// سحب لمسي فعلي (3.1.9): درس محمد «عندما اريد التمرير يضغط على الصف
+// ولا يمرر» — قاعدة * {touch-action:none} في unblock_me.css تسرّبت
+// للحزمة كلها. السحب يبدأ فوق بطاقة رئيسية وصف إعدادات وبطاقة نتيجة
+// بحث، ويجب أن يتحرك التمرير وألا يُفعَّل العنصر.
+const touchDrag = async (x, y1, y2) => {
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y1, id: 1 }] });
+  for (let i = 1; i <= 12; i++) {
+    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y1 + (y2 - y1) * i / 12, id: 1 }] });
+    await sleep(40);
+  }
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(700);
+};
+const centerOf = sel => ev(`(()=>{const e=document.querySelector('${sel}');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+const checkTouchScroll = async theme => {
+  await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await sleep(600);
+  // بطاقة رئيسية: مفضلتي
+  let pt = await centerOf('[data-testid="home-favorites-entry"]');
+  if (pt) {
+    await touchDrag(pt.x, pt.y, pt.y - 260);
+    const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,overflow:sc?sc.scrollHeight-sc.clientHeight:0,opened:!!document.querySelector('[data-testid="favorites-list-count"]')};})()`);
+    if (r.opened) failures.push(theme + ': touch-drag on home card activated it');
+    if (r.overflow > 4 && r.top < 4) failures.push(theme + ': touch-drag on home card did not scroll (top=' + r.top + ')');
+    console.log(theme + ' touch home:', JSON.stringify(r));
+  } else failures.push(theme + ': touch home card not found');
+  // صف إعدادات
+  await clickTab('settings');
+  pt = await centerOf('button[aria-expanded="false"]');
+  if (pt) {
+    const before = await ev(`[...document.querySelectorAll('button[aria-expanded="true"]')].map(b=>b.getAttribute('aria-label')).join('|')`);
+    await touchDrag(pt.x, pt.y, pt.y - 300);
+    const r = await ev(`(()=>{const sc=document.querySelector('.settings-scroll-area');return {top:sc?sc.scrollTop:0,expanded:[...document.querySelectorAll('button[aria-expanded="true"]')].map(b=>b.getAttribute('aria-label')).join('|')};})()`);
+    if (r.expanded !== before) failures.push(theme + ': touch-drag on settings row toggled it');
+    if (r.top < 4) failures.push(theme + ': touch-drag on settings row did not scroll (top=' + r.top + ')');
+    console.log(theme + ' touch settings:', JSON.stringify(r));
+  } else failures.push(theme + ': touch settings row not found');
+  // بطاقة نتيجة بحث
+  await clickTab('home');
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
+  await sleep(2500);
+  pt = await centerOf('.smart-card');
+  if (pt) {
+    await touchDrag(pt.x, pt.y, pt.y - 300);
+    const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,details:!!document.querySelector('.details-page-container')};})()`);
+    if (r.details) failures.push(theme + ': touch-drag on search card opened details');
+    if (r.top < 4) failures.push(theme + ': touch-drag on search card did not scroll (top=' + r.top + ')');
+    console.log(theme + ' touch search:', JSON.stringify(r));
+  } else failures.push(theme + ': touch search card not found');
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(600);
+  await clickTab('home');
+  await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
+  await sleep(600);
+};
 for (const theme of ['light', 'dark']) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
   await ev("localStorage.setItem('theme','" + theme + "'); location.reload(); 1"); await sleep(9000);
   const noModal = await ev("!document.getElementById('iosAudioPrompt') && !document.body.textContent.includes('تفعيل الصوت')");
   if (!noModal) failures.push(theme + ': blocking audio prompt present');
+  await checkTouchScroll(theme);
   for (const tab of ['home', 'games', 'learn', 'add', 'profile', 'settings']) {
     if (tab !== 'home') await clickTab(tab);
     await checkShot(`${tab}-${theme}`);

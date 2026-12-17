@@ -1,0 +1,39 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+import { isDrag, DRAG_THRESHOLD_PX } from '../utils/touch-scroll-guard';
+
+// تمرير اللمس 3.1.9: قاعدة عالمية في unblock_me.css
+// (* { touch-action: none }) تسرّبت لحزمة CSS كلها، فالعناصر الداخلية
+// في الصفوف والبطاقات التقطت السحب ومنعت التمرير وفعّلت الضغط.
+describe('touch scroll (3.1.9)', () => {
+  it('no global * rule disables touch-action in bundled css', () => {
+    for (const f of fs.readdirSync(path.resolve('assets/css'))) {
+      if (!f.endsWith('.css')) continue;
+      const css = fs.readFileSync(path.resolve('assets/css', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const m of css.matchAll(/^\*\s*\{([^}]*)\}/gm)) {
+        expect(m[1], f).not.toContain('touch-action: none');
+        expect(m[1], f).not.toContain('touch-action:none');
+      }
+    }
+  });
+
+  it('unblock board keeps touch-action none, scoped to the board', () => {
+    const css = fs.readFileSync(path.resolve('assets/css/unblock_me.css'), 'utf8');
+    expect(css).toContain('#board, #board *');
+  });
+
+  it('rows and cards inside scrollers allow vertical pan', () => {
+    const css = fs.readFileSync(path.resolve('assets/css/games-theme.css'), 'utf8');
+    expect(css).toContain('touch-scroll-guard');
+    expect(css).toContain('.settings-scroll-area button');
+    expect(css).toContain('touch-action: pan-y !important');
+    const main = fs.readFileSync(path.resolve('src/main-react.tsx'), 'utf8');
+    expect(main).toContain('installTouchScrollGuard()');
+  });
+
+  it('drag threshold: short tap activates, vertical drag does not', () => {
+    expect(isDrag(100, 400, 102, 405)).toBe(false);
+    expect(isDrag(100, 400, 100, 400 - DRAG_THRESHOLD_PX - 40)).toBe(true);
+  });
+});

@@ -8,6 +8,10 @@ import '../assets/css/light-theme.css';
 import '../assets/css/games-theme.css';
 // iPad layout last: two/three columns at >=768px, phone untouched
 import '../assets/css/ipad.css';
+import { installTouchScrollGuard } from './utils/touch-scroll-guard';
+
+// سحب لمسي يمرّر ولا يفعّل الصف (3.1.9)
+installTouchScrollGuard();
 
 // Mount Home View
 const homeRootElement = document.getElementById('react-root');
