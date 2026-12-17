@@ -159,8 +159,15 @@ def verify():
     for inc in d.get("included",[]): print("VERIFY_INC",inc["type"],inc["id"],json.dumps(inc.get("attributes",{}),ensure_ascii=False)[:700])
     st,d=api("GET",f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=50")
     for l in d["data"]: print("VERIFY_INFOLOC",json.dumps(l["attributes"],ensure_ascii=False))
-    st,d=api("GET",f"/v1/apps/{APP}/appPriceSchedule?include=manualPrices,manualPrices.appPricePoint,baseTerritory")
-    print("VERIFY_PRICE",st,json.dumps(d,ensure_ascii=False)[:3000])
+    st,d=api("GET",f"/v1/apps/{APP}/appPriceSchedule?include=manualPrices,baseTerritory")
+    print("VERIFY_PRICE_SCHEDULE",st)
+    for inc in d.get("included",[]):
+        if inc["type"]=="territories": print("VERIFY_PRICE_BASE",inc["id"])
+        if inc["type"]=="appPrices":
+            st2,d2=api("GET",f"/v1/appPrices/{inc['id']}/appPricePoint?include=territory")
+            pp=(d2.get("data") or {}).get("attributes",{})
+            terr=[x["id"] for x in d2.get("included",[]) if x["type"]=="territories"]
+            print("VERIFY_PRICE",st2,"customerPrice",pp.get("customerPrice"),"proceeds",pp.get("proceeds"),"territory",terr)
     # البناءات والحالة الداخلية ومجموعة محمد (VALID وحده لا يكفي)
     st,d=api("GET",f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=10&include=preReleaseVersion")
     inc={x["id"]:x["attributes"].get("version") for x in d.get("included",[])}

@@ -136,8 +136,8 @@ elif mode=="postupload":
         internal=attrs.get("internalBuildState"); external=attrs.get("externalBuildState")
         st2,d2=api("GET",f"/v1/betaGroups/{group}/builds?limit=50")
         in_group=any(b["id"]==bid for b in d2.get("data",[]))
-        print("BETA_DETAIL",internal,"external",external,"in_group",in_group,flush=True)
-        if internal in ("IN_BETA_TESTING","READY_FOR_BETA_TESTING") and in_group:
+        print("BETA_DETAIL",internal,"external",external,"in_group_list",in_group,"group_all_builds",bool(group_attrs.get("hasAccessToAllBuilds")),flush=True)
+        if internal in ("IN_BETA_TESTING","READY_FOR_BETA_TESTING") and (in_group or group_attrs.get("hasAccessToAllBuilds")):
             ready=True; break
         _t.sleep(30)
     print("TESTFLIGHT_READY" if ready else "TESTFLIGHT_NOT_READY_YET",version,build["attributes"].get("version"))
