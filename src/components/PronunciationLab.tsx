@@ -269,7 +269,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                         display: 'flex', alignItems: 'center', gap: '8px'
                     }}
                 >
-                    <span>Lyssna</span>
+                    <span>Lyssna · استمع</span>
                 </button>
 
                 {lastBlob && (
@@ -282,13 +282,13 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                             display: 'flex', alignItems: 'center', gap: '8px'
                         }}
                     >
-                        <span>Din röst</span>
+                        <span>Din röst · صوتك</span>
                     </button>
                 )}
             </div>
 
             <div style={{ marginTop: '15px', fontSize: '0.8rem', color: 'var(--ink-3)' }}>
-                {state === 'idle' ? 'Tryck på cirkeln för att spela in' :
+                {state === 'idle' ? 'Tryck på cirkeln för att spela in · اضغط الدائرة للتسجيل' :
                     state === 'recording' ? 'Klicka för att stoppa' :
                         state === 'listening' ? 'Lyssnar...' : 'Bearbetar...'}
             </div>

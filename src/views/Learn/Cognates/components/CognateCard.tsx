@@ -38,6 +38,8 @@ const CognateCard: React.FC<CognateCardProps> = ({
                 <span className="word-arb" data-auto-size>{cognate.arb}</span>
                 <button 
                     className={`mini-btn ${isSaved ? 'saved' : ''}`} 
+                    aria-label={isSaved ? `Ta bort ${cognate.swe} från sparade · احذف ${cognate.swe} من المحفوظة` : `Spara ${cognate.swe} · احفظ ${cognate.swe}`}
+                    title={isSaved ? 'Sparad · محفوظة' : 'Spara · حفظ'}
                     onClick={(e) => { e.stopPropagation(); onToggleSave(cognate.swe); }}
                 >
                     {isSaved ? '⭐' : '☆'}

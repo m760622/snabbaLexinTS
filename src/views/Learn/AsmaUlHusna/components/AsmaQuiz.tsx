@@ -59,9 +59,9 @@ const AsmaQuiz: React.FC<AsmaQuizProps> = ({ names, onBack }) => {
                     onClick={() => { setCurrentIndex(0); setScore(0); setShowResults(false); }}
                     style={{ padding: '1rem 2rem', borderRadius: '12px', background: '#fbbf24', border: 'none', fontWeight: 'bold', cursor: 'pointer', marginRight: '1rem' }}
                 >
-                    إعادة الاختبار
+                    Gör om quizet · إعادة الاختبار
                 </button>
-                <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>رجوع</button>
+                <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka · رجوع</button>
             </div>
         );
     }
@@ -81,7 +81,7 @@ const AsmaQuiz: React.FC<AsmaQuizProps> = ({ names, onBack }) => {
             </div>
 
             <div style={{ background: 'var(--game-surface)', padding: '2rem', borderRadius: '24px', border: '1px solid rgba(251, 191, 36, 0.2)', marginBottom: '2rem', textAlign: 'center' }}>
-                <div style={{ color: 'var(--game-gold)', fontSize: '0.9rem', marginBottom: '1rem' }}>ما معنى هذا الاسم؟</div>
+                <div style={{ color: 'var(--game-gold)', fontSize: '0.9rem', marginBottom: '1rem' }}>Vad betyder namnet? · ما معنى هذا الاسم؟</div>
                 <div style={{ fontSize: '3.5rem', color: 'var(--game-ink)', fontWeight: 'bold', fontFamily: 'Amiri' }}>
                     {q.item.nameAr}
                 </div>

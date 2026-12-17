@@ -41,7 +41,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
         <div className="profile-view-container" style={{ padding: '20px', paddingBottom: '24px', color: 'white', touchAction: 'pan-y' }}>
             {onBack && (
                 <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'white', fontSize: '1.2rem', cursor: 'pointer', marginBottom: '1rem' }}>
-                    ⬅️ Tillbaka
+                    ⬅️ Tillbaka · ⬅️ رجوع
                 </button>
             )}
 
@@ -51,7 +51,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
                 <h2 style={{ fontSize: '2rem', margin: '0.5rem 0' }}>{profile.name}</h2>
                 <p style={{ color: '#aaa', margin: '0' }}>{profile.bio}</p>
                 <div className="level-badge" style={{ marginTop: '1rem', display: 'inline-block', padding: '5px 15px', borderRadius: '20px', background: 'rgba(59, 130, 246, 0.2)', border: '1px solid #3b82f6', color: '#60a5fa' }}>
-                    Nivå {profile.level} • {getLevelTitle(profile.level)}
+                    Nivå {profile.level} • المستوى {profile.level} • {getLevelTitle(profile.level)}
                 </div>
             </div>
 
@@ -61,7 +61,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
                     onClick={() => setIsEditing(true)}
                     style={{ padding: '8px 20px', borderRadius: '20px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', cursor: 'pointer' }}
                 >
-                    ✏️ Redigera
+                    ✏️ Redigera · ✏️ تعديل
                 </button>
             </div>
 
@@ -69,21 +69,21 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
             <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '2rem' }}>
                 <div className="stat-card" style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '15px', textAlign: 'center' }}>
                     <div className="stat-value" style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{profile.streak}</div>
-                    <div className="stat-label" style={{ fontSize: '0.8rem', color: '#aaa' }}>🔥 Streak</div>
+                    <div className="stat-label" style={{ fontSize: '0.8rem', color: '#aaa' }}>🔥 Dagar i rad · أيام متتالية</div>
                 </div>
                 <div className="stat-card" style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '15px', textAlign: 'center' }}>
                     <div className="stat-value" style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{Math.floor(profile.xp / 10)}</div>
-                    <div className="stat-label" style={{ fontSize: '0.8rem', color: '#aaa' }}>📖 Ord</div>
+                    <div className="stat-label" style={{ fontSize: '0.8rem', color: '#aaa' }}>📖 Ord · كلمات</div>
                 </div>
                 <div className="stat-card" style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '15px', textAlign: 'center' }}>
                     <div className="stat-value" style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{profile.xp}</div>
-                    <div className="stat-label" style={{ fontSize: '0.8rem', color: '#aaa' }}>⭐ XP</div>
+                    <div className="stat-label" style={{ fontSize: '0.8rem', color: '#aaa' }}>⭐ XP · نقاط الخبرة</div>
                 </div>
             </div>
 
             {/* Achievements - Placeholder for visual completeness */}
             <div className="section-card" style={{ background: 'rgba(255,255,255,0.05)', padding: '20px', borderRadius: '20px', marginBottom: '2rem' }}>
-                <h3 style={{ marginTop: 0 }}>🏅 Prestationer</h3>
+                <h3 style={{ marginTop: 0 }}>🏅 Prestationer · الإنجازات</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: '10px' }}>
                     {getAchievements(profile).map((ach, i) => (
                         <div key={i} style={{ textAlign: 'center', opacity: ach.unlocked ? 1 : 0.3 }}>
@@ -98,20 +98,20 @@ const ProfileView: React.FC<ProfileViewProps> = ({ onBack }) => {
 };
 
 function getLevelTitle(level: number): string {
-    if (level < 5) return 'Nybörjare';
-    if (level < 10) return 'Lärling';
-    if (level < 20) return 'Expert';
-    return 'Mästare';
+    if (level < 5) return 'Nybörjare · مبتدئ';
+    if (level < 10) return 'Lärling · متدرب';
+    if (level < 20) return 'Expert · خبير';
+    return 'Mästare · أستاذ';
 }
 
 function getAchievements(profile: UserProfile) {
     return [
-        { icon: '🚀', name: 'Start', unlocked: true },
-        { icon: '⚡', name: 'Snabb', unlocked: profile.streak >= 3 },
-        { icon: '🧠', name: 'Genius', unlocked: profile.level >= 5 },
-        { icon: '🔥', name: 'On Fire', unlocked: profile.streak >= 7 },
-        { icon: '🏆', name: 'Champ', unlocked: profile.level >= 10 },
-        { icon: '📚', name: 'Bokmask', unlocked: profile.xp >= 500 }
+        { icon: '🚀', name: 'Start · البداية', unlocked: true },
+        { icon: '⚡', name: 'Snabb · سريع', unlocked: profile.streak >= 3 },
+        { icon: '🧠', name: 'Genius · عبقري', unlocked: profile.level >= 5 },
+        { icon: '🔥', name: 'On Fire · متقد', unlocked: profile.streak >= 7 },
+        { icon: '🏆', name: 'Champ · بطل', unlocked: profile.level >= 10 },
+        { icon: '📚', name: 'Bokmask · عاشق الكتب', unlocked: profile.xp >= 500 }
     ];
 }
 

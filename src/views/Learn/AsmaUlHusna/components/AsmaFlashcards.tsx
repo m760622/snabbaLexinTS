@@ -86,7 +86,7 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                             {current.nameAr}
                         </div>
                         <div style={{ marginTop: '2rem', color: 'var(--game-muted)', fontSize: '0.9rem' }}>
-                            Klicka för att se betydelsen
+                            Klicka för att se betydelsen · اضغط لرؤية المعنى
                         </div>
                     </div>
 
@@ -121,13 +121,13 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                     onClick={() => handleNext(false)}
                     style={{ flex: 1, padding: '1.2rem', borderRadius: '20px', border: '1px solid #ef4444', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', cursor: 'pointer', fontWeight: 'bold' }}
                 >
-                    ❌ لا أعرف
+                    ❌ Vet inte · لا أعرف
                 </button>
                 <button 
                     onClick={() => handleNext(true)}
                     style={{ flex: 1, padding: '1.2rem', borderRadius: '20px', border: '1px solid #22c55e', background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', cursor: 'pointer', fontWeight: 'bold' }}
                 >
-                    ✅ أعرفها
+                    ✅ Kan det · أعرفها
                 </button>
             </div>
             
@@ -135,7 +135,7 @@ const AsmaFlashcards: React.FC<AsmaFlashcardsProps> = ({ names, onComplete, onBa
                 onClick={onBack} 
                 style={{ width: '100%', marginTop: '1.5rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
-                رجوع للقائمة
+                Tillbaka till listan · رجوع للقائمة
             </button>
         </div>
     );

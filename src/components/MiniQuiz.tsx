@@ -65,7 +65,7 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
             </div>
 
             <div style={{ marginBottom: '20px', fontSize: '1.1rem', textAlign: 'center' }}>
-                Vad betyder <span style={{ fontWeight: 'bold', color: 'var(--ink)' }}>"{swe}"</span>?
+                Vad betyder · ما معنى <span style={{ fontWeight: 'bold', color: 'var(--ink)' }}>"{swe}"</span>?
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -112,7 +112,7 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
                         onClick={generateQuestion}
                         style={{ background: '#3b82f6', color: 'var(--ink)', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
                     >
-                        Nästa fråga ➡️
+                        Nästa fråga ➡️ · السؤال التالي ➡️
                     </button>
                 </div>
             )}

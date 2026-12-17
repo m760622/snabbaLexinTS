@@ -92,7 +92,7 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
 
             setRecognition(rec);
         } else {
-            showToast('Taligenkänning stöds inte i din webbläsare', 'error');
+            showToast('Taligenkänning stöds inte · التعرف على الصوت غير مدعوم', 'error');
         }
     }, [currentWord]);
 
@@ -113,13 +113,13 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
         }
     };
 
-    if (loading || !currentWord) return <div className="game-container">Laddar...</div>;
+    if (loading || !currentWord) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
-                <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Uttalscoach</h2>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
+                <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Uttalscoach · مدرب النطق</h2>
                 <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>⭐ {score}</div>
             </header>
 
@@ -130,8 +130,10 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
                 </div>
 
                 <div className="mic-container" style={{ textAlign: 'center' }}>
-                    <button 
-                        onClick={toggleMic} 
+                    <button
+                        aria-label={isListening ? 'Stoppa inspelning · أوقف التسجيل' : 'Spela in uttal · سجّل النطق'}
+                        title={isListening ? 'Stoppa · أوقف' : 'Spela in uttal · سجّل النطق'}
+                        onClick={toggleMic}
                         className={`mic-btn ${isListening ? 'listening' : ''}`}
                         style={{ 
                             width: '120px', height: '120px', borderRadius: '50%', 
@@ -150,7 +152,7 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
                         </svg>
                     </button>
                     <p style={{ marginTop: '1rem', color: isListening ? '#ef4444' : '#64748b', fontWeight: 'bold' }}>
-                        {isListening ? 'Lyssnar...' : 'Tryck för att tala'}
+                        {isListening ? 'Lyssnar...' : 'Tryck för att tala · اضغط للتحدث'}
                     </p>
                 </div>
 
@@ -162,8 +164,8 @@ const PronunciationGame: React.FC<PronunciationGameProps> = ({ onBack }) => {
                 )}
 
                 <div style={{ marginTop: 'auto', width: '100%', maxWidth: '400px', display: 'flex', gap: '1rem' }}>
-                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Lyssna 🔊</button>
-                    <button onClick={loadQuestion} style={{ flex: 2, padding: '1rem', borderRadius: '12px', background: '#38bdf8', border: 'none', color: '#0f172a', fontWeight: 'bold' }}>Nästa ➜</button>
+                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Lyssna 🔊 · استمع 🔊</button>
+                    <button onClick={loadQuestion} style={{ flex: 2, padding: '1rem', borderRadius: '12px', background: '#38bdf8', border: 'none', color: '#0f172a', fontWeight: 'bold' }}>Nästa ➜ · التالي ➜</button>
                 </div>
             </main>
         </div>

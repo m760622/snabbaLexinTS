@@ -38,7 +38,7 @@ const ExtraSections: React.FC<ExtraSectionsProps> = ({ onSetPathFilter }) => {
     return (
         <details className="collapsible-section" id="extraSectionsToggle" open={isExpanded} onToggle={(e) => setIsExpanded((e.target as HTMLDetailsElement).open)}>
             <summary className="expand-toggle">
-                <span className="sv-text">📌 Visa mer (Dagens ord, Aktivitet...)</span>
+                <span className="sv-text">📌 Visa mer (Dagens ord, Aktivitet...)</span>{' · '}
                 <span className="ar-text">📌 عرض المزيد (كلمة اليوم، النشاط...)</span>
             </summary>
 
@@ -52,7 +52,7 @@ const ExtraSections: React.FC<ExtraSectionsProps> = ({ onSetPathFilter }) => {
                         <span className="wod-date" id="wodDate">
                             {new Date().toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' })}
                         </span>
-                        <button className="wod-speak-btn">🔊</button>
+                        <button className="wod-speak-btn" aria-label="Lyssna · استمع">🔊</button>
                     </div>
                     {wordOfDay ? (
                         <div className="wod-content">
@@ -65,7 +65,7 @@ const ExtraSections: React.FC<ExtraSectionsProps> = ({ onSetPathFilter }) => {
                         </div>
                     ) : (
                         <div className="wod-content">
-                            <div className="wod-word">Laddar...</div>
+                            <div className="wod-word">Laddar... · جاري التحميل...</div>
                         </div>
                     )}
                     <div className="wod-footer">
@@ -117,7 +117,7 @@ const ExtraSections: React.FC<ExtraSectionsProps> = ({ onSetPathFilter }) => {
                     📊 <span className="sv-text">Veckoaktivitet</span><span className="ar-text">نشاط الأسبوع</span>
                 </div>
                 <div className="activity-chart" id="activityChart">
-                    {['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'].map((day, index) => (
+                    {['Mån · الاثنين', 'Tis · الثلاثاء', 'Ons · الأربعاء', 'Tor · الخميس', 'Fre · الجمعة', 'Lör · السبت', 'Sön · الأحد'].map((day, index) => (
                         <div key={day} className={`activity-bar ${index === 6 ? 'today' : ''}`} data-day={index}>
                             <div className="bar-fill" style={{ height: index === 6 ? '60%' : '0%' }}></div>
                             <span className="day-label">{day}</span>

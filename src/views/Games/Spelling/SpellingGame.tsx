@@ -95,7 +95,7 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
         }
     }, [countdown, loadQuestion]);
 
-    if (loading || !currentWord) return <div className="game-container">Laddar...</div>;
+    if (loading || !currentWord) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     const sentenceData = generateEducationalSentence(
         currentWord.swedish, 
@@ -109,9 +109,9 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Skriv Ordet</h2>
+                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Skriv Ordet · اكتب الكلمة</h2>
                     <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Streak: 🔥 {streak}</div>
                 </div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>⭐ {score}</div>
@@ -120,7 +120,7 @@ const SpellingGame: React.FC<SpellingGameProps> = ({ onBack }) => {
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
                 <div className="sp-question-card" style={{ width: '100%', maxWidth: '500px', background: 'var(--game-surface)', padding: '2rem', borderRadius: '24px', textAlign: 'center', border: '1px solid var(--game-border)', position: 'relative' }}>
                     <div style={{ fontSize: '2.5rem', color: 'var(--game-gold)', fontWeight: 'bold', fontFamily: 'Tajawal', marginBottom: '1rem' }}>{currentWord.arabic}</div>
-                    <button onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '50px', height: '50px', color: 'var(--game-ink)', cursor: 'pointer' }}>🔊</button>
+                    <button aria-label={`Lyssna på ordet · استمع إلى الكلمة`} title="Lyssna · استمع" onClick={() => TTSManager.speak(currentWord.swedish, 'sv')} style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '50px', height: '50px', color: 'var(--game-ink)', cursor: 'pointer' }}>🔊</button>
                 </div>
 
                 <div className="sp-options-container" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', width: '100%', maxWidth: '500px' }}>

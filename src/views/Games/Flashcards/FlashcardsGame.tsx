@@ -138,18 +138,18 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
         HapticManager.light();
     };
 
-    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', color: 'var(--game-ink)' }}>Laddar...</div>;
+    if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', color: 'var(--game-ink)' }}>Laddar... · جاري التحميل...</div>;
 
     if (isFinished) {
         const percent = Math.round((score / cards.length) * 100);
         return (
             <div className="game-page-body" style={{ textAlign: 'center', padding: '2rem', color: 'var(--game-ink)', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <div style={{ fontSize: '5rem', marginBottom: '1rem' }}>{percent >= 80 ? '🏆' : percent >= 50 ? '👍' : '💪'}</div>
-                <h2>Session Slutförd!</h2>
+                <h2>Session Slutförd! · اكتملت الجلسة!</h2>
                 <p style={{ fontSize: '1.2rem', color: 'var(--game-muted)' }}>Du klarade {score} av {cards.length} ord.</p>
                 <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-                    <button onClick={onBack} style={styles.actionBtn}>Meny</button>
-                    <button onClick={() => window.location.reload()} style={{ ...styles.actionBtn, background: '#3b82f6' }}>Spela igen</button>
+                    <button onClick={onBack} style={styles.actionBtn}>Meny · القائمة</button>
+                    <button onClick={() => window.location.reload()} style={{ ...styles.actionBtn, background: '#3b82f6' }}>Spela igen · العب مجدداً</button>
                 </div>
             </div>
         );
@@ -172,15 +172,15 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
         <div className="game-page-body" style={styles.container}>
             {/* Header */}
             <div style={styles.header}>
-                <button onClick={onBack} style={styles.iconBtn}>⬅️</button>
+                <button onClick={onBack} style={styles.iconBtn} aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={styles.progressRing}>
                     <span>{currentIndex + 1}/{cards.length}</span>
                 </div>
-                <button onClick={toggleAutoplay} style={styles.iconBtn}>{autoplay ? '🔊' : '🔇'}</button>
+                <button onClick={toggleAutoplay} style={styles.iconBtn} aria-pressed={autoplay} aria-label={autoplay ? 'Stäng av automatisk uppspelning · أوقف التشغيل التلقائي' : 'Slå på automatisk uppspelning · شغّل التشغيل التلقائي'}>{autoplay ? '🔊' : '🔇'}</button>
             </div>
 
             {/* Mastery Badge */}
-            <div style={styles.masteryBadge}>{boxIcon} Box {box}</div>
+            <div style={styles.masteryBadge}>{boxIcon} Låda {box} · صندوق {box}</div>
 
             {/* Card Area */}
             <div style={styles.cardArea}>
@@ -194,8 +194,9 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
                     <div style={styles.cardFront}>
                         <span style={styles.typeBadge}>{currentCard.type}</span>
                         <h1 className="flashcard-word" style={styles.word}>{currentCard.swedish}</h1>
-                        <p style={styles.hint}>Tryck för att vända / اضغط للقلب</p>
+                        <p style={styles.hint}>Tryck för att vända · اضغط للقلب</p>
                         <button
+                            aria-label={`Lyssna på ${currentCard.swedish} · استمع إلى ${currentCard.swedish}`}
                             onClick={(e) => { e.stopPropagation(); TTSManager.speak(currentCard.swedish, 'sv'); }}
                             style={styles.speakerBtn}
                         >🔊</button>
@@ -212,10 +213,10 @@ const FlashcardsGame: React.FC<FlashcardsGameProps> = ({ onBack, mode = 'normal'
             {/* Controls */}
             <div style={styles.controls}>
                 <button style={styles.wrongBtn} onClick={() => handleRating(0)}>
-                    ❌ Inte än
+                    ❌ Inte än · ❌ ليس بعد
                 </button>
                 <button style={styles.correctBtn} onClick={() => handleRating(4)}>
-                    ✅ Kan det
+                    ✅ Kan det · ✅ Kan det · أعرفها
                 </button>
             </div>
         </div>

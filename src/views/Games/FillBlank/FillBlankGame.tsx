@@ -92,7 +92,7 @@ const FillBlankGame: React.FC<FillBlankGameProps> = ({ onBack }) => {
         }, 2000);
     };
 
-    if (loading || questions.length === 0) return <div className="game-container">Laddar...</div>;
+    if (loading || questions.length === 0) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     const currentQ = questions[currentIndex];
     const isFinished = currentIndex >= TOTAL_QUESTIONS - 1 && isAnswered;
@@ -100,9 +100,9 @@ const FillBlankGame: React.FC<FillBlankGameProps> = ({ onBack }) => {
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Fyll i luckan</h2>
+                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Fyll i luckan · أكمل الفراغ</h2>
                     <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Fråga {currentIndex + 1} / {TOTAL_QUESTIONS}</div>
                 </div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>✅ {score} | ❌ {errors}</div>
@@ -160,10 +160,10 @@ const FillBlankGame: React.FC<FillBlankGameProps> = ({ onBack }) => {
                 <div className="modal-overlay active">
                     <div className="modal-content" style={{ textAlign: 'center' }}>
                         <h2 style={{ fontSize: '3rem' }}>{score >= 8 ? '🏆' : '📚'}</h2>
-                        <h3>Resultat</h3>
+                        <h3>Resultat · النتيجة</h3>
                         <div style={{ fontSize: '2rem', color: 'var(--game-gold)', margin: '1rem 0' }}>{score} / {TOTAL_QUESTIONS}</div>
-                        <button className="modal-btn" onClick={initGame}>Spela igen</button>
-                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
+                        <button className="modal-btn" onClick={initGame}>Spela igen · العب مجدداً</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny · القائمة</button>
                     </div>
                 </div>
             )}

@@ -88,7 +88,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const handleDataAction = (action: 'export' | 'clearFav' | 'reset') => {
     if (action === 'export') {
       if ((window as any).ExportManager) (window as any).ExportManager.exportToJSON();
-      else showToast('Export module not loaded', { type: 'error' });
+      else showToast('Exportmodulen laddades inte · لم تُحمّل وحدة التصدير', { type: 'error' });
     } else if (action === 'clearFav') {
       if (confirm('Rensa alla favoriter? / مسح كل المفضلة؟')) {
         localStorage.removeItem('favorites');
@@ -126,16 +126,18 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
     const isExpanded = expandedSection === id;
     return (
       <section style={{ ...styles.section, borderColor: isExpanded ? `${accentColor}66` : 'var(--glass-border)' }}>
-        <div onClick={() => setExpandedSection(isExpanded ? null : id)} style={styles.sectionHeader}>
+        <button type="button" aria-expanded={isExpanded} aria-label={`${titleSv} · ${titleAr}`}
+          onClick={() => setExpandedSection(isExpanded ? null : id)}
+          style={{ ...styles.sectionHeader, width: '100%', background: 'transparent', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', boxSizing: 'border-box' }}>
           <div style={{ ...styles.sectionIconContainer, background: isExpanded ? `${accentColor}33` : 'var(--surface-secondary)', color: isExpanded ? accentColor : 'var(--text-main)' }}>{icon}</div>
           <div style={{ flex: 1 }}>
             <h3 style={styles.sectionTitle}>
-              <span className="sv-text">{titleSv}</span>
-              <span className="ar-text" style={styles.arTitle}>{titleAr}</span>
+              <span className="sv-text">{titleSv}</span>{' · '}
+              <span className="ar-text" dir="rtl" style={styles.arTitle}>{titleAr}</span>
             </h3>
           </div>
-          <div style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: '0.3s', opacity: 0.5 }}>▼</div>
-        </div>
+          <span aria-hidden="true" style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: '0.3s', opacity: 0.5 }}>▼</span>
+        </button>
         {isExpanded && <div style={styles.sectionContent}>{children}</div>}
       </section>
     );
@@ -150,7 +152,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
           <div className="ar-text" style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>{nameAr}</div>
         </div>
       </div>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={styles.checkbox} />
+      <input type="checkbox" checked={checked} aria-label={`${nameSv} · ${nameAr}`} onChange={(e) => onChange(e.target.checked)} style={styles.checkbox} />
     </div>
   );
 
@@ -172,7 +174,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
         </div>
 
         {/* زر تبديل الوضع النهاري/الداكن: بارز ودائم الظهور أعلى الإعدادات */}
-        <div role="group" aria-label="Ljust eller mörkt läge / الوضع النهاري أو الداكن" style={styles.themeToggle}>
+        <div role="group" aria-label="Ljust eller mörkt läge · الوضع النهاري أو الداكن" style={styles.themeToggle}>
           <button type="button" aria-pressed={!darkMode} onClick={() => handleDarkMode(false)}
             style={{ ...styles.themeBtn, ...(!darkMode ? { background: accent, color: accentText, borderColor: accent, fontWeight: 800 } : {}) }}>
             ☀️ Ljust · نهاري
@@ -187,9 +189,11 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
           <Section id="general" icon="🌍" titleSv="Allmänt" titleAr="عام">
             <div style={styles.grid}>
               {['sv', 'ar', 'both'].map(l => (
-                <button key={l} onClick={() => { localStorage.setItem('appLanguage', l); window.location.reload(); }}
+                <button key={l} aria-pressed={language === l}
+                  aria-label={l === 'sv' ? 'Svenska · السويدية' : l === 'ar' ? 'Arabiska · العربية' : 'Båda språken · كلتا اللغتين'}
+                  onClick={() => { localStorage.setItem('appLanguage', l); window.location.reload(); }}
                   style={{ ...styles.button, borderColor: language === l ? accentColor : 'var(--glass-border)', color: language === l ? accentColor : 'var(--text-main)', background: language === l ? `${accentColor}22` : 'transparent' }}>
-                  {l === 'sv' ? '🇸🇪' : l === 'ar' ? '🇸🇦' : '🌍'}
+                  {l === 'sv' ? '🇸🇪 Svenska · السويدية' : l === 'ar' ? '🇸🇦 Arabiska · العربية' : '🌍 Båda · كلاهما'}
                 </button>
               ))}
             </div>
@@ -204,13 +208,15 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                 <span style={{ fontSize: '0.9rem' }}>Textstorlek / حجم الخط</span>
                 <span style={{ color: accentColor, fontWeight: 'bold' }}>{fontSize}%</span>
               </div>
-              <input type="range" min="80" max="130" value={fontSize} onChange={(e: any) => handleFontSize(parseInt(e.target.value))} style={{ width: '100%', accentColor: accentColor } as any} />
+              <input type="range" min="80" max="130" value={fontSize} aria-label="Textstorlek · حجم الخط" onChange={(e: any) => handleFontSize(parseInt(e.target.value))} style={{ width: '100%', accentColor: accentColor } as any} />
             </div>
             <div style={{ marginTop: '15px' }}>
-              <div style={{ color: 'var(--text-secondary)', marginBottom: '10px', fontSize: '0.75rem' }}>Accentfärg</div>
+              <div style={{ color: 'var(--text-secondary)', marginBottom: '10px', fontSize: '0.75rem' }}>Accentfärg · لون التمييز</div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {['#3b82f6', '#10b981', '#f59e0b', '#0d9488', '#f43f5e'].map(c => (
-                  <button key={c} onClick={() => onAccentChange(c)} style={{ width: '35px', height: '35px', borderRadius: '10px', background: c, border: accentColor === c ? '3px solid var(--text-main)' : '2px solid var(--glass-border)', cursor: 'pointer' }} />
+                {([['#3b82f6', 'Blå · أزرق'], ['#10b981', 'Grön · أخضر'], ['#f59e0b', 'Gul · أصفر'], ['#0d9488', 'Turkos · فيروزي'], ['#f43f5e', 'Röd · أحمر']] as const).map(([c, name]) => (
+                  <button key={c} type="button" aria-pressed={accentColor === c}
+                    aria-label={`Accentfärg ${name}`} title={`Accentfärg ${name}`}
+                    onClick={() => onAccentChange(c)} style={{ width: '44px', height: '44px', borderRadius: '10px', background: c, border: accentColor === c ? '3px solid var(--text-main)' : '2px solid var(--glass-border)', cursor: 'pointer' }} />
                 ))}
               </div>
             </div>
@@ -221,7 +227,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
               <span style={{ fontSize: '0.9rem' }}>Hastighet / سرعة النطق</span>
               <span style={{ color: accentColor, fontWeight: 'bold' }}>{ttsSpeed}%</span>
             </div>
-            <input type="range" min="50" max="150" value={ttsSpeed} onChange={(e: any) => { setTtsSpeed(e.target.value); localStorage.setItem('ttsSpeed', e.target.value); }} style={{ width: '100%', accentColor: accentColor } as any} />
+            <input type="range" min="50" max="150" value={ttsSpeed} aria-label="Uttalshastighet · سرعة النطق" onChange={(e: any) => { setTtsSpeed(e.target.value); localStorage.setItem('ttsSpeed', e.target.value); }} style={{ width: '100%', accentColor: accentColor } as any} />
 
             <div style={{ marginTop: '15px', marginBottom: '15px' }}>
               <div style={{ color: 'var(--text-secondary)', marginBottom: '8px', fontSize: '0.8rem' }}>Rösttyp / نوع الصوت</div>
@@ -234,14 +240,14 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                       border: `1px solid ${voiceType === v ? accentColor : 'transparent'}`,
                       color: voiceType === v ? accentColor : 'var(--text-secondary)'
                     }}>
-                    {v === 'natural' ? '✨ Natural' : v === 'female' ? '👩 Female' : '👨 Male'}
+                    {v === 'natural' ? '✨ Naturlig · طبيعي' : v === 'female' ? '👩 Kvinnlig · أنثى' : '👨 Manlig · ذكر'}
                   </button>
                 ))}
               </div>
             </div>
 
             <div style={{ marginTop: '10px' }}>
-              <ToggleItem icon="🔊" nameSv="Auto-uppspelning" nameAr="تشغيل تلقائي للصوت" checked={autoPlay} onChange={(c) => handleToggle('autoPlay', c, setAutoPlay)} />
+              <ToggleItem icon="🔊" nameSv="Automatisk uppspelning" nameAr="تشغيل تلقائي للصوت" checked={autoPlay} onChange={(c) => handleToggle('autoPlay', c, setAutoPlay)} />
             </div>
           </Section>
 
@@ -281,9 +287,9 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
 
           <Section id="gamify" icon="🏆" titleSv="Framsteg" titleAr="الإنجازات">
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <div style={styles.badge} title="5 Words Today">🏅</div>
-              <div style={styles.badge} title="7 Day Streak">🔥</div>
-              <div style={{ ...styles.badge, opacity: 0.3 }} title="Locked">🔒</div>
+              <div style={styles.badge} title="5 ord i dag · 5 كلمات اليوم" aria-label="5 ord i dag · 5 كلمات اليوم">🏅</div>
+              <div style={styles.badge} title="7 dagar i rad · 7 أيام متتالية" aria-label="7 dagar i rad · 7 أيام متتالية">🔥</div>
+              <div style={{ ...styles.badge, opacity: 0.3 }} title="Låst · مقفل" aria-label="Låst · مقفل">🔒</div>
             </div>
           </Section>
         </div>
@@ -312,7 +318,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     overscrollBehaviorY: 'contain' as const,
   },
   section: { marginBottom: '12px', background: 'var(--bg-glass)', borderRadius: '18px', border: '1px solid', transition: '0.3s' },
-  sectionHeader: { padding: '12px 15px', display: 'flex', alignItems: 'center', cursor: 'pointer' },
+  sectionHeader: { padding: '12px 15px', display: 'flex', alignItems: 'center', cursor: 'pointer', minHeight: '56px' },
   sectionIconContainer: { width: '36px', height: '36px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '12px', fontSize: '1.1rem' },
   sectionTitle: { margin: 0, fontSize: '1rem', color: 'var(--text-main)' },
   arTitle: { opacity: 0.5, fontSize: '0.8rem', marginLeft: '8px' },

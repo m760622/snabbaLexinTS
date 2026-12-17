@@ -140,11 +140,11 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             {/* Header */}
             <div className="asma-header" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }}>
+                    <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }} aria-label="Tillbaka · رجوع">
                         ⬅️
                     </button>
-                    <button onClick={toggleLang} className="asma-nav-btn" style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '8px', padding: '0.5rem 1rem', color: 'var(--game-ink)', cursor: 'pointer' }}>
-                        {currentLang === 'ar' ? 'ع' : 'Sv'}
+                    <button onClick={toggleLang} className="asma-nav-btn" aria-label="Byt språk · بدّل اللغة" style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '8px', padding: '0.5rem 1rem', color: 'var(--game-ink)', cursor: 'pointer' }}>
+                        {currentLang === 'ar' ? 'عربي · Arabiska' : 'Svenska · السويدية'}
                     </button>
                 </div>
                 <div className="asma-title-wrapper" style={{ textAlign: 'center' }}>
@@ -152,15 +152,15 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <div className="asma-title-sv" style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Guds Vackraste Namn</div>
                 </div>
                 <div style={{ color: 'var(--game-ink)' }}>
-                    <span title="Memorized">✓ {memorized.length}</span>
+                    <span title="Memorerade · المحفوظة" aria-label={`Memorerade: ${memorized.length} · المحفوظة: ${memorized.length}`}>✓ {memorized.length}</span>
                 </div>
             </div>
 
             {/* Mode Selection */}
             <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'var(--game-surface)', padding: '0.5rem', borderRadius: '16px', justifyContent: 'center' }}>
-                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>🔍 Browse</button>
-                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🃏 Flashcards</button>
-                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>❓ Quiz</button>
+                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>🔍 Bläddra · تصفح</button>
+                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🃏 Minneskort · بطاقات</button>
+                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>❓ Quiz · اختبار</button>
             </div>
 
             {mode === 'browse' && (
@@ -170,7 +170,7 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         <input
                             type="text"
                             className="nav-search-input"
-                            placeholder="🔍 Sök / ابحث..."
+                            placeholder="🔍 Sök · ابحث…" aria-label="Sök namn · ابحث عن اسم"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
@@ -179,12 +179,12 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
                     {/* Filter Bar */}
                     <div className="asma-filter-bar" style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.8rem', marginBottom: '1.5rem', scrollbarWidth: 'none' }}>
-                        <button className={`asma-filter-btn ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>All</button>
-                        <button className={`asma-filter-btn ${filter === 'favorites' ? 'active' : ''}`} onClick={() => setFilter('favorites')}>❤️</button>
-                        <button className={`asma-filter-btn ${filter === 'memorized' ? 'active' : ''}`} onClick={() => setFilter('memorized')}>✓</button>
-                        <button className={`asma-filter-btn filter-btn--jalal ${filter === 'jalal' ? 'active' : ''}`} onClick={() => setFilter('jalal')}>Jalal</button>
-                        <button className={`asma-filter-btn filter-btn--jamal ${filter === 'jamal' ? 'active' : ''}`} onClick={() => setFilter('jamal')}>Jamal</button>
-                        <button className={`asma-filter-btn filter-btn--kamal ${filter === 'kamal' ? 'active' : ''}`} onClick={() => setFilter('kamal')}>Kamal</button>
+                        <button className={`asma-filter-btn ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>Alla · الكل</button>
+                        <button className={`asma-filter-btn ${filter === 'favorites' ? 'active' : ''}`} onClick={() => setFilter('favorites')} aria-label="Favoriter · المفضلة">❤️ Favoriter · المفضلة</button>
+                        <button className={`asma-filter-btn ${filter === 'memorized' ? 'active' : ''}`} onClick={() => setFilter('memorized')} aria-label="Memorerade · المحفوظة">✓ Memorerade · المحفوظة</button>
+                        <button className={`asma-filter-btn filter-btn--jalal ${filter === 'jalal' ? 'active' : ''}`} onClick={() => setFilter('jalal')}>Jalal · الجلال</button>
+                        <button className={`asma-filter-btn filter-btn--jamal ${filter === 'jamal' ? 'active' : ''}`} onClick={() => setFilter('jamal')}>Jamal · الجمال</button>
+                        <button className={`asma-filter-btn filter-btn--kamal ${filter === 'kamal' ? 'active' : ''}`} onClick={() => setFilter('kamal')}>Kamal · الكمال</button>
                     </div>
 
                     {/* Grid */}
@@ -211,7 +211,7 @@ const AsmaUlHusnaView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
                     {displayedCount < filteredNames.length && (
                         <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--game-gold)' }}>
-                            <span style={{ animation: 'pulse 1.5s infinite' }}>⏳ Laddar fler namn...</span>
+                            <span style={{ animation: 'pulse 1.5s infinite' }}>⏳ Laddar fler namn... · ⏳ جاري تحميل المزيد من الأسماء...</span>
                         </div>
                     )}
                 </>

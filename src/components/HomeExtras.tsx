@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { lessonsData } from '../learn/lessonsData';
+import { levelLabel } from '../utils/bilingual';
 
 /** رئيسية حية: كلمة اليوم (حتمية بالتاريخ) وأكمل درسك، دون ازدحام. */
 export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
@@ -32,9 +33,9 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
     return (
         <div style={{ padding: '0 4px' }}>
             {word && (
-                <button style={card} onClick={() => onSearch(word.swedish)} aria-label={`Dagens ord ${word.swedish} / كلمة اليوم`}>
+                <button style={card} onClick={() => onSearch(word.swedish)} aria-label={`Dagens ord ${word.swedish} · كلمة اليوم`}>
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
-                        📝 DAGENS ORD · <span dir="rtl">كلمة اليوم</span>
+                        📝 DAGENS ORD</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>كلمة اليوم
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', marginTop: '6px' }}>
                         <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>{word.swedish}</span>
@@ -43,22 +44,22 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                     {word.type && <div style={{ fontSize: '0.8rem', opacity: 0.65, marginTop: '2px' }}>{word.type}</div>}
                 </button>
             )}
-            <button style={card} onClick={onOpenStudy} aria-label="Studera repetition / ادرس مراجعة متباعدة">
+            <button style={card} onClick={onOpenStudy} aria-label="Studera repetition · ادرس مراجعة متباعدة">
                 <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
-                    🎓 STUDERA · <span dir="rtl">ادرس</span>
+                    🎓 STUDERA</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>ادرس
                 </div>
                 <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '6px' }}>
                     Repetition från favoriter och fel · <span dir="rtl">مراجعة متباعدة من المفضلة والأخطاء</span>
                 </div>
             </button>
             {nextLesson && (
-                <button style={card} onClick={onOpenLearn} aria-label="Fortsätt lektionen / أكمل درسك">
+                <button style={card} onClick={onOpenLearn} aria-label="Fortsätt lektionen · أكمل درسك">
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
-                        📚 FORTSÄTT LEKTIONEN · <span dir="rtl">أكمل درسك</span>
+                        📚 FORTSÄTT LEKTIONEN</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>أكمل درسك
                     </div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: '6px' }}>{nextLesson.title}</div>
                     <div style={{ fontSize: '0.85rem', opacity: 0.7, marginTop: '2px' }}>
-                        {nextLesson.sections.length} avsnitt · {nextLesson.level}
+                        {nextLesson.sections.length} avsnitt · {nextLesson.sections.length} قسم · {levelLabel(nextLesson.level)}
                     </div>
                 </button>
             )}

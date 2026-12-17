@@ -143,8 +143,8 @@ const LearnView: React.FC = () => {
             <DailyChallenge onOpen={handleDailyChallenge} />
 
             <div className="section-title">
-                📚 <span className="sv-text">Lektioner</span>
-                <span className="ar-text">الدروس</span>
+                📚 <span className="sv-text">Lektioner</span>{' · '}
+                <span className="ar-text" dir="rtl">الدروس</span>
             </div>
 
             <div className="lessons-grid" id="lessonsGrid">

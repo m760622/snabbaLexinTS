@@ -161,9 +161,9 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
     if (view === 'menu') {
         return (
             <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)' }}>
-                <h1 className="title-neon-search">Neon Search</h1>
-                <button className="modal-btn" onClick={() => setView('topics')} style={{ marginTop: '2rem' }}>Starta Spel</button>
-                <button className="modal-btn" onClick={onBack} style={{ marginTop: '1rem', background: 'var(--game-soft)' }}>Tillbaka</button>
+                <h1 className="title-neon-search">Neon Search · بحث الكلمات</h1>
+                <button className="modal-btn" onClick={() => setView('topics')} style={{ marginTop: '2rem' }}>Starta Spel · ابدأ اللعبة</button>
+                <button className="modal-btn" onClick={onBack} style={{ marginTop: '1rem', background: 'var(--game-soft)' }}>Tillbaka · رجوع</button>
             </div>
         );
     }
@@ -172,8 +172,8 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
         return (
             <div className="game-page-body" style={{ padding: '1rem', color: 'var(--game-ink)' }}>
                 <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                    <button onClick={() => setView('menu')} className="back-btn">⬅️</button>
-                    <h2 style={{ fontSize: '1.2rem' }}>Välj Ämne</h2>
+                    <button aria-label="Tillbaka · رجوع" onClick={() => setView('menu')} className="back-btn">⬅️</button>
+                    <h2 style={{ fontSize: '1.2rem' }}>Välj Ämne · اختر الموضوع</h2>
                 </header>
                 <div className="topics-grid" style={{ display: 'grid', gap: '1rem' }}>
                     {TOPICS.map((topic, idx) => (
@@ -194,7 +194,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
         return (
             <div className="game-page-body" style={{ padding: '1rem', color: 'var(--game-ink)' }}>
                 <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                    <button onClick={() => setView('topics')} className="back-btn">⬅️</button>
+                    <button aria-label="Tillbaka · رجوع" onClick={() => setView('topics')} className="back-btn">⬅️</button>
                     <h2 style={{ fontSize: '1.2rem' }}>{topic.title} - Nivåer</h2>
                 </header>
                 <div className="levels-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1rem' }}>
@@ -211,7 +211,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
     return (
         <div className="game-page-body" onMouseUp={handleEnd} onTouchEnd={handleEnd} style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
             <header className="header-row-3" style={{ padding: '1rem' }}>
-                <button onClick={() => setView('levels')} className="back-btn">⬅️</button>
+                <button aria-label="Tillbaka · رجوع" onClick={() => setView('levels')} className="back-btn">⬅️</button>
                 <div className="level-badge">Nivå {currentLevelIdx + 1}</div>
                 <div id="score-container">💎 {score}</div>
             </header>
@@ -281,7 +281,7 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
             {isFinished && (
                 <div className="modal-overlay active">
                     <div className="modal-content">
-                        <h2 className="level-complete-title">Nivå Klar! 🎉</h2>
+                        <h2 className="level-complete-title">Nivå Klar! 🎉 · اكتمل المستوى! 🎉</h2>
                         <button className="modal-btn" onClick={() => {
                             if (currentLevelIdx < TOPICS[currentTopicIdx].levels.length - 1) {
                                 startLevel(currentTopicIdx, currentLevelIdx + 1);
@@ -289,10 +289,10 @@ const WordSearchGame: React.FC<WordSearchGameProps> = ({ onBack }) => {
                                 setView('topics');
                             }
                         }}>
-                            Nästa Nivå
+                            Nästa Nivå · المستوى التالي
                         </button>
                         <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={() => setView('levels')}>
-                            Stäng
+                            Stäng · إغلاق
                         </button>
                     </div>
                 </div>

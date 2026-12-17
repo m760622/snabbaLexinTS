@@ -143,14 +143,14 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
         spawnIntervalRef.current = 2000;
     };
 
-    if (loading) return <div className="game-container">Laddar...</div>;
+    if (loading) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', height: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Ord-Regn</h2>
+                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Ord-Regn · مطر الكلمات</h2>
                     <div style={{ display: 'flex', gap: '5px', justifyContent: 'center', marginTop: '5px' }}>
                         {Array.from({ length: 3 }).map((_, i) => (
                             <span key={i} style={{ opacity: i < lives ? 1 : 0.2 }}>❤️</span>
@@ -170,9 +170,9 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
 
                 {gameState === 'start' && (
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem' }}>
-                        <h1 style={{ fontSize: '3rem', color: '#3b82f6', marginBottom: '1rem' }}>Ord-Regn</h1>
-                        <p style={{ color: 'var(--game-muted)', marginBottom: '2rem' }}>Skriv de svenska orden innan de faller ner!</p>
-                        <button className="start-btn" onClick={startGame} style={{ padding: '1rem 3rem', fontSize: '1.5rem', borderRadius: '50px', background: '#3b82f6', border: 'none', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>Starta ▶</button>
+                        <h1 style={{ fontSize: '3rem', color: '#3b82f6', marginBottom: '1rem' }}>Ord-Regn · مطر الكلمات</h1>
+                        <p style={{ color: 'var(--game-muted)', marginBottom: '2rem' }}>Skriv de svenska orden innan de faller ner! · اكتب الكلمات السويدية قبل سقوطها!</p>
+                        <button className="start-btn" onClick={startGame} style={{ padding: '1rem 3rem', fontSize: '1.5rem', borderRadius: '50px', background: '#3b82f6', border: 'none', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>Starta ▶ · ابدأ ▶</button>
                     </div>
                 )}
 
@@ -182,7 +182,7 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
                             type="text" 
                             value={userInput}
                             onChange={handleInput}
-                            placeholder="Skriv här..."
+                            placeholder="Skriv här… · اكتب هنا…" aria-label="Skriv ordet · اكتب الكلمة"
                             autoFocus
                             style={{ width: '100%', padding: '1.2rem', borderRadius: '15px', border: '2px solid #3b82f6', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1.5rem', textAlign: 'center', backdropFilter: 'blur(10px)' }}
                         />
@@ -193,10 +193,10 @@ const WordRainGame: React.FC<WordRainGameProps> = ({ onBack }) => {
                     <div className="modal-overlay active">
                         <div className="modal-content" style={{ textAlign: 'center' }}>
                             <h2 style={{ fontSize: '3rem' }}>💀</h2>
-                            <h3>Game Over</h3>
+                            <h3>Game Over · انتهت اللعبة</h3>
                             <div style={{ fontSize: '2rem', color: 'var(--game-gold)', margin: '1rem 0' }}>Score: {score}</div>
-                            <button className="modal-btn" onClick={startGame}>Spela igen</button>
-                            <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
+                            <button className="modal-btn" onClick={startGame}>Spela igen · العب مجدداً</button>
+                            <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng · إغلاق</button>
                         </div>
                     </div>
                 )}

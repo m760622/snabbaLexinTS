@@ -147,7 +147,7 @@ const HangmanGame: React.FC<HangmanGameProps> = ({ onBack }) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [handleGuess]);
 
-    if (loading || !word) return <div className="game-container">Laddar...</div>;
+    if (loading || !word) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     const displayWord = word.swedish.split('').map(char => guessedLetters.includes(char) ? char : '_').join(' ');
 
@@ -159,7 +159,7 @@ const HangmanGame: React.FC<HangmanGameProps> = ({ onBack }) => {
             </div>
 
             <header>
-                <button className="back-btn" onClick={onBack}>⬅️</button>
+                <button className="back-btn" onClick={onBack} aria-label="Tillbaka · رجوع">⬅️</button>
                 <div className="header-stats">
                     <div className="stat-badge coins">🪙 {coins}</div>
                     <div className="stat-badge streak">🔥 {streak}</div>
@@ -200,13 +200,13 @@ const HangmanGame: React.FC<HangmanGameProps> = ({ onBack }) => {
                     
                     <div className="extra-hints">
                         <button className="hint-chip" onClick={() => useHint('first')} disabled={coins < 10}>
-                            Första (-10🪙)
+                            Första (-10🪙) · الأول (-10🪙)
                         </button>
                         <button className="hint-chip" onClick={() => useHint('type')} disabled={coins < 5 || showHintType}>
-                            Typ (-5🪙)
+                            Typ (-5🪙) · النوع (-5🪙)
                         </button>
                         <button className="hint-chip" onClick={() => useHint('example')} disabled={coins < 20 || showHintExample}>
-                            Exempel (-20🪙)
+                            Exempel (-20🪙) · مثال (-20🪙)
                         </button>
                     </div>
                 </div>
@@ -244,12 +244,12 @@ const HangmanGame: React.FC<HangmanGameProps> = ({ onBack }) => {
                         <div className="result-stats">
                             <div className="result-stat">
                                 <div className="result-stat-value">{gameWon ? '+50' : '0'}</div>
-                                <div className="result-stat-label">Mynt</div>
+                                <div className="result-stat-label">Mynt · عملات</div>
                             </div>
                         </div>
                         <div className="result-actions">
-                            <button className="action-btn primary" onClick={startNewGame}>Nästa ord</button>
-                            <button className="action-btn secondary" onClick={onBack}>Meny</button>
+                            <button className="action-btn primary" onClick={startNewGame}>Nästa ord · الكلمة التالية</button>
+                            <button className="action-btn secondary" onClick={onBack}>Meny · القائمة</button>
                         </div>
                     </div>
                 )}

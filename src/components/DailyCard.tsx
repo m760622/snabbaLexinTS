@@ -68,9 +68,9 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 }
                 .ticker-bar {
                     background: var(--card, var(--surface));
-                    margin: 0 20px 16px;
+                    margin: 0 4px 16px;
                     border: 1px solid ${themeColor};
-                    height: 40px;
+                    min-height: 44px;
                     display: flex;
                     align-items: center;
                     overflow: hidden;
@@ -95,9 +95,10 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 }
                 .ticker-track { flex: 1; min-width: 0; overflow: hidden; }
                 .ticker-content {
-                    display: inline-block;
-                    white-space: nowrap;
-                    overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+                    display: block;
+                    white-space: normal;
+                    overflow-wrap: anywhere; max-width: 100%;
+                    padding-top: 8px; padding-bottom: 8px;
                     
                     color: var(--ink, #16283c);
                     font-family: 'Courier New', monospace;
@@ -107,7 +108,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 }
                 .cyber-panel {
                     background: var(--card, var(--surface));
-                    margin: 0 20px 16px;
+                    margin: 0 4px 16px;
                     border: 1px solid ${themeColor}66;
                     border-left: 8px solid ${themeColor};
                     border-radius: 16px;
@@ -143,12 +144,12 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
             </style>
 
             {!isOpen ? (
-                <div className="ticker-bar" onClick={() => setIsOpen(true)}>
-                    <div className="ticker-label">{content.tags?.[0]?.toUpperCase() || 'ORD'}</div>
+                <button type="button" className="ticker-bar" onClick={() => setIsOpen(true)} aria-label={`Dagens innehåll: ${content.swedish} · محتوى اليوم: ${content.translation}`} style={{ width: 'calc(100% - 8px)', textAlign: 'left', font: 'inherit' }}>
+                    <div className="ticker-label">{content.tags?.[0]?.toUpperCase() || 'ORD · كلمة'}</div>
                     <div className="ticker-track"><div className="ticker-content">
                         {`${content.swedish} · ${content.translation}`}
                     </div></div>
-                </div>
+                </button>
             ) : (
                 <div className="cyber-panel" onClick={() => setIsOpen(false)}>
                     <div style={{ position: 'absolute', top: '10px', right: '15px', color: themeColor, fontSize: '0.6rem', opacity: 0.5, fontFamily: 'monospace' }}>
@@ -157,7 +158,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
 
                     <div style={{ marginBottom: '20px' }}>
                         <div style={{ color: themeColor, fontSize: '0.7rem', fontWeight: 'bold', marginBottom: '5px' }}>
-                            {content.type === 'quran' ? '[ QURANIC_ROOT ]' : (content.type === 'asma' ? '[ DIVINE_NAME ]' : '[ SWEDISH_CORE ]')}
+                            {content.type === 'quran' ? 'Koranord · كلمة قرآنية' : (content.type === 'asma' ? 'Guds namn · اسم من أسماء الله' : 'Svenskt ord · كلمة سويدية')}
                         </div>
                         <h2 style={{
                             fontSize: content.swedish.length > 12 ? '1.8rem' : '2.5rem',
@@ -191,7 +192,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     {(content.example || content.ayah) && (
                         <div style={{ marginBottom: '25px', padding: '12px', background: 'var(--card-2, rgba(255,255,255,0.03))', borderRadius: '8px', borderLeft: `3px solid ${themeColor}` }} onClick={e => e.stopPropagation()}>
                             <div style={{ color: themeColor, fontSize: '0.65rem', fontWeight: 'bold', marginBottom: '8px' }}>
-                                {content.type === 'quran' || content.type === 'asma' ? '[ HOLY_VERSE ]' : '[ USAGE_EXAMPLE ]'}
+                                {content.type === 'quran' || content.type === 'asma' ? 'Vers · آية' : 'Exempel · مثال'}
                             </div>
 
                             {content.ayah && (
@@ -215,16 +216,16 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                     )}
 
                     <div style={{ display: 'flex', gap: '10px' }}>
-                        <button className="cyber-button" onClick={handleSpeak} title="Lyssna">
+                        <button className="cyber-button" onClick={handleSpeak} title="Lyssna · استمع" aria-label={`Lyssna på ${content.swedish} · استمع إلى ${content.swedish}`}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                         </button>
-                        <button className="cyber-button" onClick={handleCopy} title="Kopiera">
+                        <button className="cyber-button" onClick={handleCopy} title="Kopiera · نسخ" aria-label="Kopiera · نسخ">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         </button>
-                        <button className={`cyber-button ${isFav ? 'active-fav' : ''}`} onClick={handleFav} title="Spara">
+                        <button className={`cyber-button ${isFav ? 'active-fav' : ''}`} onClick={handleFav} title="Spara · حفظ" aria-label="Spara i favoriter · حفظ في المفضلة">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                         </button>
-                        <button className="cyber-button" onClick={(e) => { e.stopPropagation(); onOpenSettings(); }} title="Källor / المصادر">
+                        <button className="cyber-button" onClick={(e) => { e.stopPropagation(); onOpenSettings(); }} title="Källor · المصادر" aria-label="Källor och inställningar · المصادر والإعدادات">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                         </button>
                     </div>

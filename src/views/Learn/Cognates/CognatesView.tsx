@@ -8,6 +8,11 @@ import '../../../../assets/css/cognates.css';
 
 const ITEMS_PER_BATCH = 20;
 
+const categoryAr: Record<string, string> = {
+    'Substantiv': 'أسماء', 'Adjektiv': 'صفات', 'Verb': 'أفعال', 'Geografi': 'جغرافيا',
+    'Medicin & Vetenskap': 'طب وعلوم', 'Musik & Konst': 'موسيقى وفن', 'Mat & Dryck': 'طعام وشراب',
+    'Teknik': 'تقنية', 'Övrigt': 'أخرى'
+};
 const categoryIcons: Record<string, string> = {
     'Substantiv': '📦', 'Adjektiv': '🎨', 'Verb': '🏃', 'Geografi': '🌍',
     'Medicin & Vetenskap': '🔬', 'Musik & Konst': '🎵', 'Mat & Dryck': '🍽️',
@@ -112,9 +117,9 @@ const CognatesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             {/* Header / Nav */}
             <div className="cognates-header" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }}>
-                    ⬅️ Tillbaka
+                    ⬅️ Tillbaka · ⬅️ رجوع
                 </button>
-                <h2 style={{ color: '#3b82f6', margin: 0, fontFamily: 'Tajawal' }}>Liknande Ord</h2>
+                <h2 style={{ color: '#3b82f6', margin: 0, fontFamily: 'Tajawal' }}>Liknande Ord · الكلمات المتشابهة</h2>
                 <div style={{ color: 'var(--game-ink)' }}>
                     <span title="Lärt">✅ {learnedWords.length}</span>
                 </div>
@@ -122,9 +127,9 @@ const CognatesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
             {/* Mode Selection */}
             <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'var(--game-surface)', padding: '0.5rem', borderRadius: '16px', justifyContent: 'center' }}>
-                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📖 Browse</button>
-                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🂴 Flashcards</button>
-                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>✏️ Quiz</button>
+                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📖 Bläddra · تصفح</button>
+                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🂴 Minneskort · بطاقات</button>
+                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>✏️ Quiz · اختبار</button>
             </div>
 
             {mode === 'browse' && (
@@ -133,7 +138,7 @@ const CognatesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <div className="search-filter-row" style={{ marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <input
                             type="text"
-                            placeholder="Sök ord..."
+                            placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
@@ -158,7 +163,7 @@ const CognatesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                                     transition: 'all 0.2s'
                                 }}
                             >
-                                {cat === 'all' ? '🌐 Alla' : `${categoryIcons[cat] || '📌'} ${cat}`}
+                                {cat === 'all' ? '🌐 Alla · الكل' : `${categoryIcons[cat] || '📌'} ${cat} · ${categoryAr[cat] || ''}`}
                             </button>
                         ))}
                     </div>
@@ -167,7 +172,7 @@ const CognatesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <div className="cognates-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
                         {filteredCognates.length === 0 ? (
                             <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem', color: 'var(--game-muted)', background: 'var(--game-surface)', borderRadius: '20px' }}>
-                                Inga resultat hittades
+                                Inga resultat hittades · لا توجد نتائج
                             </div>
                         ) : (
                             filteredCognates.slice(0, displayedCount).map((cognate, idx) => (
@@ -184,7 +189,7 @@ const CognatesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
                     {displayedCount < filteredCognates.length && (
                         <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--game-muted)' }}>
-                            <span style={{ animation: 'pulse 1.5s infinite' }}>Laddar fler ord...</span>
+                            <span style={{ animation: 'pulse 1.5s infinite' }}>Laddar fler ord... · جاري تحميل المزيد من الكلمات...</span>
                         </div>
                     )}
                 </>

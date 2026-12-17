@@ -123,11 +123,11 @@ const FocusMode = ({ swe, arb, color, onClose }: { swe: string, arb: string, col
                 <button onClick={() => TTSManager.speak(swe, 'sv')} style={{
                     background: `${color}25`, border: `2px solid ${color}60`, color: color,
                     padding: '15px 30px', borderRadius: '30px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer'
-                }}>🔊 Svenska</button>
+                }}>🔊 Svenska · 🔊 السويدية</button>
                 <button onClick={() => TTSManager.speak(arb, 'ar')} style={{
                     background: 'rgba(251,191,36,0.2)', border: '2px solid rgba(251,191,36,0.5)', color: 'var(--gold)',
                     padding: '15px 30px', borderRadius: '30px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer'
-                }}>🔊 العربية</button>
+                }}>🔊 Arabiska · العربية</button>
             </div>
             <button onClick={onClose} style={{
                 marginTop: '40px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.2)',
@@ -148,7 +148,7 @@ const FlipCard = ({ swe, arb, color, onClose }: { swe: string, arb: string, colo
     return (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(90px)', zIndex: 'var(--z-modal)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
 
-            <p style={{ color: 'var(--ink-3)', marginBottom: '25px', fontSize: '0.95rem' }}>اضغط على البطاقة لقلبها</p>
+            <p style={{ color: 'var(--ink-3)', marginBottom: '25px', fontSize: '0.95rem' }}>Tryck på kortet för att vända · اضغط على البطاقة لقلبها</p>
             <div onClick={() => { setIsFlipped(!isFlipped); HapticManager.medium(); }} style={{ width: '320px', height: '220px', perspective: '1000px', cursor: 'pointer' }}>
                 <div style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', transition: 'transform 0.7s cubic-bezier(0.4, 0, 0.2, 1)', transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0)' }}>
                     <div style={{ position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', background: `linear-gradient(145deg, ${color}35, ${color}10)`, borderRadius: '28px', border: `2px solid ${color}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', boxShadow: `0 25px 50px ${color}25` }}>
@@ -160,8 +160,8 @@ const FlipCard = ({ swe, arb, color, onClose }: { swe: string, arb: string, colo
                 </div>
             </div>
             <div style={{ display: 'flex', gap: '15px', marginTop: '35px' }}>
-                <button onClick={() => TTSManager.speak(swe, 'sv')} style={{ background: `${color}25`, border: `1px solid ${color}50`, color: color, padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 Svenska</button>
-                <button onClick={() => TTSManager.speak(arb, 'ar')} style={{ background: 'rgba(251,191,36,0.2)', border: '1px solid rgba(251,191,36,0.45)', color: 'var(--gold)', padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 العربية</button>
+                <button onClick={() => TTSManager.speak(swe, 'sv')} style={{ background: `${color}25`, border: `1px solid ${color}50`, color: color, padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 Svenska · 🔊 السويدية</button>
+                <button onClick={() => TTSManager.speak(arb, 'ar')} style={{ background: 'rgba(251,191,36,0.2)', border: '1px solid rgba(251,191,36,0.45)', color: 'var(--gold)', padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 Arabiska · العربية</button>
             </div>
             <button onClick={onClose} style={{
                 marginTop: '30px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.2)',
@@ -184,7 +184,7 @@ const QuickQuiz = ({ swe, arb, options, color, onClose }: { swe: string, arb: st
     return (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(90px)', zIndex: 'var(--z-modal)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
 
-            <div style={{ fontSize: '0.9rem', color: 'var(--ink-3)', marginBottom: '15px' }}>⚡ تحدي سريع</div>
+            <div style={{ fontSize: '0.9rem', color: 'var(--ink-3)', marginBottom: '15px' }}>⚡ Snabbutmaning · تحدي سريع</div>
             <div style={{ fontSize: getSwedishFontSize(swe), fontWeight: '800', color: 'var(--ink)', marginBottom: '35px', textShadow: `0 0 40px ${color}40` }}>{swe}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', maxWidth: '320px' }}>
                 {options.map((opt, i) => (
@@ -387,11 +387,11 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5" /><polyline points="12 19 5 12 12 5" /></svg>
                     </button>
-                    <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>Detaljer</span>
+                    <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>Detaljer · التفاصيل</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <button onClick={() => { HapticManager.light(); setShowFocusMode(true); }}
-                        style={{ background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor, padding: '8px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>🎯 تركيز</button>
+                        style={{ background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor, padding: '8px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>🎯 Fokus · تركيز</button>
                     <button onClick={toggleFavorite}
                         style={{
                             background: isFav ? 'rgba(239,68,68,0.12)' : 'var(--card-2)', border: 'none', color: isFav ? '#ef4444' : 'var(--ink-3)',
@@ -529,9 +529,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
             <div style={{ padding: '0 16px', maxWidth: '600px', margin: '0 auto', width: '100%', marginBottom: '0', marginTop: '-20px', position: 'sticky', top: '65px', zIndex: 'var(--z-floating)' }}>
                 <div style={{ display: 'flex', background: 'var(--header-bar)', backdropFilter: 'blur(15px)', borderRadius: '16px 16px 0 0', padding: '4px', border: `1px solid ${primaryColor}25`, borderBottom: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
                     <button onClick={() => { HapticManager.light(); setActiveTab('info'); }}
-                        style={{ flex: 1, padding: '12px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 معلومات</button>
+                        style={{ flex: 1, padding: '12px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 Information · معلومات</button>
                     <button onClick={() => { HapticManager.light(); setActiveTab('interact'); }}
-                        style={{ flex: 1, padding: '12px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 تعلم</button>
+                        style={{ flex: 1, padding: '12px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 Lär dig · تعلّم</button>
                 </div>
             </div>
 
@@ -566,7 +566,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                     }}>{knowledgeLevel}%</div>
                                 </div>
                                 <div>
-                                    <div style={{ fontSize: '0.72rem', color: 'var(--ink-3)', marginBottom: '3px' }}>مستوى معرفتك</div>
+                                    <div style={{ fontSize: '0.72rem', color: 'var(--ink-3)', marginBottom: '3px' }}>Din kunskapsnivå · مستوى معرفتك</div>
                                     <div style={{ fontSize: '1rem', fontWeight: '600', color: 'var(--ink)' }}>
                                         {knowledgeLevel >= 70 ? '⭐ متقن' : knowledgeLevel >= 40 ? '📚 تتعلم' : '🆕 جديد'}
                                     </div>
@@ -577,22 +577,22 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                     style={{
                                         background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)',
                                         padding: '9px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer'
-                                    }}>🔊 استمع</button>
+                                    }}>🔊 Lyssna · استمع</button>
                                 <button onClick={() => { HapticManager.light(); setShowFlipCard(true); }}
                                     style={{
                                         background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)',
                                         padding: '9px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer'
-                                    }}>🎴 بطاقة</button>
+                                    }}>🎴 Kort · بطاقة</button>
                                 <button onClick={() => { HapticManager.light(); setShowQuickQuiz(true); }}
                                     style={{
                                         background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor,
                                         padding: '9px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer'
-                                    }}>⚡ تحدي</button>
+                                    }}>⚡ Utmaning · تحدي</button>
                             </div>
                         </div>
 
                         {(similarFavorites.length > 0) && (
-                            <GlassCard title="كلمات مشابهة حفظتها" icon="⭐" color={primaryColor} delay={0}>
+                            <GlassCard title="Liknande sparade ord · كلمات مشابهة حفظتها" icon="⭐" color={primaryColor} delay={0}>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0' }}>
                                     {similarFavorites.map(w => (
                                         <button key={w[0]} onClick={() => handleSmartLink(w[2])}
@@ -630,7 +630,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                 ))}
                             </div>
                         </GlassCard>
-                        <GlassCard title="ملاحظاتك" icon="✍️" color={primaryColor} delay={0.4}>
+                        <GlassCard title="Dina anteckningar · ملاحظاتك" icon="✍️" color={primaryColor} delay={0.4}>
                             <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="اكتب ملاحظة..."
                                 style={{ width: '100%', minHeight: '85px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', padding: '14px', color: 'var(--ink)', fontSize: '0.9rem', resize: 'none', marginBottom: '12px' }} />
                             <button onClick={handleSaveNote} disabled={isSavingNote}

@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.1.6',
+        date: '17 Dec 2026',
+        titleSv: 'Två språk överallt',
+        titleAr: 'لغتان في كل مكان',
+        changes: [
+            { type: 'improvement', sv: 'All text på två språk:', ar: 'كل نص باللغتين:', detailSv: 'Spelzon, lärflikar, nivåer, profil och inställningar visas på svenska och arabiska; sökresultaten räknas tydligt', detailAr: 'منطقة الألعاب وتبويبات التعلّم والمستويات والملف الشخصي والإعدادات بالسويدية والعربية، وعدّاد النتائج صار واضحاً' },
+            { type: 'improvement', sv: 'Tillgänglighet:', ar: 'إمكانية الوصول:', detailSv: 'Varje ikonknapp har ett läsbart namn på båda språken och inställningssektionerna är riktiga knappar', detailAr: 'كل زر أيقوني له اسم مقروء باللغتين وأقسام الإعدادات أزرار حقيقية تعمل بلوحة المفاتيح' }
+        ]
+    },
+    {
         version: 'v3.1.5',
         date: '17 Dec 2026',
         titleSv: 'Favoriter och Mina fel',

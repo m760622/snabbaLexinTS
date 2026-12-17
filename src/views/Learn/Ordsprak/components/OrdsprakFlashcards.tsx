@@ -123,14 +123,14 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
                     onClick={() => handleNext(false)}
                     style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid #ef4444', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', cursor: 'pointer' }}
                 >
-                    ❌ Inte än
+                    ❌ Inte än · ❌ ليس بعد
                 </button>
                 <button 
                     className="fc-btn correct" 
                     onClick={() => handleNext(true)}
                     style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid #22c55e', background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', cursor: 'pointer' }}
                 >
-                    ✅ Kan det!
+                    ✅ Kan det! · ✅ Kan det · أعرفها!
                 </button>
             </div>
             
@@ -138,7 +138,7 @@ const OrdsprakFlashcards: React.FC<OrdsprakFlashcardsProps> = ({ proverbs, onCom
                 onClick={onBack} 
                 style={{ width: '100%', marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
-                Avbryt
+                Avbryt · إلغاء
             </button>
         </div>
     );

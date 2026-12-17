@@ -87,7 +87,7 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
                         setIsWon(true);
                     }
                 } else {
-                    showToast('Redan hittat!');
+                    showToast('Redan hittat! · وُجدت من قبل!');
                 }
             } else {
                 HapticManager.error();
@@ -147,9 +147,9 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)', touchAction: 'none' }} onMouseUp={handleEnd} onTouchEnd={handleEnd}>
             <header style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--game-surface)' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Bokstavlänk</h2>
+                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Bokstavlänk · ربط الحروف</h2>
                     <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Nivå {chapter}-{stage}</div>
                 </div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>💎 {coins}</div>
@@ -239,10 +239,10 @@ const WordConnectGame: React.FC<WordConnectGameProps> = ({ onBack }) => {
                 <div className="modal-overlay active">
                     <div className="modal-content" style={{ textAlign: 'center' }}>
                         <h2 style={{ fontSize: '3rem' }}>🎉</h2>
-                        <h3>Bra jobbat!</h3>
-                        <p>Du hittade alla orden.</p>
-                        <button className="modal-btn" onClick={nextLevel}>Nästa Nivå</button>
-                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
+                        <h3>Bra jobbat! · أحسنت!</h3>
+                        <p>Du hittade alla orden · وجدت كل الكلمات</p>
+                        <button className="modal-btn" onClick={nextLevel}>Nästa Nivå · المستوى التالي</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng · إغلاق</button>
                     </div>
                 </div>
             )}

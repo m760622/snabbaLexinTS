@@ -74,11 +74,11 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
     if (!quizType) {
         return (
             <div style={{ display: 'grid', gap: '1rem', maxWidth: '400px', margin: '0 auto' }}>
-                <h3 style={{ textAlign: 'center', color: '#3b82f6' }}>Välj testtyp</h3>
+                <h3 style={{ textAlign: 'center', color: '#3b82f6' }}>Välj testtyp · اختر نوع الاختبار</h3>
                 {[
-                    { id: 'swe-ar', icon: '🇸🇪', label: 'Svenska → Arabiska' },
-                    { id: 'ar-swe', icon: '🇸🇦', label: 'Arabiska → Svenska' },
-                    { id: 'audio', icon: '🔊', label: 'Hörförståelse' }
+                    { id: 'swe-ar', icon: '🇸🇪', label: 'Svenska → Arabiska · السويدية ← العربية' },
+                    { id: 'ar-swe', icon: '🇸🇦', label: 'Arabiska → Svenska · العربية ← السويدية' },
+                    { id: 'audio', icon: '🔊', label: 'Hörförståelse · فهم سمعي' }
                 ].map(type => (
                     <button 
                         key={type.id}
@@ -89,7 +89,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                         <span style={{ fontWeight: 'bold' }}>{type.label}</span>
                     </button>
                 ))}
-                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka · رجوع</button>
             </div>
         );
     }
@@ -98,15 +98,15 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
         return (
             <div style={{ textAlign: 'center', padding: '2rem' }}>
                 <div style={{ fontSize: '4rem' }}>{score >= 7 ? '🎉' : '📚'}</div>
-                <h2 style={{ color: 'var(--game-ink)' }}>Test Slutfört!</h2>
+                <h2 style={{ color: 'var(--game-ink)' }}>Test Slutfört! · اكتمل الاختبار!</h2>
                 <div style={{ fontSize: '2.5rem', color: '#3b82f6', margin: '1rem 0' }}>{score} / 10</div>
                 <button 
                     onClick={() => { setQuizType(null); setCurrentIndex(0); setScore(0); setShowResults(false); }}
                     style={{ padding: '1rem 2rem', borderRadius: '12px', background: '#3b82f6', color: 'white', border: 'none', fontWeight: 'bold', cursor: 'pointer', marginRight: '1rem' }}
                 >
-                    Försök igen
+                    Försök igen · حاول مجدداً
                 </button>
-                <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka · رجوع</button>
             </div>
         );
     }
@@ -126,7 +126,7 @@ const CognatesQuiz: React.FC<CognatesQuizProps> = ({ cognates, onBack }) => {
                     <button 
                         onClick={playQuestionAudio}
                         style={{ width: '80px', height: '80px', borderRadius: '50%', background: '#3b82f6', border: 'none', color: 'white', fontSize: '2rem', cursor: 'pointer' }}
-                    >
+                     aria-label="Lyssna · استمع">
                         🔊
                     </button>
                 ) : (

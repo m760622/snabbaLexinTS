@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { Lesson, LessonCardProps } from './types';
+import { levelLabel } from '../../../utils/bilingual';
 
 const levelEmoji: Record<string, string> = {
     'beginner': '🟢',
@@ -33,8 +34,8 @@ const LessonCard: React.FC<LessonCardProps> = ({ lesson, isCompleted, onClick })
         cardRef.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
     };
 
-    const sectionsText = `${lesson.sections.length} avsnitt`;
-    const timeText = `${Math.max(3, lesson.sections.length * 2)} min`;
+    const sectionsText = `${lesson.sections.length} avsnitt · ${lesson.sections.length} قسم`;
+    const timeText = `${Math.max(3, lesson.sections.length * 2)} min · ${Math.max(3, lesson.sections.length * 2)} دقيقة`;
 
     // Hardcoded subtitles mapping from original code
     const subTitle = lesson.id === 'wordOrder' ? 'ترتيب الكلمات - قاعدة V2' :
@@ -43,7 +44,10 @@ const LessonCard: React.FC<LessonCardProps> = ({ lesson, isCompleted, onClick })
                 lesson.id === 'adjectives' ? 'الصفات - التذكير والتأنيث' : 'درس قواعد';
 
     return (
-        <div 
+        <div
+            role="button" tabIndex={0}
+            aria-label={`${lesson.title} · ${subTitle} · ${levelLabel(lesson.level)}`}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(lesson); } }}
             ref={cardRef}
             className={`lesson-card search-result-style ${isCompleted ? 'completed' : ''}`}
             onClick={() => onClick(lesson)}
@@ -55,7 +59,7 @@ const LessonCard: React.FC<LessonCardProps> = ({ lesson, isCompleted, onClick })
                 <div className="lesson-text-group">
                     <h2 className="lesson-title search-result-title">{lesson.title}</h2>
                     <span className={`lesson-level-badge ${lesson.level}`}>
-                        {levelEmoji[lesson.level] || '📚'} {lesson.level}
+                        {levelEmoji[lesson.level] || '📚'} {levelLabel(lesson.level)}
                     </span>
                 </div>
                 {isCompleted && <span className="check-icon">✓</span>}

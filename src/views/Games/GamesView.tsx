@@ -148,10 +148,10 @@ const GamesView: React.FC = () => {
     if (activeGame) {
         return (
             <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', display: 'flex', flexDirection: 'column', height: '100%' }}>
-                <button onClick={handleBack} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--game-ink)' }}>⬅️</button>
+                <button onClick={handleBack} style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: 'var(--game-ink)' }} aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}>
-                    <h2 style={{ marginBottom: '1rem' }}>Kommer snart!</h2>
-                    <p style={{ color: 'var(--game-muted)' }}>Spelet "{activeGame}" är under utveckling.</p>
+                    <h2 style={{ marginBottom: '1rem' }}>Kommer snart! · قريباً!</h2>
+                    <p style={{ color: 'var(--game-muted)' }}>Spelet är under utveckling · اللعبة قيد التطوير</p>
                 </div>
             </div>
         );
@@ -159,21 +159,24 @@ const GamesView: React.FC = () => {
 
     return (
         <div className="games-view-container">
-            <h2 className="games-view-title">Spelzon</h2>
+            <h2 className="games-view-title">Spelzon · <span dir="rtl">منطقة الألعاب</span></h2>
 
             <div className="games-view-grid">
                 {GAMES.map(game => (
-                    <div
+                    <button
+                        type="button"
                         key={game.id}
                         className="games-view-card"
                         onClick={() => handleGameSelect(game.id)}
+                        aria-label={`${game.name} · ${game.ar}`}
+                        title={`${game.name} · ${game.ar}`}
                     >
                         <div className="games-view-icon">{game.icon}</div>
                         <div>
                             <div className="games-view-name">{game.name}</div>
                             <div className="games-view-name-ar">{game.ar}</div>
                         </div>
-                    </div>
+                    </button>
                 ))}
             </div>
         </div>

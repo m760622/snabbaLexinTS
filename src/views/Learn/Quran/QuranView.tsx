@@ -123,7 +123,7 @@ const QuranView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <div className="quran-view-container" style={{ padding: '1rem', paddingBottom: '5rem', minHeight: '100vh', background: 'var(--game-bg)', maxWidth: '800px', margin: '0 auto', overflowY: 'auto', maxHeight: '100vh', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain', willChange: 'scroll-position' }}>
             {/* Header */}
             <div className="quran-header" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }}>
+                <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }} aria-label="Tillbaka · رجوع">
                     ⬅️
                 </button>
                 <div style={{ textAlign: 'center' }}>
@@ -131,15 +131,15 @@ const QuranView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Koranord</div>
                 </div>
                 <div style={{ color: 'var(--game-ink)' }}>
-                    <span title="Favorites">❤️ {favorites.length}</span>
+                    <span title="Favoriter · المفضلة" aria-label={`Favoriter: ${favorites.length} · المفضلة: ${favorites.length}`}>❤️ {favorites.length}</span>
                 </div>
             </div>
 
             {/* Mode Selection */}
             <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', justifyContent: 'center', background: 'var(--game-surface)', padding: '0.5rem', borderRadius: '16px' }}>
-                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📜 Browse</button>
-                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🗂️ Flashcards</button>
-                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>❓ Quiz</button>
+                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📜 Bläddra · تصفح</button>
+                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🗂️ Minneskort · بطاقات</button>
+                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>❓ Quiz · اختبار</button>
             </div>
 
             {mode === 'browse' && (
@@ -149,7 +149,7 @@ const QuranView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         <input
                             type="text"
                             className="glass-input"
-                            placeholder="Sök ord, surah..."
+                            placeholder="Sök ord eller sura · ابحث عن كلمة أو سورة…" aria-label="Sök ord eller sura · ابحث عن كلمة أو سورة"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
@@ -163,8 +163,8 @@ const QuranView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             onChange={(e) => setSurahFilter(e.target.value)}
                             style={{ flex: 1, padding: '0.8rem', borderRadius: '12px', background: 'var(--game-surface)', color: 'var(--game-ink)', border: '1px solid var(--game-border)' }}
                         >
-                            <option value="all">Alla Suror</option>
-                            <option value="favorites">❤️ Favoriter</option>
+                            <option value="all">Alla Suror · كل السور</option>
+                            <option value="favorites">❤️ Favoriter · المفضلة</option>
                             {uniqueSurahs.map(surah => (
                                 <option key={surah} value={surah}>{surah}</option>
                             ))}
@@ -175,10 +175,10 @@ const QuranView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             onChange={(e) => setTypeFilter(e.target.value)}
                             style={{ width: '130px', padding: '0.8rem', borderRadius: '12px', background: 'var(--game-surface)', color: 'var(--game-ink)', border: '1px solid var(--game-border)' }}
                         >
-                            <option value="all">Alla Typer</option>
-                            <option value="verb">Verb</option>
-                            <option value="noun">Substantiv</option>
-                            <option value="particle">Partikel</option>
+                            <option value="all">Alla Typer · كل الأنواع</option>
+                            <option value="verb">Verb · فعل</option>
+                            <option value="noun">Substantiv · اسم</option>
+                            <option value="particle">Partikel · أداة</option>
                         </select>
                     </div>
 
@@ -202,7 +202,7 @@ const QuranView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
                         {displayedCount < filteredData.length && (
                             <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--quran-gold)' }}>
-                                <span style={{ animation: 'pulse 1.5s infinite' }}>⏳ Laddar mer...</span>
+                                <span style={{ animation: 'pulse 1.5s infinite' }}>⏳ Laddar mer... · ⏳ جاري تحميل المزيد...</span>
                             </div>
                         )}
                     </div>

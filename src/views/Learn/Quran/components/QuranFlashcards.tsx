@@ -141,7 +141,7 @@ const QuranFlashcards: React.FC<QuranFlashcardsProps> = ({ items, onBack }) => {
                 onClick={onBack} 
                 style={{ width: '100%', marginTop: '2rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
-                Avsluta session
+                Avsluta session · إنهاء الجلسة
             </button>
         </div>
     );

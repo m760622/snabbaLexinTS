@@ -74,7 +74,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
         await new Promise(resolve => setTimeout(resolve, 800));
 
         const labels: Record<string, string> = {
-            vb: 'Verb Action 🏃', nn: 'Noun Context 📦', jj: 'Descriptive 🎨', other: 'General Context 🌍'
+            vb: 'Verb Action 🏃', nn: 'Noun Context 📦', jj: 'Beskrivande · وصفي 🎨', other: 'General Context 🌍'
         };
 
         setContent({
@@ -141,7 +141,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                     onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
                 >
                     <span style={{ fontSize: '1.4rem' }}>{isRealAvailable ? '📖' : '✨'}</span>
-                    <span>{isRealAvailable ? 'Visa Exempel' : 'AI Story Flash'}</span>
+                    <span>{isRealAvailable ? 'Visa exempel · أظهر مثالاً' : 'AI-berättelse · قصة ذكية'}</span>
                 </button>
             </div>
         );
@@ -161,7 +161,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                     marginBottom: '20px'
                 }}></div>
                 <div style={{ color: 'var(--ink-2)', fontSize: '0.9rem', letterSpacing: '1px' }}>
-                    {exampleSwe ? 'HÄMTAR KONTEXT...' : 'SKAPAR MENING...'}
+                    {exampleSwe ? 'HÄMTAR KONTEXT… · جلب السياق…' : 'SKAPAR MENING… · إنشاء الجملة…'}
                 </div>
                 <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
             </div>
@@ -228,7 +228,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                             transition: 'all 0.2s'
                         }}
                     >
-                        🔄 Ny Mening
+                        🔄 Ny Mening · 🔄 جملة جديدة
                     </button>
                 </div>
             )}

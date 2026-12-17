@@ -34,7 +34,7 @@ export const QuizComponent: React.FC<QuizProps> = ({ onClose, mode = 'normal', t
     const startGame = () => {
         const data = (window as any).dictionaryData as any[][];
         if (!data || data.length < 5) {
-            showToast('Laddar data...');
+            showToast('Laddar data… · جاري تحميل البيانات…');
             return;
         }
 
@@ -103,13 +103,13 @@ export const QuizComponent: React.FC<QuizProps> = ({ onClose, mode = 'normal', t
 
         if (isCorrect) {
             setScore(s => s + 1);
-            showToast('Rätt! 🎉');
+            showToast('Rätt! 🎉 · صحيح!');
             // If in review mode, mark as learned if correct
             if (mode === 'review') {
                 mistakesManager.markAsLearned(current.swedish);
             }
         } else {
-            showToast('Fel ❌');
+            showToast('Fel ❌ · خطأ');
             // Track mistake
             if (current.originalWord) {
                 mistakesManager.addMistake({
@@ -140,11 +140,11 @@ export const QuizComponent: React.FC<QuizProps> = ({ onClose, mode = 'normal', t
         return (
             <div style={quizStyles.inlineContainer}>
                 <div style={quizStyles.modal}>
-                    <h2 style={{ fontSize: '2rem', marginBottom: '10px', color: '#fff' }}>🎉 Klart!</h2>
+                    <h2 style={{ fontSize: '2rem', marginBottom: '10px', color: '#fff' }}>🎉 Klart! · 🎉 انتهى!</h2>
                     <p style={{ fontSize: '1.2rem', marginBottom: '20px', color: '#fff' }}>Ditt resultat: {score} / {questions.length}</p>
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
-                        <button onClick={startGame} style={quizStyles.primaryBtn}>Spela igen</button>
-                        <button onClick={onClose} style={quizStyles.secondaryBtn}>Stäng</button>
+                        <button onClick={startGame} style={quizStyles.primaryBtn}>Spela igen · العب مجدداً</button>
+                        <button onClick={onClose} style={quizStyles.secondaryBtn}>Stäng · إغلاق</button>
                     </div>
                 </div>
             </div>
@@ -159,7 +159,7 @@ export const QuizComponent: React.FC<QuizProps> = ({ onClose, mode = 'normal', t
             <div style={quizStyles.modal}>
                 <div style={quizStyles.header}>
                     <span>Fråga {currentIndex + 1} / {questions.length}</span>
-                    <button onClick={onClose} style={quizStyles.closeBtn}>×</button>
+                    <button onClick={onClose} style={quizStyles.closeBtn} aria-label="Stäng · إغلاق">×</button>
                 </div>
 
                 <div style={quizStyles.progressBar}>
@@ -168,7 +168,7 @@ export const QuizComponent: React.FC<QuizProps> = ({ onClose, mode = 'normal', t
 
                 <div style={quizStyles.questionCard}>
                     <h3 style={quizStyles.questionText}>{current.swedish}</h3>
-                    <button onClick={() => TTSManager.speak(current.swedish, 'sv')} style={quizStyles.speakBtn}>🔊</button>
+                    <button aria-label="Lyssna · استمع" onClick={() => TTSManager.speak(current.swedish, 'sv')} style={quizStyles.speakBtn}>🔊</button>
                 </div>
 
                 <div style={quizStyles.optionsGrid}>
@@ -196,7 +196,7 @@ export const QuizComponent: React.FC<QuizProps> = ({ onClose, mode = 'normal', t
 
                 {isAnswered && (
                     <button onClick={nextQuestion} style={quizStyles.nextBtn}>
-                        {currentIndex === questions.length - 1 ? 'Visa resultat' : 'Nästa'} ⟶
+                        {currentIndex === questions.length - 1 ? 'Visa resultat · أظهر النتيجة' : 'Nästa · التالي'} ⟶
                     </button>
                 )}
             </div>

@@ -25,10 +25,10 @@ const EditProfileView: React.FC<EditProfileProps> = ({ profile, onSave, onCancel
 
     return (
         <div className="profile-edit-container" style={{ padding: '20px', maxWidth: '600px', margin: '0 auto', color: 'white' }}>
-            <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Redigera Profil</h2>
+            <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>Redigera Profil · تعديل الملف الشخصي</h2>
             
             <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '10px', color: '#ccc' }}>Avatar</label>
+                <label style={{ display: 'block', marginBottom: '10px', color: '#ccc' }}>Avatar · الصورة الرمزية</label>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
                     {AVATARS.map(emoji => (
                         <button
@@ -52,7 +52,7 @@ const EditProfileView: React.FC<EditProfileProps> = ({ profile, onSave, onCancel
             </div>
 
             <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#ccc' }}>Namn</label>
+                <label style={{ display: 'block', marginBottom: '5px', color: '#ccc' }}>Namn · الاسم</label>
                 <input
                     type="text"
                     value={name}
@@ -70,7 +70,7 @@ const EditProfileView: React.FC<EditProfileProps> = ({ profile, onSave, onCancel
             </div>
 
             <div style={{ marginBottom: '30px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#ccc' }}>Bio</label>
+                <label style={{ display: 'block', marginBottom: '5px', color: '#ccc' }}>Bio · نبذة</label>
                 <textarea
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
@@ -102,7 +102,7 @@ const EditProfileView: React.FC<EditProfileProps> = ({ profile, onSave, onCancel
                         fontWeight: 'bold'
                     }}
                 >
-                    Avbryt
+                    Avbryt · إلغاء
                 </button>
                 <button
                     onClick={handleSave}
@@ -117,7 +117,7 @@ const EditProfileView: React.FC<EditProfileProps> = ({ profile, onSave, onCancel
                         fontWeight: 'bold'
                     }}
                 >
-                    Spara
+                    Spara · حفظ
                 </button>
             </div>
         </div>

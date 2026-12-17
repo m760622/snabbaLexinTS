@@ -33,8 +33,8 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
     render() {
         if (this.state.hasError) return (
             <div style={{ padding: 40, textAlign: 'center', backgroundColor: '#121212', height: '100vh', color: 'white' }}>
-                <h2 style={{ color: '#ff4d4d' }}>Något gick fel</h2>
-                <button onClick={() => window.location.reload()} style={{ padding: '10px 20px', background: '#3b82f6', border: 'none', borderRadius: '8px', color: 'white', marginTop: '20px' }}>Ladda om</button>
+                <h2 style={{ color: '#ff4d4d' }}>Något gick fel · حدث خطأ</h2>
+                <button onClick={() => window.location.reload()} style={{ padding: '10px 20px', background: '#3b82f6', border: 'none', borderRadius: '8px', color: 'white', marginTop: '20px' }}>Ladda om · إعادة التحميل</button>
             </div>
         );
         return this.props.children;
@@ -69,7 +69,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
         e.stopPropagation();
         HapticManager.light();
         navigator.clipboard.writeText(`${word.swedish} - ${word.arabic}`);
-        showToast('Kopierat!', 'success');
+        showToast('Kopierat! · تم النسخ!', 'success');
     };
 
     return (
@@ -89,14 +89,14 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                     <div className="header-left">
                         <div className={`status-dot ${isFav ? 'mastered' : 'learning'}`}></div>
                         <span className="type-label" style={{ color: primaryColor }}>
-                            {typeInfo?.color?.label?.sv || word.type}
+                            {typeInfo?.color?.label ? `${typeInfo.color.label.sv} · ${typeInfo.color.label.ar}` : word.type}
                         </span>
                     </div>
                     <div className="smart-actions">
                         <button className={`smart-btn icon-only ${isPlaying ? 'active' : ''}`}
                             onClick={(e) => handleSpeak(e as any)}
-                            aria-label={`Lyssna på ${word.swedish} / استمع إلى ${word.swedish}`}
-                            title="استمع">
+                            aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`}
+                            title="Lyssna · استمع">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -104,8 +104,8 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                         </button>
                         <button className="smart-btn icon-only"
                             onClick={(e) => handleCopy(e as any)}
-                            aria-label={`Kopiera ${word.swedish} / انسخ ${word.swedish}`}
-                            title="نسخ">
+                            aria-label={`Kopiera ${word.swedish} · انسخ ${word.swedish}`}
+                            title="Kopiera · نسخ">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -114,7 +114,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                         <button className={`smart-btn icon-only ${isFav ? 'active' : ''}`}
                             onClick={(e) => handleFav(e as any)}
                             aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
-                            title={isFav ? 'محفوظ' : 'حفظ'}
+                            title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}
                             style={isFav ? { background: '#f59e0b', borderColor: '#f59e0b', color: '#fff' } : {}}>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -356,17 +356,17 @@ const HomeViewInner: React.FC = () => {
                         {/* Settings moved to dock */}
                         <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
                         <div style={{ ...styles.statsBadge, gap: '8px' }} className="premium-card">
-                            <span className="fire-active" title="Streak" aria-label={`Streak: ${stats.streak}`}>🔥 {stats.streak}</span>
+                            <span className="fire-active" title="Dagar i rad · أيام متتالية" aria-label={`Dagar i rad: ${stats.streak} · أيام متتالية: ${stats.streak}`}>🔥 {stats.streak}</span>
                             <span style={{ opacity: 0.3 }}>|</span>
-                            <span title="Achievements" aria-label={`Achievements: ${stats.unlocked}/${stats.total}`}>🏆 {stats.unlocked}</span>
+                            <span title="Prestationer · الإنجازات" aria-label={`Prestationer: ${stats.unlocked} av ${stats.total} · الإنجازات: ${stats.unlocked} من ${stats.total}`}>🏆 {stats.unlocked}</span>
                         </div>
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow}>
                             <div style={styles.searchBox}>
                                 <span style={styles.searchIconInside}>🔍</span>
-                                <input type="text" placeholder="Sök..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.premiumInput} />
-                                {results.length > 0 && <span style={styles.resultCounterInside}>{results.length}x</span>}
+                                <input type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.premiumInput} />
+                                {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}>{results.length} träffar · {results.length} نتيجة</span>}
                             </div>
                         </div>
                     )}
@@ -410,12 +410,12 @@ const HomeViewInner: React.FC = () => {
                                     {history.length > 0 && (
                                         <div style={{ marginTop: '20px' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                                                <h3 style={{ fontSize: '0.9rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>Senaste sökningar</h3>
+                                                <h3 style={{ fontSize: '0.9rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>Senaste sökningar · <span dir="rtl">آخر عمليات البحث</span></h3>
                                                 <button
                                                     onClick={() => { SearchHistoryManager.clear(); setHistory([]); }}
                                                     style={{ background: 'transparent', border: 'none', color: accentColor, fontSize: '0.8rem', cursor: 'pointer' }}
                                                 >
-                                                    Rensa
+                                                    Rensa · مسح
                                                 </button>
                                             </div>
                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -450,10 +450,10 @@ const HomeViewInner: React.FC = () => {
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '0 4px' }}>
                                             <button
                                                 onClick={() => handleTabChange('search')}
-                                                aria-label="Tillbaka / رجوع"
+                                                aria-label="Tillbaka · رجوع"
                                                 style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '12px', color: 'var(--text-main)', padding: '10px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 700 }}
                                             >
-                                                ← Tillbaka · <span dir="rtl">رجوع</span>
+                                                ← Tillbaka · <span dir="rtl">Tillbaka · رجوع</span>
                                             </button>
                                             <h2 style={{ margin: 0, fontSize: '1.05rem', lineHeight: 1.25 }}>
                                                 <span dir="rtl" style={{ display: 'block' }}>مفضلتي</span>
@@ -542,7 +542,8 @@ const HomeViewInner: React.FC = () => {
                                     }
                                 }}
                                 style={{ ...styles.dockItem, backgroundColor: isActive ? `${accentColor}26` : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: isActive ? accentColor : 'var(--text-main)', transform: isActive ? 'scale(1.1) translateY(-5px)' : 'scale(1)' }}
-                                aria-label={tab === 'settings' ? 'Inställningar' : tab}
+                                aria-label={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
+                                title={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
                             >
                                 {icons[tab]}{isActive && <div style={{ position: 'absolute', bottom: '5px', width: '4px', height: '4px', borderRadius: '50%', background: accentColor }} />}
                             </button>
@@ -564,9 +565,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
     searchRow: { display: 'flex', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 15px 14px 45px', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', padding: '14px 128px 14px 45px', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', left: '15px', color: '#8e8e93', fontSize: '18px' },
-    resultCounterInside: { position: 'absolute', right: '15px', color: '#636366', fontSize: '0.8rem' },
+    resultCounterInside: { position: 'absolute', right: '12px', color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },
     scrollList: { flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '10px 16px 24px 16px', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', minHeight: 0, overscrollBehavior: 'contain', boxSizing: 'border-box' },
     emptyState: { textAlign: 'center', padding: '40px', color: '#8e8e93' },

@@ -55,10 +55,10 @@ const DeviceInfoView: React.FC<DeviceInfoViewProps> = ({ onBack }) => {
     return (
         <div className="device-info-container" style={{ padding: '20px', paddingBottom: '100px', color: 'white', maxWidth: '600px', margin: '0 auto' }}>
             <header style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '30px' }}>
-                <button onClick={onBack} className="back-btn" style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', padding: '10px', borderRadius: '50%', cursor: 'pointer' }}>
+                <button onClick={onBack} className="back-btn" style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', padding: '10px', borderRadius: '50%', cursor: 'pointer' }} aria-label="Tillbaka · رجوع">
                     ⬅️
                 </button>
-                <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Enhetsinformation</h1>
+                <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Enhetsinformation · معلومات الجهاز</h1>
             </header>
 
             <div className="device-visual" style={{ textAlign: 'center', marginBottom: '30px' }}>
@@ -75,7 +75,7 @@ const DeviceInfoView: React.FC<DeviceInfoViewProps> = ({ onBack }) => {
                 {battery && (
                     <div className="stat-card" style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '20px', borderLeft: '4px solid #22c55e' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#aaa', fontSize: '0.9rem', marginBottom: '10px' }}>
-                            <span>🔋</span> <span>Batteri</span>
+                            <span>🔋</span> <span>Batteri · البطارية</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <div style={{ flex: 1, height: '10px', background: 'rgba(255,255,255,0.1)', borderRadius: '5px', overflow: 'hidden' }}>
@@ -92,7 +92,7 @@ const DeviceInfoView: React.FC<DeviceInfoViewProps> = ({ onBack }) => {
             </div>
 
             <button className="refresh-btn" onClick={loadInfo} style={{ marginTop: '30px', width: '100%', padding: '15px', borderRadius: '15px', background: 'linear-gradient(135deg, #06b6d4, #3b82f6)', border: 'none', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>
-                🔄 Uppdatera
+                🔄 Uppdatera · 🔄 تحديث
             </button>
         </div>
     );

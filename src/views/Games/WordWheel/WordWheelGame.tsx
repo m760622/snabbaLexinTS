@@ -101,7 +101,7 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
         if (!currentWord) return;
         setUserInput(currentWord.swedish);
         setUsedIndices(Array.from({ length: difficulty }, (_, i) => i));
-        setFeedback({ type: 'info', text: 'Här är rätt svar!' });
+        setFeedback({ type: 'info', text: 'Här är rätt svar! · هذه هي الإجابة الصحيحة!' });
         setIsAnswered(true);
         TTSManager.speak(currentWord.swedish, 'sv');
     };
@@ -119,7 +119,7 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
         });
     }, [shuffledLetters]);
 
-    if (loading || !currentWord) return <div className="game-container">Laddar...</div>;
+    if (loading || !currentWord) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     const sentenceData = generateEducationalSentence(
         currentWord.swedish, 
@@ -133,9 +133,9 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Ord Hjulet</h2>
+                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Ord Hjulet · عجلة الكلمات</h2>
                     <select 
                         value={difficulty} 
                         onChange={(e) => setDifficulty(parseInt(e.target.value))}
@@ -174,7 +174,7 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
                             onClick={handleCheck}
                             disabled={userInput.length !== difficulty || isAnswered}
                             style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '2rem', cursor: 'pointer', opacity: userInput.length === difficulty ? 1 : 0.3 }}
-                        >
+                         aria-label="Memorerade · المحفوظة">
                             ✓
                         </button>
                     </div>
@@ -216,11 +216,11 @@ const WordWheelGame: React.FC<WordWheelGameProps> = ({ onBack }) => {
                 <div className="game-controls-row" style={{ display: 'flex', gap: '1rem', width: '100%', maxWidth: '500px', marginTop: 'auto' }}>
                     {!isAnswered ? (
                         <>
-                            <button onClick={handleUndo} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Ångra</button>
-                            <button onClick={handleShowAnswer} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Visa svar</button>
+                            <button onClick={handleUndo} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Ångra · تراجع</button>
+                            <button onClick={handleShowAnswer} style={{ flex: 1, padding: '1rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', fontWeight: 'bold' }}>Visa svar · أظهر الإجابة</button>
                         </>
                     ) : (
-                        <button onClick={loadQuestion} style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: '#22c55e', border: 'none', color: 'white', fontWeight: 'bold' }}>Nästa ➜</button>
+                        <button onClick={loadQuestion} style={{ width: '100%', padding: '1rem', borderRadius: '12px', background: '#22c55e', border: 'none', color: 'white', fontWeight: 'bold' }}>Nästa ➜ · التالي ➜</button>
                     )}
                 </div>
             </main>

@@ -115,9 +115,9 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             {/* Header / Nav */}
             <div className="ordsprak-header" style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <button onClick={onBack} className="back-btn" style={{ background: 'none', border: 'none', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer' }}>
-                    ⬅️ Tillbaka
+                    ⬅️ Tillbaka · ⬅️ رجوع
                 </button>
-                <h2 style={{ color: 'var(--game-gold)', margin: 0, fontFamily: 'Tajawal' }}>Svenska Ordspråk</h2>
+                <h2 style={{ color: 'var(--game-gold)', margin: 0, fontFamily: 'Tajawal' }}>Svenska Ordspråk · الأمثال السويدية</h2>
                 <div style={{ color: 'var(--game-ink)' }}>
                     <span title="Lärt">✅ {learnedProverbs.length}</span>
                 </div>
@@ -125,9 +125,9 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
             {/* Mode Selection */}
             <div className="mode-selection-bar" style={{ marginBottom: '2rem', display: 'flex', gap: '0.5rem', background: 'var(--game-surface)', padding: '0.5rem', borderRadius: '16px' }}>
-                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📖 Browse</button>
-                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🂴 Flashcards</button>
-                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>✏️ Quiz</button>
+                <button className={`mode-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>📖 Bläddra · تصفح</button>
+                <button className={`mode-btn ${mode === 'flashcard' ? 'active' : ''}`} onClick={() => setMode('flashcard')}>🂴 Minneskort · بطاقات</button>
+                <button className={`mode-btn ${mode === 'quiz' ? 'active' : ''}`} onClick={() => setMode('quiz')}>✏️ Quiz · اختبار</button>
             </div>
 
             {mode === 'browse' && (
@@ -136,7 +136,7 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <div className="search-filter-row" style={{ marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <input
                             type="text"
-                            placeholder="Sök ordspråk..."
+                            placeholder="Sök ordspråk… · ابحث عن مثل…" aria-label="Sök ordspråk · ابحث عن مثل"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
@@ -146,10 +146,10 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             onChange={(e) => setStatusFilter(e.target.value as any)}
                             style={{ padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1rem' }}
                         >
-                            <option value="all">Alla</option>
-                            <option value="saved">Sparade (⭐ {savedProverbs.length})</option>
-                            <option value="learned">Lärt (✅)</option>
-                            <option value="notLearned">Ej lärt</option>
+                            <option value="all">Alla · الكل</option>
+                            <option value="saved">Sparade · المحفوظة (⭐ {savedProverbs.length})</option>
+                            <option value="learned">Lärt (✅) · تعلّمته (✅)</option>
+                            <option value="notLearned">Ej lärt · لم أتعلمه</option>
                         </select>
                     </div>
 
@@ -157,7 +157,7 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <div className="content-grid" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         {filteredProverbs.length === 0 ? (
                             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--game-muted)', background: 'var(--game-surface)', borderRadius: '20px' }}>
-                                Inga resultat hittades
+                                Inga resultat hittades · لا توجد نتائج
                             </div>
                         ) : (
                             filteredProverbs.slice(0, displayedCount).map(proverb => (
@@ -174,7 +174,7 @@ const OrdsprakView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
                         {displayedCount < filteredProverbs.length && (
                             <div id="load-more-sentinel" style={{ height: '80px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'var(--game-muted)' }}>
-                                <span style={{ animation: 'pulse 1.5s infinite' }}>Laddar fler ordspråk...</span>
+                                <span style={{ animation: 'pulse 1.5s infinite' }}>Laddar fler ordspråk... · جاري تحميل المزيد من الأمثال...</span>
                             </div>
                         )}
                     </div>

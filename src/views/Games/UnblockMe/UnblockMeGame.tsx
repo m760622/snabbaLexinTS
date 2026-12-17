@@ -191,22 +191,22 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
     if (view === 'menu') {
         return (
             <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', background: 'var(--game-bg)', display: 'flex', flexDirection: 'column', height: '100vh', justifyContent: 'center' }}>
-                <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', textShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>Lås Upp</h1>
+                <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', textShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>Lås Upp · فك القفل</h1>
                 <div style={{ display: 'grid', gap: '1rem', maxWidth: '300px', margin: '0 auto' }}>
                     <button 
                         onClick={() => { setMode('classic'); setView('game'); }}
                         style={{ padding: '1.5rem', borderRadius: '15px', background: 'var(--game-surface)', border: '2px solid #a1887f', color: 'var(--game-ink)', fontSize: '1.2rem', cursor: 'pointer', boxShadow: '0 5px 15px rgba(0,0,0,0.3)' }}
                     >
-                        🧩 Klassisk
+                        🧩 Klassisk · 🧩 كلاسيكي
                     </button>
                     <button 
                         onClick={() => { setMode('ice'); setView('game'); }}
                         style={{ padding: '1.5rem', borderRadius: '15px', background: '#b3e5fc', border: '2px solid #81d4fa', color: '#0277bd', fontSize: '1.2rem', cursor: 'pointer', boxShadow: '0 5px 15px rgba(0,0,0,0.3)' }}
                     >
-                        ❄️ Isblock
+                        ❄️ Isblock · ❄️ كتلة الثلج
                     </button>
                 </div>
-                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Tillbaka · رجوع</button>
             </div>
         );
     }
@@ -221,7 +221,7 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
             onTouchEnd={handleEnd}
         >
             <header style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <button onClick={() => setView('menu')} style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', color: 'var(--game-ink)' }}>⬅️</button>
+                <button aria-label="Tillbaka · رجوع" onClick={() => setView('menu')} style={{ background: 'var(--game-soft)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', color: 'var(--game-ink)' }}>⬅️</button>
                 <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Nivå {level + 1}</div>
                 <div style={{ background: 'rgba(0,0,0,0.2)', padding: '5px 15px', borderRadius: '20px' }}>Drag: {moves}</div>
             </header>
@@ -259,21 +259,21 @@ const UnblockMeGame: React.FC<UnblockMeGameProps> = ({ onBack }) => {
                     onClick={() => initLevel(level)} 
                     style={{ background: '#ff9800', border: 'none', padding: '10px 20px', borderRadius: '20px', color: 'white', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 0 #e65100' }}
                 >
-                    🔄 Återställ
+                    🔄 Återställ · 🔄 إعادة ضبط
                 </button>
             </div>
 
             {isWon && (
                 <div className="modal-overlay active">
                     <div className="modal-content">
-                        <h2>Bra jobbat! 🎉</h2>
+                        <h2>Bra jobbat! 🎉 · أحسنت! 🎉</h2>
                         <p>Klarade på {moves} drag.</p>
                         <button 
                             className="modal-btn" 
                             onClick={() => setLevel(l => l + 1)}
                             style={{ background: '#2e7d32', color: 'white', border: 'none', padding: '10px 30px', borderRadius: '20px', fontSize: '1.2rem', marginTop: '1rem', cursor: 'pointer' }}
                         >
-                            Nästa Nivå
+                            Nästa Nivå · المستوى التالي
                         </button>
                     </div>
                 </div>

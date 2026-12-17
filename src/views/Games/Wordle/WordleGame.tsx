@@ -129,14 +129,14 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
         return state;
     };
 
-    if (loading) return <div className="game-container">Laddar...</div>;
+    if (loading) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     return (
         <div className="game-page-body" style={{ minHeight: '100vh', background: 'var(--game-bg)', padding: '1rem' }}>
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ color: 'var(--game-gold)', margin: 0 }}>Ordpussel</h2>
+                    <h2 style={{ color: 'var(--game-gold)', margin: 0 }}>Ordpussel · ووردل</h2>
                     <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Streak: 🔥 {streak}</div>
                 </div>
                 <select 
@@ -144,9 +144,9 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                     onChange={(e) => setDifficulty(parseInt(e.target.value) as any)}
                     style={{ background: 'var(--game-surface)', color: 'var(--game-ink)', border: '1px solid #333', borderRadius: '8px', padding: '5px' }}
                 >
-                    <option value={4}>Lätt (4)</option>
-                    <option value={5}>Medel (5)</option>
-                    <option value={6}>Svår (6)</option>
+                    <option value={4}>Lätt (4) · سهل (4)</option>
+                    <option value={5}>Medel (5) · متوسط (5)</option>
+                    <option value={6}>Svår (6) · صعب (6)</option>
                 </select>
             </header>
 
@@ -212,8 +212,9 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                             else if ((state as any) === 'absent') bg = '#334155';
 
                             return (
-                                <button 
+                                <button
                                     key={key}
+                                    aria-label={key === '⌫' ? 'Radera bokstav · احذف حرفاً' : key === 'ENTER' ? 'Skicka gissning · أرسل التخمين' : `Bokstav ${key} · حرف ${key}`}
                                     onClick={() => handleInput(key)}
                                     style={{
                                         minWidth: key.length > 1 ? '50px' : '30px',
@@ -240,10 +241,10 @@ const WordleGame: React.FC<WordleGameProps> = ({ onBack }) => {
                 <div className="modal-overlay active" style={{ zIndex: 1000 }}>
                     <div className="modal-content" style={{ textAlign: 'center' }}>
                         <h2 style={{ fontSize: '3rem', margin: '0' }}>{gameWon ? '🎉' : '😢'}</h2>
-                        <h3>{gameWon ? 'Snyggt jobbat!' : 'Bättre lycka nästa gång'}</h3>
+                        <h3>{gameWon ? 'Snyggt jobbat! · عمل رائع!' : 'Bättre lycka nästa gång · حظ أوفر في المرة القادمة'}</h3>
                         <div style={{ fontSize: '1.5rem', margin: '1rem 0', color: 'var(--game-gold)', fontWeight: 'bold' }}>{targetWord}</div>
-                        <button className="modal-btn" onClick={startNewGame}>Spela igen</button>
-                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
+                        <button className="modal-btn" onClick={startNewGame}>Spela igen · العب مجدداً</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny · القائمة</button>
                     </div>
                 </div>
             )}

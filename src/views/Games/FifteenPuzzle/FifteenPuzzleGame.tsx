@@ -131,21 +131,21 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', backdropFilter: 'blur(10px)', position: 'sticky', top: 0, zIndex: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                    <button onClick={onBack} style={styles.iconBtn}>⬅️</button>
-                    <h1 style={{ fontSize: '1.2rem', margin: 0 }}>15 Puzzle</h1>
-                    <button onClick={initGame} style={styles.iconBtn}>🔄</button>
+                    <button onClick={onBack} style={styles.iconBtn} aria-label="Tillbaka · رجوع">⬅️</button>
+                    <h1 style={{ fontSize: '1.2rem', margin: 0 }}>15 Puzzle · لعبة الأرقام 15</h1>
+                    <button onClick={initGame} style={styles.iconBtn} aria-label="Börja om · إعادة">🔄</button>
                 </div>
                 <div className="header-stats" style={{ display: 'flex', justifyContent: 'space-around', background: 'var(--game-surface)', padding: '0.75rem', borderRadius: '15px' }}>
                     <div className="stat-item">
-                        <div style={styles.statLabel}>Drag</div>
+                        <div style={styles.statLabel}>Drag · الحركات</div>
                         <div style={styles.statVal}>{moves}</div>
                     </div>
                     <div className="stat-item">
-                        <div style={styles.statLabel}>Tid</div>
+                        <div style={styles.statLabel}>Tid · الوقت</div>
                         <div style={styles.statVal}>{formatTime(seconds)}</div>
                     </div>
                     <div className="stat-item">
-                        <div style={styles.statLabel}>Bäst</div>
+                        <div style={styles.statLabel}>Bäst · الأفضل</div>
                         <div style={styles.statVal}>{bestMoves || '--'}</div>
                     </div>
                 </div>
@@ -190,17 +190,17 @@ const FifteenPuzzleGame: React.FC<FifteenPuzzleGameProps> = ({ onBack }) => {
             </div>
 
             <div style={{ padding: '1rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--game-muted)' }}>
-                Ordna brickorna i ordning 1 till 15
+                Ordna brickorna i ordning 1 till 15 · رتّب القطع من 1 إلى 15
             </div>
 
             {isWon && (
                 <div className="modal-overlay active" style={{ zIndex: 100 }}>
                     <div className="modal-content" style={{ background: 'var(--game-surface)', color: 'var(--game-ink)', border: '1px solid #334155' }}>
                         <h2 style={{ fontSize: '3rem' }}>🎉</h2>
-                        <h3>Bra jobbat!</h3>
+                        <h3>Bra jobbat! · أحسنت!</h3>
                         <p>Du klarade pusslet på {moves} drag och {formatTime(seconds)}.</p>
-                        <button className="modal-btn" onClick={initGame} style={{ background: '#3b82f6', color: 'white' }}>Spela igen</button>
-                        <button className="modal-btn" onClick={onBack} style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }}>Meny</button>
+                        <button className="modal-btn" onClick={initGame} style={{ background: '#3b82f6', color: 'white' }}>Spela igen · العب مجدداً</button>
+                        <button className="modal-btn" onClick={onBack} style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }}>Meny · القائمة</button>
                     </div>
                 </div>
             )}

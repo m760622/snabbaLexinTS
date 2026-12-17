@@ -356,3 +356,11 @@ html[data-theme="light"] .game-page-body .wordle-keyboard button {
   position: static !important;
   transform: none !important;
 }
+
+/* مرحلة 4: لغة واحدة وإمكانية وصول — فاصل بصري بين اللغتين، لمس 44px، تركيز واضح */
+.sv-text + .ar-text, .ar-text + .sv-text { margin-inline-start: 0.35em; }
+.section-title { display: flex; align-items: baseline; gap: 0.35em; flex-wrap: wrap; }
+.filter-chip, .quick-btn, .mode-btn, .asma-filter-btn, .chip { min-height: 44px; }
+button.games-view-card { font: inherit; text-align: left; width: 100%; cursor: pointer; }
+button.daily-challenge { border: none; }
+:focus-visible { outline: 3px solid #0d9488; outline-offset: 2px; }

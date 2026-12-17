@@ -130,13 +130,13 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
                     onClick={() => handleNext(false)}
                     style={{ flex: 1, padding: '1.2rem', borderRadius: '16px', border: '1px solid #ef4444', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', cursor: 'pointer', fontWeight: 'bold' }}
                 >
-                    ❌ Inte än
+                    ❌ Inte än · ❌ ليس بعد
                 </button>
                 <button 
                     onClick={() => handleNext(true)}
                     style={{ flex: 1, padding: '1.2rem', borderRadius: '16px', border: '1px solid #22c55e', background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', cursor: 'pointer', fontWeight: 'bold' }}
                 >
-                    ✅ Kan det!
+                    ✅ Kan det! · ✅ Kan det · أعرفها!
                 </button>
             </div>
             
@@ -144,7 +144,7 @@ const CognatesFlashcards: React.FC<CognatesFlashcardsProps> = ({ cognates, onCom
                 onClick={onBack} 
                 style={{ width: '100%', marginTop: '1.5rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}
             >
-                Avsluta session
+                Avsluta session · إنهاء الجلسة
             </button>
         </div>
     );

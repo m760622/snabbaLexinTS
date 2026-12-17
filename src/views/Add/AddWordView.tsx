@@ -66,7 +66,7 @@ const AddWordView: React.FC<AddWordViewProps> = ({ onBack, editId }) => {
 
         const success = await DictionaryDB.saveWord(wordObj);
         if (success) {
-            showToast('Sparat! / تم الحفظ!');
+            showToast('Sparat! · تم الحفظ!');
             setTimeout(onBack, 1000);
         }
     };
@@ -74,22 +74,22 @@ const AddWordView: React.FC<AddWordViewProps> = ({ onBack, editId }) => {
     return (
         <div className="add-word-container" style={{ padding: '20px', paddingBottom: '20px', color: 'white', maxWidth: '600px', margin: '0 auto' }}>
             <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px' }}>
-                <h2 style={{ margin: 0 }}>{editId ? 'Redigera ord / تعديل كلمة' : 'Lägg till ord / إضافة كلمة'}</h2>
+                <h2 style={{ margin: 0 }}>{editId ? 'Redigera ord · تعديل كلمة' : 'Lägg till ord · إضافة كلمة'}</h2>
             </header>
 
             <form onSubmit={handleSubmit} className="add-form" style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <div className="form-group">
-                    <label style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Svenska *</label>
+                    <label htmlFor="swe" style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Svenska · السويدية *</label>
                     <input
                         type="text" id="swe" required
                         value={formData.swe} onChange={handleChange}
-                        placeholder="T.ex. Bok"
+                        placeholder="T.ex. Bok · مثلاً: Bok"
                         style={styles.input}
                     />
                 </div>
 
                 <div className="form-group">
-                    <label style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Arabiska *</label>
+                    <label htmlFor="arb" style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Arabiska · العربية *</label>
                     <input
                         type="text" id="arb" required
                         value={formData.arb} onChange={handleChange}
@@ -99,29 +99,29 @@ const AddWordView: React.FC<AddWordViewProps> = ({ onBack, editId }) => {
                 </div>
 
                 <div className="form-group">
-                    <label style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Ordklass</label>
+                    <label htmlFor="type" style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Ordklass · نوع الكلمة</label>
                     <select id="type" value={formData.type} onChange={handleChange} style={styles.input}>
-                        <option value="">Välj ordklass</option>
-                        <option value="Substantiv">Substantiv</option>
-                        <option value="Verb">Verb</option>
-                        <option value="Adjektiv">Adjektiv</option>
-                        <option value="Adverb">Adverb</option>
-                        <option value="Preposition">Preposition</option>
+                        <option value="">Välj ordklass · اختر نوع الكلمة</option>
+                        <option value="Substantiv">Substantiv · اسم</option>
+                        <option value="Verb">Verb · فعل</option>
+                        <option value="Adjektiv">Adjektiv · صفة</option>
+                        <option value="Adverb">Adverb · ظرف</option>
+                        <option value="Preposition">Preposition · حرف جر</option>
                     </select>
                 </div>
 
                 <div className="form-group">
-                    <label style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Exempel (Svenska)</label>
+                    <label htmlFor="exSwe" style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Exempel (Svenska) · مثال (بالسويدية)</label>
                     <input
                         type="text" id="exSwe"
                         value={formData.exSwe} onChange={handleChange}
-                        placeholder="Mening..."
+                        placeholder="Mening… · جملة مثال…"
                         style={styles.input}
                     />
                 </div>
 
                 <div className="form-group">
-                    <label style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Exempel (Arabiska)</label>
+                    <label htmlFor="exArb" style={{ display: 'block', marginBottom: '5px', color: '#aaa' }}>Exempel (Arabiska) · مثال (بالعربية)</label>
                     <input
                         type="text" id="exArb"
                         value={formData.exArb} onChange={handleChange}
@@ -132,13 +132,13 @@ const AddWordView: React.FC<AddWordViewProps> = ({ onBack, editId }) => {
 
                 {/* Live Preview */}
                 <div className="live-preview" style={{ marginTop: '20px', padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '15px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                    <div style={{ fontSize: '0.8rem', color: '#888', marginBottom: '10px' }}>Förhandsvisning</div>
+                    <div style={{ fontSize: '0.8rem', color: '#888', marginBottom: '10px' }}>Förhandsvisning · معاينة</div>
                     <div className="card compact-card" style={{ background: 'rgba(30, 41, 59, 0.6)', padding: '15px', borderRadius: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <h3 style={{ margin: 0, color: 'white' }}>{formData.swe || '...'}</h3>
-                            <span className="badge" style={{ fontSize: '0.7rem' }}>{formData.type || 'N/A'}</span>
+                            <h3 style={{ margin: 0, color: 'white' }}>{formData.swe || 'Ord · الكلمة'}</h3>
+                            <span className="badge" style={{ fontSize: '0.7rem' }}>{formData.type || 'Ingen ordklass · بلا نوع'}</span>
                         </div>
-                        <p dir="rtl" style={{ margin: '10px 0 0 0', color: '#fbbf24', fontSize: '1.2rem' }}>{formData.arb || '...'}</p>
+                        <p dir="rtl" style={{ margin: '10px 0 0 0', color: '#fbbf24', fontSize: '1.2rem' }}>{formData.arb || 'Översättning · الترجمة'}</p>
                     </div>
                 </div>
 

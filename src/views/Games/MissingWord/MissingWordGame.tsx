@@ -88,19 +88,19 @@ const MissingWordGame: React.FC<MissingWordGameProps> = ({ onBack }) => {
         }
     };
 
-    if (loading || !currentWord) return <div className="game-container">Laddar...</div>;
+    if (loading || !currentWord) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
-                <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Gissa Ordet</h2>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
+                <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Gissa Ordet · خمّن الكلمة</h2>
                 <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>💠 {score}</div>
             </header>
 
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '2rem', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
                 <div className="mw-holo-hud" style={{ width: '100%', maxWidth: '500px', background: 'rgba(56, 189, 248, 0.1)', padding: '2rem', borderRadius: '24px', border: '1px solid rgba(56, 189, 248, 0.3)', textAlign: 'center' }}>
-                    <div style={{ color: 'var(--game-accent-text)', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '1rem' }}>Mening:</div>
+                    <div style={{ color: 'var(--game-accent-text)', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '1rem' }}>Mening: · الجملة:</div>
                     <p style={{ fontSize: '1.5rem', lineHeight: '1.4', marginBottom: '1.5rem' }}>{sentence}</p>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '8px 20px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '20px', color: 'var(--game-gold)', border: '1px solid rgba(251, 191, 36, 0.2)' }}>
                         <span>💡</span>
@@ -143,7 +143,7 @@ const MissingWordGame: React.FC<MissingWordGameProps> = ({ onBack }) => {
                             onClick={loadQuestion} 
                             style={{ padding: '1rem 3rem', borderRadius: '12px', background: '#3b82f6', border: 'none', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
                         >
-                            Nästa Nivå ➜
+                            Nästa Nivå ➜ · المستوى التالي ➜
                         </button>
                     </div>
                 )}

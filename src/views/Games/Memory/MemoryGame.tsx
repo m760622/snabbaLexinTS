@@ -143,38 +143,38 @@ const MemoryGame: React.FC<MemoryGameProps> = ({ onBack }) => {
         return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
-    if (loading) return <div className="game-container">Laddar...</div>;
+    if (loading) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     return (
         <div className="game-page-body" style={{ minHeight: '100vh', position: 'relative', background: 'var(--game-bg)' }}>
             <header>
                 <div className="header-nav">
-                    <button className="back-btn" onClick={onBack}>⬅️</button>
-                    <h1 className="game-title">Memory</h1>
+                    <button className="back-btn" onClick={onBack} aria-label="Tillbaka · رجوع">⬅️</button>
+                    <h1 className="game-title">Memory · الذاكرة</h1>
                 </div>
                 <div className="stats-bar" style={{ background: 'var(--game-surface)', borderRadius: '15px', padding: '1rem', display: 'flex', justifyContent: 'space-around', margin: '1rem' }}>
                     <div className="stat-item">
-                        <div className="stat-label">Poäng</div>
+                        <div className="stat-label">Poäng · النقاط</div>
                         <div className="stat-value">{score}</div>
                     </div>
                     <div className="stat-item">
-                        <div className="stat-label">Drag</div>
+                        <div className="stat-label">Drag · الحركات</div>
                         <div className="stat-value">{moves}</div>
                     </div>
                     <div className="stat-item">
-                        <div className="stat-label">Tid</div>
+                        <div className="stat-label">Tid · الوقت</div>
                         <div className="stat-value">{formatTime(timer)}</div>
                     </div>
                 </div>
                 <div className="controls-area" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', padding: '0 1rem' }}>
                     <div className="pill-group">
-                        <button className={`pill ${difficulty === 'easy' ? 'active' : ''}`} onClick={() => setDifficulty('easy')}>Lätt</button>
-                        <button className={`pill ${difficulty === 'hard' ? 'active' : ''}`} onClick={() => setDifficulty('hard')}>Svår</button>
+                        <button className={`pill ${difficulty === 'easy' ? 'active' : ''}`} onClick={() => setDifficulty('easy')}>Lätt · سهل</button>
+                        <button className={`pill ${difficulty === 'hard' ? 'active' : ''}`} onClick={() => setDifficulty('hard')}>Svår · صعب</button>
                     </div>
                     <div className="pill-group">
-                        <button className={`pill ${category === 'all' ? 'active' : ''}`} onClick={() => setCategory('all')}>Alla</button>
-                        <button className={`pill ${category === 'substantiv' ? 'active' : ''}`} onClick={() => setCategory('substantiv')}>Namn</button>
-                        <button className={`pill ${category === 'verb' ? 'active' : ''}`} onClick={() => setCategory('verb')}>Verb</button>
+                        <button className={`pill ${category === 'all' ? 'active' : ''}`} onClick={() => setCategory('all')}>Alla · الكل</button>
+                        <button className={`pill ${category === 'substantiv' ? 'active' : ''}`} onClick={() => setCategory('substantiv')}>Namn · الاسم</button>
+                        <button className={`pill ${category === 'verb' ? 'active' : ''}`} onClick={() => setCategory('verb')}>Verb · فعل</button>
                     </div>
                 </div>
             </header>
@@ -218,20 +218,20 @@ const MemoryGame: React.FC<MemoryGameProps> = ({ onBack }) => {
             {isFinished && (
                 <div className="game-over-modal visible">
                     <div className="go-content">
-                        <h2 className="go-title">Bra jobbat! 🎉</h2>
+                        <h2 className="go-title">Bra jobbat! 🎉 · أحسنت! 🎉</h2>
                         <div className="go-score">{score}</div>
                         <div className="go-stats">
                             <div className="go-stat">
                                 <div className="go-stat-value">{moves}</div>
-                                <div className="go-stat-label">Drag</div>
+                                <div className="go-stat-label">Drag · الحركات</div>
                             </div>
                             <div className="go-stat">
                                 <div className="go-stat-value">{formatTime(timer)}</div>
-                                <div className="go-stat-label">Tid</div>
+                                <div className="go-stat-label">Tid · الوقت</div>
                             </div>
                         </div>
-                        <button className="restart-btn" onClick={startGame}>Spela igen</button>
-                        <button className="restart-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny</button>
+                        <button className="restart-btn" onClick={startGame}>Spela igen · العب مجدداً</button>
+                        <button className="restart-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Meny · القائمة</button>
                     </div>
                 </div>
             )}

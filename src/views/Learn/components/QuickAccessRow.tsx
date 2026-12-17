@@ -7,27 +7,27 @@ interface QuickAccessRowProps {
 const QuickAccessRow: React.FC<QuickAccessRowProps> = ({ onNavigate }) => {
     return (
         <div className="quick-access-row">
-            <button className="quick-btn" onClick={() => onNavigate('quran')} title="Koranord / كلمات القرآن">
+            <button className="quick-btn" onClick={() => onNavigate('quran')} title="Koranord · كلمات القرآن" aria-label="Koranord · كلمات القرآن">
                 <span className="quick-icon">📖</span>
                 <span className="quick-label sv-text">Koranord</span>
                 <span className="quick-label ar-text">كلمات القرآن</span>
             </button>
-            <button className="quick-btn" onClick={() => onNavigate('asma')} title="Guds 99 Namn / أسماء الله الحسنى">
+            <button className="quick-btn" onClick={() => onNavigate('asma')} title="Guds 99 Namn · أسماء الله الحسنى" aria-label="Guds 99 Namn · أسماء الله الحسنى">
                 <span className="quick-icon">📿</span>
                 <span className="quick-label sv-text">99 Namn</span>
                 <span className="quick-label ar-text">أسماء الله</span>
             </button>
-            <button className="quick-btn" onClick={() => onNavigate('ordsprak')} title="Svenska Ordspråk / الأمثال السويدية">
+            <button className="quick-btn" onClick={() => onNavigate('ordsprak')} title="Svenska Ordspråk · الأمثال السويدية" aria-label="Svenska Ordspråk · الأمثال السويدية">
                 <span className="quick-icon">📜</span>
                 <span className="quick-label sv-text">Ordspråk</span>
                 <span className="quick-label ar-text">الأمثال</span>
             </button>
-            <button className="quick-btn" onClick={() => onNavigate('cognates')} title="Liknande Ord / المتشابهات">
+            <button className="quick-btn" onClick={() => onNavigate('cognates')} title="Liknande Ord · المتشابهات" aria-label="Liknande Ord · المتشابهات">
                 <span className="quick-icon">🔤</span>
                 <span className="quick-label sv-text">Liknande</span>
                 <span className="quick-label ar-text">متشابهات</span>
             </button>
-            <button className="quick-btn" onClick={() => (window as any).openRandomQuiz?.()} title="Slumpmässig Quiz / اختبار عشوائي">
+            <button className="quick-btn" onClick={() => (window as any).openRandomQuiz?.()} title="Slumpmässig Quiz · اختبار عشوائي" aria-label="Slumpmässig Quiz · اختبار عشوائي">
                 <span className="quick-icon">🎲</span>
                 <span className="quick-label sv-text">Quiz</span>
                 <span className="quick-label ar-text">اختبار</span>

@@ -81,15 +81,15 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
     if (!quizType) {
         return (
             <div className="quiz-selector" style={{ display: 'grid', gap: '1rem' }}>
-                <h3 style={{ textAlign: 'center', color: 'var(--game-gold)' }}>Välj quiztyp</h3>
+                <h3 style={{ textAlign: 'center', color: 'var(--game-gold)' }}>Välj quiztyp · اختر نوع الاختبار</h3>
                 <button 
                     className="quiz-type-card" 
                     onClick={() => setQuizType('fill')}
                     style={{ padding: '2rem', borderRadius: '16px', background: 'var(--game-surface)', border: '1px solid var(--game-border)', cursor: 'pointer', textAlign: 'center' }}
                 >
                     <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>✏️</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--game-ink)' }}>Fyll i luckan</div>
-                    <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Komplettera ordspråket med rätt ord</div>
+                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--game-ink)' }}>Fyll i luckan · أكمل الفراغ</div>
+                    <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Komplettera ordspråket med rätt ord · أكمل المثل بالكلمة الصحيحة</div>
                 </button>
                 <button 
                     className="quiz-type-card" 
@@ -97,10 +97,10 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
                     style={{ padding: '2rem', borderRadius: '16px', background: 'var(--game-surface)', border: '1px solid var(--game-border)', cursor: 'pointer', textAlign: 'center' }}
                 >
                     <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔗</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--game-ink)' }}>Matcha ordspråk</div>
-                    <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Hitta rätt arabiskt ordspråk</div>
+                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--game-ink)' }}>Matcha ordspråk · طابق الأمثال</div>
+                    <div style={{ fontSize: '0.9rem', color: 'var(--game-muted)' }}>Hitta rätt arabiskt ordspråk · اعثر على المثل العربي الصحيح</div>
                 </button>
-                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Avbryt</button>
+                <button onClick={onBack} style={{ marginTop: '1rem', background: 'none', border: 'none', color: 'var(--game-muted)', cursor: 'pointer' }}>Avbryt · إلغاء</button>
             </div>
         );
     }
@@ -123,9 +123,9 @@ const OrdsprakQuiz: React.FC<OrdsprakQuizProps> = ({ proverbs, onBack }) => {
                     }}
                     style={{ padding: '1rem 2rem', borderRadius: '12px', background: '#fbbf24', border: 'none', color: '#1e293b', fontWeight: 'bold', cursor: 'pointer', marginRight: '1rem' }}
                 >
-                    Spela igen
+                    Spela igen · العب مجدداً
                 </button>
-                <button onClick={onBack} style={{ padding: '1rem 2rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ padding: '1rem 2rem', borderRadius: '12px', background: 'var(--game-soft)', border: 'none', color: 'var(--game-ink)', cursor: 'pointer' }}>Tillbaka · رجوع</button>
             </div>
         );
     }

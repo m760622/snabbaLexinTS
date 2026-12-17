@@ -24,7 +24,7 @@ const LessonModal: React.FC<LessonModalProps> = ({ lesson, onClose, onComplete }
     return (
         <div id="lessonModal" className="lesson-modal active">
             <div className="modal-header">
-                <button className="close-lesson" onClick={onClose}>×</button>
+                <button className="close-lesson" onClick={onClose} aria-label="Stäng · إغلاق">×</button>
                 <h2>{lesson.title}</h2>
                 <div className="w-44"></div>
             </div>
@@ -70,7 +70,7 @@ const LessonModal: React.FC<LessonModalProps> = ({ lesson, onClose, onComplete }
                             onClick={() => onComplete(lesson.id)}
                         >
                             ✅ <span className="sv-text">Markera som klar</span>
-                            <span className="ar-text">اكتمل</span>
+                            <span className="ar-text">علّم كمكتمل</span>
                         </button>
                     </div>
                 </div>

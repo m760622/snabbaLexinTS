@@ -93,11 +93,11 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
                     zIndex: 10, backdropFilter: 'blur(2px)', animation: 'fadeIn 0.3s'
                 }}>
                     <div style={{ fontSize: '3rem', marginBottom: '10px' }}>🎉</div>
-                    <div style={{ color: '#4CAF50', fontWeight: 'bold', fontSize: '1.2rem' }}>أحسنت! إجابة صحيحة</div>
+                    <div style={{ color: '#4CAF50', fontWeight: 'bold', fontSize: '1.2rem' }}>Bra jobbat! Rätt svar · أحسنت! إجابة صحيحة</div>
                     <button onClick={resetGame} style={{
                         marginTop: '15px', padding: '8px 20px', borderRadius: '20px',
                         background: color, border: 'none', color: 'var(--ink)', fontWeight: 'bold', cursor: 'pointer'
-                    }}>إعادة</button>
+                    }}>Börja om · إعادة</button>
                 </div>
             )}
 
@@ -117,7 +117,7 @@ export const SentenceBuilder: React.FC<SentenceBuilderProps> = ({ sentence, tran
             }}>
                 {userOrder.length === 0 && (
                     <div style={{ width: '100%', textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: '0.9rem', marginTop: '10px' }}>
-                        اضغط على الكلمات لترتيبها...
+                        Tryck på orden för att ordna dem · اضغط على الكلمات لترتيبها…
                     </div>
                 )}
                 {userOrder.map(word => (

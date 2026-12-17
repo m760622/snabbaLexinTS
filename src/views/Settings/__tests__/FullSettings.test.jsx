@@ -24,20 +24,22 @@ describe('FullSettings Component', () => {
 
   it('toggles section when clicked', () => {
     render(<FullSettings />);
-    // Initial section expanded is 'general' - check for language buttons (emoji flags)
-    expect(screen.getByText('🇸🇪')).toBeInTheDocument();
+    // Initial section expanded is 'general' - language buttons are bilingual
+    expect(screen.getByRole('button', { name: /Svenska · السويدية/ })).toBeInTheDocument();
 
-    // Expand 'Appearance'
-    const appearanceHeader = screen.getByText(/Utseende/i);
+    // Expand 'Appearance' via its real button header
+    const appearanceHeader = screen.getByRole('button', { name: /Utseende · المظهر/ });
+    expect(appearanceHeader).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(appearanceHeader);
+    expect(screen.getByRole('button', { name: /Utseende · المظهر/ })).toHaveAttribute('aria-expanded', 'true');
 
     expect(screen.getByText(/Mobilvy/i)).toBeInTheDocument();
   });
 
   it('changes language when button clicked', () => {
     render(<FullSettings />);
-    // Language buttons display emoji flags, not text
-    const swedishBtn = screen.getByText('🇸🇪');
+    // Language buttons carry flag + bilingual text
+    const swedishBtn = screen.getByRole('button', { name: /Svenska · السويدية/ });
     fireEvent.click(swedishBtn);
 
     expect(localStorage.getItem('appLanguage')).toBe('sv');

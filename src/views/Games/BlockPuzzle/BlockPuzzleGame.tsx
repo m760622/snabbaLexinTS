@@ -499,26 +499,26 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
     if (mode === 'menu') {
         return (
             <div className="game-page-body" style={{ padding: '2rem', textAlign: 'center', color: 'var(--game-ink)', background: 'var(--game-bg)' }}>
-                <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', color: 'var(--game-accent-text)', textShadow: '0 0 20px rgba(0, 243, 255, 0.5)' }}>Neon Blocks</h1>
+                <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', color: 'var(--game-accent-text)', textShadow: '0 0 20px rgba(0, 243, 255, 0.5)' }}>Neon Blocks · مكعبات النيون</h1>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', maxWidth: '400px', margin: '0 auto' }}>
                     <button className="mode-card" onClick={() => setMode('classic')} style={styles.modeCard}>
                         <div style={{ fontSize: '2rem' }}>🧩</div>
-                        <div>Klassisk</div>
+                        <div>Klassisk · كلاسيكي</div>
                     </button>
                     <button className="mode-card" onClick={() => setMode('bomb')} style={styles.modeCard}>
                         <div style={{ fontSize: '2rem' }}>💣</div>
-                        <div>Bomb</div>
+                        <div>Bomb · قنبلة</div>
                     </button>
                     <button className="mode-card" onClick={() => setMode('time')} style={styles.modeCard}>
                         <div style={{ fontSize: '2rem' }}>⏱️</div>
-                        <div>Tidsjakt</div>
+                        <div>Tidsjakt · سباق الوقت</div>
                     </button>
                     <button className="mode-card" onClick={() => setMode('color')} style={styles.modeCard}>
                         <div style={{ fontSize: '2rem' }}>🎨</div>
-                        <div>Färgmatch</div>
+                        <div>Färgmatch · مطابقة الألوان</div>
                     </button>
                 </div>
-                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: '1px solid #666', color: 'var(--game-muted)', padding: '10px 30px', borderRadius: '20px', cursor: 'pointer' }}>Tillbaka</button>
+                <button onClick={onBack} style={{ marginTop: '2rem', background: 'transparent', border: '1px solid #666', color: 'var(--game-muted)', padding: '10px 30px', borderRadius: '20px', cursor: 'pointer' }}>Tillbaka · رجوع</button>
             </div>
         );
     }
@@ -526,7 +526,7 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', height: '100vh', display: 'flex', flexDirection: 'column' }}>
             <header style={{ padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--game-surface)' }}>
-                <button onClick={() => setMode('menu')} style={styles.iconBtn}>⬅️</button>
+                <button aria-label="Tillbaka · رجوع" onClick={() => setMode('menu')} style={styles.iconBtn}>⬅️</button>
                 <div style={{ textAlign: 'center' }}>
                     <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>BEST: {highScore}</div>
                     <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--game-accent-text)' }}>{score}</div>
@@ -556,12 +556,12 @@ const BlockPuzzleGame: React.FC<BlockPuzzleGameProps> = ({ onBack }) => {
             {gameOver && (
                 <div className="modal-overlay active" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 10 }}>
                     <div className="modal-content" style={{ background: 'var(--game-surface)', padding: '2rem', borderRadius: '20px', textAlign: 'center', border: '1px solid #444' }}>
-                        <h2 style={{ color: '#ef4444', fontSize: '2rem' }}>Game Over</h2>
+                        <h2 style={{ color: '#ef4444', fontSize: '2rem' }}>Game Over · انتهت اللعبة</h2>
                         <p style={{ fontSize: '1.2rem', margin: '1rem 0' }}>Score: {score}</p>
-                        {score >= highScore && <p style={{ color: '#ffe600' }}>New High Score! 🏆</p>}
+                        {score >= highScore && <p style={{ color: '#ffe600' }}>New High Score! 🏆 · رقم قياسي جديد! 🏆</p>}
                         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem' }}>
-                            <button onClick={() => setMode('menu')} style={styles.actionBtn}>Menu</button>
-                            <button onClick={restartGame} style={{ ...styles.actionBtn, background: '#00f3ff', color: '#000' }}>Replay</button>
+                            <button onClick={() => setMode('menu')} style={styles.actionBtn}>Menu · القائمة</button>
+                            <button onClick={restartGame} style={{ ...styles.actionBtn, background: '#00f3ff', color: '#000' }}>Replay · إعادة اللعب</button>
                         </div>
                     </div>
                 </div>

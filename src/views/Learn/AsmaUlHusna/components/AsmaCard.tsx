@@ -36,25 +36,25 @@ const AsmaCard: React.FC<AsmaCardProps> = ({
         }
     };
 
-    const categoryLabel = category === 'jalal' ? 'الجلال' : category === 'jamal' ? 'الجمال' : 'الكمال';
+    const categoryLabel = category === 'jalal' ? 'Jalal · الجلال' : category === 'jamal' ? 'Jamal · الجمال' : 'Kamal · الكمال';
     const hasConjugation = name.pastAr !== '-';
 
     return (
         <div className={`asma-card ${isMemorized ? 'memorized' : ''}`}>
-            {isMemorized && <div className="memorized-badge">✓ محفوظ</div>}
+            {isMemorized && <div className="memorized-badge">✓ Memorerad · محفوظ</div>}
             
             <div className={`category-badge ${category}`}>{categoryLabel}</div>
 
             <div className="asma-card-header">
                 <div className="asma-number">{name.nr}</div>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button className="asma-speak-btn" onClick={handleSpeak} title="Lyssna / استمع">
+                    <button className="asma-speak-btn" onClick={handleSpeak} title="Lyssna · استمع" aria-label={`Lyssna på ${name.nameSv} · استمع إلى ${name.nameAr}`}>
                         🔊
                     </button>
                     <button 
                         className={`asma-favorite-btn ${isFavorite ? 'favorited' : ''}`} 
                         onClick={(e) => { e.stopPropagation(); onToggleFavorite(name.nr); }} 
-                        title="Spara / حفظ"
+                        title="Spara · حفظ" aria-label={isFavorite ? `Ta bort ${name.nameSv} från favoriter · احذف ${name.nameAr} من المفضلة` : `Spara ${name.nameSv} i favoriter · احفظ ${name.nameAr} في المفضلة`}
                     >
                         {isFavorite ? '❤️' : '🤍'}
                     </button>
@@ -72,17 +72,17 @@ const AsmaCard: React.FC<AsmaCardProps> = ({
             {hasConjugation && (
                 <div className="asma-conjugation">
                     <div className="conj-item">
-                        <div className="conj-label">الماضي</div>
+                        <div className="conj-label">Preteritum · الماضي</div>
                         <div className="conj-ar">{name.pastAr}</div>
                         <div className="conj-sv">{name.pastSv}</div>
                     </div>
                     <div className="conj-item">
-                        <div className="conj-label">المضارع</div>
+                        <div className="conj-label">Presens · المضارع</div>
                         <div className="conj-ar">{name.presentAr}</div>
                         <div className="conj-sv">{name.presentSv}</div>
                     </div>
                     <div className="conj-item">
-                        <div className="conj-label">المصدر</div>
+                        <div className="conj-label">Infinitiv · المصدر</div>
                         <div className="conj-ar">{name.masdarAr}</div>
                         <div className="conj-sv">{name.masdarSv}</div>
                     </div>

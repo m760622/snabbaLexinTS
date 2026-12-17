@@ -130,16 +130,16 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
         }
     };
 
-    if (loading) return <div className="game-container">Laddar...</div>;
+    if (loading) return <div className="game-container">Laddar... · جاري التحميل...</div>;
 
     const progress = Math.round((currentIndex / TOTAL_QUESTIONS) * 100);
 
     return (
         <div className="game-page-body" style={{ background: 'var(--game-bg)', minHeight: '100vh', display: 'flex', flexDirection: 'column', color: 'var(--game-ink)' }}>
             <header style={{ padding: '1rem', background: 'var(--game-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={onBack} className="back-btn">⬅️</button>
+                <button onClick={onBack} className="back-btn" aria-label="Tillbaka · رجوع">⬅️</button>
                 <div style={{ textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Lyssna</h2>
+                    <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Lyssna · استمع</h2>
                     <div style={{ fontSize: '0.8rem', color: 'var(--game-muted)' }}>Fråga {currentIndex + 1} / {TOTAL_QUESTIONS}</div>
                 </div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--game-gold)' }}>✅ {score}</div>
@@ -167,10 +167,10 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                     onClick={handlePlay} 
                     className="speaker-btn" 
                     style={{ width: '100px', height: '100px', borderRadius: '50%', background: '#3b82f6', border: 'none', color: 'white', fontSize: '3rem', cursor: 'pointer', boxShadow: '0 0 20px rgba(59, 130, 246, 0.5)' }}
-                >
+                 aria-label="Lyssna · استمع">
                     🔊
                 </button>
-                <div style={{ color: 'var(--game-muted)' }}>Tryck för att lyssna</div>
+                <div style={{ color: 'var(--game-muted)' }}>Tryck för att lyssna · اضغط للاستماع</div>
 
                 {showHint && words[currentIndex] && (
                     <div style={{ padding: '10px 20px', background: 'rgba(251, 191, 36, 0.1)', border: '1px solid #fbbf24', borderRadius: '10px', color: 'var(--game-gold)', fontSize: '1.2rem', fontFamily: 'Tajawal' }}>
@@ -184,7 +184,7 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                         value={userInput}
                         onChange={(e) => setUserInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleCheck()}
-                        placeholder="Skriv vad du hör..."
+                        placeholder="Skriv vad du hör… · اكتب ما تسمعه…" aria-label="Skriv vad du hör · اكتب ما تسمعه"
                         style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid var(--game-border)', background: 'var(--game-surface)', color: 'var(--game-ink)', fontSize: '1.2rem', textAlign: 'center' }}
                         autoFocus
                         disabled={isProcessing}
@@ -194,7 +194,7 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                         disabled={!userInput || isProcessing}
                         style={{ width: '100%', marginTop: '1rem', padding: '1rem', borderRadius: '12px', background: '#3b82f6', border: 'none', color: 'white', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer', opacity: (!userInput || isProcessing) ? 0.5 : 1 }}
                     >
-                        Kontrollera
+                        Kontrollera · تحقق
                     </button>
                 </div>
             </main>
@@ -203,10 +203,10 @@ const ListeningGame: React.FC<ListeningGameProps> = ({ onBack }) => {
                 <div className="modal-overlay active">
                     <div className="modal-content" style={{ textAlign: 'center' }}>
                         <h2 style={{ fontSize: '3rem' }}>{score >= 8 ? '🏆' : '📚'}</h2>
-                        <h3>Test slutfört!</h3>
+                        <h3>Test slutfört! · اكتمل الاختبار!</h3>
                         <div style={{ fontSize: '2rem', color: 'var(--game-gold)', margin: '1rem 0' }}>{score} / {TOTAL_QUESTIONS}</div>
-                        <button className="modal-btn" onClick={startGame}>Spela igen</button>
-                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng</button>
+                        <button className="modal-btn" onClick={startGame}>Spela igen · العب مجدداً</button>
+                        <button className="modal-btn" style={{ background: 'var(--game-soft)', marginTop: '0.5rem' }} onClick={onBack}>Stäng · إغلاق</button>
                     </div>
                 </div>
             )}

@@ -11,13 +11,13 @@ const ChangelogView: React.FC<ChangelogViewProps> = ({ onBack }) => {
         <div className="changelog-page">
             {/* Sticky Header with Blur */}
             <header className="changelog-header">
-                <button onClick={onBack} className="changelog-back-btn" aria-label="Go back">
+                <button onClick={onBack} className="changelog-back-btn" aria-label="Tillbaka · رجوع">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M19 12H5M12 19l-7-7 7-7" />
                     </svg>
                     <span>عودة</span>
                 </button>
-                <h1 className="changelog-header-title">Nyheter</h1>
+                <h1 className="changelog-header-title">Nyheter · الجديد</h1>
                 <div className="changelog-header-spacer"></div>
             </header>
 
@@ -26,8 +26,8 @@ const ChangelogView: React.FC<ChangelogViewProps> = ({ onBack }) => {
                 {/* Hero Section */}
                 <div className="changelog-hero">
                     <div className="changelog-hero-icon">📋</div>
-                    <h2 className="changelog-hero-title">Nyheter</h2>
-                    <p className="changelog-hero-subtitle">Alla uppdateringar och förbättringar</p>
+                    <h2 className="changelog-hero-title">Nyheter · الجديد</h2>
+                    <p className="changelog-hero-subtitle">Alla uppdateringar och förbättringar · كل التحديثات والتحسينات</p>
                     <p className="changelog-hero-subtitle-ar">جميع التحديثات والتحسينات</p>
                     <div className="changelog-version-badge">
                         {CHANGELOG_DATA[0]?.version || 'v3.0.0'}

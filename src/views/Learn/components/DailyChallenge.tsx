@@ -6,7 +6,7 @@ interface DailyChallengeProps {
 
 const DailyChallenge: React.FC<DailyChallengeProps> = ({ onOpen }) => {
     return (
-        <div className="daily-challenge compact" id="dailyChallenge" onClick={onOpen}>
+        <button type="button" className="daily-challenge compact" id="dailyChallenge" onClick={onOpen} aria-label="Dagens utmaning · تحدي اليوم" style={{ width: '100%', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
             <div className="challenge-header">
                 <div className="challenge-icon">🎯</div>
                 <div className="challenge-info">
@@ -20,10 +20,10 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({ onOpen }) => {
                 </div>
                 <div className="challenge-reward">
                     <div className="reward-value">+50</div>
-                    <div className="reward-label">XP</div>
+                    <div className="reward-label">XP · نقاط</div>
                 </div>
             </div>
-        </div>
+        </button>
     );
 };
 

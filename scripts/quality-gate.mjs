@@ -126,6 +126,16 @@ const CHECK = `(() => {
     if (violet) break;
   }
   if (violet) problems.push('violet ' + violet);
+  // إمكانية وصول: كل زر ظاهر له اسم مقروء (aria-label أو title أو نص)
+  const unnamed = [];
+  for (const b of document.querySelectorAll('button')) {
+    const r = b.getBoundingClientRect(); const cs = getComputedStyle(b);
+    if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const name = (b.getAttribute('aria-label') || b.getAttribute('title') || '').trim()
+      || (b.textContent || '').replace(/[^\\p{L}\\p{N}]/gu, '').trim();
+    if (!name) unnamed.push(String(b.className).slice(0, 40) + ':' + (b.textContent || '').trim().slice(0, 12));
+  }
+  if (unnamed.length) problems.push('unnamed-buttons ' + unnamed.length + ' [' + unnamed.slice(0, 6).join(', ') + ']');
   return problems;
 })()`;
 
@@ -133,7 +143,7 @@ await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
 const failures = [];
 const clickTab = async tab => {
-  const label = tab === 'home' ? 'search' : tab === 'settings' ? 'Inställningar' : tab;
+  const label = { home: 'Sök · بحث', search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab];
   const ok = await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='${label}'); b&&b.click(); return !!b})()`);
   await sleep(1200);
   return ok;
@@ -154,6 +164,20 @@ for (const theme of ['light', 'dark']) {
     if (tab !== 'home') await clickTab(tab);
     await checkShot(`${tab}-${theme}`);
   }
+  // بحث عربي: عدّاد واضح وأزرار مسماة
+  await clickTab('home');
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'بيت'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
+  await sleep(2500);
+  const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>/träffar/.test(e.textContent)&&/نتيجة/.test(e.textContent)); return el?el.textContent.trim():''})()`);
+  if (!/\d+ träffar · \d+ نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
+  await checkShot(`search-bayt-${theme}`);
+  // أقسام الإعدادات أزرار حقيقية وتفتح كلها
+  await clickTab('settings');
+  const sectionBtns = await ev(`document.querySelectorAll('button[aria-expanded]').length`) || 0;
+  if (sectionBtns < 7) failures.push(theme + ': settings sections not real buttons (' + sectionBtns + ')');
+  await ev(`(()=>{document.querySelectorAll('button[aria-expanded="false"]').forEach(b=>b.click()); return 1})()`);
+  await sleep(900);
+  await checkShot(`settings-open-${theme}`);
   // كل لعبة من الألعاب الـ19 بالوضعين
   await clickTab('games');
   const gameCount = await ev("document.querySelectorAll('.games-view-card').length") || 0;

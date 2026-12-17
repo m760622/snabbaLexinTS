@@ -16,7 +16,7 @@ export const UserProfileService = {
     defaultProfile: {
         id: 'user_1',
         name: 'Inlärare', // Learner
-        bio: 'Jag lär mig svenska!',
+        bio: 'Jag lär mig svenska! · أتعلم السويدية!',
         avatar: '🎓',
         level: 1,
         xp: 0,
