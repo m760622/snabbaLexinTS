@@ -70,9 +70,15 @@ const arStyle: React.CSSProperties = {
 };
 
 const badgeStyle: React.CSSProperties = {
-    fontSize: '0.68rem', fontWeight: '700', color: 'var(--ink-3)',
-    border: '1px solid rgba(255,255,255,0.14)', borderRadius: '999px',
-    padding: '1px 8px', fontFamily: '"Tajawal", sans-serif',
+    fontSize: '0.8rem', fontWeight: '700', color: 'var(--ink)',
+    background: 'var(--card-2, rgba(127,127,127,0.14))',
+    border: '1px solid var(--ink-3)', borderRadius: '999px',
+    padding: '2px 10px', lineHeight: 1.5, fontFamily: '"Tajawal", sans-serif',
+};
+
+/** Arabic bullet line with hanging indent so the bullet clears the right edge. */
+const arBulletStyle: React.CSSProperties = {
+    ...arStyle, paddingInlineStart: '16px', textIndent: '-11px',
 };
 
 /** Fields of one additional sense (tr/ex/cp/idm/gi/cm/ref), labeled by its Swedish definition. */
@@ -81,7 +87,7 @@ const SenseFields: React.FC<{ sense: LexinSense }> = ({ sense }) => {
     return (
         <>
             {!!sense.tr?.length && sense.tr.map((t, i) => (
-                <div key={`tr${i}`} dir="rtl" style={arStyle}>• {t}</div>
+                <div key={`tr${i}`} dir="rtl" style={arBulletStyle}>• {t}</div>
             ))}
             {!!sense.ex?.length && sense.ex.map(([sv, ar], i) => (
                 <div key={`ex${i}`} style={{ margin: '6px 0' }}>
@@ -99,7 +105,7 @@ const SenseFields: React.FC<{ sense: LexinSense }> = ({ sense }) => {
                 <div key={`idm${i}`} style={{ margin: '6px 0' }}>
                     <div dir="ltr" style={{ ...svStyle, textAlign: 'left' }}>{sv}</div>
                     {ars.map((ar, j) => (
-                        <div key={j} dir="rtl" style={arStyle}>• {ar}</div>
+                        <div key={j} dir="rtl" style={arBulletStyle}>• {ar}</div>
                     ))}
                 </div>
             ))}
@@ -172,7 +178,7 @@ export const LexinExtraSection: React.FC<{ wordId: string; color: string }> = ({
                 <>
                     <div style={labelStyle}>ترجمات إضافية · Fler översättningar</div>
                     {entry.tr.map((t, i) => (
-                        <div key={i} dir="rtl" style={arStyle}>• {t}</div>
+                        <div key={i} dir="rtl" style={arBulletStyle}>• {t}</div>
                     ))}
                 </>
             )}
@@ -208,7 +214,7 @@ export const LexinExtraSection: React.FC<{ wordId: string; color: string }> = ({
                         <div key={i} style={{ marginBottom: '10px' }}>
                             <div dir="ltr" style={{ ...svStyle, textAlign: 'left' }}>{sv}</div>
                             {ars.map((ar, j) => (
-                                <div key={j} dir="rtl" style={arStyle}>• {ar}</div>
+                                <div key={j} dir="rtl" style={arBulletStyle}>• {ar}</div>
                             ))}
                         </div>
                     ))}
@@ -281,7 +287,8 @@ export const LexinExtraSection: React.FC<{ wordId: string; color: string }> = ({
                 marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.06)',
                 fontSize: '0.75rem', color: 'var(--ink-3)', fontFamily: '"Tajawal", sans-serif', lineHeight: 1.7,
             }}>
-                المصدر: Lexin (القاموس السويدي–العربي) من معهد اللغة والتراث الشعبي Isof، برخصة CC BY 4.0.
+                <div>المصدر: قاموس Lexin السويدي–العربي، معهد اللغة والتراث الشعبي</div>
+                <div dir="ltr" style={{ textAlign: 'right' }}>Isof · CC BY 4.0</div>
             </div>
         </div>
     );

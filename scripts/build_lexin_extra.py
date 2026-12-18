@@ -427,13 +427,25 @@ if ARGS.add_nomatch:
                 ex[0][0] if ex else "", ex[0][1] if ex else "",
                 idm[0][0] if idm else "", (idm[0][1][0] if idm and idm[0][1] else ""), "", "", gender_of(lx)]
 
-    def make_entry(lx):
+    def make_entry(lx, row):
         e = extra_src[lx["id"]]
         out = {"lx": lx["id"]}
         for k in ["p", "a", "infl", "rank", "variant", "altp", "alt"]:
             if e.get(k):
                 out[k] = e[k]
-        tr = lx["ara"]["translations"][1:]
+        # The new row already carries every translation (field 3 = first,
+        # field 4 = the rest joined), so sidecar tr must exclude anything
+        # already in the row or the section repeats the row's own meaning
+        # (visual fix 2026-12-18, e.g. mobil). Deterministic: depends only
+        # on the lexeme's translations and its own generated row.
+        existing_ar = ar_components({"ar3": row[3], "ar4": row[4]})
+        # ar_components splits on punctuation, so also exclude the full
+        # field texts and each " | "-joined segment verbatim (long
+        # translations containing ، or / would otherwise slip back in).
+        existing_ar |= {norm_ar(row[3]), norm_ar(clean_ar(row[3]))}
+        existing_ar |= {norm_ar(seg) for seg in str(row[4]).split(" | ")}
+        tr = [t for t in lx["ara"]["translations"]
+              if norm_ar(t) not in existing_ar and norm_ar(clean_ar(t)) not in existing_ar]
         if tr:
             out["tr"] = tr
         ex = [[lx["examples_sv"][k], v] for k, v in lx["ara"]["examples"].items() if k in lx["examples_sv"]][1:]
@@ -464,7 +476,7 @@ if ARGS.add_nomatch:
     assert not (set(new_ids) & set(sidecar)), "LexinX id collides with sidecar entry"
     assert all(len(r) == 14 for r in new_rows)
     for lx, r in zip(nm, new_rows):
-        sidecar[r[0]] = make_entry(lx)
+        sidecar[r[0]] = make_entry(lx, r)
     assert len(sidecar) == 24207, len(sidecar)
     nm_summary = {"new_rows": len(new_rows),
                   "with_example": sum(bool(r[7]) for r in new_rows),
@@ -472,7 +484,24 @@ if ARGS.add_nomatch:
                   "with_gender": sum(bool(r[13]) for r in new_rows),
                   "with_ar4": sum(bool(r[4]) for r in new_rows),
                   "empty_arabic": sum(not r[3] for r in new_rows),
+                  "tr_deduped_entries": sum(
+                      1 for lx, r in zip(nm, new_rows)
+                      if max(0, len(lx["ara"]["translations"]) - 1)
+                      != len(sidecar[r[0]].get("tr", []))),
+                  "tr_deduped_items": sum(
+                      max(0, len(lx["ara"]["translations"]) - 1)
+                      - len(sidecar[r[0]].get("tr", []))
+                      for lx, r in zip(nm, new_rows)),
+                  "tr_remaining_entries": sum(
+                      1 for r in new_rows if sidecar[r[0]].get("tr")),
+                  "tr_remaining_items": sum(
+                      len(sidecar[r[0]].get("tr", [])) for r in new_rows),
                   "entries_total": len(sidecar)}
+    # No LexinX sidecar tr may repeat a component of its own row's meaning.
+    for r in new_rows:
+        row_ar = ar_components({"ar3": r[3], "ar4": r[4]})
+        assert all(norm_ar(t) not in row_ar
+                   for t in sidecar[r[0]].get("tr", [])), r[0]
     print(json.dumps({"nomatch_add": nm_summary}, ensure_ascii=False))
 
 
