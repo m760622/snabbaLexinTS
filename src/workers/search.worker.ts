@@ -1,6 +1,6 @@
 // src/workers/search.worker.ts
 
-function normalizeArabicWorker(text: string): string {
+export function normalizeArabicWorker(text: string): string {
     if (!text) return '';
     // 1. Remove Tashkeel (diacritics)
     let normalized = text.replace(/[\u064B-\u065F\u0670]/g, '');
@@ -175,33 +175,81 @@ export interface SearchResultWithStats {
     stats: SearchStats;
 }
 
-// Optimization: Pre-calculated index
-let optimizedIndex: { s: string, a: string, ps: string, ar: string }[] = []; 
+// Optimization: Pre-calculated index.
+// s = Swedish headword, a = short Arabic (field 3), x = extended Arabic
+// (field 4), lx = Lexin extra translations (tr + senses.tr, filled in
+// lazily from the compact data/lexin-search.json; empty until it loads).
+export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string }
+let optimizedIndex: SearchIndexEntry[] = [];
+
+export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
+    const index = new Array(data.length);
+    for (let i = 0; i < data.length; i++) {
+        const swe = (data[i][2] || '').toLowerCase();
+        const arb = normalizeArabicWorker(data[i][3] || '').toLowerCase();
+        index[i] = {
+            s: swe,
+            a: arb,
+            x: normalizeArabicWorker(data[i][4] || '').toLowerCase(),
+            lx: '',
+            ps: getSwedishPhonetic(swe),
+            ar: extractArabicRoot(arb)
+        };
+    }
+    return index;
+}
+
+// Merge the compact Lexin translation index ({rowId: "tr | tr"}) into the
+// search index. Returns how many rows gained Lexin translations.
+export function mergeLexinSearchIndex(
+    index: SearchIndexEntry[], data: any[][], lexinSearch: Record<string, string>
+): number {
+    let merged = 0;
+    for (let i = 0; i < data.length; i++) {
+        const tr = lexinSearch[String(data[i][0])];
+        if (tr) {
+            index[i].lx = normalizeArabicWorker(tr).toLowerCase();
+            merged++;
+        }
+    }
+    return merged;
+}
 
 self.onmessage = (e: MessageEvent) => {
     try {
         const { type, payload } = e.data;
 
         if (type === 'INIT_DATA') {
-            const data = payload as any[][];
+            // Payload is the rows array, or { data, lexinSearchUrl }.
+            const data = (Array.isArray(payload) ? payload : payload.data) as any[][];
+            const lexinSearchUrl = Array.isArray(payload) ? '' : (payload.lexinSearchUrl || '');
             (self as any).dictionaryData = data;
-            
+
             console.log('[SearchWorker] Building optimized index and Trie for ' + data.length + ' words');
-            optimizedIndex = new Array(data.length);
+            optimizedIndex = buildSearchIndex(data);
             for (let i = 0; i < data.length; i++) {
-                const swe = (data[i][2] || '').toLowerCase();
-                const arb = normalizeArabicWorker(data[i][3] || '').toLowerCase();
-                optimizedIndex[i] = {
-                    s: swe,
-                    a: arb,
-                    ps: getSwedishPhonetic(swe),
-                    ar: extractArabicRoot(arb)
-                };
-                // Populate Trie
-                if (swe) swedishTrie.insert(swe, i);
+                if (optimizedIndex[i].s) swedishTrie.insert(optimizedIndex[i].s, i);
             }
 
             self.postMessage({ type: 'DATA_LOADED' });
+
+            // Lexin translations load lazily and never block search: the
+            // compact index (~1.4 MB, ~0.4 MB gzipped) is fetched in the
+            // worker after startup, cached by the service worker for
+            // offline use, and bundled in the native app. If it cannot
+            // load (first run offline), search simply continues with the
+            // short + extended Arabic fields.
+            if (lexinSearchUrl && typeof fetch === 'function') {
+                fetch(lexinSearchUrl)
+                    .then(r => (r.ok ? r.json() : null))
+                    .then(doc => {
+                        if (!doc) return;
+                        const merged = mergeLexinSearchIndex(optimizedIndex, data, doc);
+                        console.log('[SearchWorker] Lexin translations indexed for ' + merged + ' rows');
+                        self.postMessage({ type: 'LEXIN_SEARCH_LOADED' });
+                    })
+                    .catch(() => { /* offline first run: keep searching without Lexin tr */ });
+            }
         } else if (type === 'SEARCH') {
             const { options, favIds } = payload;
             const data = (self as any).dictionaryData || [];
@@ -212,17 +260,7 @@ self.onmessage = (e: MessageEvent) => {
             }
 
             if (!optimizedIndex || optimizedIndex.length !== data.length) {
-                optimizedIndex = new Array(data.length);
-                for (let i = 0; i < data.length; i++) {
-                    const swe = (data[i][2] || '').toLowerCase();
-                    const arb = normalizeArabicWorker(data[i][3] || '').toLowerCase();
-                    optimizedIndex[i] = {
-                        s: swe,
-                        a: arb,
-                        ps: getSwedishPhonetic(swe),
-                        ar: extractArabicRoot(arb)
-                    };
-                }
+                optimizedIndex = buildSearchIndex(data);
             }
 
             const results = searchWithStats(data, options, favIds);
@@ -234,7 +272,7 @@ self.onmessage = (e: MessageEvent) => {
     }
 };
 
-function calculateScore(query: string, item: { s: string, a: string, ps: string, ar: string }): number {
+export function calculateScore(query: string, item: SearchIndexEntry): number {
     let score = 0;
     const q = query;
     const s = item.s;
@@ -268,6 +306,30 @@ function calculateScore(query: string, item: { s: string, a: string, ps: string,
     score -= (s.length * 2);
 
     return score;
+}
+
+// Secondary Arabic match on the extended meaning (x) and Lexin extra
+// translations (lx). Segment-aware (" | "-joined synonyms): exact segment
+// beats word-boundary/prefix beats contains, and the extended field beats
+// Lexin tr. The caller scales this into a band below every primary
+// (headword/short-Arabic) match, so a secondary hit can never outrank a
+// short-meaning hit. Arabic queries only, at least 2 characters, and
+// contains-matching needs 3+ so short queries do not flood results.
+export function secondaryArabicScore(query: string, item: SearchIndexEntry): number {
+    const q = query;
+    if (q.length < 2 || !/[أ-ي]/.test(q)) return 0;
+    const segmentScore = (text: string, exact: number, boundary: number, contains: number): number => {
+        if (!text) return 0;
+        if (text === q || text.startsWith(q + ' |') || text.endsWith(' | ' + q)
+            || text.includes(' | ' + q + ' |')) return exact;
+        if (text.startsWith(q) || text.includes(' ' + q) || text.includes('| ' + q)) return boundary;
+        if (q.length >= 3 && text.includes(q)) return contains;
+        return 0;
+    };
+    return Math.max(
+        segmentScore(item.x, 90, 70, 50),
+        segmentScore(item.lx, 85, 65, 45)
+    );
 }
 
 function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
@@ -307,6 +369,13 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
                         break;
                     }
                 }
+            }
+
+            if (matchScore <= 0) {
+                // Extended/Lexin Arabic match, scaled into 0.5-9 so it
+                // ranks below every primary match (and below typo hits).
+                const secondary = secondaryArabicScore(normalizedQuery, idx);
+                if (secondary > 0) matchScore = secondary / 10;
             }
 
             if (matchScore <= 0 && normalizedQuery.length > 3) {

@@ -42,6 +42,17 @@ original first (see backup). To regenerate both waves after gap-filling,
 pass the pre-wave-1 backup as --data-json and --fill-out for the filled
 result, e.g. --data-json ~/Developer/backups/snabba-data-2026-12-18-lexin-enrichment/data.json
 --fill-gaps --fill-out /tmp/data.json, then verify and install.
+
+Manual Arabic additions (2026-12-18, user-approved): MANUAL_ARABIC_EXT_ADDITIONS
+below is the decisive record of hand-added synonyms appended to a row's
+arabic_ext (field 4) by --fill-gaps, add-only and idempotent, so regeneration
+from the pre-wave-1 backup reproduces them exactly. Edit that dict, never
+data.json directly, or the addition is lost on regeneration.
+
+Search index: the same run also writes public/data/lexin-search.json
+(--search-out), a compact {rowId: "tr | tr | ..."} map of sidecar tr plus
+senses[].tr only (~1.4 MB vs the 8.6 MB sidecar), which the search worker
+fetches lazily so Lexin translations are searchable at a lower weight.
 """
 import argparse, collections, csv, gzip, json, pathlib, re, unicodedata
 import xml.etree.ElementTree as ET
@@ -58,10 +69,18 @@ _ap.add_argument("--wave2-pairs", default=str(ROOT / "scripts/lexin_wave2_pairs.
 _ap.add_argument("--fill-out", default="", help="where --fill-gaps writes (default: --data-json)")
 _ap.add_argument("--multisense-pairs", default=str(ROOT / "scripts/lexin_multisense_pairs.csv"),
                  help="CSV of multisense lexin_id,data_id,tier,score,margin; empty string disables the merge")
+_ap.add_argument("--search-out", default=str(ROOT / "public/data/lexin-search.json"),
+                 help="compact tr+senses.tr search index for the search worker; empty string disables")
 _ap.add_argument("--add-nomatch", action=argparse.BooleanOptionalAction, default=True,
                  help="append all 4,104 no-match lexemes as new LexinX rows + sidecar entries (user-approved 2026-12-18)")
 ARGS = _ap.parse_args()
 DATA_JSON, SWE_SWE, SWE_ARA = ARGS.data_json, ARGS.swe_swe, ARGS.swe_ara
+
+# Hand-added Arabic synonyms (user-approved), keyed by row id, appended to
+# arabic_ext by --fill-gaps. This dict is where the addition lives.
+MANUAL_ARABIC_EXT_ADDITIONS = {
+    "Lexin013011": ["استلهام"],  # Inspiration: إلهام | وحي | استلهام
+}
 
 def norm_sv(s):
     s = (s or "").replace("|", "").strip().lower()
@@ -527,6 +546,21 @@ doc = {"meta": {"version": 4 if nm_summary else (3 if ms_summary else 2), "sourc
        "entries": sidecar}
 raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
 pathlib.Path(ARGS.out).write_bytes(raw)
+if ARGS.search_out:
+    search_index = {}
+    for row_id, entry in sidecar.items():
+        trs = list(entry.get("tr") or [])
+        for sense in entry.get("senses") or []:
+            trs += list(sense.get("tr") or [])
+        if trs:
+            search_index[row_id] = " | ".join(trs)
+    search_raw = json.dumps(search_index, ensure_ascii=False,
+                            separators=(",", ":")).encode()
+    pathlib.Path(ARGS.search_out).write_bytes(search_raw)
+    print(json.dumps({"lexin_search_index": {
+        "entries": len(search_index), "bytes": len(search_raw),
+        "gzip_bytes": len(gzip.compress(search_raw, 9))}},
+        ensure_ascii=False))
 print(json.dumps({"entries": len(sidecar), "bytes": len(raw),
                   "gzip_bytes": len(gzip.compress(raw, 9)), "stats": dict(stats)},
                  ensure_ascii=False, indent=1))
@@ -556,6 +590,12 @@ if ARGS.fill_gaps:
                 if not str(row[8]).strip():
                     row[8] = paired_ex[0][1]
                 filled["example"] += 1
+        for addition in MANUAL_ARABIC_EXT_ADDITIONS.get(row[0], []):
+            segments = [seg.strip() for seg in str(row[4]).split(" | ") if seg.strip()]
+            if norm_ar(addition) not in {norm_ar(seg) for seg in segments}:
+                segments.append(addition)
+                row[4] = " | ".join(segments)
+                filled["manual_arabic_ext"] += 1
         out_rows.append(row)
     if new_rows:
         assert len(out_rows) == 34094, len(out_rows)

@@ -1,0 +1,66 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "fs";
+import {
+  normalizeArabicWorker,
+  buildSearchIndex,
+  mergeLexinSearchIndex,
+  calculateScore,
+  secondaryArabicScore,
+} from "../workers/search.worker";
+
+// Arabic search over the extended meaning (field 4) and Lexin extra
+// translations, at a weight below every headword/short-Arabic match.
+const rows = [
+  ["Lexin013011", "Substantiv.", "Inspiration", "إلهام", "وحي | استلهام"],
+  ["Lexin000001", "Substantiv.", "Familj", "أسرة", "عائلة"],
+  ["Lexin000002", "Substantiv.", "Bil", "سيارة", "مركبة"],
+];
+
+describe("arabic secondary search", () => {
+  it("finds استلهام in the extended meaning of Inspiration", () => {
+    const index = buildSearchIndex(rows as any[][]);
+    const q = normalizeArabicWorker("استلهام");
+    expect(secondaryArabicScore(q, index[0])).toBe(90); // exact segment
+    expect(secondaryArabicScore(q, index[1])).toBe(0);
+  });
+
+  it("keeps إلهام a primary match far above any secondary hit", () => {
+    const index = buildSearchIndex(rows as any[][]);
+    const q = normalizeArabicWorker("إلهام");
+    const primary = calculateScore(q, index[0]);
+    expect(primary).toBeGreaterThan(900);
+    // Secondary hits are scaled to 0.5-9 in searchWithStats.
+    expect(secondaryArabicScore(q, index[0]) / 10).toBeLessThan(primary);
+  });
+
+  it("indexes Lexin tr + senses.tr from the compact search index", () => {
+    const index = buildSearchIndex(rows as any[][]);
+    const merged = mergeLexinSearchIndex(index, rows as any[][], {
+      Lexin000001: "أقارب | أقرباء",
+    });
+    expect(merged).toBe(1);
+    expect(secondaryArabicScore(normalizeArabicWorker("أقارب"), index[1])).toBe(85);
+  });
+
+  it("does not flood: 1-char and non-Arabic queries never match secondarily", () => {
+    const index = buildSearchIndex(rows as any[][]);
+    expect(secondaryArabicScore("ا", index[0])).toBe(0);
+    expect(secondaryArabicScore("inspiration", index[0])).toBe(0);
+    // Contains-matching needs 3+ characters (حي sits inside وحي).
+    expect(secondaryArabicScore(normalizeArabicWorker("حي"), index[0])).toBe(0);
+    // ...but a 2-char segment prefix still matches at boundary weight.
+    expect(secondaryArabicScore(normalizeArabicWorker("وح"), index[0])).toBe(70);
+  });
+
+  it("data files carry استلهام and a compact lexin-search index", () => {
+    const data = JSON.parse(readFileSync("public/data/data.json", "utf8"));
+    const inspiration = data.find((r: any[]) => r[2] === "Inspiration");
+    expect(inspiration[4]).toContain("استلهام");
+    const raw = readFileSync("public/data/lexin-search.json", "utf8");
+    expect(raw.length).toBeLessThan(2_000_000); // compact, not the 8.6 MB sidecar
+    const lexinSearch = JSON.parse(raw);
+    expect(Object.keys(lexinSearch).length).toBeGreaterThan(10_000);
+    const familj = data.find((r: any[]) => r[2].toLowerCase() === "familj");
+    expect(lexinSearch[familj[0]]).toContain("أقارب"); // senses.tr included
+  });
+});

@@ -164,6 +164,7 @@ const HomeViewInner: React.FC = () => {
     const [visibleCount, setVisibleCount] = useState(20);
     const [history, setHistory] = useState<string[]>([]);
     const [isDataReady, setIsDataReady] = useState(false);
+    const [lexinSearchReady, setLexinSearchReady] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [favoritesSet, setFavoritesSet] = useState<Set<string>>(new Set());
     const [mistakesCount, setMistakesCount] = useState(0);
@@ -241,6 +242,10 @@ const HomeViewInner: React.FC = () => {
         const worker = new Worker(new URL('./workers/search.worker.ts', import.meta.url), { type: 'module' });
         worker.onmessage = (e) => {
             const { type, payload } = e.data;
+            if (type === 'LEXIN_SEARCH_LOADED') {
+                // Re-run the current search so Lexin-translation hits appear.
+                setLexinSearchReady(true);
+            }
             if (type === 'SEARCH_RESULT') {
                 setTimeout(() => {
                     setResults(payload.results);
@@ -271,7 +276,7 @@ const HomeViewInner: React.FC = () => {
             type: 'SEARCH',
             payload: { options: { query: term, mode: mode, type: 'all', sort: 'relevance' }, favIds: Array.from(favoritesSet) }
         });
-    }, [searchTerm, activeTab, isDataReady, favoritesSet]);
+    }, [searchTerm, activeTab, isDataReady, favoritesSet, lexinSearchReady]);
 
     const handleTabChange = (tab: string) => {
         HapticManager.light();
@@ -332,7 +337,10 @@ const HomeViewInner: React.FC = () => {
         (window as any).dictionaryData = data;
         setIsDataReady(true);
         setDailyContent(DailyContentService.getDailyContent(data));
-        searchWorkerRef.current?.postMessage({ type: 'INIT_DATA', payload: data });
+        searchWorkerRef.current?.postMessage({
+            type: 'INIT_DATA',
+            payload: { data, lexinSearchUrl: new URL('data/lexin-search.json', window.location.href).href }
+        });
     }, []);
 
     if (!isDataReady) {
