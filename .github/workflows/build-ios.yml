@@ -384,7 +384,7 @@ jobs:
       - name: Notify team screen (TestFlight ready)
         if: steps.mode.outputs.signed == 'true'
         env:
-          TEAM_TOKEN: ${{ secrets.TEAM_TOKEN }}
+          TEAM_TOKEN: ${{ secrets.MUSE_TEAM_AGENT_TOKEN }}
         run: |
           if [ -z "$TEAM_TOKEN" ]; then echo "team token secret missing, skip"; exit 0; fi
           python3 - <<'PY'
