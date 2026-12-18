@@ -6,6 +6,7 @@ import {
   mergeLexinSearchIndex,
   calculateScore,
   secondaryArabicScore,
+  arabicSuggestions,
 } from "../workers/search.worker";
 
 // Arabic search over the extended meaning (field 4) and Lexin extra
@@ -50,6 +51,20 @@ describe("arabic secondary search", () => {
     expect(secondaryArabicScore(normalizeArabicWorker("حي"), index[0])).toBe(0);
     // ...but a 2-char segment prefix still matches at boundary weight.
     expect(secondaryArabicScore(normalizeArabicWorker("وح"), index[0])).toBe(70);
+  });
+
+  it("suggests close Arabic words when a typo finds nothing (هل تقصد؟)", () => {
+    const index = buildSearchIndex(rows as any[][]);
+    const s = arabicSuggestions("استلهان", rows as any[][], index);
+    expect(s).toContain("استلهام");
+    expect(arabicSuggestions("hus", rows as any[][], index)).toEqual([]);
+  });
+
+  it("Husbil is بيت متنقل per SAOL/SO, not سيارات الرحلات", () => {
+    const data = JSON.parse(readFileSync("public/data/data.json", "utf8"));
+    const husbil = data.find((r: any[]) => r[2] === "Husbil");
+    expect(husbil[3]).toBe("بيت متنقل");
+    expect(husbil[4]).toContain("للمبيت");
   });
 
   it("data files carry استلهام and a compact lexin-search index", () => {

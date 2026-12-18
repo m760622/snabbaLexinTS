@@ -173,6 +173,7 @@ export interface SearchStats {
 export interface SearchResultWithStats {
     results: SearchResult[];
     stats: SearchStats;
+    suggestions?: string[];
 }
 
 // Optimization: Pre-calculated index.
@@ -332,6 +333,37 @@ export function secondaryArabicScore(query: string, item: SearchIndexEntry): num
     );
 }
 
+
+// «هل تقصد؟» (3.2.1): عند بحث عربي بلا نتائج نقترح أقرب كلمات عربية
+// موجودة فعلاً في البيانات (قصيرة أو موسعة أو Lexin) بمسافة تحرير صغيرة
+// أو جذر/بادئة مشتركة، بدل شاشة فارغة. مثال محمد: استلهام موجودة في
+// المعنى الموسع لـInspiration، وخطأ حرف واحد فيها يقترحها.
+export function arabicSuggestions(query: string, data: any[][], index: SearchIndexEntry[], limit = 5): string[] {
+    const q = normalizeArabicWorker(query.trim().toLowerCase());
+    if (q.length < 3 || !/[أ-ي]/.test(q)) return [];
+    const best = new Map<string, number>();
+    const consider = (raw: string) => {
+        for (const seg of (raw || '').split('|')) {
+            const term = seg.trim();
+            if (!term || term.includes(' ') || term.length < 3) continue;
+            const n = normalizeArabicWorker(term.toLowerCase());
+            if (n === q) continue;
+            const d = levenshtein(q, n);
+            const maxD = q.length >= 6 ? 2 : 1;
+            let score = -1;
+            if (d <= maxD) score = 100 - d * 20 - Math.abs(n.length - q.length);
+            else if (n.startsWith(q.slice(0, 4)) || q.startsWith(n.slice(0, 4))) score = 40;
+            if (score > (best.get(term) ?? -1)) best.set(term, score);
+        }
+    };
+    for (let i = 0; i < data.length; i++) {
+        consider(data[i][3] || '');
+        consider(data[i][4] || '');
+        if (index[i]?.lx) consider(index[i].lx);
+    }
+    return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(e => e[0]);
+}
+
 function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
     const { query, mode, type, sort } = options;
     const normalizedQuery = normalizeArabicWorker(query.trim().toLowerCase());
@@ -448,5 +480,7 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         score: m.score
     }));
 
-    return { results: slicedResults, stats };
+    const suggestions = slicedResults.length === 0 && hasQuery && mode !== 'favorites'
+        ? arabicSuggestions(normalizedQuery, data, optimizedIndex) : [];
+    return { results: slicedResults, stats, suggestions };
 }

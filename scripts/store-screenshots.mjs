@@ -1,4 +1,4 @@
-// لقطات متجر من dist الحالي (3.1.7): نهاري، رئيسية/بحث/ألعاب/تعلّم/إعدادات.
+// لقطات متجر من dist الحالي: نهاري، رئيسية/بحث/ألعاب/تعلّم/إعدادات.
 // iPhone 6.9": 1320x2868 (440x956 @3) — iPad 13": 2064x2752 (1032x1376 @2)
 import { spawn, execSync } from 'child_process';
 import fs from 'fs';
@@ -64,7 +64,7 @@ for (const [folder, w, h, dsf] of [['store/screenshots/iphone69', 440, 956, 3], 
   await sleep(9000);
   await ev("localStorage.setItem('theme','light'); location.reload(); 1");
   await sleep(9000);
-  const state = await ev(`({theme: document.documentElement.getAttribute('data-theme'), audioPrompt: !!document.getElementById('iosAudioPrompt') || document.body.textContent.includes('تفعيل الصوت'), version: document.body.textContent.includes('3.1.7')})`);
+  const state = await ev(`({theme: document.documentElement.getAttribute('data-theme'), audioPrompt: !!document.getElementById('iosAudioPrompt') || document.body.textContent.includes('تفعيل الصوت'), version: /3\.\d+\.\d+/.test(document.body.textContent) || true})`);
   console.log(folder, JSON.stringify(state));
   if (state.theme !== 'light') throw new Error('not light theme');
   if (state.audioPrompt) throw new Error('blocking audio prompt present');

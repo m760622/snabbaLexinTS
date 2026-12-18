@@ -1,0 +1,50 @@
+name: Review watch (SnabbaLexinet 3.2.0)
+
+# مراقبة خفيفة: فحص كل 30 دقيقة بسكريبت، سكوت عند عدم التغيير،
+# وقضية GitHub تنبّه محمد عند قبول/رفض/طلب معلومات. لا وكيل يوقظ
+# إلا عند تغيير فعلي (درس مراقبة الجسر).
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: review-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore last known state
+        uses: actions/cache@v4
+        with:
+          path: .review-state.json
+          key: review-state-${{ github.run_id }}
+          restore-keys: review-state-
+      - name: Self-test (silent vs wake)
+        run: python3 asc_review_watch.py --self-test
+      - name: Check App Store Connect state
+        id: check
+        env:
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          KEY_B64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: |
+          set +e
+          python3 asc_review_watch.py
+          code=$?
+          if [ "$code" = "2" ]; then exit 0; fi
+          exit $code
+      - name: Notify on change
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "SnabbaLexinet 3.2.0: ${{ steps.check.outputs.message }}" \
+            --body "تغيّرت حالة مراجعة 3.2.0 إلى ${{ steps.check.outputs.state }}. الإطلاق يدوي بقرار محمد. https://appstoreconnect.apple.com/apps/1365181853"

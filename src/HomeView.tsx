@@ -161,6 +161,7 @@ const HomeViewInner: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeTab, setActiveTab] = useState('search');
     const [results, setResults] = useState<SearchResult[]>([]);
+    const [suggestions, setSuggestions] = useState<string[]>([]);
     const [visibleCount, setVisibleCount] = useState(20);
     const [history, setHistory] = useState<string[]>([]);
     const [isDataReady, setIsDataReady] = useState(false);
@@ -249,6 +250,7 @@ const HomeViewInner: React.FC = () => {
             if (type === 'SEARCH_RESULT') {
                 setTimeout(() => {
                     setResults(payload.results);
+                    setSuggestions(payload.suggestions || []);
                     setVisibleCount(20); // Reset count on new results
                     setIsLoading(false);
                 }, 300);
@@ -485,7 +487,21 @@ const HomeViewInner: React.FC = () => {
                                                 </div>
                                             )}
                                             {isDataReady && activeTab === 'favorites' && results.length === 0 && searchTerm && favoritesSet.size > 0 && <div style={styles.emptyState}>Inga resultat · <span dir="rtl">لا نتائج</span></div>}
-                                            {isDataReady && activeTab === 'search' && results.length === 0 && searchTerm && <div style={styles.emptyState}>Inga resultat · <span dir="rtl">لا نتائج</span></div>}
+                                            {isDataReady && activeTab === 'search' && results.length === 0 && searchTerm && (
+                                                <div style={styles.emptyState} data-testid="search-no-results">
+                                                    <div>Inga resultat · <span dir="rtl">لا نتائج</span></div>
+                                                    {suggestions.length > 0 && (
+                                                        <div style={{ marginTop: '16px' }}>
+                                                            <div style={{ fontWeight: 700, marginBottom: '10px' }}>Menade du? · <span dir="rtl">هل تقصد؟</span></div>
+                                                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                                                {suggestions.map(s => (
+                                                                    <button key={s} data-testid="search-suggestion" aria-label={'Menade du ' + s + ' · هل تقصد ' + s} onClick={() => setSearchTerm(s)} style={{ background: 'var(--bg-glass)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '10px 18px', minHeight: '44px', cursor: 'pointer', fontWeight: 800, fontSize: '1rem' }}>{s}</button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </>
                                     )}
                                 </div>

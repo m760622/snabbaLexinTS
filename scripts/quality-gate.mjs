@@ -329,6 +329,17 @@ for (const theme of ['light', 'dark']) {
   if (!/\d+ träffar · \d+ نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
   await checkShot(`search-bayt-${theme}`);
   await checkScrollEnd(`search-bayt-${theme}`);
+  // بحث عربي موسع (3.2.1): استلهام تجد Inspiration، وخطأ حرف يقترح هل تقصد؟
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'استلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const insp = await ev(`document.body.textContent.includes('Inspiration')`);
+  if (!insp) failures.push(theme + ': search استلهام found no Inspiration');
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'استلهان'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const sugg = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
+  if (!sugg || !sugg.includes('استلهام')) failures.push(theme + ': no هل تقصد suggestion for استلهان: ' + JSON.stringify(sugg));
+  console.log(theme + ' arabic search:', JSON.stringify({ insp, sugg }));
+  await checkShot(`search-arabic-suggestion-${theme}`);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');
   const sectionBtns = await ev(`document.querySelectorAll('button[aria-expanded]').length`) || 0;
