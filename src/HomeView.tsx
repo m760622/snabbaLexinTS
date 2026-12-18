@@ -171,7 +171,7 @@ const HomeViewInner: React.FC = () => {
     const [mistakesCount, setMistakesCount] = useState(0);
     const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
     const [dailyContent, setDailyContent] = useState<DailyContent | null>(null);
-    const [accentColor, setAccentColor] = useState('#3b82f6');
+    const [accentColor, setAccentColor] = useState('#0b6b4f');
     const [stats, setStats] = useState({ streak: 0, unlocked: 0, total: 0 });
     const [quizConfig, setQuizConfig] = useState<{ mode: 'normal' | 'review', words: string[] }>({ mode: 'normal', words: [] });
 
@@ -386,6 +386,10 @@ const HomeViewInner: React.FC = () => {
                         <div style={styles.scrollList} className="app-scroll" key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
                                 <div style={{ marginBottom: '20px' }} className="home-sections tab-content-active">
+                                    <div className="home-greeting">
+                                        <div className="ds-kicker">SNABBALEXIN · قاموس سويدي عربي</div>
+                                        <h1><span dir="rtl">ماذا تريد أن تتعلم اليوم؟</span></h1>
+                                    </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '0 4px', marginBottom: '14px' }}>
                                         <button
                                             data-testid="home-favorites-entry"

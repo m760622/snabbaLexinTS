@@ -142,7 +142,7 @@ export const LexinExtraSection: React.FC<{ wordId: string; color: string }> = ({
     if (!hasContent) return null;
 
     return (
-        <div style={{
+        <div className="lexin-extra-card" style={{
             background: 'var(--card)', backdropFilter: 'blur(25px) saturate(180%)',
             padding: '20px', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.08)',
             marginBottom: '16px', position: 'relative', overflow: 'hidden',

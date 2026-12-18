@@ -131,6 +131,17 @@ const LearnView: React.FC = () => {
     // Render Main View
     return (
         <div className="learn-view-container">
+            <div className="learn-hero">
+                <div className="learn-ring" style={{ background: `conic-gradient(#c99a3c 0 ${xp % 100}%, var(--surface-secondary) ${xp % 100}% 100%)` }} aria-label={`تقدم المستوى ${xp % 100}٪`}>
+                    <div className="learn-ring-inner"><span>{xp % 100}٪<small>{xp} XP</small></span></div>
+                </div>
+                <div className="learn-hero-stats">
+                    <span className="ds-chip">المستوى {level} · Nivå {level}</span>
+                    <h2>تعلم اليوم · <span dir="ltr">Dagens lärande</span></h2>
+                    <p><span>🔥 {streak} أيام متتالية</span><span dir="ltr">dagar i rad</span></p>
+                    <p><span>📚 {completedLessons.size} دروس مكتملة</span><span dir="ltr">avklarade lektioner</span></p>
+                </div>
+            </div>
             <QuickAccessRow onNavigate={(view) => handleNavigate(view as any)} />
 
             <SearchFilter 

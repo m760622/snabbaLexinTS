@@ -6,6 +6,8 @@ import '../assets/fonts/fonts.css';
 import '../assets/css/light-theme.css';
 // Games/learn theme last: unified header + full light/dark color system
 import '../assets/css/games-theme.css';
+// Design system «قاموس هادئ فاخر» (approved 2026-12-18): tokens + 3 screens
+import '../assets/css/design-system.css';
 // iPad layout last: two/three columns at >=768px, phone untouched
 import '../assets/css/ipad.css';
 import { installTouchScrollGuard } from './utils/touch-scroll-guard';

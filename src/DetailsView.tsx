@@ -75,7 +75,7 @@ const BubblesBackground = ({ color, usePortal = true }: { color: string, usePort
 
 // Glass Card Component
 const GlassCard = ({ title, icon, children, color, delay = 0 }: any) => (
-    <div style={{
+    <div className="glass-card" style={{
         background: 'var(--card)',
         backdropFilter: 'blur(25px) saturate(180%)',
         padding: '20px',
@@ -278,6 +278,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
     const forms = wordData?.[6] || '';
     const exSwe = wordData?.[7] || '';
     const exArb = wordData?.[8] || '';
+    const gender = wordData?.[13] || '';
 
     const toggleFavorite = () => {
         HapticManager.medium();
@@ -417,7 +418,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 zIndex: 'var(--z-floating)'
             }}>
                 {/* Main Floating Card */}
-                <div style={{
+                <div className="details-hero" style={{
                     background: 'var(--hero-card)',
                     backdropFilter: 'blur(10px)',
                     borderRadius: '28px',
@@ -448,7 +449,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                     <BubblesBackground color={primaryColor} usePortal={false} />
 
                     {/* Swedish Word - Option 3: BOLD HEADLINE (CLEAN) */}
-                    <h2 style={{
+                    <h2 className="details-word" style={{
                         color: 'var(--ink)', // Always white as requested
                         fontSize: getSwedishFontSize(swe), // Dynamic based on text length
                         fontWeight: '900', // Ultra Bold
@@ -483,7 +484,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                     }} />
 
                     {/* Arabic Word */}
-                    <p dir="rtl" style={{
+                    <p dir="rtl" className="details-meaning" style={{
                         fontSize: getArabicFontSize(arb), // Dynamic based on text length
                         color: 'var(--ink-2)',
                         margin: 0,
@@ -501,7 +502,10 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         gap: '15px',
                         marginTop: '20px'
                     }}>
-                        <span style={{
+                        {gender && (
+                            <span className="details-badge details-badge-gold" dir="ltr">{gender}</span>
+                        )}
+                        <span className="details-badge" style={{
                             background: `${primaryColor}18`,
                             color: primaryColor,
                             border: `1px solid ${primaryColor}40`,
@@ -578,7 +582,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                     </div>
                                 </div>
                             </div>
-                            <div style={{ display: 'flex', gap: '8px' }}>
+                            <div className="details-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                                 <button onClick={() => { HapticManager.light(); TTSManager.speak(swe, 'sv'); }}
                                     style={{
                                         background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)',

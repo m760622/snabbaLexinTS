@@ -1,0 +1,455 @@
+/* ═══════════════════════════════════════════════════════════════════
+   نظام تصميم «قاموس هادئ فاخر» — اعتمده المستخدم 2026-12-18
+   أخضر عميق + ذهبي + خلفية دافئة، بطاقات بيضاء بحدود رملية
+   وحواف كبيرة وظلال ناعمة، وتسلسل بصري واضح.
+   يُحمَّل بعد light-theme وgames-theme وقبل ipad.css (تخطيط iPad يغلب).
+   المتغيرات هنا هي المصدر الواحد للألوان والمسافات والحواف والظلال،
+   وتُعاد كتابة متغيرات النظام القائمة عليها فتتوارثها الشاشات.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ds-green-950: #06231b;
+  --ds-green-900: #0b3d2e;
+  --ds-green-700: #0b5c46;
+  --ds-green-500: #14705a;
+  --ds-gold-500: #c99a3c;
+  --ds-gold-700: #8a6414;
+  --ds-cream: #fbf7ef;
+  --ds-sand: #e7dcc8;
+  --ds-sand-soft: #f2ead8;
+  --ds-hero-gradient: linear-gradient(135deg, #0b3d2e 0%, #14705a 58%, #c99a3c 135%);
+  --ds-space-1: 4px; --ds-space-2: 8px; --ds-space-3: 12px;
+  --ds-space-4: 16px; --ds-space-5: 20px; --ds-space-6: 24px;
+  --ds-radius-sm: 12px; --ds-radius-md: 18px; --ds-radius-lg: 24px; --ds-radius-xl: 28px;
+  --ds-touch: 44px;
+}
+
+/* ─── الوضع النهاري ─── */
+html[data-theme="light"] {
+  --primary: #0b5c46;
+  --primary-hover: #0b3d2e;
+  --accent: #0b6b4f;
+  --background: #fbf7ef;
+  --surface: #ffffff;
+  --surface-secondary: #f2ead8;
+  --surface-raised: #ffffff;
+  --surface-hover: #f7f1e3;
+  --text-main: #12312a;
+  --text-primary: #12312a;
+  --text-secondary: #42584f;
+  --text-tertiary: #5f7168;
+  --text-muted: #5f7168;
+  --text-arabic: #0b5c46;
+  --border: #e7dcc8;
+  --shadow: 0 8px 22px rgba(18, 49, 42, 0.08);
+  --bg-app: #fbf7ef;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-strong: rgba(255, 255, 255, 0.97);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: #e7dcc8;
+  --glass-shadow: 0 14px 30px rgba(18, 49, 42, 0.10);
+  --smart-bg: #ffffff;
+  --smart-surface: #f7f1e3;
+  --smart-border: #e7dcc8;
+  --type-default: #0b6b4f;
+  --type-noun: #0b5c46;
+  --type-verb: #14705a;
+  --type-adj: #8a6414;
+  --card: #ffffff; --card-2: #f7f1e3; --card-3: #f2ead8;
+  --line: #e7dcc8;
+  --ink: #12312a; --ink-2: #42584f; --ink-3: #5f7168;
+  --overlay: rgba(251, 247, 239, 0.97);
+  --header-bar: rgba(251, 247, 239, 0.94);
+  --gold: #8a6414; --link-blue: #0b5c46;
+  --hero-card: #ffffff;
+  --card-bg: #ffffff; --bg-color: #fbf7ef; --text-color: #12312a;
+  --theme-gradient-start: #0b3d2e;
+  --theme-gradient-end: #c99a3c;
+  --game-bg: #fbf7ef; --game-surface: #ffffff; --game-soft: #f2ead8;
+  --game-ink: #12312a; --game-muted: #42584f; --game-border: #e7dcc8;
+  --game-gold: #8a6414; --game-accent-text: #0b5c46;
+  --game-header: rgba(251, 247, 239, 0.94);
+  --quran-gold: #8a6414;
+  --primary-neon: #0b5c46; --secondary-neon: #14705a; --accent-neon: #0b6b4f;
+  --ds-card-shadow: 0 8px 22px rgba(18, 49, 42, 0.07);
+  --ds-card-shadow-hover: 0 14px 30px rgba(18, 49, 42, 0.12);
+  --ds-dock-bg: rgba(11, 61, 46, 0.97);
+  --ds-dock-ink: #f7ead2;
+  --ds-chip-bg: #e8f2ec;
+  --ds-chip-gold-bg: #f3e3bd;
+}
+
+html[data-theme="light"] body { background: #fbf7ef !important; color: #12312a !important; }
+html[data-theme="light"] .premium-bg {
+  background: linear-gradient(160deg, #fbf7ef 0%, #f7f1e3 55%, #eef4ec 100%) !important;
+}
+html[data-theme="light"] h1, html[data-theme="light"] h2,
+html[data-theme="light"] h3, html[data-theme="light"] h4 { color: #12312a; }
+html[data-theme="light"] input, html[data-theme="light"] textarea, html[data-theme="light"] select {
+  background-color: #ffffff !important; color: #12312a !important; border-color: #e7dcc8 !important;
+}
+html[data-theme="light"] input::placeholder { color: #718078 !important; }
+
+/* ─── الوضع الليلي: أخضر ليلي عميق وكريمي، لا أزرق داكن ─── */
+html[data-theme="dark"] {
+  --primary: #2fae86;
+  --primary-hover: #14705a;
+  --accent: #2fae86;
+  --background: #071f18;
+  --surface: #0e2f24;
+  --surface-secondary: #123a2c;
+  --surface-raised: #123a2c;
+  --surface-hover: #16402f;
+  --text-main: #f3ecdc;
+  --text-primary: #f3ecdc;
+  --text-secondary: #c9d4c6;
+  --text-tertiary: #9db3a4;
+  --text-muted: #9db3a4;
+  --text-arabic: #a8dcc4;
+  --border: rgba(201, 154, 60, 0.28);
+  --shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  --bg-app: #071f18;
+  --bg-glass: rgba(14, 47, 36, 0.92);
+  --bg-glass-strong: rgba(10, 38, 29, 0.97);
+  --glass-bg: rgba(14, 47, 36, 0.92);
+  --glass-border: rgba(201, 154, 60, 0.28);
+  --glass-shadow: 0 14px 32px rgba(0, 0, 0, 0.40);
+  --smart-bg: #0e2f24;
+  --smart-surface: #123a2c;
+  --smart-border: rgba(201, 154, 60, 0.28);
+  --type-default: #2fae86; --type-noun: #2fae86; --type-verb: #57c49b; --type-adj: #e3b959;
+  --card: #0e2f24; --card-2: #123a2c; --card-3: #16402f;
+  --line: rgba(201, 154, 60, 0.28);
+  --ink: #f3ecdc; --ink-2: #c9d4c6; --ink-3: #9db3a4;
+  --overlay: rgba(7, 31, 24, 0.97);
+  --header-bar: rgba(7, 31, 24, 0.94);
+  --gold: #e3b959; --link-blue: #57c49b;
+  --hero-card: #0e2f24;
+  --card-bg: #0e2f24; --bg-color: #071f18; --text-color: #f3ecdc;
+  --theme-gradient-start: #0b3d2e;
+  --theme-gradient-end: #c99a3c;
+  --game-bg: #071f18; --game-surface: #0e2f24; --game-soft: rgba(255, 255, 255, 0.07);
+  --game-ink: #f3ecdc; --game-muted: #c9d4c6; --game-border: rgba(201, 154, 60, 0.28);
+  --game-gold: #e3b959; --game-accent-text: #57c49b;
+  --game-header: rgba(7, 31, 24, 0.94);
+  --quran-gold: #e3b959;
+  --primary-neon: #57c49b; --secondary-neon: #2fae86; --accent-neon: #2fae86;
+  --ds-card-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+  --ds-card-shadow-hover: 0 16px 34px rgba(0, 0, 0, 0.42);
+  --ds-dock-bg: rgba(6, 35, 27, 0.97);
+  --ds-dock-ink: #f7ead2;
+  --ds-chip-bg: rgba(47, 174, 134, 0.18);
+  --ds-chip-gold-bg: rgba(201, 154, 60, 0.22);
+}
+html[data-theme="dark"] body { background: #071f18 !important; color: #f3ecdc !important; }
+
+/* ═══ الرئيسية والبحث ═══ */
+.app-shell { background: var(--bg-app) !important; }
+.app-header { background: transparent; }
+.app-topbar .premium-card {
+  border-radius: 999px !important; border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--ds-card-shadow) !important; padding: 8px 14px !important;
+}
+.app-search-box input {
+  min-height: 56px !important;
+  border-radius: var(--ds-radius-md) !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+  font-size: 1.05rem !important;
+}
+.app-search-box input:focus {
+  border-color: var(--ds-green-500) !important;
+  box-shadow: 0 0 0 3px rgba(20, 112, 90, 0.22), var(--ds-card-shadow) !important;
+}
+.home-greeting { padding: 2px 4px 14px; }
+.home-greeting .ds-kicker {
+  color: var(--gold); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.04em;
+}
+.home-greeting h1 {
+  margin: 4px 0 0; font-size: 1.55rem; line-height: 1.6; font-weight: 900; color: var(--ink);
+  text-shadow: none !important; overflow: visible; padding-bottom: 4px;
+}
+[data-testid="home-favorites-entry"], [data-testid="home-mistakes-entry"] {
+  border-radius: var(--ds-radius-lg) !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+}
+
+/* كلمة اليوم: بطاقة بطل متدرجة أخضر/ذهبي */
+.daily-card-container .ticker-bar {
+  background: var(--ds-hero-gradient) !important;
+  border: none !important;
+  border-radius: var(--ds-radius-lg) !important;
+  min-height: 76px !important;
+  box-shadow: 0 16px 34px rgba(11, 61, 46, 0.28) !important;
+  animation: none !important;
+  color: #ffffff !important;
+}
+.daily-card-container .ticker-label {
+  background: rgba(243, 227, 189, 0.92) !important;
+  color: #6d4c0c !important;
+  border-radius: 999px !important;
+  margin-inline-start: 14px;
+  padding: 5px 12px !important;
+  height: auto !important;
+}
+.daily-card-container .ticker-content {
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 1.12rem !important;
+  font-weight: 800 !important;
+  padding-inline: 14px !important;
+}
+.daily-card-container .cyber-panel {
+  background: var(--ds-hero-gradient) !important;
+  border: none !important;
+  border-radius: var(--ds-radius-xl) !important;
+  box-shadow: 0 18px 38px rgba(11, 61, 46, 0.30) !important;
+  color: #ffffff !important;
+}
+.daily-card-container .cyber-panel h2,
+.daily-card-container .cyber-panel div { color: #ffffff; }
+.daily-card-container .cyber-button {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  border-radius: var(--ds-radius-md) !important;
+  min-height: var(--ds-touch);
+}
+.daily-card-container .cyber-button.active-fav {
+  background: rgba(243, 227, 189, 0.92) !important; color: #6d4c0c !important;
+}
+
+/* نتائج البحث: صفوف نظيفة بتسلسل واضح */
+.smart-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--ds-radius-lg) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+  color: var(--ink) !important;
+}
+.smart-card:hover { box-shadow: var(--ds-card-shadow-hover) !important; }
+.smart-inner { background: transparent !important; }
+.smart-card .progress-bar { height: 4px; background: var(--surface-secondary); }
+.smart-card .type-label {
+  background: var(--ds-chip-bg);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+.smart-card .swedish-text {
+  color: var(--ink) !important;
+  font-size: 1.45rem !important;
+  font-weight: 900 !important;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.smart-card .forms-text { color: var(--ink-3) !important; }
+.smart-card .arabic-text {
+  color: var(--text-arabic) !important;
+  font-size: 1.22rem !important;
+  font-weight: 800 !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.smart-card .definition-text { color: var(--ink-2) !important; }
+.smart-card .smart-divider {
+  background: linear-gradient(90deg, transparent, var(--glass-border), transparent) !important;
+}
+.smart-btn {
+  min-width: var(--ds-touch); min-height: var(--ds-touch);
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--surface-secondary) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--primary) !important;
+}
+
+/* شريط التنقل: أخضر عميق وكريمي */
+.app-dock {
+  background: var(--ds-dock-bg) !important;
+  border: 1px solid rgba(201, 154, 60, 0.35) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 18px 38px rgba(6, 35, 27, 0.35) !important;
+}
+.app-dock-item { color: var(--ds-dock-ink) !important; min-width: var(--ds-touch); min-height: var(--ds-touch); }
+
+/* ═══ تفاصيل الكلمة ═══ */
+.details-page-container { background: var(--bg-app) !important; }
+.details-hero {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--ds-radius-xl) !important;
+  box-shadow: var(--ds-card-shadow-hover) !important;
+}
+.details-word {
+  letter-spacing: 0.5px !important;
+  text-transform: none !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.details-meaning {
+  color: var(--text-arabic) !important;
+  font-weight: 900 !important;
+  overflow-wrap: anywhere;
+}
+.details-badge {
+  background: var(--ds-chip-bg) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 999px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.82rem !important;
+  padding: 6px 14px !important;
+}
+.details-badge-gold {
+  background: var(--ds-chip-gold-bg) !important;
+  color: var(--gold) !important;
+}
+.details-actions { flex: 1; justify-content: flex-end; }
+.details-actions button {
+  min-height: var(--ds-touch); font-size: 0.82rem !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-weight: 800 !important;
+  padding: 10px 16px !important;
+}
+.details-actions button:last-child {
+  background: var(--ds-green-900) !important;
+  color: #f7ead2 !important;
+  border-color: var(--ds-green-900) !important;
+}
+.glass-card, .lexin-extra-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--ds-radius-lg) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+  overflow-wrap: anywhere;
+}
+.glass-card h3, .lexin-extra-card h3 {
+  color: var(--ink) !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* ═══ التعلم ═══ */
+.learn-hero {
+  display: flex; align-items: center; gap: var(--ds-space-5); direction: rtl;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-card-shadow);
+  padding: var(--ds-space-5);
+  margin: 4px 4px var(--ds-space-4);
+  color: var(--ink);
+  box-sizing: border-box; max-width: calc(100% - 8px);
+}
+.learn-ring {
+  flex: none; width: 104px; height: 104px; border-radius: 50%;
+  display: grid; place-items: center;
+}
+.learn-ring-inner {
+  width: 82px; height: 82px; border-radius: 50%;
+  background: var(--surface);
+  display: grid; place-items: center; text-align: center;
+  font-weight: 900; font-size: 1.2rem; color: var(--ink); line-height: 1.15;
+}
+.learn-ring-inner small { display: block; font-size: 0.68rem; color: var(--ink-3); font-weight: 700; }
+.learn-hero-stats { min-width: 0; flex: 1; text-align: right; }
+.learn-hero-stats p { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.learn-hero-stats h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 900; color: var(--ink); }
+.learn-hero-stats p { margin: 3px 0; color: var(--ink-2); font-weight: 700; overflow-wrap: anywhere; }
+.learn-hero .ds-chip {
+  display: inline-block; background: var(--ds-chip-gold-bg); color: var(--gold);
+  border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 0.82rem;
+}
+.learn-view-container .section-title { color: var(--ink) !important; font-weight: 900; }
+.learn-view-container .daily-challenge,
+.learn-view-container .lesson-card,
+.learn-view-container .quick-btn,
+.learn-view-container .search-container {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--ds-radius-lg) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+  color: var(--ink) !important;
+}
+.learn-view-container .daily-challenge {
+  background: var(--ds-hero-gradient) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+.learn-view-container .daily-challenge .challenge-title,
+.learn-view-container .daily-challenge .challenge-desc,
+.learn-view-container .daily-challenge .challenge-reward { color: #ffffff !important; }
+.learn-view-container .lesson-progress-fill,
+.learn-view-container .path-progress-fill,
+.learn-view-container .bar-fill { background: var(--ds-gold-500) !important; }
+
+/* بطاقة الدراسة والمراجعة */
+.study-view { color: var(--ink); }
+.study-card {
+  background: var(--ds-hero-gradient) !important;
+  border-radius: var(--ds-radius-xl) !important;
+  box-shadow: 0 18px 38px rgba(11, 61, 46, 0.30) !important;
+  color: #ffffff !important;
+  min-height: 190px;
+}
+.study-grade-btn {
+  border-radius: var(--ds-radius-md) !important;
+  border: 1px solid var(--glass-border) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ds-card-shadow);
+  min-height: 56px !important;
+}
+.study-done {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-card-shadow);
+  padding: var(--ds-space-6) var(--ds-space-4);
+  margin-top: var(--ds-space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-card-container .ticker-bar { animation: none !important; }
+}
+
+/* تقوية خصوصية بطاقة التحدي وصف الوصول السريع أمام learn.css */
+html[data-theme] .learn-view-container .daily-challenge.compact {
+  background: var(--ds-hero-gradient) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--ds-radius-lg) !important;
+}
+html[data-theme] .learn-view-container .quick-access-row {
+  background: transparent !important;
+}
+html[data-theme] .learn-view-container .lesson-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--ds-radius-lg) !important;
+  box-shadow: var(--ds-card-shadow) !important;
+}
+
+html[data-theme] .home-greeting h1 {
+  height: auto !important; max-height: none !important;
+  white-space: normal !important; display: block !important;
+  -webkit-line-clamp: unset !important;
+}
+html[data-theme] .learn-view-container .daily-challenge.compact .challenge-title,
+html[data-theme] .learn-view-container .daily-challenge.compact .challenge-desc,
+html[data-theme] .learn-view-container .daily-challenge.compact .challenge-header,
+html[data-theme] .learn-view-container .daily-challenge.compact .challenge-info {
+  color: #ffffff !important;
+}
+html[data-theme] .learn-view-container .daily-challenge.compact * { color: #ffffff !important; }
+html[data-theme] .learn-view-container .daily-challenge.compact .challenge-reward,
+html[data-theme] .learn-view-container .daily-challenge.compact .challenge-reward * { color: #0b5c46 !important; }
