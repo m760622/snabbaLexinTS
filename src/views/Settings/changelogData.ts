@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.2',
+        date: '18 Dec 2026',
+        titleSv: 'Menade du? på båda språken',
+        titleAr: 'هل تقصد؟ باللغتين',
+        changes: [
+            { type: 'feature', sv: 'Stavförslag på svenska:', ar: 'اقتراحات إملائية بالسويدية:', detailSv: 'En felstavning utan träffar föreslår nu närmaste svenska ord som knappar, precis som arabiskan redan gjorde', detailAr: 'الخطأ الإملائي السويدي بلا نتائج يقترح الآن أقرب كلمات سويدية أزراراً، كما كانت العربية تفعل' },
+            { type: 'improvement', sv: 'Arabisk rot:', ar: 'جذر عربي أوسع:', detailSv: 'Arabiska härledningar hittar varandra via roten, till exempel مستلهم och إلهام', detailAr: 'المشتقات العربية تصل بعضها ببعض عبر الجذر، مثل مستلهم وإلهام' }
+        ]
+    },
+    {
         version: 'v3.1.8',
         date: '17 Dec 2026',
         titleSv: 'Rullningen når slutet',

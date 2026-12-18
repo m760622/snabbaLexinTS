@@ -48,3 +48,24 @@ jobs:
         run: |
           gh issue create --title "SnabbaLexinet 3.2.0: ${{ steps.check.outputs.message }}" \
             --body "تغيّرت حالة مراجعة 3.2.0 إلى ${{ steps.check.outputs.state }}. الإطلاق يدوي بقرار محمد. https://appstoreconnect.apple.com/apps/1365181853"
+      - name: Notify team screen (fariqi)
+        if: steps.check.outputs.changed == 'true'
+        env:
+          TEAM_TOKEN: ${{ secrets.MUSE_TEAM_AGENT_TOKEN }}
+          REVIEW_STATE: ${{ steps.check.outputs.state }}
+        run: |
+          if [ -z "$TEAM_TOKEN" ]; then echo "team token secret missing, issue only"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          state = os.environ.get("REVIEW_STATE", "")
+          body = ("تغيّرت حالة مراجعة SnabbaLexinet 3.2.0 إلى " + state +
+                  ". الإطلاق يدوي بقرارك يا سيدي العزيز. "
+                  "https://appstoreconnect.apple.com/apps/1365181853")
+          req = urllib.request.Request(
+              "https://palai.cloud/muse/api/agent/reply",
+              data=json.dumps({"body": body, "threadId": "hamoudi",
+                               "senderId": "hamoudi", "visible": True}).encode(),
+              headers={"Content-Type": "application/json",
+                       "Authorization": "Bearer " + os.environ["TEAM_TOKEN"]})
+          print(urllib.request.urlopen(req, timeout=20).status)
+          PY

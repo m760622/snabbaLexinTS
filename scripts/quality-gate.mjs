@@ -340,6 +340,17 @@ for (const theme of ['light', 'dark']) {
   if (!sugg || !sugg.includes('استلهام')) failures.push(theme + ': no هل تقصد suggestion for استلهان: ' + JSON.stringify(sugg));
   console.log(theme + ' arabic search:', JSON.stringify({ insp, sugg }));
   await checkShot(`search-arabic-suggestion-${theme}`);
+  // بحث سويدي بخطأ (3.2.2): Menade du؟ يقترح Inspiration، وجذر عربي: مستلهم يجدها
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'inspiraiton'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const suggSv = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
+  if (!suggSv || !suggSv.includes('Inspiration')) failures.push(theme + ': no Menade du suggestion for inspiraiton: ' + JSON.stringify(suggSv));
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'مستلهم'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const rootHit = await ev(`document.body.textContent.includes('Inspiration')`);
+  if (!rootHit) failures.push(theme + ': root search مستلهم found no Inspiration');
+  console.log(theme + ' swedish/root search:', JSON.stringify({ suggSv, rootHit }));
+  await checkShot(`search-swedish-suggestion-${theme}`);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');
   const sectionBtns = await ev(`document.querySelectorAll('button[aria-expanded]').length`) || 0;

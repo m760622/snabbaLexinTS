@@ -180,7 +180,7 @@ export interface SearchResultWithStats {
 // s = Swedish headword, a = short Arabic (field 3), x = extended Arabic
 // (field 4), lx = Lexin extra translations (tr + senses.tr, filled in
 // lazily from the compact data/lexin-search.json; empty until it loads).
-export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string }
+export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string }
 let optimizedIndex: SearchIndexEntry[] = [];
 
 export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
@@ -194,7 +194,8 @@ export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
             x: normalizeArabicWorker(data[i][4] || '').toLowerCase(),
             lx: '',
             ps: getSwedishPhonetic(swe),
-            ar: extractArabicRoot(arb)
+            ar: extractArabicRoot(arb),
+            roots: arabicRootKeysOf([data[i][3] || '', data[i][4] || ''])
         };
     }
     return index;
@@ -210,6 +211,7 @@ export function mergeLexinSearchIndex(
         const tr = lexinSearch[String(data[i][0])];
         if (tr) {
             index[i].lx = normalizeArabicWorker(tr).toLowerCase();
+            index[i].roots = (index[i].roots + ' ' + arabicRootKeysOf([tr])).trim();
             merged++;
         }
     }
@@ -364,9 +366,70 @@ export function arabicSuggestions(query: string, data: any[][], index: SearchInd
     return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(e => e[0]);
 }
 
+
+// جذر عربي أوسع (3.2.2): مفتاح جذر ثلاثي يصل المشتقات ببعضها
+// (استلهام/مستلهم/إلهام/ملهم ← لهم) بحذف سوابق الاشتقاق المعروفة
+// وحروف العلة الداخلية، ولا يُقبل إلا مفتاح ثلاثي كامل حتى لا
+// تتولد نتائج زائفة من كلمات قصيرة أو جذور ناقصة.
+export function arabicRootKey(word: string): string {
+    let w = normalizeArabicWorker((word || '').trim().toLowerCase());
+    if (!/^[\u0621-\u064A]+$/.test(w) || w.length < 3) return '';
+    for (const pre of ['است', 'مست', 'بال', 'وال', 'لل']) {
+        if (w.startsWith(pre) && w.length - pre.length >= 3) { w = w.slice(pre.length); break; }
+    }
+    // «ال» تعريف فقط في كلمة طويلة، وإلا أصلية كما في إلهام (الهام ← لهم)
+    if (w.startsWith('ال') && w.length >= 6) w = w.slice(2);
+    else if (w.startsWith('ا') && w.length >= 4 && w.length <= 5) w = w.slice(1);
+    if (w.length >= 4 && 'يتنام'.includes(w[0])) w = w.slice(1);
+    for (const suf of ['ون', 'ين', 'ات', 'ها', 'هم', 'ه', 'ي']) {
+        if (w.endsWith(suf) && w.length - suf.length >= 3) { w = w.slice(0, -suf.length); break; }
+    }
+    // حروف علة داخلية: لهام ← لهم، كاتب ← كتب، عالم ← علم
+    if (w.length > 3) w = w[0] + w.slice(1).replace(/[او]/g, '');
+    return w.length === 3 ? w : '';
+}
+
+export function arabicRootKeysOf(fields: string[]): string {
+    const keys = new Set<string>();
+    for (const f of fields) {
+        for (const seg of (f || '').split('|')) {
+            const term = seg.trim();
+            if (!term || term.includes(' ')) continue;
+            const k = arabicRootKey(term);
+            if (k) keys.add(k);
+        }
+    }
+    return [...keys].join(' ');
+}
+
+// «Menade du?» للسويدية (3.2.2): عند بحث سويدي بلا نتائج نقترح أقرب
+// كلمات سويدية موجودة فعلاً بمسافة تحرير صغيرة أو صوت سويدي مطابق
+// أو بادئة مشتركة، أزراراً تبحث بضغطة كالعربية.
+export function swedishSuggestions(query: string, data: any[][], limit = 5): string[] {
+    const q = query.trim().toLowerCase();
+    if (q.length < 3 || /[\u0621-\u064A]/.test(q) || !/[a-zåäö]/.test(q)) return [];
+    const qPhon = getSwedishPhonetic(q);
+    const best = new Map<string, number>();
+    for (let i = 0; i < data.length; i++) {
+        const term = (data[i][2] || '').trim();
+        const n = term.toLowerCase();
+        if (!term || term.includes(' ') || n.length < 3 || n === q) continue;
+        if (Math.abs(n.length - q.length) > 2 && !n.startsWith(q.slice(0, 4))) continue;
+        const d = levenshtein(q, n);
+        const maxD = q.length >= 6 ? 2 : 1;
+        let score = -1;
+        if (d <= maxD) score = 100 - d * 20 - Math.abs(n.length - q.length);
+        else if (getSwedishPhonetic(n) === qPhon) score = 60;
+        else if (n.startsWith(q.slice(0, 4)) || q.startsWith(n.slice(0, 4))) score = 40;
+        if (score > (best.get(term) ?? -1)) best.set(term, score);
+    }
+    return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(e => e[0]);
+}
+
 function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
     const { query, mode, type, sort } = options;
     const normalizedQuery = normalizeArabicWorker(query.trim().toLowerCase());
+    const queryRootKey = normalizedQuery.length >= 4 ? arabicRootKey(normalizedQuery) : '';
     
     // Query Expansion
     const stems = normalizedQuery ? stemSwedish(normalizedQuery) : [];
@@ -408,6 +471,13 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
                 // ranks below every primary match (and below typo hits).
                 const secondary = secondaryArabicScore(normalizedQuery, idx);
                 if (secondary > 0) matchScore = secondary / 10;
+            }
+
+            if (matchScore <= 0 && queryRootKey && idx.roots
+                && (' ' + idx.roots + ' ').includes(' ' + queryRootKey + ' ')) {
+                // جذر عربي مشترك (3.2.2): استلهم/مستلهم يصلان إلهام،
+                // بدرجة تحت الموسع وفوق الخطأ الإملائي.
+                matchScore = 3;
             }
 
             if (matchScore <= 0 && normalizedQuery.length > 3) {
@@ -481,6 +551,8 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
     }));
 
     const suggestions = slicedResults.length === 0 && hasQuery && mode !== 'favorites'
-        ? arabicSuggestions(normalizedQuery, data, optimizedIndex) : [];
+        ? (/[\u0621-\u064A]/.test(normalizedQuery)
+            ? arabicSuggestions(normalizedQuery, data, optimizedIndex)
+            : swedishSuggestions(normalizedQuery, data)) : [];
     return { results: slicedResults, stats, suggestions };
 }

@@ -7,6 +7,8 @@ import {
   calculateScore,
   secondaryArabicScore,
   arabicSuggestions,
+  swedishSuggestions,
+  arabicRootKey,
 } from "../workers/search.worker";
 
 // Arabic search over the extended meaning (field 4) and Lexin extra
@@ -58,6 +60,26 @@ describe("arabic secondary search", () => {
     const s = arabicSuggestions("استلهان", rows as any[][], index);
     expect(s).toContain("استلهام");
     expect(arabicSuggestions("hus", rows as any[][], index)).toEqual([]);
+  });
+
+
+  it("suggests Swedish words on typo with no results (Menade du?)", () => {
+    const s = swedishSuggestions("inspiraiton", rows as any[][]);
+    expect(s).toContain("Inspiration");
+    expect(swedishSuggestions("استلهان", rows as any[][])).toEqual([]);
+    expect(swedishSuggestions("inspiration", rows as any[][])).toEqual([]);
+  });
+
+  it("arabic root key connects derivatives without false roots", () => {
+    for (const w of ["استلهام", "مستلهم", "إلهام", "ملهم", "استلهم"])
+      expect(arabicRootKey(w)).toBe("لهم");
+    expect(arabicRootKey("كاتب")).toBe("كتب");
+    expect(arabicRootKey("سيارة")).toBe("سير");
+    expect(arabicRootKey("في")).toBe("");
+    expect(arabicRootKey("hus")).toBe("");
+    const index = buildSearchIndex(rows as any[][]);
+    expect((" " + index[0].roots + " ").includes(" لهم ")).toBe(true);
+    expect((" " + index[1].roots + " ").includes(" لهم ")).toBe(false);
   });
 
   it("Husbil is بيت متنقل per SAOL/SO, not سيارات الرحلات", () => {
