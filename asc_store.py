@@ -189,6 +189,52 @@ def verify():
         print("VERIFY_GROUP_BUILDS_QUERY",st2,"count",len(builds))
         print("VERIFY_GROUP",ga.get("name"),"internal",ga.get("isInternalGroup"),"allBuilds",ga.get("hasAccessToAllBuilds"),"builds",",".join(builds))
 
+
+def submit():
+    # 1) content rights declaration -> uses third-party content (Lexin, CC BY 4.0, Isof)
+    st,d=api("GET",f"/v1/apps/{APP}")
+    print("APP_GET",st,(d.get("data") or {}).get("attributes",{}).get("contentRightsDeclaration"))
+    st,d=api("PATCH",f"/v1/apps/{APP}",{"data":{"type":"apps","id":APP,"attributes":{"contentRightsDeclaration":"USES_THIRD_PARTY_CONTENT"}}})
+    print("CONTENT_RIGHTS_PATCH",st,json.dumps(d)[:500] if st>=300 else d["data"]["attributes"].get("contentRightsDeclaration"))
+    if st>=300: print("ABORT content rights"); return
+    # 2) verify draft
+    ver=draft_version()
+    if not ver: print("ABORT no draft"); return
+    va=ver["attributes"]; print("DRAFT",va["versionString"],va["appStoreState"],"releaseType",va.get("releaseType"))
+    if va["versionString"]!="3.2.0" or va.get("releaseType")!="MANUAL": print("ABORT draft mismatch"); return
+    st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/build")
+    b=(d.get("data") or {}).get("attributes",{})
+    print("ATTACHED_BUILD",st,b.get("version"),b.get("processingState"))
+    if b.get("version")!="20.1": print("ABORT build mismatch"); return
+    # 3) review notes with CC BY attribution
+    st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")
+    if st<300 and d.get("data"):
+        rid=d["data"]["id"]
+        st2,d2=api("PATCH",f"/v1/appStoreReviewDetails/{rid}",{"data":{"type":"appStoreReviewDetails","id":rid,"attributes":{"notes":META["reviewNotes"],"demoAccountRequired":False}}})
+        print("REVIEW_NOTES_PATCH",st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+    # 4) existing open submission?
+    st,d=api("GET",f"/v1/apps/{APP}/reviewSubmissions?filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW&limit=10")
+    print("OPEN_SUBMISSIONS",st,[s["attributes"].get("state") for s in d.get("data",[])])
+    if d.get("data"): print("ABORT already submitted"); return
+    # 5) create submission + item + submit
+    st,d=api("POST","/v1/reviewSubmissions",{"data":{"type":"reviewSubmissions","attributes":{"platform":"IOS"},"relationships":{"app":{"data":{"type":"apps","id":APP}}}}})
+    print("SUBMISSION_CREATE",st,json.dumps(d)[:600] if st>=300 else d["data"]["id"]+" "+str(d["data"]["attributes"].get("state")))
+    if st>=300: return
+    sid=d["data"]["id"]
+    st,d=api("POST","/v1/reviewSubmissionItems",{"data":{"type":"reviewSubmissionItems","relationships":{"reviewSubmission":{"data":{"type":"reviewSubmissions","id":sid}},"appStoreVersion":{"data":{"type":"appStoreVersions","id":ver["id"]}}}}})
+    print("ITEM_CREATE",st,json.dumps(d)[:800] if st>=300 else d["data"]["id"]+" "+str(d["data"]["attributes"].get("state")))
+    if st>=300: return
+    st,d=api("PATCH",f"/v1/reviewSubmissions/{sid}",{"data":{"type":"reviewSubmissions","id":sid,"attributes":{"submitted":True}}})
+    print("SUBMIT",st,json.dumps(d)[:800] if st>=300 else d["data"]["attributes"].get("state"))
+    for i in range(6):
+        time.sleep(10)
+        st,d=api("GET",f"/v1/reviewSubmissions/{sid}")
+        print("SUBMISSION_STATE",st,(d.get("data") or {}).get("attributes",{}).get("state"))
+        st2,d2=api("GET",f"/v1/appStoreVersions/{ver['id']}")
+        print("VERSION_STATE",st2,(d2.get("data") or {}).get("attributes",{}).get("appStoreState"))
+        if (d.get("data") or {}).get("attributes",{}).get("state") in ("WAITING_FOR_REVIEW","IN_REVIEW"): break
+
 if mode=="apply": apply()
+elif mode=="submit": submit()
 elif mode=="verify": verify()
 else: print("unknown mode",mode)
