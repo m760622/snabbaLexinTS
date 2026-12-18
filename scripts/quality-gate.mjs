@@ -362,8 +362,18 @@ for (const theme of ['light', 'dark']) {
   await sleep(2000);
   const rootChips = await ev(`[...document.querySelectorAll('[data-testid="same-root-word"]')].map(b=>b.textContent.trim())`);
   if (!openedWord || !rootChips || rootChips.length===0) failures.push(theme + ': same-root section missing: ' + JSON.stringify(rootChips));
-  console.log(theme + ' phonetic/root-page:', JSON.stringify({ suggPhon, rootChips: (rootChips||[]).length }));
+  const rootTitle = await ev(`document.body.textContent.includes('ل-ه-م')`);
+  if (!rootTitle) failures.push(theme + ': root letters title missing');
+  console.log(theme + ' phonetic/root-page:', JSON.stringify({ suggPhon, rootChips: (rootChips||[]).length, rootTitle }));
   await checkShot(`word-same-root-${theme}`);
+  // طيّ å/ä/ö (3.2.4): forsta بلا حروف سويدية تقترح förstå
+  await ev(`location.reload(); 1`); await sleep(9000);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'forsta'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const suggFold = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
+  if (!suggFold || suggFold[0] !== 'förstå') failures.push(theme + ': no folded Menade du for forsta: ' + JSON.stringify(suggFold));
+  console.log(theme + ' swedish fold:', JSON.stringify({ suggFold }));
+  await checkShot(`search-swedish-fold-${theme}`);
   await ev(`location.reload(); 1`); await sleep(9000);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');

@@ -362,8 +362,15 @@ export function arabicSuggestions(query: string, data: any[][], index: SearchInd
 // «Menade du?» للسويدية (3.2.2): عند بحث سويدي بلا نتائج نقترح أقرب
 // كلمات سويدية موجودة فعلاً بمسافة تحرير صغيرة أو صوت سويدي مطابق
 // أو بادئة مشتركة، أزراراً تبحث بضغطة كالعربية.
+// طيّ الحروف السويدية الخاصة (3.2.4): å/ä تُكتب a وö تُكتب o
+// على لوحات بلا حروف سويدية، فforsta يجب أن تقترح förstå أولاً.
+export function swedishFold(word: string): string {
+    return (word || '').toLowerCase().replace(/[åä]/g, 'a').replace(/ö/g, 'o').replace(/é/g, 'e');
+}
+
 export function swedishSuggestions(query: string, data: any[][], limit = 5): string[] {
     const q = query.trim().toLowerCase();
+    const qFold = swedishFold(q);
     if (q.length < 3 || /[\u0621-\u064A]/.test(q) || !/[a-zåäö]/.test(q)) return [];
     const qPhon = getSwedishPhonetic(q);
     const best = new Map<string, number>();
@@ -375,7 +382,9 @@ export function swedishSuggestions(query: string, data: any[][], limit = 5): str
         const d = levenshtein(q, n);
         const maxD = q.length >= 6 ? 2 : 1;
         let score = -1;
-        if (d <= maxD) score = 100 - d * 20 - Math.abs(n.length - q.length);
+        if (swedishFold(n) === qFold) score = 95;
+        else if (d <= maxD) score = 100 - d * 20 - Math.abs(n.length - q.length);
+        else if (levenshtein(qFold, swedishFold(n)) <= 1) score = 70;
         else if (getSwedishPhonetic(n) === qPhon) score = 60;
         else if (n.startsWith(q.slice(0, 4)) || q.startsWith(n.slice(0, 4))) score = 40;
         if (score > (best.get(term) ?? -1)) best.set(term, score);

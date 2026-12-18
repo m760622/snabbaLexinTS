@@ -55,7 +55,7 @@ export function arabicPhoneticKey(word: string): string {
          .replace(/[ذظ]/g, "ز").replace(/ض/g, "د")
          .replace(/ح/g, "ه").replace(/ق/g, "ك")
          .replace(/ث/g, "س");
-    w = w.replace(/(.)\1+/g, "");
+    w = w.replace(/(.)\1+/g, "$1"); // مبادرة 3.2.4: طيّ المكرر لحرف واحد لا حذفهما معاً
     return w;
 }
 
@@ -77,4 +77,12 @@ export function sameArabicRootRows(row: any[], data: any[][], limit = 6): any[][
         if (rk.some(k => keys.has(k))) { seen.add(swe); out.push(r); }
     }
     return out;
+}
+
+// حروف الجذر عنواناً لقسم «من نفس الجذر» (3.2.4): أول مفتاح جذر
+// من ترجمة الكلمة، مفصولاً بشرطات ليُقرأ حرفاً حرفاً باللغتين.
+export function arabicRootLettersOf(row: any[]): string {
+    if (!row) return "";
+    const keys = arabicRootKeysOf([row[3] || "", row[4] || ""]).split(" ").filter(Boolean);
+    return keys.length ? keys[0].split("").join("-") : "";
 }

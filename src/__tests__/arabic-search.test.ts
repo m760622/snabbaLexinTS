@@ -8,9 +8,10 @@ import {
   secondaryArabicScore,
   arabicSuggestions,
   swedishSuggestions,
+  swedishFold,
   arabicRootKey,
 } from "../workers/search.worker";
-import { arabicPhoneticKey, sameArabicRootRows } from "../utils/arabic-search.util";
+import { arabicPhoneticKey, sameArabicRootRows, arabicRootLettersOf } from "../utils/arabic-search.util";
 
 // Arabic search over the extended meaning (field 4) and Lexin extra
 // translations, at a weight below every headword/short-Arabic match.
@@ -126,5 +127,20 @@ describe("arabic secondary search", () => {
     expect(shell).toBe(pkg);
     expect(pbx.length).toBeGreaterThan(0);
     expect(new Set(pbx)).toEqual(new Set([pkg]));
+  });
+
+  it("root letters title + Swedish å/ä/ö fold suggestions (3.2.4)", () => {
+    expect(arabicRootLettersOf(rows[0] as any[])).toBe("ل-ه-م");
+    expect(arabicRootLettersOf(rows[2] as any[])).toBe("س-ي-ر");
+    expect(swedishFold("förstå")).toBe("forsta");
+    expect(swedishFold("lära")).toBe("lara");
+    const svRows = [...rows,
+      ["y1", "Verb.", "förstå", "يفهم", ""],
+      ["y2", "Verb.", "förstöra", "يدمر", ""],
+      ["y3", "Verb.", "lära", "يتعلم", ""]];
+    expect(swedishSuggestions("forsta", svRows as any[][])[0]).toBe("förstå");
+    expect(swedishSuggestions("lara", svRows as any[][])[0]).toBe("lära");
+    // مبادرة: المكرر يُطوى لحرف واحد لا يُحذف
+    expect(arabicPhoneticKey("الله")).toContain("ل");
   });
 });

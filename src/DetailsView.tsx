@@ -13,7 +13,7 @@ import { LexinExtraSection } from './components/LexinExtraSection';
 import { t } from './utils/i18n.util';
 import { DictionaryDB } from './services/db.service';
 import { getSwedishFontSize, getArabicFontSize } from './utils/font-size.util';
-import { sameArabicRootRows } from './utils/arabic-search.util';
+import { sameArabicRootRows, arabicRootLettersOf } from './utils/arabic-search.util';
 
 interface DetailsViewProps {
     wordId: number | string;
@@ -242,6 +242,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
     const [isRepeating, setIsRepeating] = useState(false);
     const [relatedWords, setRelatedWords] = useState<any[]>([]);
     const [rootWords, setRootWords] = useState<any[]>([]);
+    const [rootLetters, setRootLetters] = useState('');
     const [similarFavorites, setSimilarFavorites] = useState<any[]>([]);
     const [showFlipCard, setShowFlipCard] = useState(false);
     const [showQuickQuiz, setShowQuickQuiz] = useState(false);
@@ -310,6 +311,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 setKnowledgeLevel(FavoritesManager.has(wordId.toString()) ? 75 : Math.floor(Math.random() * 40) + 10);
 
                 setRootWords(sameArabicRootRows(found, allData));
+                setRootLetters(arabicRootLettersOf(found));
                 const sweWord = found[2];
                 setRelatedWords(allData.filter(row => row[2] !== sweWord && (row[2].toLowerCase().includes(sweWord.toLowerCase().slice(0, 3)) || row[1] === found[1])).slice(0, 5));
 
@@ -626,7 +628,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         )}
 
                         {rootWords.length > 0 && (
-                            <GlassCard title="Samma arabiska rot · من نفس الجذر" icon="🌱" color={primaryColor}>
+                            <GlassCard title={rootLetters ? `Samma arabiska rot (${rootLetters}) · من نفس الجذر: ${rootLetters}` : "Samma arabiska rot · من نفس الجذر"} icon="🌱" color={primaryColor}>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
                                     {rootWords.map(rw => (
                                         <button key={rw[0]} data-testid="same-root-word" aria-label={rw[2] + ' · ' + rw[3]} onClick={() => handleSmartLink(rw[2])}

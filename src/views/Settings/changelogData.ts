@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.4',
+        date: '18 Dec 2026',
+        titleSv: 'Rotbokstäver och å/ä/ö-förslag',
+        titleAr: 'حروف الجذر واقتراحات å/ä/ö',
+        changes: [
+            { type: 'improvement', sv: 'Rotbokstäver:', ar: 'حروف الجذر:', detailSv: 'Samma rot-avsnittet visar nu själva rotbokstäverna i titeln', detailAr: 'قسم من نفس الجذر يعرض الآن حروف الجذر نفسها في عنوانه، مثل ل-ه-م' },
+            { type: 'improvement', sv: 'Menade du? utan å/ä/ö:', ar: 'هل تقصد؟ بلا å/ä/ö:', detailSv: 'forsta föreslår nu förstå även utan svenska bokstäver', detailAr: 'كتابة forsta بلا حروف سويدية تقترح الآن förstå أولاً' }
+        ]
+    },
+    {
         version: 'v3.2.3',
         date: '18 Dec 2026',
         titleSv: 'Samma rot på ordsidan',
