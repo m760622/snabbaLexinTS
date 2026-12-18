@@ -368,10 +368,10 @@ for (const theme of ['light', 'dark']) {
   await checkShot(`word-same-root-${theme}`);
   // طيّ å/ä/ö (3.2.4): forsta بلا حروف سويدية تقترح förstå
   await ev(`location.reload(); 1`); await sleep(9000);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'forsta'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'oversattning'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const suggFold = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
-  if (!suggFold || suggFold[0] !== 'förstå') failures.push(theme + ': no folded Menade du for forsta: ' + JSON.stringify(suggFold));
+  if (!suggFold || suggFold[0] !== 'Översättning') failures.push(theme + ': no folded Menade du for oversattning: ' + JSON.stringify(suggFold));
   console.log(theme + ' swedish fold:', JSON.stringify({ suggFold }));
   await checkShot(`search-swedish-fold-${theme}`);
   await ev(`location.reload(); 1`); await sleep(9000);
