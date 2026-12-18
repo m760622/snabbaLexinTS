@@ -1,20 +1,7 @@
 // src/workers/search.worker.ts
+import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey } from "../utils/arabic-search.util";
+export { normalizeArabicWorker, arabicRootKey };
 
-export function normalizeArabicWorker(text: string): string {
-    if (!text) return '';
-    // 1. Remove Tashkeel (diacritics)
-    let normalized = text.replace(/[\u064B-\u065F\u0670]/g, '');
-    // 2. Normalize Alef forms (أ, إ, آ -> ا)
-    normalized = normalized.replace(/[أإآ]/g, 'ا');
-    // 3. Normalize Hamza on Waw/Ya (ؤ, ئ -> و, ي)
-    normalized = normalized.replace(/ؤ/g, 'و');
-    normalized = normalized.replace(/ئ/g, 'ي');
-    // 4. Normalize Taa Marbuta (ة -> ه)
-    normalized = normalized.replace(/ة/g, 'ه');
-    // 5. Normalize Yaa (ى -> ي)
-    normalized = normalized.replace(/ى/g, 'ي');
-    return normalized;
-}
 
 /**
  * Prefix Trie for fast Swedish autocomplete
@@ -343,6 +330,7 @@ export function secondaryArabicScore(query: string, item: SearchIndexEntry): num
 export function arabicSuggestions(query: string, data: any[][], index: SearchIndexEntry[], limit = 5): string[] {
     const q = normalizeArabicWorker(query.trim().toLowerCase());
     if (q.length < 3 || !/[أ-ي]/.test(q)) return [];
+    const qPhon = arabicPhoneticKey(q);
     const best = new Map<string, number>();
     const consider = (raw: string) => {
         for (const seg of (raw || '').split('|')) {
@@ -354,6 +342,9 @@ export function arabicSuggestions(query: string, data: any[][], index: SearchInd
             const maxD = q.length >= 6 ? 2 : 1;
             let score = -1;
             if (d <= maxD) score = 100 - d * 20 - Math.abs(n.length - q.length);
+            // صوت عربي (3.2.3): اصتلهام تقترح استلهام، وقط/قت ونحوها
+            else if (arabicPhoneticKey(n) === qPhon) score = 75;
+            else if (levenshtein(qPhon, arabicPhoneticKey(n)) <= 1) score = 55;
             else if (n.startsWith(q.slice(0, 4)) || q.startsWith(n.slice(0, 4))) score = 40;
             if (score > (best.get(term) ?? -1)) best.set(term, score);
         }
@@ -367,40 +358,6 @@ export function arabicSuggestions(query: string, data: any[][], index: SearchInd
 }
 
 
-// جذر عربي أوسع (3.2.2): مفتاح جذر ثلاثي يصل المشتقات ببعضها
-// (استلهام/مستلهم/إلهام/ملهم ← لهم) بحذف سوابق الاشتقاق المعروفة
-// وحروف العلة الداخلية، ولا يُقبل إلا مفتاح ثلاثي كامل حتى لا
-// تتولد نتائج زائفة من كلمات قصيرة أو جذور ناقصة.
-export function arabicRootKey(word: string): string {
-    let w = normalizeArabicWorker((word || '').trim().toLowerCase());
-    if (!/^[\u0621-\u064A]+$/.test(w) || w.length < 3) return '';
-    for (const pre of ['است', 'مست', 'بال', 'وال', 'لل']) {
-        if (w.startsWith(pre) && w.length - pre.length >= 3) { w = w.slice(pre.length); break; }
-    }
-    // «ال» تعريف فقط في كلمة طويلة، وإلا أصلية كما في إلهام (الهام ← لهم)
-    if (w.startsWith('ال') && w.length >= 6) w = w.slice(2);
-    else if (w.startsWith('ا') && w.length >= 4 && w.length <= 5) w = w.slice(1);
-    if (w.length >= 4 && 'يتنام'.includes(w[0])) w = w.slice(1);
-    for (const suf of ['ون', 'ين', 'ات', 'ها', 'هم', 'ه', 'ي']) {
-        if (w.endsWith(suf) && w.length - suf.length >= 3) { w = w.slice(0, -suf.length); break; }
-    }
-    // حروف علة داخلية: لهام ← لهم، كاتب ← كتب، عالم ← علم
-    if (w.length > 3) w = w[0] + w.slice(1).replace(/[او]/g, '');
-    return w.length === 3 ? w : '';
-}
-
-export function arabicRootKeysOf(fields: string[]): string {
-    const keys = new Set<string>();
-    for (const f of fields) {
-        for (const seg of (f || '').split('|')) {
-            const term = seg.trim();
-            if (!term || term.includes(' ')) continue;
-            const k = arabicRootKey(term);
-            if (k) keys.add(k);
-        }
-    }
-    return [...keys].join(' ');
-}
 
 // «Menade du?» للسويدية (3.2.2): عند بحث سويدي بلا نتائج نقترح أقرب
 // كلمات سويدية موجودة فعلاً بمسافة تحرير صغيرة أو صوت سويدي مطابق

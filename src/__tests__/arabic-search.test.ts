@@ -10,6 +10,7 @@ import {
   swedishSuggestions,
   arabicRootKey,
 } from "../workers/search.worker";
+import { arabicPhoneticKey, sameArabicRootRows } from "../utils/arabic-search.util";
 
 // Arabic search over the extended meaning (field 4) and Lexin extra
 // translations, at a weight below every headword/short-Arabic match.
@@ -99,5 +100,31 @@ describe("arabic secondary search", () => {
     expect(Object.keys(lexinSearch).length).toBeGreaterThan(10_000);
     const familj = data.find((r: any[]) => r[2].toLowerCase() === "familj");
     expect(lexinSearch[familj[0]]).toContain("أقارب"); // senses.tr included
+  });
+
+  it("suggests by Arabic sound on hamza/near-letter errors (3.2.3)", () => {
+    expect(arabicPhoneticKey("اصتلهام")).toBe(arabicPhoneticKey("استلهام"));
+    expect(arabicPhoneticKey("قط")).toBe(arabicPhoneticKey("كت"));
+    const index = buildSearchIndex(rows as any[][]);
+    expect(arabicSuggestions("اصتلهام", rows as any[][], index)).toContain("استلهام");
+  });
+
+  it("same-root rows for the word page, deduped and capped (3.2.3)", () => {
+    const data = [...rows,
+      ["x1", "Verb.", "Inspirera", "يُلهم", ""],
+      ["x2", "Substantiv.", "Inspiration", "إلهام", ""],
+      ["x3", "Substantiv.", "Katt", "قطة", ""]];
+    const out = sameArabicRootRows(rows[0] as any[], data as any[][]);
+    expect(out.map(r => r[2])).toEqual(["Inspirera"]);
+    expect(sameArabicRootRows(rows[2] as any[], data as any[][])).toEqual([]);
+  });
+
+  it("version files agree: package, shell, iOS (initiative 3.2.3)", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")).version;
+    const shell = readFileSync("src/version.ts", "utf8").match(/SHELL_VERSION = '([^']+)'/)?.[1];
+    const pbx = [...readFileSync("ios/App/App.xcodeproj/project.pbxproj", "utf8").matchAll(/MARKETING_VERSION = ([^;]+);/g)].map(m => m[1]);
+    expect(shell).toBe(pkg);
+    expect(pbx.length).toBeGreaterThan(0);
+    expect(new Set(pbx)).toEqual(new Set([pkg]));
   });
 });

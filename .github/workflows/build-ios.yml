@@ -379,6 +379,27 @@ jobs:
           KEY_B64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
         run: python3 asc_probe.py postupload
 
+      # تنبيه شاشة الفريق عند جاهزية بناء TestFlight (3.2.3)،
+      # بنفس آلية تنبيه المراجعة ودون إخفاء شيء عن محمد.
+      - name: Notify team screen (TestFlight ready)
+        if: steps.mode.outputs.signed == 'true'
+        env:
+          TEAM_TOKEN: ${{ secrets.TEAM_TOKEN }}
+        run: |
+          if [ -z "$TEAM_TOKEN" ]; then echo "team token secret missing, skip"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          body = ("بناء SnabbaLexinet " + os.environ.get("MARKETING_VERSION", "") +
+                  " (" + os.environ.get("BUILD_NUMBER", "") + ") صار جاهزاً في TestFlight يا سيدي العزيز.")
+          req = urllib.request.Request(
+              "https://palai.cloud/muse/api/agent/reply",
+              data=json.dumps({"body": body, "threadId": "hamoudi",
+                               "senderId": "hamoudi", "visible": True}).encode(),
+              headers={"Content-Type": "application/json",
+                       "Authorization": "Bearer " + os.environ["TEAM_TOKEN"]})
+          print(urllib.request.urlopen(req, timeout=20).status)
+          PY
+
       - name: Remove temporary signing material
         if: always()
         run: |

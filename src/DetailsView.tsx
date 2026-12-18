@@ -13,6 +13,7 @@ import { LexinExtraSection } from './components/LexinExtraSection';
 import { t } from './utils/i18n.util';
 import { DictionaryDB } from './services/db.service';
 import { getSwedishFontSize, getArabicFontSize } from './utils/font-size.util';
+import { sameArabicRootRows } from './utils/arabic-search.util';
 
 interface DetailsViewProps {
     wordId: number | string;
@@ -240,6 +241,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
     const [isHeartPop, setIsHeartPop] = useState(false);
     const [isRepeating, setIsRepeating] = useState(false);
     const [relatedWords, setRelatedWords] = useState<any[]>([]);
+    const [rootWords, setRootWords] = useState<any[]>([]);
     const [similarFavorites, setSimilarFavorites] = useState<any[]>([]);
     const [showFlipCard, setShowFlipCard] = useState(false);
     const [showQuickQuiz, setShowQuickQuiz] = useState(false);
@@ -307,6 +309,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 setIsFav(FavoritesManager.has(wordId.toString()));
                 setKnowledgeLevel(FavoritesManager.has(wordId.toString()) ? 75 : Math.floor(Math.random() * 40) + 10);
 
+                setRootWords(sameArabicRootRows(found, allData));
                 const sweWord = found[2];
                 setRelatedWords(allData.filter(row => row[2] !== sweWord && (row[2].toLowerCase().includes(sweWord.toLowerCase().slice(0, 3)) || row[1] === found[1])).slice(0, 5));
 
@@ -622,6 +625,19 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             </GlassCard>
                         )}
 
+                        {rootWords.length > 0 && (
+                            <GlassCard title="Samma arabiska rot · من نفس الجذر" icon="🌱" color={primaryColor}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
+                                    {rootWords.map(rw => (
+                                        <button key={rw[0]} data-testid="same-root-word" aria-label={rw[2] + ' · ' + rw[3]} onClick={() => handleSmartLink(rw[2])}
+                                            style={{ background: 'var(--card)', padding: '12px 16px', borderRadius: '16px', flex: '1 1 30%', minWidth: '120px', minHeight: '44px', cursor: 'pointer', border: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                                            <div style={{ fontWeight: '700', color: 'var(--ink)', fontSize: '0.95rem', whiteSpace: 'nowrap' }}>{rw[2]}</div>
+                                            <div dir="rtl" style={{ fontSize: '0.85rem', color: primaryColor, fontFamily: '"Tajawal", sans-serif', opacity: 0.9 }}>{rw[3]}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </GlassCard>
+                        )}
                         <GlassCard title="كلمات ذات صلة" icon="✨" color={primaryColor}>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0', paddingTop: '4px' }}>
                                 {relatedWords.map(rw => (

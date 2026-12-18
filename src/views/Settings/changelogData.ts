@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.3',
+        date: '18 Dec 2026',
+        titleSv: 'Samma rot på ordsidan',
+        titleAr: 'نفس الجذر في صفحة الكلمة',
+        changes: [
+            { type: 'feature', sv: 'Samma arabiska rot:', ar: 'من نفس الجذر:', detailSv: 'Ordsidan visar nu ord från samma arabiska rot som knappar', detailAr: 'صفحة الكلمة تعرض الآن كلمات من نفس الجذر العربي أزراراً، مثل إلهام ويُلهم' },
+            { type: 'improvement', sv: 'Arabiskt ljudförslag:', ar: 'اقتراح بالصوت العربي:', detailSv: 'Menade du? förstår nu ljudnära bokstäver', detailAr: 'هل تقصد؟ صارت تفهم الحروف المتقاربة صوتاً، فاصتلهام تقترح استلهام' }
+        ]
+    },
+    {
         version: 'v3.2.2',
         date: '18 Dec 2026',
         titleSv: 'Menade du? på båda språken',

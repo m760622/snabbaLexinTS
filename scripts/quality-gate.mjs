@@ -351,6 +351,20 @@ for (const theme of ['light', 'dark']) {
   if (!rootHit) failures.push(theme + ': root search مستلهم found no Inspiration');
   console.log(theme + ' swedish/root search:', JSON.stringify({ suggSv, rootHit }));
   await checkShot(`search-swedish-suggestion-${theme}`);
+  // صوت عربي (3.2.3): اصتلهام تقترح استلهام، وصفحة الكلمة تعرض نفس الجذر
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'اصتلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const suggPhon = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
+  if (!suggPhon || !suggPhon.includes('استلهام')) failures.push(theme + ': no phonetic suggestion for phonetic typo: ' + JSON.stringify(suggPhon));
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'إلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const openedWord = await ev(`(()=>{const el=[...document.querySelectorAll('.results-grid *')].find(e=>e.children.length===0&&e.textContent.trim()==='Inspiration'); if(!el) return false; let n=el; for(let i=0;i<5&&n;i++){n.click&&n.click(); n=n.parentElement;} return true})()`);
+  await sleep(2000);
+  const rootChips = await ev(`[...document.querySelectorAll('[data-testid="same-root-word"]')].map(b=>b.textContent.trim())`);
+  if (!openedWord || !rootChips || rootChips.length===0) failures.push(theme + ': same-root section missing: ' + JSON.stringify(rootChips));
+  console.log(theme + ' phonetic/root-page:', JSON.stringify({ suggPhon, rootChips: (rootChips||[]).length }));
+  await checkShot(`word-same-root-${theme}`);
+  await ev(`history.back(); 1`); await sleep(1200);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');
   const sectionBtns = await ev(`document.querySelectorAll('button[aria-expanded]').length`) || 0;
