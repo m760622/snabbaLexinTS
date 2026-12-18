@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>SnabbaLexin</string>
+	<string>SnabbaLexin</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -22,6 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يستعمل التطبيق الميكروفون لتسجيل نطقك في مختبر النطق ولعبة النطق ومقارنته بالنطق الصحيح.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>يستعمل التطبيق التعرف على الكلام لتحليل نطقك في مختبر النطق ولعبته وإظهار نتيجته.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -57,6 +57,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Privacy keys guard
+        run: python3 scripts/check-privacy-keys.py --plist ios/App/App/Info.plist --scan src ios/App/App
+
       - name: Decide signing mode from secret presence
         id: mode
         env:
