@@ -364,7 +364,7 @@ for (const theme of ['light', 'dark']) {
   if (!openedWord || !rootChips || rootChips.length===0) failures.push(theme + ': same-root section missing: ' + JSON.stringify(rootChips));
   console.log(theme + ' phonetic/root-page:', JSON.stringify({ suggPhon, rootChips: (rootChips||[]).length }));
   await checkShot(`word-same-root-${theme}`);
-  await ev(`history.back(); 1`); await sleep(1200);
+  await ev(`location.reload(); 1`); await sleep(9000);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');
   const sectionBtns = await ev(`document.querySelectorAll('button[aria-expanded]').length`) || 0;

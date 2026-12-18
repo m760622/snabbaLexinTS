@@ -387,7 +387,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 borderBottom: `1px solid ${primaryColor}15`, transition: 'background 0.3s'
             }}>
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <button onClick={() => { HapticManager.light(); onBack(); }}
+                    <button aria-label="Tillbaka · رجوع" onClick={() => { HapticManager.light(); onBack(); }}
                         style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5" /><polyline points="12 19 5 12 12 5" /></svg>
                     </button>
@@ -396,7 +396,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <button onClick={() => { HapticManager.light(); setShowFocusMode(true); }}
                         style={{ background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor, padding: '8px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>🎯 Fokus · تركيز</button>
-                    <button onClick={toggleFavorite}
+                    <button aria-label="Favorit · مفضلة" onClick={toggleFavorite}
                         style={{
                             background: isFav ? 'rgba(239,68,68,0.12)' : 'var(--card-2)', border: 'none', color: isFav ? '#ef4444' : 'var(--ink-3)',
                             width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
