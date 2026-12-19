@@ -513,7 +513,7 @@ for (const theme of ['light', 'dark']) {
   for (const [preset, pressed] of [['workdays', 5], ['weekend', 2], ['all', 7]]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="reminder-days-${preset}"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`);
     await sleep(600);
-    const presetState = await ev(`(()=>{const chips=[...document.querySelectorAll('[data-testid^="reminder-day-"]')].filter(c=>/^reminder-day-\d$/.test(c.getAttribute('data-testid')));const b=document.querySelector('[data-testid="reminder-days-${preset}"]');return {pressed:chips.filter(c=>c.getAttribute('aria-pressed')==='true').length,presetPressed:b?b.getAttribute('aria-pressed'):null};})()`);
+    const presetState = await ev(`(()=>{const chips=[...document.querySelectorAll('[data-testid^="reminder-day-"]')].filter(c=>/^reminder-day-[0-9]$/.test(c.getAttribute('data-testid')));const b=document.querySelector('[data-testid="reminder-days-${preset}"]');return {pressed:chips.filter(c=>c.getAttribute('aria-pressed')==='true').length,presetPressed:b?b.getAttribute('aria-pressed'):null};})()`);
     console.log(theme + ' reminder-days-' + preset + ':', JSON.stringify(presetState));
     if (!presetState || presetState.pressed !== pressed || presetState.presetPressed !== 'true') failures.push(theme + ': reminder preset ' + preset + ' ' + JSON.stringify(presetState));
   }
