@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
-import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime } from '../../services/reminder.service';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -34,6 +34,17 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [voiceType, setVoiceType] = useState('natural');
   const [dailyReminder, setDailyReminder] = useState(() => dailyReminderEnabled());
   const [reminderAt, setReminderAt] = useState(() => reminderTime());
+  const [eveningReminder, setEveningReminder] = useState(() => eveningReminderEnabled());
+  const [eveningAt, setEveningAt] = useState(() => eveningReminderTime());
+  const handleEveningTime = (value: string) => {
+    const saved = setEveningReminderTime(value);
+    setEveningAt(saved);
+    showToast(`Kvällspåminnelse ${saved} · التنبيه المسائي ${saved} 🌙`);
+  };
+  const handleEveningReminder = (on: boolean) => {
+    setEveningReminder(setEveningReminderEnabled(on));
+    showToast(on ? 'Kvällspåminnelse på · فُعّل التنبيه المسائي 🌙' : 'Kvällspåminnelse av · أُطفئ التنبيه المسائي');
+  };
   const handleReminderTime = (value: string) => {
     const saved = setReminderTime(value);
     setReminderAt(saved);
@@ -277,17 +288,27 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <div data-testid="daily-reminder">
               <ToggleItem icon="🔔" nameSv="Daglig påminnelse" nameAr="تنبيه يومي بالمستحق" checked={dailyReminder} onChange={handleDailyReminder} />
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
-                Av som standard. Välj tid nedan (standard 09:00). I appen: lokal notis vid vald tid med antal ord att repetera, antalet uppdateras när appen öppnas. På webben visas den när sidan öppnas efter vald tid.
+                Av som standard. Välj morgontid nedan (standard 09:00) och slå på kvällspåminnelsen om du vill ha en andra tid (standard 19:00). I appen: lokal notis vid valda tider med antal ord att repetera, antalet uppdateras när appen öppnas. På webben visas den när sidan öppnas efter vald tid.
                 <br />
-                <span dir="rtl">مطفأ افتراضياً. اختر الوقت أدناه (الافتراضي 09:00). في التطبيق: إشعار محلي في الوقت المختار بعدد الكلمات المستحقة ويُحدَّث العدد عند فتح التطبيق. على الويب يظهر عند فتح الصفحة بعد الوقت المختار.</span>
+                <span dir="rtl">مطفأ افتراضياً. اختر وقت الصباح أدناه (الافتراضي 09:00) وفعّل التنبيه المسائي إن أردت وقتاً ثانياً (الافتراضي 19:00). في التطبيق: إشعار محلي في الوقتين المختارين بعدد الكلمات المستحقة ويُحدَّث العدد عند فتح التطبيق. على الويب يظهر عند فتح الصفحة بعد الوقت المختار.</span>
               </p>
               <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
-                <span>Tid · <span dir="rtl">وقت التنبيه</span></span>
+                <span>☀️ Morgon · <span dir="rtl">وقت الصباح</span></span>
                 <input type="time" data-testid="reminder-time" value={reminderAt}
-                  aria-label="Påminnelsetid · وقت التنبيه اليومي"
+                  aria-label="Morgonpåminnelse · وقت التنبيه الصباحي"
                   onChange={(e) => handleReminderTime(e.target.value)}
                   style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
               </label>
+              <div data-testid="evening-reminder">
+                <ToggleItem icon="🌙" nameSv="Kvällspåminnelse" nameAr="تنبيه مسائي ثانٍ" checked={eveningReminder} onChange={handleEveningReminder} />
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
+                  <span>🌙 Kväll · <span dir="rtl">وقت المساء</span></span>
+                  <input type="time" data-testid="reminder-evening-time" value={eveningAt}
+                    aria-label="Kvällspåminnelse · وقت التنبيه المسائي"
+                    onChange={(e) => handleEveningTime(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                </label>
+              </div>
             </div>
 
             <div style={{ marginTop: '15px' }}>

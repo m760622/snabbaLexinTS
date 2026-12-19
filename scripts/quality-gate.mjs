@@ -429,6 +429,18 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' situation-bank-post:', JSON.stringify(bankWords));
   if (!bankWords || bankWords.length !== 12 || !bankWords.some(w=>w.startsWith('bank'))) failures.push(theme + ': bank-post words ' + JSON.stringify(bankWords));
   await checkShot(`situation-bank-post-${theme}`);
+  // 3.2.9: قائمة طبيب الأسنان والصيدلية 12 كلمة، ورقاقة قراءة النتيجة الأولى تنطفئ وتشتغل
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situation-dentist-pharmacy"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+  await sleep(900);
+  const dentWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+  console.log(theme + ' situation-dentist-pharmacy:', JSON.stringify(dentWords));
+  if (!dentWords || dentWords.length !== 12 || !dentWords.some(w=>w.startsWith('tandläkare'))) failures.push(theme + ': dentist-pharmacy words ' + JSON.stringify(dentWords));
+  await checkShot(`situation-dentist-pharmacy-${theme}`);
+  const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);
+  await sleep(600);
+  const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
+  console.log(theme + ' voice-read-first:', JSON.stringify({ readFirst, readFirstAfter }));
+  if (!readFirst || readFirst.before !== 'true' || readFirstAfter !== 'false') failures.push(theme + ': voice read-first toggle failed ' + JSON.stringify({ readFirst, readFirstAfter }));
   await ev(`(()=>{const sv=document.querySelector('[data-testid="voice-lang-sv"]'); sv&&sv.click(); const inp=document.querySelector('input[type="text"]'); inp&&inp.scrollIntoView(); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'مدرسة'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(900);
   const autoLang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); return ar?ar.getAttribute('aria-pressed'):null;})()`);
@@ -459,9 +471,9 @@ for (const theme of ['light', 'dark']) {
   await sleep(900);
   await ev(`(()=>{const b=[...document.querySelectorAll('button[aria-expanded]')].find(x=>x.textContent.includes('Inlärning')); if(b&&b.getAttribute('aria-expanded')==='false') b.click(); return !!b})()`);
   await sleep(700);
-  const reminder = await ev(`(()=>{const d=document.querySelector('[data-testid="daily-reminder"]'); const c=d&&d.querySelector('input[type="checkbox"]'); const t=document.querySelector('[data-testid="reminder-time"]'); return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً'),time:t?t.value:null}:null;})()`);
+  const reminder = await ev(`(()=>{const d=document.querySelector('[data-testid="daily-reminder"]'); const c=d&&d.querySelector('input[type="checkbox"]'); const t=document.querySelector('[data-testid="reminder-time"]'); const ev2=document.querySelector('[data-testid="evening-reminder"]'); const ec=ev2&&ev2.querySelector('input[type="checkbox"]'); const et=document.querySelector('[data-testid="reminder-evening-time"]'); return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً'),time:t?t.value:null,eveningChecked:ec?ec.checked:null,eveningTime:et?et.value:null}:null;})()`);
   console.log(theme + ' daily-reminder:', JSON.stringify(reminder));
-  if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '')) failures.push(theme + ': daily reminder toggle missing/not off ' + JSON.stringify(reminder));
+  if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '') || reminder.eveningChecked !== false || !/^\d{2}:\d{2}$/.test(reminder.eveningTime || '')) failures.push(theme + ': daily/evening reminder missing/not off ' + JSON.stringify(reminder));
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);
   // كل لعبة من الألعاب الـ19 بالوضعين

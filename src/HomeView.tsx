@@ -178,6 +178,18 @@ const HomeViewInner: React.FC = () => {
     const [isListening, setIsListening] = useState(false);
     const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
     const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); localStorage.setItem('snabba_voice_lang', lang); };
+    // بحث صوتي يقرأ النتيجة الأولى بصوت عالٍ (3.2.9)، ويُطفأ من رقاقة بجانب لغة الصوت
+    const [voiceReadFirst, setVoiceReadFirst] = useState(() => { try { return localStorage.getItem('snabba_voice_read_first') !== '0'; } catch { return true; } });
+    const voiceReadFirstRef = useRef(voiceReadFirst);
+    const pendingVoiceReadRef = useRef(false);
+    const toggleVoiceReadFirst = () => {
+        const next = !voiceReadFirst;
+        setVoiceReadFirst(next);
+        voiceReadFirstRef.current = next;
+        try { localStorage.setItem('snabba_voice_read_first', next ? '1' : '0'); } catch { /* ignore */ }
+        if (!next) { pendingVoiceReadRef.current = false; TTSManager.stop(); }
+        showToast(next ? 'Läser första träffen · سيقرأ النتيجة الأولى 🔊' : 'Uppläsning av · أُطفئت قراءة النتيجة الأولى 🔇');
+    };
     // تبديل تلقائي بحسب آخر بحث مكتوب، والمبدّل اليدوي يبقى يعمل ويُحفظ
     useEffect(() => {
         const detected = detectVoiceLang(searchTerm);
@@ -195,7 +207,7 @@ const HomeViewInner: React.FC = () => {
         const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean) => {
             const clean = transcript.trim().replace(/[.!?]+$/, '');
             if (clean) setSearchTerm(clean);
-            if (isFinal) setIsListening(false);
+            if (isFinal) { setIsListening(false); if (clean && voiceReadFirstRef.current) pendingVoiceReadRef.current = true; }
         });
         if (!ok) {
             showToast('Röstinmatning stöds inte här · البحث بالصوت غير مدعوم على هذا الجهاز 🎤');
@@ -279,6 +291,18 @@ const HomeViewInner: React.FC = () => {
                 setLexinSearchReady(true);
             }
             if (type === 'SEARCH_RESULT') {
+                if (pendingVoiceReadRef.current) {
+                    pendingVoiceReadRef.current = false;
+                    const first = payload.results && payload.results[0];
+                    if (first && first.swedish) {
+                        (async () => {
+                            try {
+                                await TTSManager.speak(first.swedish, 'sv');
+                                if (first.arabic) await TTSManager.speak(first.arabic, 'ar');
+                            } catch { /* TTS may fail on some devices, ignore */ }
+                        })();
+                    }
+                }
                 setTimeout(() => {
                     setResults(payload.results);
                     setSuggestions(payload.suggestions || []);
@@ -421,6 +445,13 @@ const HomeViewInner: React.FC = () => {
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div role="group" aria-label="Röstsökets språk · لغة البحث بالصوت" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px' }}>
                             <span style={{ fontSize: '0.8rem', opacity: 0.75, fontWeight: 700 }}>🎤 Röstspråk · <span dir="rtl">لغة الصوت</span></span>
+                            <button data-testid="voice-read-first"
+                                aria-pressed={voiceReadFirst}
+                                aria-label="Läs första träffen högt · اقرأ النتيجة الأولى بصوت عالٍ"
+                                onClick={toggleVoiceReadFirst}
+                                style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: voiceReadFirst ? '#0d9488' : 'var(--bg-glass)', color: voiceReadFirst ? '#fff' : 'var(--text-main)' }}>
+                                {voiceReadFirst ? '🔊' : '🔇'} <span dir="rtl">اقرأ الأولى</span>
+                            </button>
                             {([['sv-SE', 'Svenska'], ['ar-SA', 'العربية']] as const).map(([lang, label]) => (
                                 <button key={lang} data-testid={`voice-lang-${lang === 'sv-SE' ? 'sv' : 'ar'}`}
                                     aria-pressed={voiceLang === lang}

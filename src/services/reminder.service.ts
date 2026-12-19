@@ -13,8 +13,12 @@ import { dueCount } from './srs.service';
 const KEY = 'snabba_daily_reminder';
 const SHOWN_KEY = 'snabba_daily_reminder_shown';
 const NOTIF_ID = 32701;
+const EVENING_NOTIF_ID = 32702;
 const TIME_KEY = 'snabba_daily_reminder_time';
+const EVENING_KEY = 'snabba_evening_reminder';
+const EVENING_TIME_KEY = 'snabba_evening_reminder_time';
 export const DEFAULT_REMINDER_TIME = '09:00';
+export const DEFAULT_EVENING_REMINDER_TIME = '19:00';
 
 /** وقت التنبيه المختار HH:MM، الافتراضي 09:00، وقيمة فاسدة ترجع للافتراضي. */
 export function parseReminderTime(v: string | null): { hour: number; minute: number } {
@@ -33,6 +37,19 @@ export function reminderTime(): string {
     } catch { return DEFAULT_REMINDER_TIME; }
 }
 
+/** التنبيه المسائي اختياري ومطفأ افتراضياً، ولا يعمل إلا مع التنبيه اليومي المفعّل. */
+export const eveningReminderEnabled = (): boolean => {
+    try { return localStorage.getItem(EVENING_KEY) === '1'; } catch { return false; }
+};
+export function eveningReminderTime(): string {
+    try {
+        const raw = localStorage.getItem(EVENING_TIME_KEY);
+        if (!raw) return DEFAULT_EVENING_REMINDER_TIME;
+        const { hour, minute } = parseReminderTime(raw);
+        return formatReminderTime(hour, minute);
+    } catch { return DEFAULT_EVENING_REMINDER_TIME; }
+}
+
 export const dailyReminderEnabled = (): boolean => {
     try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
 };
@@ -41,41 +58,53 @@ const bodyFor = (n: number): string => n > 0
     ? `Du har ${n} ord att repetera idag · عندك ${n} كلمة مستحقة للمراجعة اليوم`
     : 'Inga ord att repetera idag · لا كلمات مستحقة اليوم، أحسنت';
 
-const nextAt = (): Date => {
-    const { hour, minute } = parseReminderTime(reminderTime());
+const nextAt = (time: string = reminderTime()): Date => {
+    const { hour, minute } = parseReminderTime(time);
     const d = new Date();
     d.setHours(hour, minute, 0, 0);
     if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
     return d;
 };
 
+/** مواعيد التنبيه المفعّلة: الصباحي دائماً مع المفتاح الرئيسي، والمسائي باختيار المستخدم. */
+export const reminderSlots = (): Array<{ id: number; slot: string; time: string }> => {
+    const slots = [{ id: NOTIF_ID, slot: 'morning', time: reminderTime() }];
+    if (eveningReminderEnabled()) slots.push({ id: EVENING_NOTIF_ID, slot: 'evening', time: eveningReminderTime() });
+    return slots;
+};
+
 async function scheduleNative(): Promise<void> {
-    await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }] }).catch(() => undefined);
+    await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }, { id: EVENING_NOTIF_ID }] }).catch(() => undefined);
     await LocalNotifications.schedule({
-        notifications: [{
-            id: NOTIF_ID,
+        notifications: reminderSlots().map(s => ({
+            id: s.id,
             title: 'SnabbaLexin · راجع اليوم',
             body: bodyFor(dueCount()),
-            schedule: { at: nextAt(), every: 'day', repeats: true, allowWhileIdle: true },
-        }],
+            schedule: { at: nextAt(s.time), every: 'day' as const, repeats: true, allowWhileIdle: true },
+        })),
     });
 }
 
 let webTimer: ReturnType<typeof setTimeout> | null = null;
 function armWeb(): void {
     if (webTimer) clearTimeout(webTimer);
-    const showIfDue = () => {
+    const showIfDue = (slot: string) => {
         const today = new Date().toDateString();
         const n = dueCount();
-        if (n > 0 && localStorage.getItem(SHOWN_KEY) !== today && 'Notification' in window && Notification.permission === 'granted') {
+        const shownKey = `${SHOWN_KEY}:${slot}`;
+        if (n > 0 && localStorage.getItem(shownKey) !== today && 'Notification' in window && Notification.permission === 'granted') {
             new Notification('SnabbaLexin · راجع اليوم', { body: bodyFor(n) });
-            localStorage.setItem(SHOWN_KEY, today);
+            localStorage.setItem(shownKey, today);
         }
     };
-    const { hour, minute } = parseReminderTime(reminderTime());
     const now = new Date();
-    if (now.getHours() * 60 + now.getMinutes() >= hour * 60 + minute) showIfDue();
-    webTimer = setTimeout(() => { showIfDue(); armWeb(); }, Math.max(1000, nextAt().getTime() - Date.now()));
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    for (const s of reminderSlots()) {
+        const { hour, minute } = parseReminderTime(s.time);
+        if (nowMin >= hour * 60 + minute) showIfDue(s.slot);
+    }
+    const nextMs = Math.min(...reminderSlots().map(s => nextAt(s.time).getTime()));
+    webTimer = setTimeout(() => { armWeb(); }, Math.max(1000, nextMs - Date.now()));
 }
 
 /** يُستدعى عند فتح التطبيق: يحدّث عدد التنبيه إن كان مفعّلاً، ويسكت إن كان مطفأ. */
@@ -105,7 +134,7 @@ export async function disableDailyReminder(): Promise<void> {
     localStorage.removeItem(KEY);
     if (webTimer) { clearTimeout(webTimer); webTimer = null; }
     if (Capacitor.isNativePlatform()) {
-        await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }] }).catch(() => undefined);
+        await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }, { id: EVENING_NOTIF_ID }] }).catch(() => undefined);
     }
 }
 
@@ -114,6 +143,20 @@ export function setReminderTime(time: string): string {
     const { hour, minute } = parseReminderTime(time);
     const saved = formatReminderTime(hour, minute);
     try { localStorage.setItem(TIME_KEY, saved); } catch { /* ignore */ }
+    if (dailyReminderEnabled()) refreshDailyReminder();
+    return saved;
+}
+
+/** تفعيل/إطفاء التنبيه المسائي وحفظ وقته؛ لا يطلب إذناً بنفسه، الإذن عند تفعيل الرئيسي فقط. */
+export function setEveningReminderEnabled(on: boolean): boolean {
+    try { if (on) localStorage.setItem(EVENING_KEY, '1'); else localStorage.removeItem(EVENING_KEY); } catch { /* ignore */ }
+    if (dailyReminderEnabled()) refreshDailyReminder();
+    return on;
+}
+export function setEveningReminderTime(time: string): string {
+    const { hour, minute } = parseReminderTime(time);
+    const saved = formatReminderTime(hour, minute);
+    try { localStorage.setItem(EVENING_TIME_KEY, saved); } catch { /* ignore */ }
     if (dailyReminderEnabled()) refreshDailyReminder();
     return saved;
 }

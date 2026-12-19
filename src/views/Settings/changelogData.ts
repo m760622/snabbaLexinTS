@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.9',
+        date: '19 Dec 2026',
+        titleSv: 'Två påminnelsetider, tandläkare och apotek, uppläsning',
+        titleAr: 'تنبيه بوقتين وطبيب الأسنان والصيدلية وقراءة النتيجة',
+        changes: [
+            { type: 'feature', sv: 'Två påminnelsetider:', ar: 'تنبيه بوقتين:', detailSv: 'Morgon- och kvällspåminnelse med egna tider, båda av som standard', detailAr: 'تنبيه صباحي ومسائي اختياريان بوقت لكل منهما، مطفأ افتراضياً ولا إذن إلا بتفعيلك' },
+            { type: 'feature', sv: 'Tandläkare och apotek:', ar: 'عند طبيب الأسنان والصيدلية:', detailSv: 'Ny situationslista med ord för tandvård och apotek', detailAr: 'قائمة مواقف جديدة بكلمات الأسنان والصيدلية من القاموس نفسه' },
+            { type: 'improvement', sv: 'Röstsök läser första träffen:', ar: 'البحث الصوتي يقرأ النتيجة الأولى:', detailSv: 'Första träffen läses högt på svenska och arabiska, kan stängas av bredvid röstspråket', detailAr: 'النتيجة الأولى تُقرأ بصوت عالٍ بالسويدية والعربية وتُطفأ من رقاقة بجانب لغة الصوت' }
+        ]
+    },
+    {
         version: 'v3.2.8',
         date: '19 Dec 2026',
         titleSv: 'Påminnelsetid, bank och post, smart röstsök',
