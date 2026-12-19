@@ -445,6 +445,27 @@ for (const theme of ['light', 'dark']) {
     if (!words330 || words330.length !== 12 || !words330.some(w=>w.startsWith(firstWord))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words330));
     await checkShot(`situation-${sitId}-${theme}`);
   }
+  // 3.3.1: قائمتا السوق/المتجر والميكانيكي/السيارة 12 كلمة لكل منهما
+  for (const [sitId, firstWord] of [['market-shop', 'marknad'], ['mechanic-car', 'bil']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words331 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words331));
+    if (!words331 || words331.length !== 12 || !words331.some(w=>w.startsWith(firstWord)) || words331.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words331));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
+  // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
+  await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus'}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
+  await sleep(1800);
+  const heard = await ev(`(()=>{const c=document.querySelector('[data-testid="voice-heard"]');return c?c.textContent.trim():null;})()`);
+  console.log(theme + ' voice-heard:', JSON.stringify(heard));
+  if (!heard || !heard.includes('hus') || !heard.includes('سمعت')) failures.push(theme + ': voice heard chip missing ' + JSON.stringify(heard));
+  await checkShot(`voice-heard-${theme}`);
+  const corrected = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-heard-correct"]');if(!b)return null;b.click();const inp=document.getElementById('searchInput');return {focused:document.activeElement===inp,value:inp?inp.value:null,sel:inp?inp.selectionEnd-inp.selectionStart:null};})()`);
+  console.log(theme + ' voice-heard-correct:', JSON.stringify(corrected));
+  if (!corrected || !corrected.focused || corrected.value !== 'hus' || corrected.sel !== 3) failures.push(theme + ': voice heard correct failed ' + JSON.stringify(corrected));
+  await ev(`(()=>{const d=document.querySelector('[data-testid="voice-heard-dismiss"]');d&&d.click();const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(900);
   const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);
   await sleep(600);
   const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
@@ -485,6 +506,17 @@ for (const theme of ['light', 'dark']) {
   const reminderDays330 = await ev(`(()=>{const chips=[...document.querySelectorAll('[data-testid^="reminder-day-"]')]; return {count:chips.length, pressed:chips.filter(c=>c.getAttribute('aria-pressed')==='true').length};})()`);
   console.log(theme + ' reminder-days:', JSON.stringify(reminderDays330));
   if (!reminderDays330 || reminderDays330.count !== 7 || reminderDays330.pressed !== 7) failures.push(theme + ': reminder day chips ' + JSON.stringify(reminderDays330));
+  // 3.3.1: «فقط إن وُجد مستحق» مطفأ افتراضياً، واختصارا أيام العمل ونهاية الأسبوع
+  const onlyDue331 = await ev(`(()=>{const d=document.querySelector('[data-testid="reminder-only-due"]');const c=d&&d.querySelector('input[type="checkbox"]');return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً')}:null;})()`);
+  console.log(theme + ' reminder-only-due:', JSON.stringify(onlyDue331));
+  if (!onlyDue331 || !onlyDue331.found || onlyDue331.checked !== false || !onlyDue331.note) failures.push(theme + ': reminder only-due missing/not off ' + JSON.stringify(onlyDue331));
+  for (const [preset, pressed] of [['workdays', 5], ['weekend', 2], ['all', 7]]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="reminder-days-${preset}"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`);
+    await sleep(600);
+    const presetState = await ev(`(()=>{const chips=[...document.querySelectorAll('[data-testid^="reminder-day-"]')].filter(c=>/^reminder-day-\d$/.test(c.getAttribute('data-testid')));const b=document.querySelector('[data-testid="reminder-days-${preset}"]');return {pressed:chips.filter(c=>c.getAttribute('aria-pressed')==='true').length,presetPressed:b?b.getAttribute('aria-pressed'):null};})()`);
+    console.log(theme + ' reminder-days-' + preset + ':', JSON.stringify(presetState));
+    if (!presetState || presetState.pressed !== pressed || presetState.presetPressed !== 'true') failures.push(theme + ': reminder preset ' + preset + ' ' + JSON.stringify(presetState));
+  }
   if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '') || reminder.eveningChecked !== false || !/^\d{2}:\d{2}$/.test(reminder.eveningTime || '')) failures.push(theme + ': daily/evening reminder missing/not off ' + JSON.stringify(reminder));
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);

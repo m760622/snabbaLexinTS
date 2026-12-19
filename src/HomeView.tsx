@@ -176,6 +176,8 @@ const HomeViewInner: React.FC = () => {
     const [stats, setStats] = useState({ streak: 0, unlocked: 0, total: 0 });
     const [quizConfig, setQuizConfig] = useState<{ mode: 'normal' | 'review', words: string[] }>({ mode: 'normal', words: [] });
     const [isListening, setIsListening] = useState(false);
+    // ما سمعه البحث الصوتي (3.3.1): يظهر رقاقة قابلة للتصحيح بضغطة
+    const [voiceHeard, setVoiceHeard] = useState('');
     const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
     const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); voiceLangRef.current = lang; localStorage.setItem('snabba_voice_lang', lang); };
     // بحث صوتي يقرأ النتيجة الأولى بصوت عالٍ (3.2.9)، ويُطفأ من رقاقة بجانب لغة الصوت
@@ -210,7 +212,7 @@ const HomeViewInner: React.FC = () => {
         voiceRetryRef.current = 0;
         const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean) => {
             const clean = transcript.trim().replace(/[.!?]+$/, '');
-            if (clean) setSearchTerm(clean);
+            if (clean) { setSearchTerm(clean); setVoiceHeard(clean); }
             if (isFinal) { setIsListening(false); if (clean && voiceReadFirstRef.current) pendingVoiceReadRef.current = true; }
         });
         if (!ok) {
@@ -448,7 +450,7 @@ const HomeViewInner: React.FC = () => {
                         <div style={styles.searchRow} className="app-search-row">
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
-                                <input type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.premiumInput} />
+                                <input id="searchInput" type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) setVoiceHeard(''); }} style={styles.premiumInput} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -458,6 +460,23 @@ const HomeViewInner: React.FC = () => {
                                 </button>
                                 {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}>{results.length} träffar · {results.length} نتيجة</span>}
                             </div>
+                        </div>
+                    )}
+                    {(activeTab === 'search' || activeTab === 'favorites') && voiceHeard && (
+                        <div data-testid="voice-heard" role="status" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 Hörde: «{voiceHeard}» · <span dir="rtl">سمعت: «{voiceHeard}»</span></span>
+                            <button data-testid="voice-heard-correct"
+                                aria-label="Rätta det hörda · صحّح ما سمعته"
+                                onClick={() => { const inp = document.getElementById('searchInput') as HTMLInputElement | null; if (inp) { inp.focus(); inp.select(); } }}
+                                style={{ minHeight: '36px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                                ✏️ Rätta · <span dir="rtl">صحّح</span>
+                            </button>
+                            <button data-testid="voice-heard-dismiss"
+                                aria-label="Dölj · إخفاء"
+                                onClick={() => setVoiceHeard('')}
+                                style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                                ✕
+                            </button>
                         </div>
                     )}
                     {(activeTab === 'search' || activeTab === 'favorites') && (

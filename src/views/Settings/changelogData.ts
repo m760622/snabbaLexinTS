@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.1',
+        date: '19 Dec 2026',
+        titleSv: 'Marknad och mekaniker, tyst påminnelse, hörde-rätta',
+        titleAr: 'السوق والميكانيكي وتنبيه صامت وتصحيح ما سُمع',
+        changes: [
+            { type: 'feature', sv: 'Marknad, butik, mekaniker och bil:', ar: 'السوق والمتجر والميكانيكي والسيارة:', detailSv: 'Två nya situationslistor med ord ur ordboken, nu tretton listor', detailAr: 'قائمتا مواقف جديدتان بكلمات من القاموس نفسه فصارت القوائم ثلاث عشرة' },
+            { type: 'feature', sv: 'Bara om ord väntar:', ar: 'تنبيه فقط إن وُجد مستحق:', detailSv: 'Valfritt, av som standard; påminnelsen är tyst vid noll ord, och vardagar/helg väljs med en tryckning', detailAr: 'خيار مطفأ افتراضياً يسكت التنبيه عند صفر كلمات، وأيام العمل أو نهاية الأسبوع تُختار بضغطة واحدة' },
+            { type: 'improvement', sv: 'Röstsök visar vad det hörde:', ar: 'البحث الصوتي يعرض ما سمعه:', detailSv: 'Det hörda visas och rättas med en tryckning i sökfältet', detailAr: 'ما سُمع يظهر رقاقة ويُصحَّح بضغطة واحدة في حقل البحث' }
+        ]
+    },
+    {
         version: 'v3.3.0',
         date: '19 Dec 2026',
         titleSv: 'Veckodagar, frisör och restaurang, smartare röstsök',

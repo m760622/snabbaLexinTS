@@ -18,6 +18,9 @@ const TIME_KEY = 'snabba_daily_reminder_time';
 const EVENING_KEY = 'snabba_evening_reminder';
 const EVENING_TIME_KEY = 'snabba_evening_reminder_time';
 const DAYS_KEY = 'snabba_reminder_days';
+const ONLY_DUE_KEY = 'snabba_reminder_only_due';
+export const WORKDAY_REMINDER_DAYS = [1, 2, 3, 4, 5]; // Mon-Fri (JS getDay)
+export const WEEKEND_REMINDER_DAYS = [0, 6]; // Sun + Sat
 export const ALL_REMINDER_DAYS = [0, 1, 2, 3, 4, 5, 6]; // JS getDay: 0=Sunday
 const DAY_NOTIF_BASE = 33000;
 export const DEFAULT_REMINDER_TIME = '09:00';
@@ -88,6 +91,18 @@ const allNotifIds = (): number[] => [NOTIF_ID, EVENING_NOTIF_ID,
     ...ALL_REMINDER_DAYS.map(d => DAY_NOTIF_BASE + d),
     ...ALL_REMINDER_DAYS.map(d => DAY_NOTIF_BASE + 10 + d)];
 
+/** خيار «تنبيه فقط إن وُجد مستحق» (3.3.1): مطفأ افتراضياً، وحين يُفعَّل يسكت التنبيه عند صفر كلمات. */
+export const reminderOnlyDueEnabled = (): boolean => {
+    try { return localStorage.getItem(ONLY_DUE_KEY) === '1'; } catch { return false; }
+};
+export function setReminderOnlyDue(on: boolean): boolean {
+    try { if (on) localStorage.setItem(ONLY_DUE_KEY, '1'); else localStorage.removeItem(ONLY_DUE_KEY); } catch { /* ignore */ }
+    if (dailyReminderEnabled()) refreshDailyReminder();
+    return on;
+}
+/** هل يُعرض التنبيه بهذا العدد؟ الخيار مطفأ: دائماً؛ مفعّل: فقط إن وُجد مستحق. */
+export const shouldRemind = (due: number, onlyDue: boolean): boolean => !onlyDue || due > 0;
+
 export const dailyReminderEnabled = (): boolean => {
     try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
 };
@@ -113,6 +128,8 @@ export const reminderSlots = (): Array<{ id: number; slot: string; time: string 
 
 async function scheduleNative(): Promise<void> {
     await LocalNotifications.cancel({ notifications: allNotifIds().map(id => ({ id })) }).catch(() => undefined);
+    // «فقط إن وُجد مستحق»: صفر كلمات عند آخر فتح للتطبيق يعني لا إشعار مجدولاً
+    if (!shouldRemind(dueCount(), reminderOnlyDueEnabled())) return;
     const days = reminderDays();
     await LocalNotifications.schedule({
         notifications: reminderSlots().flatMap((s, slotIdx) => days.map(day => {
@@ -135,7 +152,7 @@ function armWeb(): void {
         const today = new Date().toDateString();
         const n = dueCount();
         const shownKey = `${SHOWN_KEY}:${slot}`;
-        if (n > 0 && localStorage.getItem(shownKey) !== today && 'Notification' in window && Notification.permission === 'granted') {
+        if (shouldRemind(n, reminderOnlyDueEnabled()) && localStorage.getItem(shownKey) !== today && 'Notification' in window && Notification.permission === 'granted') {
             new Notification('SnabbaLexin · راجع اليوم', { body: bodyFor(n) });
             localStorage.setItem(shownKey, today);
         }

@@ -37,7 +37,7 @@ describe('3.3.0 features', () => {
         expect(food!.words.length).toBe(12);
         expect(food!.words).toContain('restaurang');
         expect(food!.words).toContain('café');
-        expect(SITUATIONS.length).toBe(11);
+        expect(SITUATIONS.length).toBe(13);
     });
     it('voice re-listens on no result with a cap and reads first in search language only', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');

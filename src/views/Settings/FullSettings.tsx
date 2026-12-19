@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
-import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays } from '../../services/reminder.service';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -37,6 +37,9 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [eveningReminder, setEveningReminder] = useState(() => eveningReminderEnabled());
   const [eveningAt, setEveningAt] = useState(() => eveningReminderTime());
   const [reminderDayList, setReminderDayList] = useState<number[]>(() => reminderDays());
+  const [reminderOnlyDue, setReminderOnlyDueState] = useState(() => reminderOnlyDueEnabled());
+  const handleReminderOnlyDue = (on: boolean) => { setReminderOnlyDueState(setReminderOnlyDue(on)); };
+  const applyReminderDayPreset = (days: number[]) => { setReminderDayList(setReminderDays(days)); };
   const toggleReminderDay = (day: number) => {
     const next = reminderDayList.includes(day) ? reminderDayList.filter(d => d !== day) : [...reminderDayList, day];
     if (!next.length) { showToast('Minst en dag · اختر يوماً واحداً على الأقل 📅'); return; }
@@ -320,6 +323,28 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                     </button>
                   ))}
                 </div>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                {[{ id: 'workdays', sv: 'Vardagar', ar: 'أيام العمل', days: WORKDAY_REMINDER_DAYS }, { id: 'weekend', sv: 'Helg', ar: 'نهاية الأسبوع', days: WEEKEND_REMINDER_DAYS }, { id: 'all', sv: 'Alla dagar', ar: 'كل الأيام', days: ALL_REMINDER_DAYS }].map(p => (
+                  <button key={p.id} data-testid={`reminder-days-${p.id}`}
+                    aria-pressed={JSON.stringify(reminderDayList) === JSON.stringify(p.days)}
+                    aria-label={`${p.sv} · ${p.ar}`}
+                    onClick={() => applyReminderDayPreset(p.days)}
+                    style={{ padding: '8px 12px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 800,
+                      border: '1px solid #0d9488',
+                      background: JSON.stringify(reminderDayList) === JSON.stringify(p.days) ? 'rgba(13,148,136,0.18)' : 'var(--surface-secondary)',
+                      color: 'var(--text-main)' }}>
+                    {p.sv} · <span dir="rtl">{p.ar}</span>
+                  </button>
+                ))}
+              </div>
+              <div data-testid="reminder-only-due">
+                <ToggleItem icon="🤫" nameSv="Bara om ord väntar" nameAr="تنبيه فقط إن وُجد مستحق" checked={reminderOnlyDue} onChange={handleReminderOnlyDue} />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
+                  Av som standard. På: påminnelsen är tyst när inga ord väntar på repetition.
+                  <br />
+                  <span dir="rtl">مطفأ افتراضياً. عند تفعيله يسكت التنبيه إن لم توجد كلمات مستحقة للمراجعة.</span>
+                </p>
               </div>
               <div data-testid="evening-reminder">
                 <ToggleItem icon="🌙" nameSv="Kvällspåminnelse" nameAr="تنبيه مسائي ثانٍ" checked={eveningReminder} onChange={handleEveningReminder} />
