@@ -7,7 +7,7 @@
       "name": "SnabbaLexinet",
       "promotionalText": "نسخة جديدة كلياً! بحث فوري في أكثر من 34 ألف كلمة دون اتصال، مع وضع نهاري وألعاب ودروس تجعل تعلّم السويدية أسهل.",
       "subtitle": "القاموس السويدي العربي",
-      "whatsNew": "أُعيد بناء SnabbaLexinet بالكامل!\n\n• بحث سريع جديد في أكثر من 34 ألف كلمة، دون اتصال تماماً\n• الوضع النهاري افتراضياً، مع زر واضح للتبديل إلى الداكن\n• ألعاب ودروس ومفضلة و«أخطائي» لمراجعة ذكية\n• جمل مثال ونطق للكلمات\n• تصميم جديد بنص واضح بالسويدية والعربية\n\nشكراً لاستخدامك SnabbaLexinet!"
+      "whatsNew": "أُعيد بناء SnabbaLexinet بالكامل!\n\n• بحث سريع جديد في أكثر من 34 ألف كلمة، دون اتصال تماماً\n• الوضع النهاري افتراضياً، مع زر واضح للتبديل إلى الداكن\n• ألعاب ودروس ومفضلة و«أخطائي» لمراجعة ذكية\n• جمل مثال ونطق للكلمات\n• اقتراحات «هل تقصد؟» بالسويدية والعربية، حتى عند الكتابة بلا حروف å وä وö\n• كلمات من نفس الجذر العربي في صفحة الكلمة\n• تصميم جديد بنص واضح بالسويدية والعربية\n\nشكراً لاستخدامك SnabbaLexinet!"
     },
     "sv": {
       "description": "SnabbaLexinet är lexikonet för dig som lär dig svenska med arabiska som stöd – eller tvärtom. Sök på svenska eller arabiska och få svar direkt, helt utan internet.\n\nÖVER 34 000 ORD\n• Sök på svenska eller arabiska, med träffar medan du skriver\n• Böjningsformer, ordklass och förklaringar på båda språken\n• Exempelmeningar som visar hur ordet används\n• Lyssna på uttalet med ett tryck\n• Kopiera och dela ord enkelt\n\nLÄR DIG MER ÄN ORDEN\n• Lektioner i grammatik, ordföljd och verb\n• Ordspråk och vanliga uttryck\n• Spel som gör repetition rolig: minneskort, hänga gubbe, ordsök, ordpussel och meningsbygge\n• Favoriter och \"Mina fel\" så att du kan öva på just de ord du missat\n• Dagliga utmaningar, streaks och utmärkelser\n\nDESIGNAD FÖR VARJE DAG\n• Ljust läge som standard, med tydlig knapp för mörkt läge i inställningarna\n• Stor, tydlig text på både svenska och arabiska\n• Fungerar helt offline – perfekt på bussen, i klassrummet eller på jobbet\n• Inget konto, inga annonser, ingen spårning\n\nOavsett om du läser SFI, arbetar i Sverige eller bara vill förstå vardagssvenskan bättre är SnabbaLexinet den snabba hjälpen i fickan.",
@@ -15,7 +15,7 @@
       "name": "SnabbaLexinet",
       "promotionalText": "Helt ny version! Snabb sökning i över 34 000 ord – helt offline, med ljust läge, spel och lektioner som gör svenskan lättare att lära sig.",
       "subtitle": "Svenskt–arabiskt lexikon",
-      "whatsNew": "SnabbaLexinet är helt ombyggd!\n\n• Ny snabb sökning i över 34 000 ord – helt offline\n• Ljust läge som standard, med tydlig knapp för att växla till mörkt läge\n• Spel, lektioner, favoriter och \"Mina fel\" för smart repetition\n• Exempelmeningar och uttal för orden\n• Ny design med tydlig text på svenska och arabiska\n\nTack för att du använder SnabbaLexinet!"
+      "whatsNew": "SnabbaLexinet är helt ombyggd!\n\n• Ny snabb sökning i över 34 000 ord – helt offline\n• Ljust läge som standard, med tydlig knapp för att växla till mörkt läge\n• Spel, lektioner, favoriter och \"Mina fel\" för smart repetition\n• Exempelmeningar och uttal för orden\n• Sökförslag med \"Menade du?\" på svenska och arabiska, även utan å, ä och ö\n• Ord från samma arabiska rot visas på ordsidan\n• Ny design med tydlig text på svenska och arabiska\n\nTack för att du använder SnabbaLexinet!"
     }
   },
   "marketingUrl": "https://palai.cloud/snabba/",
@@ -25,5 +25,5 @@
   "reviewNotes": "No account or login is required. The dictionary is built into the app and works fully offline. To switch between light and dark mode, open Settings (gear icon) and tap Ljust/Mörkt at the top. Pronunciation uses only the on-device voice; no data leaves the device and there are no external requests, accounts, ads or tracking. Content rights: the Swedish-Arabic dictionary data is derived from Lexin, published by Institutet för språk och folkminnen (Isof) under Creative Commons Attribution 4.0 International (CC BY 4.0): https://sprakresurser.isof.se/lexin/arabiska/ . Attribution to Isof/Lexin under CC BY 4.0 is shown in the app under Settings > Information. We confirm we hold the necessary rights/license for all third-party content in the app.",
   "secondaryCategory": "REFERENCE",
   "supportUrl": "https://palai.cloud/snabba-support/",
-  "versionString": "3.2.0"
+  "versionString": "3.2.5"
 }

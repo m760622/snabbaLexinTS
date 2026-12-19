@@ -257,7 +257,108 @@ def state():
         for it in d2.get("data",[]): print("  ITEM",it["id"],it["attributes"])
         for inc in d2.get("included",[]): print("  INC",inc["type"],inc["id"],inc["attributes"].get("versionString"),inc["attributes"].get("appStoreState"))
 
-if mode=="state": state()
+
+
+def replace325():
+    # أمر محمد 19 ديسمبر 2026: سحب 3.2.0 (Pending Developer Release) وإرسال 3.2.5 بدلاً منها
+    st,d=api("GET",f"/v1/apps/{APP}")
+    cr=(d.get("data") or {}).get("attributes",{}).get("contentRightsDeclaration")
+    print("CONTENT_RIGHTS",st,cr)
+    if cr!="USES_THIRD_PARTY_CONTENT": print("ABORT content rights"); return
+    st,d=api("GET",f"/v1/apps/{APP}/appStoreVersions?limit=10")
+    ver=None
+    for v in d.get("data",[]):
+        a=v["attributes"]
+        if a.get("versionString") in ("3.2.0","3.2.5") and a.get("appStoreState")!="READY_FOR_SALE":
+            ver=v; break
+    if not ver: print("ABORT no 3.2.x version"); return
+    va=ver["attributes"]; print("VERSION_BEFORE",va["versionString"],va["appStoreState"],va.get("releaseType"))
+    if va["versionString"]=="3.2.0" and va["appStoreState"]=="PENDING_DEVELOPER_RELEASE":
+        # Cancel This Release: إلغاء الإرسال المعتمد عبر reviewSubmissions
+        st,d=api("GET",f"/v1/apps/{APP}/reviewSubmissions?limit=10")
+        sid=None
+        for s_ in d.get("data",[]):
+            st2,d2=api("GET",f"/v1/reviewSubmissions/{s_['id']}/items?include=appStoreVersion&limit=10")
+            for inc in d2.get("included",[]):
+                if inc["id"]==ver["id"]: sid=s_["id"]
+        print("SUBMISSION_FOR_VERSION",sid)
+        canceled=False
+        if sid:
+            st,d=api("PATCH",f"/v1/reviewSubmissions/{sid}",{"data":{"type":"reviewSubmissions","id":sid,"attributes":{"canceled":True}}})
+            print("CANCEL_SUBMISSION",st,json.dumps(d)[:600] if st>=300 else d["data"]["attributes"].get("state"))
+            canceled = st<300
+        if not canceled:
+            st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreVersionSubmission")
+            print("LEGACY_SUBMISSION_GET",st,json.dumps(d)[:400])
+            lid=(d.get("data") or {}).get("id")
+            if lid:
+                st,d=api("DELETE",f"/v1/appStoreVersionSubmissions/{lid}")
+                print("LEGACY_SUBMISSION_DELETE",st,json.dumps(d)[:600])
+                canceled = st<300
+        if not canceled: print("ABORT cancel failed"); return
+        for i in range(6):
+            time.sleep(10)
+            st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}")
+            va=d["data"]["attributes"]; print("VERSION_AFTER_CANCEL",va["versionString"],va["appStoreState"])
+            if va["appStoreState"] in ("DEVELOPER_REJECTED","PREPARE_FOR_SUBMISSION"): break
+        if va["appStoreState"] not in ("DEVELOPER_REJECTED","PREPARE_FOR_SUBMISSION"):
+            print("ABORT version not editable after cancel"); return
+    elif va["appStoreState"] in ("DEVELOPER_REJECTED","PREPARE_FOR_SUBMISSION","REJECTED","METADATA_REJECTED"):
+        print("ALREADY_EDITABLE",va["versionString"],va["appStoreState"])
+    else:
+        print("ABORT unexpected state",va["versionString"],va["appStoreState"]); return
+    # rename to 3.2.5, manual release, attach build 27.1
+    st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}",{"data":{"type":"appStoreVersions","id":ver["id"],"attributes":{"versionString":"3.2.5","releaseType":"MANUAL","copyright":META["copyright"],"usesIdfa":False}}})
+    print("RENAME_325",st,json.dumps(d)[:600] if st>=300 else (d["data"]["attributes"]["versionString"],d["data"]["attributes"].get("releaseType"),d["data"]["attributes"].get("appStoreState")))
+    if st>=300: print("ABORT rename"); return
+    b=build_for_version()
+    print("BUILD_325",b["id"] if b else None,b["attributes"].get("version") if b else None,b["attributes"].get("processingState") if b else None)
+    if not b or b["attributes"].get("version")!="27.1": print("ABORT build 27.1 not found"); return
+    st,d=api("PATCH",f"/v1/appStoreVersions/{ver['id']}/relationships/build",{"data":{"type":"builds","id":b["id"]}})
+    print("BUILD_ATTACH",st,json.dumps(d)[:600] if st>=300 else "ok")
+    if st>=300: print("ABORT attach"); return
+    # localizations: whatsNew + description etc from META, screenshots carried over
+    st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=50")
+    existing={l["attributes"]["locale"]:l for l in d["data"]}
+    for locale,loc in META["locales"].items():
+        attrs={"description":loc["description"],"keywords":loc["keywords"],"promotionalText":loc["promotionalText"],"whatsNew":loc["whatsNew"],"supportUrl":META["supportUrl"],"marketingUrl":META["marketingUrl"]}
+        lid=existing[locale]["id"]
+        st2,d2=api("PATCH",f"/v1/appStoreVersionLocalizations/{lid}",{"data":{"type":"appStoreVersionLocalizations","id":lid,"attributes":attrs}})
+        print("VERLOC_PATCH",locale,st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+        if st2>=300: print("ABORT verloc"); return
+        st3,d3=api("GET",f"/v1/appStoreVersionLocalizations/{lid}/appScreenshotSets?limit=50&include=appScreenshots")
+        print("SHOTS",locale,[(x["attributes"]["screenshotDisplayType"]) for x in d3.get("data",[])],"count",len(d3.get("included",[])))
+    # review notes CC BY
+    st,d=api("GET",f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")
+    if st<300 and d.get("data"):
+        rid=d["data"]["id"]
+        st2,d2=api("PATCH",f"/v1/appStoreReviewDetails/{rid}",{"data":{"type":"appStoreReviewDetails","id":rid,"attributes":{"notes":META["reviewNotes"],"demoAccountRequired":False}}})
+        print("REVIEW_NOTES_PATCH",st2,json.dumps(d2)[:400] if st2>=300 else "ok")
+    # open submission check
+    st,d=api("GET",f"/v1/apps/{APP}/reviewSubmissions?filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW&limit=10")
+    print("OPEN_SUBMISSIONS",st,[s_["attributes"].get("state") for s_ in d.get("data",[])])
+    if d.get("data"): print("ABORT already submitted"); return
+    st,d=api("POST","/v1/reviewSubmissions",{"data":{"type":"reviewSubmissions","attributes":{"platform":"IOS"},"relationships":{"app":{"data":{"type":"apps","id":APP}}}}})
+    print("SUBMISSION_CREATE",st,json.dumps(d)[:600] if st>=300 else d["data"]["id"]+" "+str(d["data"]["attributes"].get("state")))
+    if st>=300: return
+    sid=d["data"]["id"]
+    st,d=api("POST","/v1/reviewSubmissionItems",{"data":{"type":"reviewSubmissionItems","relationships":{"reviewSubmission":{"data":{"type":"reviewSubmissions","id":sid}},"appStoreVersion":{"data":{"type":"appStoreVersions","id":ver["id"]}}}}})
+    print("ITEM_CREATE",st,json.dumps(d)[:800] if st>=300 else d["data"]["id"]+" "+str(d["data"]["attributes"].get("state")))
+    if st>=300: return
+    st,d=api("PATCH",f"/v1/reviewSubmissions/{sid}",{"data":{"type":"reviewSubmissions","id":sid,"attributes":{"submitted":True}}})
+    print("SUBMIT",st,json.dumps(d)[:800] if st>=300 else d["data"]["attributes"].get("state"))
+    if st>=300: return
+    for i in range(6):
+        time.sleep(10)
+        st,d=api("GET",f"/v1/reviewSubmissions/{sid}")
+        sstate=(d.get("data") or {}).get("attributes",{}).get("state")
+        st2,d2=api("GET",f"/v1/appStoreVersions/{ver['id']}")
+        vstate=(d2.get("data") or {}).get("attributes",{}).get("appStoreState")
+        print("FINAL_STATE submission",sstate,"version",vstate)
+        if sstate in ("WAITING_FOR_REVIEW","IN_REVIEW"): break
+
+if mode=="replace325": replace325()
+elif mode=="state": state()
 elif mode=="apply": apply()
 elif mode=="submit": submit()
 elif mode=="verify": verify()

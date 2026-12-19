@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""مراقبة خفيفة لحالة مراجعة SnabbaLexinet 3.2.0 (3.2.1).
+"""مراقبة خفيفة لحالة مراجعة SnabbaLexinet 3.2.5.
 الكشف بسكريبت والحكم للوكيل: يفحص App Store Connect ويسكت عند عدم
 التغيير (exit 0 بلا مخرجات صاخبة)، ويطبع CHANGED ويخرج 2 عند قبول/
 رفض/طلب معلومات/أي تغيير حالة. الحالة السابقة في ملف STATE_FILE.
@@ -8,7 +8,7 @@
 import base64, json, os, subprocess, sys, time, urllib.request, urllib.error
 
 APP = "1365181853"
-WATCH_VERSION = os.environ.get("WATCH_VERSION", "3.2.0")
+WATCH_VERSION = os.environ.get("WATCH_VERSION", "3.2.5")
 STATE_FILE = os.environ.get("STATE_FILE", ".review-state.json")
 
 def decide(old, new):
@@ -64,7 +64,9 @@ def main():
     state = fetch_state(token())
     old = None
     if os.path.exists(STATE_FILE):
-        old = json.load(open(STATE_FILE)).get("state")
+        prev = json.load(open(STATE_FILE))
+        if prev.get("version") == WATCH_VERSION:
+            old = prev.get("state")
     changed, msg = decide(old, state)
     json.dump({"version": WATCH_VERSION, "state": state}, open(STATE_FILE, "w"))
     print(msg)
