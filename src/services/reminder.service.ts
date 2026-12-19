@@ -17,6 +17,9 @@ const EVENING_NOTIF_ID = 32702;
 const TIME_KEY = 'snabba_daily_reminder_time';
 const EVENING_KEY = 'snabba_evening_reminder';
 const EVENING_TIME_KEY = 'snabba_evening_reminder_time';
+const DAYS_KEY = 'snabba_reminder_days';
+export const ALL_REMINDER_DAYS = [0, 1, 2, 3, 4, 5, 6]; // JS getDay: 0=Sunday
+const DAY_NOTIF_BASE = 33000;
 export const DEFAULT_REMINDER_TIME = '09:00';
 export const DEFAULT_EVENING_REMINDER_TIME = '19:00';
 
@@ -50,6 +53,41 @@ export function eveningReminderTime(): string {
     } catch { return DEFAULT_EVENING_REMINDER_TIME; }
 }
 
+/** أيام التنبيه المختارة (3.3.0): الافتراضي كل الأيام، وقيمة فاسدة أو فارغة ترجع لكل الأيام. */
+export function parseReminderDays(v: string | null): number[] {
+    if (!v) return [...ALL_REMINDER_DAYS];
+    try {
+        const raw = JSON.parse(v);
+        if (!Array.isArray(raw)) return [...ALL_REMINDER_DAYS];
+        const days = [...new Set(raw.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+        return days.length ? days : [...ALL_REMINDER_DAYS];
+    } catch { return [...ALL_REMINDER_DAYS]; }
+}
+export function reminderDays(): number[] {
+    try { return parseReminderDays(localStorage.getItem(DAYS_KEY)); } catch { return [...ALL_REMINDER_DAYS]; }
+}
+/** حفظ الأيام المختارة وإعادة الجدولة فوراً إن كان التنبيه مفعّلاً؛ لا يطلب إذناً بنفسه، ولا يوم فارغ. */
+export function setReminderDays(days: number[]): number[] {
+    const clean = [...new Set(days.map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+    const saved = clean.length ? clean : [...ALL_REMINDER_DAYS];
+    try { localStorage.setItem(DAYS_KEY, JSON.stringify(saved)); } catch { /* ignore */ }
+    if (dailyReminderEnabled()) refreshDailyReminder();
+    return saved;
+}
+/** أقرب موعد قادم لوقت التنبيه في يوم مختار. */
+export function nextReminderAt(time: string, days: number[], from: Date = new Date()): Date {
+    const { hour, minute } = parseReminderTime(time);
+    const allowed = days.length ? days : ALL_REMINDER_DAYS;
+    for (let add = 0; add <= 7; add++) {
+        const d = new Date(from); d.setDate(d.getDate() + add); d.setHours(hour, minute, 0, 0);
+        if (d.getTime() > from.getTime() && allowed.includes(d.getDay())) return d;
+    }
+    const d = new Date(from); d.setDate(d.getDate() + 1); d.setHours(hour, minute, 0, 0); return d;
+}
+const allNotifIds = (): number[] => [NOTIF_ID, EVENING_NOTIF_ID,
+    ...ALL_REMINDER_DAYS.map(d => DAY_NOTIF_BASE + d),
+    ...ALL_REMINDER_DAYS.map(d => DAY_NOTIF_BASE + 10 + d)];
+
 export const dailyReminderEnabled = (): boolean => {
     try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
 };
@@ -58,7 +96,7 @@ const bodyFor = (n: number): string => n > 0
     ? `Du har ${n} ord att repetera idag · عندك ${n} كلمة مستحقة للمراجعة اليوم`
     : 'Inga ord att repetera idag · لا كلمات مستحقة اليوم، أحسنت';
 
-const nextAt = (time: string = reminderTime()): Date => {
+export const nextAt = (time: string = reminderTime()): Date => {
     const { hour, minute } = parseReminderTime(time);
     const d = new Date();
     d.setHours(hour, minute, 0, 0);
@@ -74,13 +112,18 @@ export const reminderSlots = (): Array<{ id: number; slot: string; time: string 
 };
 
 async function scheduleNative(): Promise<void> {
-    await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }, { id: EVENING_NOTIF_ID }] }).catch(() => undefined);
+    await LocalNotifications.cancel({ notifications: allNotifIds().map(id => ({ id })) }).catch(() => undefined);
+    const days = reminderDays();
     await LocalNotifications.schedule({
-        notifications: reminderSlots().map(s => ({
-            id: s.id,
-            title: 'SnabbaLexin · راجع اليوم',
-            body: bodyFor(dueCount()),
-            schedule: { at: nextAt(s.time), every: 'day' as const, repeats: true, allowWhileIdle: true },
+        notifications: reminderSlots().flatMap((s, slotIdx) => days.map(day => {
+            const { hour, minute } = parseReminderTime(s.time);
+            return {
+                id: DAY_NOTIF_BASE + slotIdx * 10 + day,
+                title: 'SnabbaLexin · راجع اليوم',
+                body: bodyFor(dueCount()),
+                // Capacitor Weekday: Sunday=1 .. Saturday=7, JS getDay: Sunday=0
+                schedule: { on: { weekday: (day + 1) as any, hour, minute }, repeats: true, allowWhileIdle: true },
+            };
         })),
     });
 }
@@ -99,11 +142,13 @@ function armWeb(): void {
     };
     const now = new Date();
     const nowMin = now.getHours() * 60 + now.getMinutes();
-    for (const s of reminderSlots()) {
-        const { hour, minute } = parseReminderTime(s.time);
-        if (nowMin >= hour * 60 + minute) showIfDue(s.slot);
+    if (reminderDays().includes(now.getDay())) {
+        for (const s of reminderSlots()) {
+            const { hour, minute } = parseReminderTime(s.time);
+            if (nowMin >= hour * 60 + minute) showIfDue(s.slot);
+        }
     }
-    const nextMs = Math.min(...reminderSlots().map(s => nextAt(s.time).getTime()));
+    const nextMs = Math.min(...reminderSlots().map(s => nextReminderAt(s.time, reminderDays(), now).getTime()));
     webTimer = setTimeout(() => { armWeb(); }, Math.max(1000, nextMs - Date.now()));
 }
 
@@ -134,7 +179,7 @@ export async function disableDailyReminder(): Promise<void> {
     localStorage.removeItem(KEY);
     if (webTimer) { clearTimeout(webTimer); webTimer = null; }
     if (Capacitor.isNativePlatform()) {
-        await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }, { id: EVENING_NOTIF_ID }] }).catch(() => undefined);
+        await LocalNotifications.cancel({ notifications: allNotifIds().map(id => ({ id })) }).catch(() => undefined);
     }
 }
 

@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.0',
+        date: '19 Dec 2026',
+        titleSv: 'Veckodagar, frisör och restaurang, smartare röstsök',
+        titleAr: 'أيام التنبيه والحلاق والمطعم وبحث صوتي أذكى',
+        changes: [
+            { type: 'feature', sv: 'Påminnelse på valda veckodagar:', ar: 'تنبيه بأيام مختارة:', detailSv: 'Morgon- och kvällspåminnelsen gäller bara de veckodagar du väljer, allt av som standard', detailAr: 'التنبيه الصباحي والمسائي يعملان في أيام الأسبوع التي تختارها فقط، مطفأ افتراضياً ولا إذن إلا بتفعيلك' },
+            { type: 'feature', sv: 'Frisör, skräddare, restaurang och café:', ar: 'الحلاق والخياط والمطعم والمقهى:', detailSv: 'Två nya situationslistor med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان بكلمات من القاموس نفسه فصارت القوائم إحدى عشرة' },
+            { type: 'improvement', sv: 'Smartare röstsök:', ar: 'بحث صوتي أذكى:', detailSv: 'Ingen träff lyssnar igen automatiskt, och första träffen läses på sökspråket', detailAr: 'إن لم يجد نتيجة يعيد الاستماع تلقائياً بحدّ محاولتين، وقراءة النتيجة الأولى بلغة البحث فقط' }
+        ]
+    },
+    {
         version: 'v3.2.9',
         date: '19 Dec 2026',
         titleSv: 'Två påminnelsetider, tandläkare och apotek, uppläsning',

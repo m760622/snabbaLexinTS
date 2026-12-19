@@ -436,6 +436,15 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' situation-dentist-pharmacy:', JSON.stringify(dentWords));
   if (!dentWords || dentWords.length !== 12 || !dentWords.some(w=>w.startsWith('tandläkare'))) failures.push(theme + ': dentist-pharmacy words ' + JSON.stringify(dentWords));
   await checkShot(`situation-dentist-pharmacy-${theme}`);
+  // 3.3.0: قائمتا الحلاق/الخياط والمطعم/المقهى 12 كلمة لكل منهما
+  for (const [sitId, firstWord] of [['barber-tailor', 'frisör'], ['restaurant-cafe', 'restaurang']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words330 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words330));
+    if (!words330 || words330.length !== 12 || !words330.some(w=>w.startsWith(firstWord))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words330));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
   const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);
   await sleep(600);
   const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
@@ -473,6 +482,9 @@ for (const theme of ['light', 'dark']) {
   await sleep(700);
   const reminder = await ev(`(()=>{const d=document.querySelector('[data-testid="daily-reminder"]'); const c=d&&d.querySelector('input[type="checkbox"]'); const t=document.querySelector('[data-testid="reminder-time"]'); const ev2=document.querySelector('[data-testid="evening-reminder"]'); const ec=ev2&&ev2.querySelector('input[type="checkbox"]'); const et=document.querySelector('[data-testid="reminder-evening-time"]'); return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً'),time:t?t.value:null,eveningChecked:ec?ec.checked:null,eveningTime:et?et.value:null}:null;})()`);
   console.log(theme + ' daily-reminder:', JSON.stringify(reminder));
+  const reminderDays330 = await ev(`(()=>{const chips=[...document.querySelectorAll('[data-testid^="reminder-day-"]')]; return {count:chips.length, pressed:chips.filter(c=>c.getAttribute('aria-pressed')==='true').length};})()`);
+  console.log(theme + ' reminder-days:', JSON.stringify(reminderDays330));
+  if (!reminderDays330 || reminderDays330.count !== 7 || reminderDays330.pressed !== 7) failures.push(theme + ': reminder day chips ' + JSON.stringify(reminderDays330));
   if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '') || reminder.eveningChecked !== false || !/^\d{2}:\d{2}$/.test(reminder.eveningTime || '')) failures.push(theme + ': daily/evening reminder missing/not off ' + JSON.stringify(reminder));
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);

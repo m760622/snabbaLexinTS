@@ -177,11 +177,14 @@ const HomeViewInner: React.FC = () => {
     const [quizConfig, setQuizConfig] = useState<{ mode: 'normal' | 'review', words: string[] }>({ mode: 'normal', words: [] });
     const [isListening, setIsListening] = useState(false);
     const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
-    const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); localStorage.setItem('snabba_voice_lang', lang); };
+    const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); voiceLangRef.current = lang; localStorage.setItem('snabba_voice_lang', lang); };
     // بحث صوتي يقرأ النتيجة الأولى بصوت عالٍ (3.2.9)، ويُطفأ من رقاقة بجانب لغة الصوت
     const [voiceReadFirst, setVoiceReadFirst] = useState(() => { try { return localStorage.getItem('snabba_voice_read_first') !== '0'; } catch { return true; } });
     const voiceReadFirstRef = useRef(voiceReadFirst);
     const pendingVoiceReadRef = useRef(false);
+    const voiceLangRef = useRef(voiceLang);
+    const voiceRetryRef = useRef(0);
+    const MAX_VOICE_RETRIES = 2;
     const toggleVoiceReadFirst = () => {
         const next = !voiceReadFirst;
         setVoiceReadFirst(next);
@@ -203,7 +206,8 @@ const HomeViewInner: React.FC = () => {
             showToast('Röstinmatning stöds inte här · البحث بالصوت غير مدعوم على هذا الجهاز 🎤');
             return;
         }
-        if (isListening) { VoiceSearchManager.stop(); setIsListening(false); return; }
+        if (isListening) { VoiceSearchManager.stop(); setIsListening(false); voiceRetryRef.current = 0; return; }
+        voiceRetryRef.current = 0;
         const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean) => {
             const clean = transcript.trim().replace(/[.!?]+$/, '');
             if (clean) setSearchTerm(clean);
@@ -294,13 +298,27 @@ const HomeViewInner: React.FC = () => {
                 if (pendingVoiceReadRef.current) {
                     pendingVoiceReadRef.current = false;
                     const first = payload.results && payload.results[0];
-                    if (first && first.swedish) {
+                    if (first && (first.swedish || first.arabic)) {
+                        voiceRetryRef.current = 0;
+                        // قراءة النتيجة الأولى بلغة البحث فقط (3.3.0)
+                        const lang = voiceLangRef.current;
                         (async () => {
                             try {
-                                await TTSManager.speak(first.swedish, 'sv');
-                                if (first.arabic) await TTSManager.speak(first.arabic, 'ar');
+                                if (lang === 'ar-SA') { if (first.arabic) await TTSManager.speak(first.arabic, 'ar'); }
+                                else if (first.swedish) await TTSManager.speak(first.swedish, 'sv');
                             } catch { /* TTS may fail on some devices, ignore */ }
                         })();
+                    } else if (voiceRetryRef.current < MAX_VOICE_RETRIES && VoiceSearchManager.isSupported()) {
+                        // لا نتيجة: إعادة استماع تلقائية بحدّ محاولتين فقط، لا حلقة لا نهائية
+                        voiceRetryRef.current += 1;
+                        showToast('Ingen träff, lyssnar igen · لا نتيجة، أستمع مجدداً 🎤');
+                        setTimeout(() => {
+                            setIsListening(true);
+                            VoiceSearchManager.start(voiceLangRef.current);
+                            setTimeout(() => setIsListening(false), 8000);
+                        }, 700);
+                    } else {
+                        voiceRetryRef.current = 0;
                     }
                 }
                 setTimeout(() => {

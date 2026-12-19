@@ -20,6 +20,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['bank', 'konto', 'kort', 'pengar', 'lån', 'faktura', 'brev', 'paket', 'post', 'frimärke', 'adress', 'kuvert'] },
     { id: 'dentist-pharmacy', sv: 'Tandläkare och apotek', ar: 'عند طبيب الأسنان والصيدلية', icon: '🦷',
       words: ['tandläkare', 'tand', 'tandvärk', 'tandborste', 'tandkräm', 'apotek', 'medicin', 'recept', 'tablett', 'salva', 'plåster', 'vitamin'] },
+    { id: 'barber-tailor', sv: 'Frisör och skräddare', ar: 'عند الحلاق والخياط', icon: '✂️',
+      words: ['frisör', 'hår', 'frisyr', 'sax', 'kam', 'skägg', 'spegel', 'skräddare', 'nål', 'tråd', 'tyg', 'storlek'] },
+    { id: 'restaurant-cafe', sv: 'Restaurang och café', ar: 'في المطعم والمقهى', icon: '🍽️',
+      words: ['restaurang', 'meny', 'bord', 'servitör', 'mat', 'frukost', 'lunch', 'middag', 'kaffe', 'te', 'café', 'nota'] },
 ];
 
 export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ onSearch }) => {
@@ -33,7 +37,7 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                 const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
                 const row = noun || rows[0];
                 // معنى مقصود من صفوف القاموس نفسها حين يسبقه معنى آخر (bank: بنك لا جُرُف)
-                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم' };
+                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء' };
                 const prefRow = preferred[w] ? rows.find(r => String(r[3] || '').trim() === preferred[w]) : undefined;
                 const chosen = prefRow || row;
                 if (chosen) map.set(w, String(chosen[3] || ''));

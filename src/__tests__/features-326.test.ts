@@ -14,8 +14,8 @@ describe('3.2.6 features', () => {
         const rows = conjugationRows('Verb.', 'arbeta', 'arbeta, arbetar, arbetade, arbetat');
         expect(rows.map(r => r.labelSv)).toEqual(['Infinitiv', 'Presens', 'Preteritum', 'Supinum']);
     });
-    it('situation lists: nine situations, twelve dictionary words each', () => {
-        expect(SITUATIONS.map(s => s.id)).toEqual(['doctor', 'school', 'work', 'municipality', 'travel', 'housing', 'emergency', 'bank-post', 'dentist-pharmacy']);
+    it('situation lists: eleven situations, twelve dictionary words each', () => {
+        expect(SITUATIONS.map(s => s.id)).toEqual(['doctor', 'school', 'work', 'municipality', 'travel', 'housing', 'emergency', 'bank-post', 'dentist-pharmacy', 'barber-tailor', 'restaurant-cafe']);
         for (const s of SITUATIONS) expect(s.words.length).toBe(12);
     });
     it('review today card and voice search wired in source', () => {
