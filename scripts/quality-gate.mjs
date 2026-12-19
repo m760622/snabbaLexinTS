@@ -63,6 +63,31 @@ const CHECK = `(() => {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && (r.left < -2 || r.right > vw + 2)) problems.push('clipped ' + el.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
   }
+  // فيض أفقي داخل حاوية التمرير نفسها (overflow-x:hidden يخفيه عن المستند)
+  for (const sc of document.querySelectorAll('.app-scroll, .settings-scroll-area')) {
+    if (sc.scrollWidth > sc.clientWidth + 2) problems.push('scroll-overflow-x ' + sc.className + ' ' + sc.scrollWidth + '>' + sc.clientWidth);
+  }
+  // قصّ محتوى بطاقة النتيجة (3.2.5، لقطة Kandidat): النص العربي وسطر
+  // التعريف والأزرار والنقطة يجب أن تبتعد عن حواف البطاقة، وحشوة
+  // smart-inner الفعلية لا تقل عن 12px أفقياً.
+  for (const card of document.querySelectorAll('.smart-card')) {
+    const cr = card.getBoundingClientRect();
+    if (!cr.width || !cr.height) continue;
+    const inner = card.querySelector('.smart-inner');
+    if (inner) {
+      const cs = getComputedStyle(inner);
+      if (parseFloat(cs.paddingLeft) < 12 || parseFloat(cs.paddingRight) < 12)
+        problems.push('smart-inner-padding ' + cs.paddingLeft + '/' + cs.paddingRight);
+    }
+    for (const sel of ['.status-dot', '.smart-actions', '.swedish-text', '.forms-text', '.arabic-text', '.definition-text']) {
+      const e = card.querySelector(sel);
+      if (!e) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width && (r.left < cr.left + 8 || r.right > cr.right - 8))
+        problems.push('card-content-clipped ' + sel + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + ' in ' + Math.round(cr.left) + '..' + Math.round(cr.right));
+    }
+    break; // أول بطاقة ظاهرة تكفي، البقية بنفس القواعد
+  }
   // عناوين مقصوصة بنقاط/تجاوز داخلي
   for (const el of document.querySelectorAll('h1, h2, .game-title, .title-neon-search')) {
     const r = el.getBoundingClientRect();
@@ -207,6 +232,7 @@ const checkScrollEnd = async name => {
 // للحزمة كلها. السحب يبدأ فوق بطاقة رئيسية وصف إعدادات وبطاقة نتيجة
 // بحث، ويجب أن يتحرك التمرير وألا يُفعَّل العنصر.
 const touchDrag = async (x, y1, y2) => {
+  y2 = Math.max(60, y2); // إصبع حقيقي لا يخرج عن الشاشة؛ الخروج كان يلغي السحب
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y1, id: 1 }] });
   for (let i = 1; i <= 12; i++) {
     await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y1 + (y2 - y1) * i / 12, id: 1 }] });
@@ -329,6 +355,13 @@ for (const theme of ['light', 'dark']) {
   if (!/\d+ träffar · \d+ نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
   await checkShot(`search-bayt-${theme}`);
   await checkScrollEnd(`search-bayt-${theme}`);
+  // بحث Kandidat (3.2.5): بطاقاته كانت مقصوصة الطرفين في لقطة محمد
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  const kand = await ev(`(()=>{const c=document.querySelector('.smart-card'); if(!c) return null; const cr=c.getBoundingClientRect(); const ar=c.querySelector('.arabic-text'); const df=c.querySelector('.definition-text'); const R=e=>e?{l:Math.round(e.getBoundingClientRect().left),r:Math.round(e.getBoundingClientRect().right)}:null; return {vw:innerWidth,docSW:document.documentElement.scrollWidth,card:R(c),arabic:R(ar),def:R(df),pad:getComputedStyle(c.querySelector('.smart-inner')).padding};})()`);
+  console.log(theme + ' kandidat:', JSON.stringify(kand));
+  if (!kand || kand.docSW > kand.vw + 2) failures.push(theme + ': kandidat horizontal overflow ' + JSON.stringify(kand));
+  await checkShot(`search-kandidat-${theme}`);
   // بحث عربي موسع (3.2.1): استلهام تجد Inspiration، وخطأ حرف يقترح هل تقصد؟
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'استلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);

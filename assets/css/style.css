@@ -1548,9 +1548,11 @@ body {
 */
 /* ===== End PWA Enhancements ===== */
 
+/* 3.2.5: لا padding:0 هنا — خصوصية المعرّف كانت تغلب حشوة كل مكوّن
+   داخل التطبيق (.smart-inner وغيرها) فالتصق نص بطاقات النتائج
+   بحوافها وقُصّت الترجمة العربية وسطر التعريف (لقطة محمد 19 ديسمبر). */
 #react-root, #react-root * {
   box-sizing: border-box;
-  padding: 0;
 }
 
 /* Expert Touch: Custom Scrollbar */

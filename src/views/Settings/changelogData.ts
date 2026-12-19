@@ -16,6 +16,15 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.5',
+        date: '19 Dec 2026',
+        titleSv: 'Sökresultat klipps inte längre',
+        titleAr: 'نتائج البحث لا تُقصّ بعد اليوم',
+        changes: [
+            { type: 'fix', sv: 'Hela ordet syns:', ar: 'الكلمة كاملة تظهر:', detailSv: 'Resultatkorten har fått tillbaka sin inre marginal, så arabisk översättning och svensk förklaring inte längre klipps vid kanterna', detailAr: 'بطاقات النتائج استعادت حشوتها الداخلية، فلا تُقصّ الترجمة العربية ولا التعريف السويدي عند الحواف' }
+        ]
+    },
+    {
         version: 'v3.2.4',
         date: '18 Dec 2026',
         titleSv: 'Rotbokstäver och å/ä/ö-förslag',

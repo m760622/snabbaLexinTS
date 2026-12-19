@@ -229,10 +229,24 @@ html[data-theme="dark"] body { background: #071f18 !important; color: #f3ecdc !i
   border-radius: var(--ds-radius-lg) !important;
   box-shadow: var(--ds-card-shadow) !important;
   color: var(--ink) !important;
+  min-width: 0;
+  max-width: 100%;
 }
 .smart-card:hover { box-shadow: var(--ds-card-shadow-hover) !important; }
-.smart-inner { background: transparent !important; }
-.smart-card .progress-bar { height: 4px; background: var(--surface-secondary); }
+.smart-inner {
+  background: transparent !important;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.smart-card .smart-header,
+.smart-card .smart-body,
+.smart-card .arabic-text,
+.smart-card .definition-text { min-width: 0; max-width: 100%; }
+.smart-card .forms-text { overflow-wrap: anywhere; }
+.smart-card .definition-text { padding: 6px 10px; overflow-wrap: anywhere; }
+/* لا overflow:hidden على البطاقة: يجعلها حاوية تمرير تلتقط السحب
+   اللمسي فلا تمرّر الشاشة (بوابة 3.2.5). القصّ بالحشوة لا بالإخفاء. */
+.smart-card .progress-bar { height: 4px; background: var(--surface-secondary); border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0; }
 .smart-card .type-label {
   background: var(--ds-chip-bg);
   border-radius: 999px;
