@@ -234,7 +234,31 @@ def submit():
         print("VERSION_STATE",st2,(d2.get("data") or {}).get("attributes",{}).get("appStoreState"))
         if (d.get("data") or {}).get("attributes",{}).get("state") in ("WAITING_FOR_REVIEW","IN_REVIEW"): break
 
-if mode=="apply": apply()
+
+
+def state():
+    st,d=api("GET",f"/v1/apps/{APP}")
+    print("APP",st,"contentRights",(d.get("data") or {}).get("attributes",{}).get("contentRightsDeclaration"))
+    st,d=api("GET",f"/v1/apps/{APP}/appStoreVersions?limit=10")
+    for v in d.get("data",[]):
+        a=v["attributes"]; print("VERSION",v["id"],a.get("versionString"),a.get("appStoreState"),a.get("releaseType"),a.get("platform"))
+        st2,d2=api("GET",f"/v1/appStoreVersions/{v['id']}/build")
+        print("  BUILD",st2,(d2.get("data") or {}).get("attributes",{}).get("version"))
+        st3,d3=api("GET",f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")
+        for l in d3.get("data",[]):
+            la=l["attributes"]; print("  VLOC",la.get("locale"),"whatsNew",len(la.get("whatsNew") or ""),"desc",len(la.get("description") or ""))
+            st4,d4=api("GET",f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50&include=appScreenshots")
+            print("    SHOTSETS",[(x["attributes"]["screenshotDisplayType"]) for x in d4.get("data",[])],"shots",len(d4.get("included",[])))
+    st,d=api("GET",f"/v1/apps/{APP}/reviewSubmissions?limit=10")
+    print("SUBMISSIONS",st)
+    for s_ in d.get("data",[]):
+        print("SUB",s_["id"],s_["attributes"])
+        st2,d2=api("GET",f"/v1/reviewSubmissions/{s_['id']}/items?include=appStoreVersion&limit=10")
+        for it in d2.get("data",[]): print("  ITEM",it["id"],it["attributes"])
+        for inc in d2.get("included",[]): print("  INC",inc["type"],inc["id"],inc["attributes"].get("versionString"),inc["attributes"].get("appStoreState"))
+
+if mode=="state": state()
+elif mode=="apply": apply()
 elif mode=="submit": submit()
 elif mode=="verify": verify()
 else: print("unknown mode",mode)
