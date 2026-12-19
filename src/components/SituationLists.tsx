@@ -30,7 +30,11 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                 const rows = data.filter(r => String(r[2] || '').trim().toLowerCase() === w);
                 const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
                 const row = noun || rows[0];
-                if (row) map.set(w, String(row[3] || ''));
+                // معنى مقصود من صفوف القاموس نفسها حين يسبقه معنى آخر (bank: بنك لا جُرُف)
+                const preferred: Record<string, string> = { bank: 'بنك' };
+                const prefRow = preferred[w] ? rows.find(r => String(r[3] || '').trim() === preferred[w]) : undefined;
+                const chosen = prefRow || row;
+                if (chosen) map.set(w, String(chosen[3] || ''));
             }
         }
         return map;

@@ -434,6 +434,8 @@ for (const theme of ['light', 'dark']) {
   const autoLang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); return ar?ar.getAttribute('aria-pressed'):null;})()`);
   console.log(theme + ' voice-lang-auto:', JSON.stringify(autoLang));
   if (autoLang !== 'true') failures.push(theme + ': typing Arabic did not auto-switch voice lang ' + JSON.stringify(autoLang));
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(900);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-doctor"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const sitWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
