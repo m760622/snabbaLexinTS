@@ -11,9 +11,13 @@ import '../assets/css/design-system.css';
 // iPad layout last: two/three columns at >=768px, phone untouched
 import '../assets/css/ipad.css';
 import { installTouchScrollGuard } from './utils/touch-scroll-guard';
+import { refreshDailyReminder } from './services/reminder.service';
 
 // سحب لمسي يمرّر ولا يفعّل الصف (3.1.9)
 installTouchScrollGuard();
+
+// تنبيه يومي اختياري: تحديث العدد عند الفتح، سكوت تام إن كان مطفأ
+try { refreshDailyReminder(); } catch { /* ignore */ }
 
 // Mount Home View
 const homeRootElement = document.getElementById('react-root');

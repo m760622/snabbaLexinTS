@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.7',
+        date: '19 Dec 2026',
+        titleSv: 'Fler situationer, arabiskt röstsök och påminnelse',
+        titleAr: 'مواقف أوسع وبحث صوتي عربي وتنبيه يومي',
+        changes: [
+            { type: 'feature', sv: 'Fler situationer:', ar: 'قوائم مواقف أوسع:', detailSv: 'Nya ordlistor för resa, boende och nödsituation', detailAr: 'قوائم كلمات جديدة للسفر والسكن والطوارئ من القاموس نفسه' },
+            { type: 'feature', sv: 'Röstsök på arabiska:', ar: 'بحث صوتي بالعربية:', detailSv: 'Välj svenska eller arabiska för mikrofonen under sökfältet', detailAr: 'اختر السويدية أو العربية للميكروفون تحت حقل البحث' },
+            { type: 'feature', sv: 'Daglig påminnelse:', ar: 'تنبيه يومي اختياري:', detailSv: 'Av som standard, slås på i inställningarna och visar antal ord att repetera', detailAr: 'مطفأ افتراضياً، يُفعَّل من الإعدادات ويعرض عدد الكلمات المستحقة' }
+        ]
+    },
+    {
         version: 'v3.2.6',
         date: '19 Dec 2026',
         titleSv: 'Repetera idag, röstsök och situationer',

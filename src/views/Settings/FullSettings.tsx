@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -31,6 +32,18 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [eyeCare, setEyeCare] = useState(false);
   const [animations, setAnimations] = useState(true);
   const [voiceType, setVoiceType] = useState('natural');
+  const [dailyReminder, setDailyReminder] = useState(() => dailyReminderEnabled());
+  const handleDailyReminder = async (on: boolean) => {
+    if (on) {
+      const ok = await enableDailyReminder();
+      setDailyReminder(ok);
+      showToast(ok ? 'Daglig påminnelse på · فُعّل التنبيه اليومي 🔔' : 'Notiser nekades · رُفض إذن الإشعارات 🔕');
+    } else {
+      await disableDailyReminder();
+      setDailyReminder(false);
+      showToast('Daglig påminnelse av · أُطفئ التنبيه اليومي');
+    }
+  };
 
   useEffect(() => {
     const savedSettingsStr = localStorage.getItem('userSettings');
@@ -255,6 +268,14 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <ToggleItem icon="📝" nameSv="Visa exempel" nameAr="إظهار الأمثلة" checked={showExamples} onChange={(c) => handleToggle('showExamples', c, setShowExamples)} />
             <ToggleItem icon="🎯" nameSv="Fokusläge" nameAr="وضع التركيز" checked={focusMode} onChange={(c) => handleToggle('focusMode', c, setFocusMode, 'focusMode')} />
             <ToggleItem icon="👁️" nameSv="Ögonvård" nameAr="حماية العين" checked={eyeCare} onChange={(c) => handleToggle('eyeCare', c, setEyeCare)} />
+            <div data-testid="daily-reminder">
+              <ToggleItem icon="🔔" nameSv="Daglig påminnelse" nameAr="تنبيه يومي بالمستحق" checked={dailyReminder} onChange={handleDailyReminder} />
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
+                Av som standard. I appen: lokal notis kl. 09:00 med antal ord att repetera, antalet uppdateras när appen öppnas. På webben visas den när sidan öppnas efter 09:00.
+                <br />
+                <span dir="rtl">مطفأ افتراضياً. في التطبيق: إشعار محلي 09:00 بعدد الكلمات المستحقة ويُحدَّث العدد عند فتح التطبيق. على الويب يظهر عند فتح الصفحة بعد 09:00.</span>
+              </p>
+            </div>
 
             <div style={{ marginTop: '15px' }}>
               <div style={{ color: '#888', marginBottom: '8px', fontSize: '0.8rem' }}>Dagligt mål / الهدف اليومي</div>

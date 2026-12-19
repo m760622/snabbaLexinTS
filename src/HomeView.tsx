@@ -175,6 +175,8 @@ const HomeViewInner: React.FC = () => {
     const [stats, setStats] = useState({ streak: 0, unlocked: 0, total: 0 });
     const [quizConfig, setQuizConfig] = useState<{ mode: 'normal' | 'review', words: string[] }>({ mode: 'normal', words: [] });
     const [isListening, setIsListening] = useState(false);
+    const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
+    const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); localStorage.setItem('snabba_voice_lang', lang); };
 
     const handleVoiceSearch = () => {
         HapticManager.light();
@@ -193,7 +195,7 @@ const HomeViewInner: React.FC = () => {
             return;
         }
         setIsListening(true);
-        VoiceSearchManager.start('sv-SE');
+        VoiceSearchManager.start(voiceLang);
         setTimeout(() => setIsListening(false), 8000);
     };
 
@@ -400,13 +402,27 @@ const HomeViewInner: React.FC = () => {
                                 <input type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.premiumInput} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
-                                    aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
+                                    aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
                                     title="Sök med rösten · ابحث بصوتك"
                                     style={{ position: 'absolute', right: results.length > 0 ? '108px' : '10px', top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px', borderRadius: '12px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     🎤
                                 </button>
                                 {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}>{results.length} träffar · {results.length} نتيجة</span>}
                             </div>
+                        </div>
+                    )}
+                    {(activeTab === 'search' || activeTab === 'favorites') && (
+                        <div role="group" aria-label="Röstsökets språk · لغة البحث بالصوت" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px' }}>
+                            <span style={{ fontSize: '0.8rem', opacity: 0.75, fontWeight: 700 }}>🎤 Röstspråk · <span dir="rtl">لغة الصوت</span></span>
+                            {([['sv-SE', 'Svenska'], ['ar-SA', 'العربية']] as const).map(([lang, label]) => (
+                                <button key={lang} data-testid={`voice-lang-${lang === 'sv-SE' ? 'sv' : 'ar'}`}
+                                    aria-pressed={voiceLang === lang}
+                                    aria-label={lang === 'sv-SE' ? 'Röstsök på svenska · بحث صوتي بالسويدية' : 'بحث صوتي بالعربية · Röstsök på arabiska'}
+                                    onClick={() => chooseVoiceLang(lang)}
+                                    style={{ minHeight: '36px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: voiceLang === lang ? '#0d9488' : 'var(--bg-glass)', color: voiceLang === lang ? '#fff' : 'var(--text-main)' }}>
+                                    {label}
+                                </button>
+                            ))}
                         </div>
                     )}
                 </div>

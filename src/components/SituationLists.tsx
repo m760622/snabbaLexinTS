@@ -10,6 +10,12 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['arbete', 'chef', 'kollega', 'lön', 'möte', 'semester', 'sjukskriven', 'anställd', 'arbetsplats', 'fackförbund', 'avtal', 'rast'] },
     { id: 'municipality', sv: 'Hos kommunen', ar: 'في البلدية', icon: '🏛️',
       words: ['kommun', 'ansökan', 'beslut', 'handläggare', 'socialtjänst', 'bostad', 'förskola', 'äldreomsorg', 'tillstånd', 'blankett', 'medborgare', 'service'] },
+    { id: 'travel', sv: 'På resa', ar: 'في السفر', icon: '✈️',
+      words: ['resa', 'tåg', 'buss', 'flygplats', 'flyg', 'biljett', 'station', 'karta', 'pass', 'väska', 'hotell', 'turist'] },
+    { id: 'housing', sv: 'Boende', ar: 'السكن', icon: '🏠',
+      words: ['bostad', 'lägenhet', 'hyra', 'kontrakt', 'rum', 'kök', 'badrum', 'nyckel', 'granne', 'hyresvärd', 'flytta', 'el'] },
+    { id: 'emergency', sv: 'Nödsituation', ar: 'الطوارئ', icon: '🚨',
+      words: ['hjälp', 'polis', 'ambulans', 'olycka', 'fara', 'akut', 'brand', 'larm', 'räddning', 'skada', 'nödsituation', 'försvunnen'] },
 ];
 
 export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ onSearch }) => {

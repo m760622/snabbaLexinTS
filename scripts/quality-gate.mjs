@@ -411,7 +411,15 @@ for (const theme of ['light', 'dark']) {
   await ev(`location.reload(); 1`); await sleep(9000);
   const feat = await ev(`(()=>({review:!!document.querySelector('[data-testid="review-today"]'),count:(document.querySelector('[data-testid="review-today-count"]')||{}).textContent,mic:!!document.querySelector('[data-testid="voice-search"]'),sit:document.querySelectorAll('[data-testid^="situation-"]').length}))()`);
   console.log(theme + ' features326 home:', JSON.stringify(feat));
-  if (!feat || !feat.review || !feat.mic || feat.sit < 4) failures.push(theme + ': 3.2.6 home features missing ' + JSON.stringify(feat));
+  if (!feat || !feat.review || !feat.mic || feat.sit < 7) failures.push(theme + ': 3.2.7 home features missing ' + JSON.stringify(feat));
+  const vlang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); const sv=document.querySelector('[data-testid="voice-lang-sv"]'); if(!ar||!sv) return null; ar.click(); return {ar:ar.getAttribute('aria-pressed'),sv:sv.getAttribute('aria-pressed')};})()`);
+  console.log(theme + ' voice-lang:', JSON.stringify(vlang));
+  if (!vlang || vlang.ar !== 'true') failures.push(theme + ': arabic voice toggle failed ' + JSON.stringify(vlang));
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situation-travel"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+  await sleep(900);
+  const travelWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+  if (!travelWords || travelWords.length !== 12) failures.push(theme + ': situation travel words ' + JSON.stringify(travelWords));
+  await checkShot(`situation-travel-${theme}`);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-doctor"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const sitWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
@@ -433,6 +441,9 @@ for (const theme of ['light', 'dark']) {
   if (sectionBtns < 7) failures.push(theme + ': settings sections not real buttons (' + sectionBtns + ')');
   await ev(`(()=>{document.querySelectorAll('button[aria-expanded="false"]').forEach(b=>b.click()); return 1})()`);
   await sleep(900);
+  const reminder = await ev(`(()=>{const d=document.querySelector('[data-testid="daily-reminder"]'); const c=d&&d.querySelector('input[type="checkbox"]'); return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً')}:null;})()`);
+  console.log(theme + ' daily-reminder:', JSON.stringify(reminder));
+  if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note) failures.push(theme + ': daily reminder toggle missing/not off ' + JSON.stringify(reminder));
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);
   // كل لعبة من الألعاب الـ19 بالوضعين
