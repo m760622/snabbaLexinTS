@@ -16,6 +16,18 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.6',
+        date: '19 Dec 2026',
+        titleSv: 'Repetera idag, röstsök och situationer',
+        titleAr: 'راجع اليوم وبحث بالصوت وقوائم مواقف',
+        changes: [
+            { type: 'feature', sv: 'Repetera idag:', ar: 'راجع اليوم:', detailSv: 'Startsidan visar hur många ord som ska repeteras från favoriter och fel', detailAr: 'الرئيسية تعرض عدد الكلمات المستحقة من المفضلة والأخطاء وتفتح الدراسة بضغطة' },
+            { type: 'feature', sv: 'Sök med rösten:', ar: 'ابحث بصوتك:', detailSv: 'Mikrofonknapp i sökfältet lyssnar på svenska och söker direkt', detailAr: 'زر ميكروفون في البحث يستمع للسويدية ويبحث مباشرة' },
+            { type: 'feature', sv: 'Exempel och böjning:', ar: 'جملة مثال وجدول تصريف:', detailSv: 'Ordsidan visar exempelmening med översättning och böjningstabell', detailAr: 'صفحة الكلمة تعرض جملة المثال مع ترجمتها وجدول التصريف كاملاً' },
+            { type: 'feature', sv: 'Situationer:', ar: 'قوائم مواقف:', detailSv: 'Färdiga ordlistor för läkaren, skolan, jobbet och kommunen', detailAr: 'قوائم كلمات جاهزة للطبيب والمدرسة والعمل والبلدية' }
+        ]
+    },
+    {
         version: 'v3.2.5',
         date: '19 Dec 2026',
         titleSv: 'Sökresultat klipps inte längre',

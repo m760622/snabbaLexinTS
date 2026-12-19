@@ -14,6 +14,7 @@ import { t } from './utils/i18n.util';
 import { DictionaryDB } from './services/db.service';
 import { getSwedishFontSize, getArabicFontSize } from './utils/font-size.util';
 import { sameArabicRootRows, arabicRootLettersOf } from './utils/arabic-search.util';
+import { conjugationRows } from './utils/conjugation.util';
 
 interface DetailsViewProps {
     wordId: number | string;
@@ -623,11 +624,40 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
                         <LexinExtraSection wordId={wordId.toString()} color={primaryColor} />
 
-                        {formsList.length > 0 && (
-                            <GlassCard title={t('details.forms')} icon="🔗" color={primaryColor} delay={0.3}>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                                    {formsList.map((f: string, i: number) => <FormChip key={i} form={f} color={primaryColor} />)}
+                        {(exSwe || exArb) && (
+                            <GlassCard title="Exempelmening · جملة مثال" icon="💬" color={primaryColor} delay={0.2}>
+                                <div data-testid="example-sentence">
+                                    {exSwe && (
+                                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                                            <p style={{ flex: 1, margin: 0, fontSize: '1.05rem', lineHeight: 1.7, color: 'var(--ink)', fontWeight: '600' }}>{exSwe}</p>
+                                            <button aria-label={`Lyssna på exempelmeningen · استمع إلى جملة المثال`} onClick={() => { HapticManager.light(); TTSManager.speak(exSwe, 'sv'); }}
+                                                style={{ background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)', width: '44px', height: '44px', borderRadius: '12px', cursor: 'pointer', fontSize: '1rem', flexShrink: 0 }}>🔊</button>
+                                        </div>
+                                    )}
+                                    {exArb && <p dir="rtl" style={{ margin: '10px 0 0', fontSize: '1.05rem', lineHeight: 1.8, color: 'var(--ink-2)', fontFamily: '"Tajawal", sans-serif', textAlign: 'right' }}>{exArb}</p>}
+                                    <p style={{ margin: '10px 0 0', fontSize: '0.75rem', opacity: 0.6 }}>Ur Lexin (Isof, CC BY 4.0) · من Lexin</p>
                                 </div>
+                            </GlassCard>
+                        )}
+
+                        {formsList.length > 0 && (
+                            <GlassCard title="Böjningstabell · جدول التصريف" icon="🔗" color={primaryColor} delay={0.3}>
+                                <table data-testid="conjugation-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                    <tbody>
+                                        {conjugationRows(type, swe, forms).map((row, i) => (
+                                            <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                                                <td style={{ padding: '10px 8px', fontSize: '0.85rem', color: 'var(--ink-3)', fontWeight: '700', whiteSpace: 'nowrap' }}>
+                                                    {row.labelSv} · <span dir="rtl">{row.labelAr}</span>
+                                                </td>
+                                                <td style={{ padding: '10px 8px', fontSize: '1rem', fontWeight: '700', color: 'var(--ink)' }}>{row.form}</td>
+                                                <td style={{ padding: '6px 0', width: '48px', textAlign: 'right' }}>
+                                                    <button aria-label={`Lyssna på ${row.form} · استمع إلى ${row.form}`} onClick={() => { HapticManager.light(); TTSManager.speak(row.form, 'sv'); }}
+                                                        style={{ background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)', width: '44px', height: '44px', borderRadius: '12px', cursor: 'pointer' }}>🔊</button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </GlassCard>
                         )}
 

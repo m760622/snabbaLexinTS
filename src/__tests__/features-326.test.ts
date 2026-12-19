@@ -1,0 +1,33 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import { conjugationRows } from '../utils/conjugation.util';
+import { SITUATIONS } from '../components/SituationLists';
+
+describe('3.2.6 features', () => {
+    it('conjugation table labels noun forms and compounds honestly', () => {
+        const rows = conjugationRows('Substantiv.', 'Kandidat', 'kandidat, presidentkandidat, kandidaten, kandidater');
+        expect(rows.map(r => r.form)).toEqual(['kandidat', 'presidentkandidat', 'kandidaten', 'kandidater']);
+        expect(rows[1].labelSv).toBe('Sammansättning');
+        expect(rows[0].labelAr).toContain('مفرد');
+    });
+    it('conjugation table labels verb forms', () => {
+        const rows = conjugationRows('Verb.', 'arbeta', 'arbeta, arbetar, arbetade, arbetat');
+        expect(rows.map(r => r.labelSv)).toEqual(['Infinitiv', 'Presens', 'Preteritum', 'Supinum']);
+    });
+    it('situation lists: four situations, twelve dictionary words each', () => {
+        expect(SITUATIONS.map(s => s.id)).toEqual(['doctor', 'school', 'work', 'municipality']);
+        for (const s of SITUATIONS) expect(s.words.length).toBe(12);
+    });
+    it('review today card and voice search wired in source', () => {
+        const extras = fs.readFileSync('src/components/HomeExtras.tsx', 'utf8');
+        expect(extras).toContain('review-today');
+        expect(extras).toContain('dueCount');
+        const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
+        expect(home).toContain('voice-search');
+        expect(home).toContain("VoiceSearchManager.start('sv-SE')");
+        expect(home).toContain('غير مدعوم');
+        const details = fs.readFileSync('src/DetailsView.tsx', 'utf8');
+        expect(details).toContain('example-sentence');
+        expect(details).toContain('conjugation-table');
+    });
+});

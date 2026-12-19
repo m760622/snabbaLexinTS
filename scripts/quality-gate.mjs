@@ -407,6 +407,25 @@ for (const theme of ['light', 'dark']) {
   if (!suggFold || suggFold[0] !== 'Översättning') failures.push(theme + ': no folded Menade du for oversattning: ' + JSON.stringify(suggFold));
   console.log(theme + ' swedish fold:', JSON.stringify({ suggFold }));
   await checkShot(`search-swedish-fold-${theme}`);
+  // ميزات 3.2.6: راجع اليوم، ميكروفون، قوائم مواقف، جملة مثال وجدول تصريف
+  await ev(`location.reload(); 1`); await sleep(9000);
+  const feat = await ev(`(()=>({review:!!document.querySelector('[data-testid="review-today"]'),count:(document.querySelector('[data-testid="review-today-count"]')||{}).textContent,mic:!!document.querySelector('[data-testid="voice-search"]'),sit:document.querySelectorAll('[data-testid^="situation-"]').length}))()`);
+  console.log(theme + ' features326 home:', JSON.stringify(feat));
+  if (!feat || !feat.review || !feat.mic || feat.sit < 4) failures.push(theme + ': 3.2.6 home features missing ' + JSON.stringify(feat));
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situation-doctor"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+  await sleep(900);
+  const sitWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+  if (!sitWords || sitWords.length !== 12) failures.push(theme + ': situation doctor words ' + JSON.stringify(sitWords));
+  await checkShot(`situation-doctor-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(2500);
+  await ev(`(()=>{const c=document.querySelector('.smart-card'); c&&c.click(); return !!c})()`);
+  await sleep(2000);
+  const det = await ev(`(()=>({ex:(document.querySelector('[data-testid="example-sentence"]')||{}).textContent||'',rows:document.querySelectorAll('[data-testid="conjugation-table"] tr').length}))()`);
+  console.log(theme + ' features326 details:', JSON.stringify(det));
+  if (!det || !det.ex.includes('Kandidaten valdes') || det.rows < 4) failures.push(theme + ': example/conjugation missing ' + JSON.stringify(det));
+  await checkShot(`word-example-table-${theme}`);
+  await ev(`location.reload(); 1`); await sleep(9000);
   await ev(`location.reload(); 1`); await sleep(9000);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها
   await clickTab('settings');

@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { lessonsData } from '../learn/lessonsData';
 import { levelLabel } from '../utils/bilingual';
+import { dueCount } from '../services/srs.service';
+import { SituationLists } from './SituationLists';
 
 /** رئيسية حية: كلمة اليوم (حتمية بالتاريخ) وأكمل درسك، دون ازدحام. */
 export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
@@ -17,6 +19,8 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
         }
         return null;
     }, []);
+
+    const due = useMemo(() => { try { return dueCount(); } catch { return 0; } }, []);
 
     const nextLesson = useMemo(() => {
         let done: string[] = [];
@@ -44,6 +48,22 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                     {word.type && <div style={{ fontSize: '0.8rem', opacity: 0.65, marginTop: '2px' }}>{word.type}</div>}
                 </button>
             )}
+            <button style={card} data-testid="review-today" onClick={onOpenStudy}
+                aria-label={`Repetera idag: ${due} ord · راجع اليوم: ${due} كلمة مستحقة`}>
+                <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
+                    🔁 REPETERA IDAG</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>راجع اليوم
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', marginTop: '6px' }}>
+                    <span style={{ fontSize: '1.5rem', fontWeight: 800 }} data-testid="review-today-count">{due}</span>
+                    <span dir="rtl" style={{ fontSize: '1rem', fontWeight: 700 }}>
+                        {due > 0 ? 'كلمة مستحقة من المفضلة والأخطاء، اضغط للدراسة' : 'لا كلمات مستحقة اليوم، أحسنت'}
+                    </span>
+                </div>
+                <div style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '2px' }}>
+                    {due > 0 ? 'Ord att repetera från favoriter och fel' : 'Inga ord att repetera idag'}
+                </div>
+            </button>
+            <SituationLists onSearch={onSearch} />
             <button style={card} onClick={onOpenStudy} aria-label="Studera repetition · ادرس مراجعة متباعدة">
                 <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
                     🎓 STUDERA</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>ادرس

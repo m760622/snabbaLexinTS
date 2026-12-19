@@ -1,0 +1,68 @@
+import React, { useMemo, useState } from 'react';
+
+/** قوائم مواقف جاهزة من كلمات القاموس نفسه؛ الضغط يبحث عن الكلمة. */
+export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: string; words: string[] }> = [
+    { id: 'doctor', sv: 'Hos läkaren', ar: 'عند الطبيب', icon: '🩺',
+      words: ['läkare', 'sjuk', 'smärta', 'feber', 'medicin', 'apotek', 'vårdcentral', 'sjukhus', 'blod', 'hosta', 'allergi', 'recept'] },
+    { id: 'school', sv: 'I skolan', ar: 'في المدرسة', icon: '🏫',
+      words: ['skola', 'lärare', 'elev', 'klass', 'läxa', 'prov', 'bok', 'penna', 'rast', 'schema', 'betyg', 'förskola'] },
+    { id: 'work', sv: 'På jobbet', ar: 'في العمل', icon: '💼',
+      words: ['arbete', 'chef', 'kollega', 'lön', 'möte', 'semester', 'sjukskriven', 'anställd', 'arbetsplats', 'fackförbund', 'avtal', 'rast'] },
+    { id: 'municipality', sv: 'Hos kommunen', ar: 'في البلدية', icon: '🏛️',
+      words: ['kommun', 'ansökan', 'beslut', 'handläggare', 'socialtjänst', 'bostad', 'förskola', 'äldreomsorg', 'tillstånd', 'blankett', 'medborgare', 'service'] },
+];
+
+export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ onSearch }) => {
+    const [open, setOpen] = useState<string | null>(null);
+    const translations = useMemo(() => {
+        const data: any[][] = (window as any).dictionaryData || [];
+        const map = new Map<string, string>();
+        for (const sit of SITUATIONS) {
+            for (const w of sit.words) {
+                const rows = data.filter(r => String(r[2] || '').trim().toLowerCase() === w);
+                const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
+                const row = noun || rows[0];
+                if (row) map.set(w, String(row[3] || ''));
+            }
+        }
+        return map;
+    }, []);
+
+    const card: React.CSSProperties = {
+        background: 'var(--bg-glass)', border: '1px solid var(--glass-border)',
+        borderRadius: '18px', padding: '16px 18px', margin: '0 0 14px',
+        color: 'var(--text-main)', textAlign: 'left', width: '100%', boxSizing: 'border-box'
+    };
+
+    return (
+        <div style={card} data-testid="situation-lists">
+            <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>🧭 SITUATIONER</div>
+            <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>قوائم مواقف</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
+                {SITUATIONS.map(sit => (
+                    <button key={sit.id} data-testid={`situation-${sit.id}`}
+                        aria-expanded={open === sit.id}
+                        aria-label={`${sit.sv} · ${sit.ar}`}
+                        onClick={() => setOpen(open === sit.id ? null : sit.id)}
+                        style={{ background: open === sit.id ? 'rgba(13,148,136,0.15)' : 'var(--surface-secondary)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '12px', minHeight: '64px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box' }}>
+                        <div style={{ fontSize: '1.2rem' }}>{sit.icon}</div>
+                        <div style={{ fontWeight: 800 }}>{sit.sv}</div>
+                        <div dir="rtl" style={{ textAlign: 'right', fontWeight: 700, opacity: 0.85 }}>{sit.ar}</div>
+                    </button>
+                ))}
+            </div>
+            {SITUATIONS.filter(s => s.id === open).map(sit => (
+                <div key={sit.id} data-testid={`situation-words-${sit.id}`} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
+                    {sit.words.map(w => (
+                        <button key={w} data-testid="situation-word"
+                            aria-label={`${w} · ${translations.get(w) || ''}`}
+                            onClick={() => onSearch(w)}
+                            style={{ background: 'var(--bg-glass)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '9px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 700 }}>
+                            {w} <span dir="rtl" style={{ opacity: 0.8, fontWeight: 600 }}>· {translations.get(w) || ''}</span>
+                        </button>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+};

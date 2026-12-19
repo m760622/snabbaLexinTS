@@ -4,7 +4,7 @@ import { SearchHistoryManager } from './services/search-history.service';
 import { FavoritesManager } from './services/favorites.service';
 import { TypeColorSystem } from './utils/type-color.util';
 import { TTSManager } from './services/tts.service';
-import { showToast, ThemeManager, HapticManager, measurePerformance } from './utils/utils';
+import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearchManager } from './utils/utils';
 import { DailyContentService, DailyContent } from './services/daily-content.service';
 import { DetailsView } from './DetailsView';
 import { QuizComponent } from './components/QuizComponent';
@@ -174,6 +174,28 @@ const HomeViewInner: React.FC = () => {
     const [accentColor, setAccentColor] = useState('#0b6b4f');
     const [stats, setStats] = useState({ streak: 0, unlocked: 0, total: 0 });
     const [quizConfig, setQuizConfig] = useState<{ mode: 'normal' | 'review', words: string[] }>({ mode: 'normal', words: [] });
+    const [isListening, setIsListening] = useState(false);
+
+    const handleVoiceSearch = () => {
+        HapticManager.light();
+        if (!VoiceSearchManager.isSupported()) {
+            showToast('Röstinmatning stöds inte här · البحث بالصوت غير مدعوم على هذا الجهاز 🎤');
+            return;
+        }
+        if (isListening) { VoiceSearchManager.stop(); setIsListening(false); return; }
+        const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean) => {
+            const clean = transcript.trim().replace(/[.!?]+$/, '');
+            if (clean) setSearchTerm(clean);
+            if (isFinal) setIsListening(false);
+        });
+        if (!ok) {
+            showToast('Röstinmatning stöds inte här · البحث بالصوت غير مدعوم على هذا الجهاز 🎤');
+            return;
+        }
+        setIsListening(true);
+        VoiceSearchManager.start('sv-SE');
+        setTimeout(() => setIsListening(false), 8000);
+    };
 
     const searchWorkerRef = useRef<Worker | null>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -376,6 +398,13 @@ const HomeViewInner: React.FC = () => {
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
                                 <input type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.premiumInput} />
+                                <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
+                                    aria-pressed={isListening}
+                                    aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
+                                    title="Sök med rösten · ابحث بصوتك"
+                                    style={{ position: 'absolute', right: results.length > 0 ? '108px' : '10px', top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px', borderRadius: '12px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    🎤
+                                </button>
                                 {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}>{results.length} träffar · {results.length} نتيجة</span>}
                             </div>
                         </div>

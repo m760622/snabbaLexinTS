@@ -23,9 +23,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>يستعمل التطبيق الميكروفون لتسجيل نطقك في مختبر النطق ولعبة النطق ومقارنته بالنطق الصحيح.</string>
+	<string>يستعمل التطبيق الميكروفون للبحث بالصوت بالسويدية ولتسجيل نطقك في مختبر النطق ومقارنته بالنطق الصحيح. لا يُحفظ الصوت ولا يغادر جهازك إلا بمعالجة نظام التشغيل للتعرف على الكلام.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>يستعمل التطبيق التعرف على الكلام لتحليل نطقك في مختبر النطق ولعبته وإظهار نتيجته.</string>
+	<string>يستعمل التطبيق التعرف على الكلام لتحويل نطقك السويدي إلى نص للبحث ولتحليل نطقك في مختبر النطق وإظهار نتيجته.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
