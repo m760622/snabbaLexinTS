@@ -16,6 +16,8 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['bostad', 'lägenhet', 'hyra', 'kontrakt', 'rum', 'kök', 'badrum', 'nyckel', 'granne', 'hyresvärd', 'flytta', 'el'] },
     { id: 'emergency', sv: 'Nödsituation', ar: 'الطوارئ', icon: '🚨',
       words: ['hjälp', 'polis', 'ambulans', 'olycka', 'fara', 'akut', 'brand', 'larm', 'räddning', 'skada', 'nödsituation', 'försvunnen'] },
+    { id: 'bank-post', sv: 'Bank och post', ar: 'عند البنك والبريد', icon: '🏦',
+      words: ['bank', 'konto', 'kort', 'pengar', 'lån', 'faktura', 'brev', 'paket', 'post', 'frimärke', 'adress', 'kuvert'] },
 ];
 
 export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ onSearch }) => {

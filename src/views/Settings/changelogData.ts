@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.2.8',
+        date: '19 Dec 2026',
+        titleSv: 'Påminnelsetid, bank och post, smart röstsök',
+        titleAr: 'وقت التنبيه والبنك والبريد وبحث صوتي ذكي',
+        changes: [
+            { type: 'feature', sv: 'Välj påminnelsetid:', ar: 'اختر وقت التنبيه:', detailSv: 'Den dagliga påminnelsen kan ställas på valfri tid i stället för 09:00', detailAr: 'التنبيه اليومي صار بوقت تختاره بدل 09:00 الثابتة ويُحفظ ويُعاد جدولته' },
+            { type: 'feature', sv: 'Bank och post:', ar: 'عند البنك والبريد:', detailSv: 'Ny situationslista med ord för bank- och postärenden', detailAr: 'قائمة مواقف جديدة بكلمات معاملات البنك والبريد من القاموس نفسه' },
+            { type: 'improvement', sv: 'Smart röstsök:', ar: 'بحث صوتي ذكي:', detailSv: 'Mikrofonens språk följer din senaste skrivna sökning, arabiska eller svenska', detailAr: 'لغة الميكروفون تتبع آخر بحث كتبته عربياً أو سويدياً والمبدّل اليدوي باقٍ' }
+        ]
+    },
+    {
         version: 'v3.2.7',
         date: '19 Dec 2026',
         titleSv: 'Fler situationer, arabiskt röstsök och påminnelse',

@@ -6,14 +6,32 @@ import { dueCount } from './srs.service';
  * تنبيه يومي اختياري بعدد الكلمات المستحقة (3.2.7).
  * مطفأ افتراضياً ولا يُفعَّل إلا باختيار المستخدم صراحة في الإعدادات،
  * وإذن الإشعارات يُطلب عند التفعيل فقط.
- * حدود صادقة: في التطبيق الأصلي إشعار محلي يومي 09:00 ويُحدَّث العدد
- * كلما فُتح التطبيق؛ على الويب يظهر التنبيه عند فتح الصفحة بعد 09:00
+ * حدود صادقة: في التطبيق الأصلي إشعار محلي يومي بوقت يختاره المستخدم (الافتراضي 09:00) ويُحدَّث العدد
+ * كلما فُتح التطبيق؛ على الويب يظهر التنبيه عند فتح الصفحة بعد الوقت المختار
  * أو وهي مفتوحة، ولا وعد بإشعار ويب والصفحة مغلقة.
  */
 const KEY = 'snabba_daily_reminder';
 const SHOWN_KEY = 'snabba_daily_reminder_shown';
 const NOTIF_ID = 32701;
-const HOUR = 9;
+const TIME_KEY = 'snabba_daily_reminder_time';
+export const DEFAULT_REMINDER_TIME = '09:00';
+
+/** وقت التنبيه المختار HH:MM، الافتراضي 09:00، وقيمة فاسدة ترجع للافتراضي. */
+export function parseReminderTime(v: string | null): { hour: number; minute: number } {
+    const m = /^(\d{1,2}):(\d{2})$/.exec((v || '').trim());
+    if (!m) return { hour: 9, minute: 0 };
+    const hour = Number(m[1]), minute = Number(m[2]);
+    if (hour > 23 || minute > 59) return { hour: 9, minute: 0 };
+    return { hour, minute };
+}
+export const formatReminderTime = (hour: number, minute: number): string =>
+    `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+export function reminderTime(): string {
+    try {
+        const { hour, minute } = parseReminderTime(localStorage.getItem(TIME_KEY));
+        return formatReminderTime(hour, minute);
+    } catch { return DEFAULT_REMINDER_TIME; }
+}
 
 export const dailyReminderEnabled = (): boolean => {
     try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
@@ -23,9 +41,10 @@ const bodyFor = (n: number): string => n > 0
     ? `Du har ${n} ord att repetera idag · عندك ${n} كلمة مستحقة للمراجعة اليوم`
     : 'Inga ord att repetera idag · لا كلمات مستحقة اليوم، أحسنت';
 
-const nextNine = (): Date => {
+const nextAt = (): Date => {
+    const { hour, minute } = parseReminderTime(reminderTime());
     const d = new Date();
-    d.setHours(HOUR, 0, 0, 0);
+    d.setHours(hour, minute, 0, 0);
     if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
     return d;
 };
@@ -37,7 +56,7 @@ async function scheduleNative(): Promise<void> {
             id: NOTIF_ID,
             title: 'SnabbaLexin · راجع اليوم',
             body: bodyFor(dueCount()),
-            schedule: { at: nextNine(), every: 'day', repeats: true, allowWhileIdle: true },
+            schedule: { at: nextAt(), every: 'day', repeats: true, allowWhileIdle: true },
         }],
     });
 }
@@ -53,8 +72,10 @@ function armWeb(): void {
             localStorage.setItem(SHOWN_KEY, today);
         }
     };
-    if (new Date().getHours() >= HOUR) showIfDue();
-    webTimer = setTimeout(() => { showIfDue(); armWeb(); }, Math.max(1000, nextNine().getTime() - Date.now()));
+    const { hour, minute } = parseReminderTime(reminderTime());
+    const now = new Date();
+    if (now.getHours() * 60 + now.getMinutes() >= hour * 60 + minute) showIfDue();
+    webTimer = setTimeout(() => { showIfDue(); armWeb(); }, Math.max(1000, nextAt().getTime() - Date.now()));
 }
 
 /** يُستدعى عند فتح التطبيق: يحدّث عدد التنبيه إن كان مفعّلاً، ويسكت إن كان مطفأ. */
@@ -86,4 +107,13 @@ export async function disableDailyReminder(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
         await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }] }).catch(() => undefined);
     }
+}
+
+/** حفظ وقت التنبيه وإعادة جدولته فوراً إن كان مفعّلاً؛ لا يطلب إذناً بنفسه. */
+export function setReminderTime(time: string): string {
+    const { hour, minute } = parseReminderTime(time);
+    const saved = formatReminderTime(hour, minute);
+    try { localStorage.setItem(TIME_KEY, saved); } catch { /* ignore */ }
+    if (dailyReminderEnabled()) refreshDailyReminder();
+    return saved;
 }

@@ -411,7 +411,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`location.reload(); 1`); await sleep(9000);
   const feat = await ev(`(()=>({review:!!document.querySelector('[data-testid="review-today"]'),count:(document.querySelector('[data-testid="review-today-count"]')||{}).textContent,mic:!!document.querySelector('[data-testid="voice-search"]'),sit:document.querySelectorAll('[data-testid^="situation-"]').length}))()`);
   console.log(theme + ' features326 home:', JSON.stringify(feat));
-  if (!feat || !feat.review || !feat.mic || feat.sit < 7) failures.push(theme + ': 3.2.7 home features missing ' + JSON.stringify(feat));
+  if (!feat || !feat.review || !feat.mic || feat.sit < 8) failures.push(theme + ': 3.2.7 home features missing ' + JSON.stringify(feat));
   await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); ar&&ar.click(); return !!ar})()`);
   await sleep(600);
   const vlang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); const sv=document.querySelector('[data-testid="voice-lang-sv"]'); return ar&&sv?{ar:ar.getAttribute('aria-pressed'),sv:sv.getAttribute('aria-pressed')}:null;})()`);
@@ -422,6 +422,18 @@ for (const theme of ['light', 'dark']) {
   const travelWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
   if (!travelWords || travelWords.length !== 12) failures.push(theme + ': situation travel words ' + JSON.stringify(travelWords));
   await checkShot(`situation-travel-${theme}`);
+  // 3.2.8: قائمة البنك والبريد 12 كلمة، وكتابة عربية تبدّل لغة الصوت تلقائياً
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situation-bank-post"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+  await sleep(900);
+  const bankWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+  console.log(theme + ' situation-bank-post:', JSON.stringify(bankWords));
+  if (!bankWords || bankWords.length !== 12 || !bankWords.some(w=>w.startsWith('bank'))) failures.push(theme + ': bank-post words ' + JSON.stringify(bankWords));
+  await checkShot(`situation-bank-post-${theme}`);
+  await ev(`(()=>{const sv=document.querySelector('[data-testid="voice-lang-sv"]'); sv&&sv.click(); const inp=document.querySelector('input[type="text"]'); inp&&inp.scrollIntoView(); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'مدرسة'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await sleep(900);
+  const autoLang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); return ar?ar.getAttribute('aria-pressed'):null;})()`);
+  console.log(theme + ' voice-lang-auto:', JSON.stringify(autoLang));
+  if (autoLang !== 'true') failures.push(theme + ': typing Arabic did not auto-switch voice lang ' + JSON.stringify(autoLang));
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-doctor"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const sitWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
@@ -445,9 +457,9 @@ for (const theme of ['light', 'dark']) {
   await sleep(900);
   await ev(`(()=>{const b=[...document.querySelectorAll('button[aria-expanded]')].find(x=>x.textContent.includes('Inlärning')); if(b&&b.getAttribute('aria-expanded')==='false') b.click(); return !!b})()`);
   await sleep(700);
-  const reminder = await ev(`(()=>{const d=document.querySelector('[data-testid="daily-reminder"]'); const c=d&&d.querySelector('input[type="checkbox"]'); return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً')}:null;})()`);
+  const reminder = await ev(`(()=>{const d=document.querySelector('[data-testid="daily-reminder"]'); const c=d&&d.querySelector('input[type="checkbox"]'); const t=document.querySelector('[data-testid="reminder-time"]'); return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً'),time:t?t.value:null}:null;})()`);
   console.log(theme + ' daily-reminder:', JSON.stringify(reminder));
-  if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note) failures.push(theme + ': daily reminder toggle missing/not off ' + JSON.stringify(reminder));
+  if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '')) failures.push(theme + ': daily reminder toggle missing/not off ' + JSON.stringify(reminder));
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);
   // كل لعبة من الألعاب الـ19 بالوضعين

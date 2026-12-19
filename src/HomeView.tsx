@@ -5,6 +5,7 @@ import { FavoritesManager } from './services/favorites.service';
 import { TypeColorSystem } from './utils/type-color.util';
 import { TTSManager } from './services/tts.service';
 import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearchManager } from './utils/utils';
+import { detectVoiceLang } from './utils/voiceLang';
 import { DailyContentService, DailyContent } from './services/daily-content.service';
 import { DetailsView } from './DetailsView';
 import { QuizComponent } from './components/QuizComponent';
@@ -177,6 +178,12 @@ const HomeViewInner: React.FC = () => {
     const [isListening, setIsListening] = useState(false);
     const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
     const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); localStorage.setItem('snabba_voice_lang', lang); };
+    // تبديل تلقائي بحسب آخر بحث مكتوب، والمبدّل اليدوي يبقى يعمل ويُحفظ
+    useEffect(() => {
+        const detected = detectVoiceLang(searchTerm);
+        if (detected && detected !== voiceLang) chooseVoiceLang(detected);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchTerm]);
 
     const handleVoiceSearch = () => {
         HapticManager.light();
