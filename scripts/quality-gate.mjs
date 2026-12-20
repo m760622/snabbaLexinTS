@@ -276,7 +276,7 @@ const checkTouchScroll = async theme => {
   } else failures.push(theme + ': touch settings row not found');
   // بطاقة نتيجة بحث
   await clickTab('home');
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); const sc=document.querySelector('.app-scroll'); if(sc) sc.scrollTop=0; return !!inp})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); const sc=document.querySelector('.app-scroll'); if(sc) sc.scrollTop=0; return !!inp})()`);
   await sleep(4000);
   pt = await centerOf('.smart-card');
   if (pt) {
@@ -286,7 +286,7 @@ const checkTouchScroll = async theme => {
     if (r.top < 4) failures.push(theme + ': touch-drag on search card did not scroll (top=' + r.top + ')');
     console.log(theme + ' touch search:', JSON.stringify(r));
   } else failures.push(theme + ': touch search card not found');
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(600);
   await clickTab('home');
   await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
@@ -357,47 +357,47 @@ for (const theme of ['light', 'dark']) {
   }
   // بحث عربي: عدّاد واضح وأزرار مسماة
   await clickTab('home');
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'بيت'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'بيت'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
   await sleep(2500);
   const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>/^\d+ نتيجة$/.test(e.textContent.trim())); return el?el.textContent.trim():''})()`);
   if (!/\d+\s*نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
   await checkShot(`search-bayt-${theme}`);
   await checkScrollEnd(`search-bayt-${theme}`);
   // بحث Kandidat (3.2.5): بطاقاته كانت مقصوصة الطرفين في لقطة محمد
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const kand = await ev(`(()=>{const c=document.querySelector('.smart-card'); if(!c) return null; const cr=c.getBoundingClientRect(); const ar=c.querySelector('.arabic-text')||c.querySelector('.compact-arabic'); const df=c.querySelector('.definition-text'); const R=e=>e?{l:Math.round(e.getBoundingClientRect().left),r:Math.round(e.getBoundingClientRect().right)}:null; return {vw:innerWidth,docSW:document.documentElement.scrollWidth,card:R(c),arabic:R(ar),def:R(df),pad:c.querySelector('.smart-inner')?getComputedStyle(c.querySelector('.smart-inner')).padding:getComputedStyle(c).padding};})()`);
   console.log(theme + ' kandidat:', JSON.stringify(kand));
   if (!kand || kand.docSW > kand.vw + 2) failures.push(theme + ': kandidat horizontal overflow ' + JSON.stringify(kand));
   await checkShot(`search-kandidat-${theme}`);
   // بحث عربي موسع (3.2.1): استلهام تجد Inspiration، وخطأ حرف يقترح هل تقصد؟
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'استلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'استلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const insp = await ev(`document.body.textContent.includes('Inspiration')`);
   if (!insp) failures.push(theme + ': search استلهام found no Inspiration');
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'استلهان'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'استلهان'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const sugg = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
   if (!sugg || !sugg.includes('استلهام')) failures.push(theme + ': no هل تقصد suggestion for استلهان: ' + JSON.stringify(sugg));
   console.log(theme + ' arabic search:', JSON.stringify({ insp, sugg }));
   await checkShot(`search-arabic-suggestion-${theme}`);
   // بحث سويدي بخطأ (3.2.2): Menade du؟ يقترح Inspiration، وجذر عربي: مستلهم يجدها
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'inspiraiton'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'inspiraiton'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const suggSv = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
   if (!suggSv || !suggSv.includes('Inspiration')) failures.push(theme + ': no Menade du suggestion for inspiraiton: ' + JSON.stringify(suggSv));
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'مستلهم'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'مستلهم'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const rootHit = await ev(`document.body.textContent.includes('Inspiration')`);
   if (!rootHit) failures.push(theme + ': root search مستلهم found no Inspiration');
   console.log(theme + ' swedish/root search:', JSON.stringify({ suggSv, rootHit }));
   await checkShot(`search-swedish-suggestion-${theme}`);
   // صوت عربي (3.2.3): اصتلهام تقترح استلهام، وصفحة الكلمة تعرض نفس الجذر
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'اصتلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'اصتلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const suggPhon = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
   if (!suggPhon || !suggPhon.includes('استلهام')) failures.push(theme + ': no phonetic suggestion for phonetic typo: ' + JSON.stringify(suggPhon));
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'إلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'إلهام'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const openedWord = await ev(`(()=>{const el=[...document.querySelectorAll('.results-grid *')].find(e=>e.children.length===0&&e.textContent.trim()==='Inspiration'); if(!el) return false; let n=el; for(let i=0;i<5&&n;i++){n.click&&n.click(); n=n.parentElement;} return true})()`);
   await sleep(2000);
@@ -409,7 +409,7 @@ for (const theme of ['light', 'dark']) {
   await checkShot(`word-same-root-${theme}`);
   // طيّ å/ä/ö (3.2.4): forsta بلا حروف سويدية تقترح förstå
   await ev(`location.reload(); 1`); await sleep(9000);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'oversattning'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'oversattning'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   const suggFold = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
   if (!suggFold || suggFold[0] !== 'Översättning') failures.push(theme + ': no folded Menade du for oversattning: ' + JSON.stringify(suggFold));
@@ -445,7 +445,7 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' simplification:', JSON.stringify(simple));
   if (simple.dir !== 'rtl' || simple.flame || simple.trophy || simple.tabs.join(',') !== 'search,learn,favorites,settings') failures.push(theme + ': simplification guard ' + JSON.stringify(simple));
   await checkShot(`design-home-393-${theme}`);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'متطابق');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'متطابق');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2800);
   const designCard = await ev(`(()=>{const vw=innerWidth;const inp=document.getElementById('searchInput');const mic=document.querySelector('[data-testid="voice-search"]');const counter=document.querySelector('[role="status"]');const card=document.querySelector('.smart-card');if(!card)return {vw,noCard:true};const cr=card.getBoundingClientRect();const label=card.querySelector('.type-label');const swe=card.querySelector('.swedish-text')||card.querySelector('.compact-swedish');const ar=card.querySelector('.arabic-text')||card.querySelector('.compact-arabic');const def=card.querySelector('.definition-text');const cs=getComputedStyle(card);const inpR=inp?inp.getBoundingClientRect():null;return {vw,cardLeft:Math.round(cr.left),cardRight:Math.round(cr.right),inputLeft:inpR?Math.round(inpR.left):null,inputRight:inpR?Math.round(inpR.right):null,arWidth:ar?Math.round(ar.getBoundingClientRect().width):null,arLines:ar?+((ar.getBoundingClientRect().height-parseFloat(getComputedStyle(ar).paddingTop))/parseFloat(getComputedStyle(ar).lineHeight)).toFixed(2):null,inputDir:inp?getComputedStyle(inp).direction:null,micRight:mic?Math.round(mic.getBoundingClientRect().right):null,counterText:counter?counter.textContent.trim():null,counterRight:counter?Math.round(counter.getBoundingClientRect().right):null,cardH:Math.round(cr.height),labelH:label?Math.round(label.getBoundingClientRect().height):null,labelText:label?label.textContent.trim():null,arTop:ar?Math.round(ar.getBoundingClientRect().top-cr.top):null,sweTop:swe?Math.round(swe.getBoundingClientRect().top-cr.top):null,defBorderLeft:def?getComputedStyle(def).borderLeftWidth:null,radii:[cs.borderTopLeftRadius,cs.borderTopRightRadius,cs.borderBottomLeftRadius,cs.borderBottomRightRadius]};})()`);
   console.log(theme + ' design-card-393:', JSON.stringify(designCard));
@@ -456,7 +456,7 @@ for (const theme of ['light', 'dark']) {
   if (Math.abs(designCard.cardLeft - designCard.inputLeft) > 2 || Math.abs(designCard.cardRight - designCard.inputRight) > 2) failures.push(theme + ': card edges misaligned with search ' + JSON.stringify({cl:designCard.cardLeft,il:designCard.inputLeft,cr:designCard.cardRight,ir:designCard.inputRight}));
   if (!designCard.arWidth || designCard.arWidth < 110 || designCard.arLines > 2.2) failures.push(theme + ': translation stacked narrow ' + JSON.stringify({w:designCard.arWidth,lines:designCard.arLines}));
   await checkShot(`design-card-393-${theme}`);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(700);
   await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
   await sleep(700);
@@ -530,14 +530,14 @@ for (const theme of ['light', 'dark']) {
     await checkShot(`situation-${sitId}-${theme}`);
   }
   // 3.3.5: كلمة اليوم تُنطق عند فتحها من بطاقتها، وقائمتا الجسم/الصحة والأكل/الشرب وبطاقة صورة القائمة
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   const dailySpoken = await ev(`(async()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(u)=>{window.__spoken.push(u&&u.text);if(u&&u.onend)setTimeout(()=>u.onend(),10);},cancel:()=>{},getVoices:()=>[],speaking:false,pending:false,paused:false,resume:()=>{},pause:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}});const b=document.querySelector('[data-testid="daily-word"]');if(!b)return null;const label=b.getAttribute('aria-label');b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,4200));const inp=document.getElementById('searchInput');return {label,spoken:window.__spoken,search:inp?inp.value:null};})()`);
   console.log(theme + ' daily-word-spoken:', JSON.stringify(dailySpoken));
   if (!dailySpoken || !dailySpoken.search || !dailySpoken.spoken.includes(dailySpoken.search)) failures.push(theme + ': daily word not spoken on open ' + JSON.stringify(dailySpoken));
   if (!dailySpoken || dailySpoken.spoken.length < 2 || !/[\u0600-\u06FF]/.test(dailySpoken.spoken[1] || '')) failures.push(theme + ': daily word Arabic not spoken after Swedish ' + JSON.stringify(dailySpoken));
   await checkShot(`daily-word-${theme}`);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   // 3.3.6: بطاقة صورة لكلمة اليوم تُشارك من بطاقتها
   const dailyImg = await ev(`(async()=>{window.__dailyImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__dailyImg=o;}});const b=document.querySelector('[data-testid="daily-word-share-image"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__dailyImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__dailyImg&&window.__dailyImg.files&&window.__dailyImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__dailyImg.text}:null;})()`);
@@ -592,10 +592,10 @@ for (const theme of ['light', 'dark']) {
   const corrected = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-heard-correct"]');if(!b)return null;b.click();const inp=document.getElementById('searchInput');return {focused:document.activeElement===inp,value:inp?inp.value:null,sel:inp?inp.selectionEnd-inp.selectionStart:null};})()`);
   console.log(theme + ' voice-heard-correct:', JSON.stringify(corrected));
   if (!corrected || !corrected.focused || corrected.value !== 'husbil' || corrected.sel !== 6) failures.push(theme + ': voice heard correct failed ' + JSON.stringify(corrected));
-  await ev(`(()=>{const d=document.querySelector('[data-testid="voice-heard-dismiss"]');d&&d.click();const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const d=document.querySelector('[data-testid="voice-heard-dismiss"]');d&&d.click();const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   // 3.3.6: نتائج مضغوطة نحو 70px، 6 ظاهرة على الأقل، بلا تغطية عداد ولا قصّ تسمية
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2500);
   const compact = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const vh=innerHeight;const visible=rows.filter(r=>{const b=r.getBoundingClientRect();return b.bottom>0&&b.top<vh;});const mic=document.querySelector('[data-testid="voice-search"]');const counter=[...document.querySelectorAll('span[role="status"]')].find(e=>/^\d+ نتيجة$/.test(e.textContent.trim()));const mr=mic?mic.getBoundingClientRect():null;const cr=counter?counter.getBoundingClientRect():null;const overlap=(mr&&cr)?Math.max(0,Math.min(mr.right,cr.right)-Math.max(mr.left,cr.left)):null;const label=document.querySelector('.voice-lang-label');return {rows:rows.length,visible:visible.length,heights:rows.slice(0,8).map(r=>Math.round(r.getBoundingClientRect().height)),mic:mr?{l:Math.round(mr.left),r:Math.round(mr.right)}:null,counter:cr?{l:Math.round(cr.left),r:Math.round(cr.right),t:counter.textContent.trim()}:null,overlap,label:label?{t:label.textContent.trim(),sw:label.scrollWidth,cw:label.clientWidth}:null,vh};})()`);
   console.log(theme + ' compact-results:', JSON.stringify(compact));
@@ -609,26 +609,26 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' header-shrink:', JSON.stringify(shrunk));
   if (!shrunk || !String(shrunk.cls).includes('app-header--scrolled') || shrunk.topVisible !== 'none' || shrunk.rowVisible !== 'none' || shrunk.searchTop < 0 || shrunk.searchTop > 120) failures.push(theme + ': header did not shrink/search not sticky ' + JSON.stringify(shrunk));
   await checkShot(`header-shrink-${theme}`);
-  await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=0;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}const inp=document.querySelector('input[type="text"]');const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set);set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=0;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);
   await sleep(600);
   const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
   console.log(theme + ' voice-read-first:', JSON.stringify({ readFirst, readFirstAfter }));
   if (!readFirst || readFirst.before !== 'true' || readFirstAfter !== 'false') failures.push(theme + ': voice read-first toggle failed ' + JSON.stringify({ readFirst, readFirstAfter }));
-  await ev(`(()=>{const sv=document.querySelector('[data-testid="voice-lang-sv"]'); sv&&sv.click(); const inp=document.querySelector('input[type="text"]'); inp&&inp.scrollIntoView(); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'مدرسة'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const sv=document.querySelector('[data-testid="voice-lang-sv"]'); sv&&sv.click(); const inp=document.querySelector('input[type="text"]'); inp&&inp.scrollIntoView(); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'مدرسة'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(900);
   const autoLang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); return ar?ar.getAttribute('aria-pressed'):null;})()`);
   console.log(theme + ' voice-lang-auto:', JSON.stringify(autoLang));
   if (autoLang !== 'true') failures.push(theme + ': typing Arabic did not auto-switch voice lang ' + JSON.stringify(autoLang));
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(900);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-doctor"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const sitWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
   if (!sitWords || sitWords.length !== 12) failures.push(theme + ': situation doctor words ' + JSON.stringify(sitWords));
   await checkShot(`situation-doctor-${theme}`);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
   await ev(`(()=>{const c=document.querySelector('.smart-card'); c&&c.click(); return !!c})()`);
   await sleep(2000);
@@ -749,12 +749,12 @@ for (const theme of ['light', 'dark']) {
     let m = await ev(IPAD_MEASURE);
     if (m.dockW < 560) failures.push(`ipad-${orient}-${theme}: dock too small ${m.dockW}`);
     if (m.bodyW < (orient === 'portrait' ? 800 : 1000)) failures.push(`ipad-${orient}-${theme}: content too narrow ${m.bodyW}`);
-    await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
+    await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
     await sleep(2500);
     await checkShot(`ipad-${orient}-search-${theme}`);
     m = await ev(IPAD_MEASURE);
     if (m.smartCols < 2) failures.push(`ipad-${orient}-${theme}: search not multi-column (${m.smartCols})`);
-    await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=(inp._valueTracker&&inp._valueTracker.setValue(''),Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set); set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+    await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
     await sleep(600);
     await clickTab('games');
     await checkShot(`ipad-${orient}-games-${theme}`);
