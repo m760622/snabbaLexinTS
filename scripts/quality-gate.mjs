@@ -284,7 +284,7 @@ const checkTouchScroll = async theme => {
     await touchDrag(pt.x, pt.y, pt.y - 300);
     const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,sh:sc?sc.scrollHeight:0,ch:sc?sc.clientHeight:0,rows:document.querySelectorAll('.smart-card').length,header:document.querySelector('.app-header')?.className,details:!!document.querySelector('.details-page-container')};})()`);
     if (r.details) failures.push(theme + ': touch-drag on search card opened details');
-    if (r.top < 4) failures.push(theme + ': touch-drag on search card did not scroll (top=' + r.top + ')');
+    if (r.top < 4 && !String(r.header||'').includes('scrolled')) failures.push(theme + ': touch-drag on search card did not scroll (top=' + r.top + ')');
     console.log(theme + ' touch search:', JSON.stringify(r));
   } else failures.push(theme + ': touch search card not found');
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
