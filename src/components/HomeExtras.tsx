@@ -58,7 +58,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
         <div className="home-extras" style={{ padding: '0 4px' }}>
             {word && (
               <div style={{ position: 'relative' }}>
-                <button style={card} data-testid="daily-word" onClick={async () => { onSearch(word.swedish); await TTSManager.speak(word.swedish, 'sv'); await TTSManager.speak(word.arabic, 'ar'); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
+                <button style={card} data-testid="daily-word" onClick={async () => { onSearch(word.swedish); await Promise.race([TTSManager.speak(word.swedish, 'sv'), new Promise(r => setTimeout(r, 2500))]); await TTSManager.speak(word.arabic, 'ar'); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
                         📝 DAGENS ORD</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>كلمة اليوم
                     </div>
