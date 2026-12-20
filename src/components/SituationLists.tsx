@@ -32,6 +32,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['kläder', 'tröja', 'klänning', 'jacka', 'strumpor', 'mössa', 'halsduk', 'färg', 'röd', 'blå', 'grön', 'gul'] },
     { id: 'garden-nature', sv: 'Trädgård och natur', ar: 'في الحديقة والطبيعة', icon: '🌿',
       words: ['trädgård', 'blomma', 'träd', 'gräs', 'natur', 'skog', 'sjö', 'berg', 'sol', 'regn', 'fågel', 'växt'] },
+    { id: 'weather-seasons', sv: 'Väder och årstider', ar: 'الطقس والفصول', icon: '⛅',
+      words: ['väder', 'regn', 'snö', 'vind', 'moln', 'sol', 'vår', 'sommar', 'höst', 'vinter', 'temperatur', 'åska'] },
+    { id: 'airport-train', sv: 'Flygplats och tåg', ar: 'في المطار والقطار', icon: '🚆',
+      words: ['flygplats', 'flygplan', 'tåg', 'station', 'perrong', 'biljett', 'pass', 'bagage', 'avgång', 'ankomst', 'spår', 'gate'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
@@ -59,10 +63,10 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                 const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
                 const row = noun || rows[0];
                 // معنى مقصود من صفوف القاموس نفسها حين يسبقه معنى آخر (bank: بنك لا جُرُف)
-                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون' };
+                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون', vår: 'الربيع', pass: 'جواز سفر', avgång: 'انطلاق', spår: 'مَسار' };
                 const prefRow = preferred[w] ? rows.find(r => String(r[3] || '').trim() === preferred[w]) : undefined;
                 const chosen = prefRow || row;
-                if (chosen) map.set(w, String(chosen[3] || ''));
+                if (chosen) map.set(w, w === 'vind' ? 'ريح' : String(chosen[3] || '')); // vind: ريح لا علية
             }
         }
         return map;

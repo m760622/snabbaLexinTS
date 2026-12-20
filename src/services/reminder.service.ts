@@ -114,6 +114,25 @@ export const reminderBody = (n: number, oldest?: { swedish: string; arabic: stri
     : 'Inga ord att repetera idag · لا كلمات مستحقة اليوم، أحسنت';
 const bodyFor = (n: number): string => reminderBody(n, dueInfo().oldest);
 
+/** ضغط التنبيه يفتح أقدم كلمة مباشرة (3.3.3): الكلمة تسافر في extra الإشعار الأصلي وdata إشعار الويب. */
+export const REMINDER_OPEN_EVENT = 'snabba-open-word';
+export const reminderOpenExtra = (oldest?: { swedish: string; key?: string } | null): Record<string, string> =>
+    oldest ? { openWord: oldest.swedish, openWordKey: oldest.key || '' } : {};
+export function parseReminderOpenWord(extra: any): string {
+    if (!extra || typeof extra !== 'object') return '';
+    return String(extra.openWord || '').trim();
+}
+/** مستمع ضغط الإشعار الأصلي؛ يعيد دالة إلغاء. على الويب لا شيء (onclick في armWeb). */
+export function initReminderOpenListener(onOpen: (word: string) => void): () => void {
+    if (!Capacitor.isNativePlatform()) return () => undefined;
+    let handle: { remove: () => Promise<void> } | null = null;
+    LocalNotifications.addListener('localNotificationActionPerformed', (e: any) => {
+        const word = parseReminderOpenWord(e?.notification?.extra);
+        if (word) onOpen(word);
+    }).then(h => { handle = h as any; }).catch(() => undefined);
+    return () => { handle?.remove().catch(() => undefined); };
+}
+
 export const nextAt = (time: string = reminderTime()): Date => {
     const { hour, minute } = parseReminderTime(time);
     const d = new Date();
@@ -141,6 +160,7 @@ async function scheduleNative(): Promise<void> {
                 id: DAY_NOTIF_BASE + slotIdx * 10 + day,
                 title: 'SnabbaLexin · راجع اليوم',
                 body: bodyFor(dueCount()),
+                extra: reminderOpenExtra(dueInfo().oldest),
                 // Capacitor Weekday: Sunday=1 .. Saturday=7, JS getDay: Sunday=0
                 schedule: { on: { weekday: (day + 1) as any, hour, minute }, repeats: true, allowWhileIdle: true },
             };
@@ -156,7 +176,14 @@ function armWeb(): void {
         const n = dueCount();
         const shownKey = `${SHOWN_KEY}:${slot}`;
         if (shouldRemind(n, reminderOnlyDueEnabled()) && localStorage.getItem(shownKey) !== today && 'Notification' in window && Notification.permission === 'granted') {
-            new Notification('SnabbaLexin · راجع اليوم', { body: bodyFor(n) });
+            const oldest = dueInfo().oldest;
+            const notif = new Notification('SnabbaLexin · راجع اليوم', { body: bodyFor(n), data: reminderOpenExtra(oldest) } as NotificationOptions);
+            notif.onclick = () => {
+                window.focus();
+                const word = parseReminderOpenWord((notif as any).data);
+                if (word) window.dispatchEvent(new CustomEvent(REMINDER_OPEN_EVENT, { detail: { word } }));
+                notif.close();
+            };
             localStorage.setItem(shownKey, today);
         }
     };

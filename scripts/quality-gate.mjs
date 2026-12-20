@@ -467,6 +467,15 @@ for (const theme of ['light', 'dark']) {
     if (!words332 || words332.length !== 12 || !words332.some(w=>w.startsWith(firstWord)) || words332.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words332));
     await checkShot(`situation-${sitId}-${theme}`);
   }
+  // 3.3.3: قائمتا الطقس/الفصول والمطار/القطار 12 كلمة بترجماتها
+  for (const [sitId, firstWord] of [['weather-seasons', 'väder'], ['airport-train', 'flygplats']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words333 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words333));
+    if (!words333 || words333.length !== 12 || !words333.some(w=>w.startsWith(firstWord)) || words333.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words333));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
   const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-garden-nature"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
   console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split('\n').slice(0,3)));
   if (!sharedText || !sharedText.includes('Trädgård och natur') || !sharedText.includes('trädgård ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
@@ -481,9 +490,9 @@ for (const theme of ['light', 'dark']) {
   // 3.3.2: بدائل ما سُمع رقائق قابلة للضغط، والضغط يبحث بالبديل
   const alts = await ev(`[...document.querySelectorAll('[data-testid="voice-alternative"]')].map(b=>b.textContent.trim())`);
   console.log(theme + ' voice-alternatives:', JSON.stringify(alts));
-  if (!alts || alts.length !== 2 || alts[0] !== 'hus' || alts[1] !== 'husbil') failures.push(theme + ': voice alternatives missing ' + JSON.stringify(alts));
+  if (!alts || alts.length !== 2 || !alts[0].startsWith('hus') || !alts[1].startsWith('husbil') || !alts[0].includes('بيت') || !alts[1].includes('بيت متنقل')) failures.push(theme + ': voice alternatives with Arabic missing ' + JSON.stringify(alts));
   await checkShot(`voice-alternatives-${theme}`);
-  await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim()==='husbil');b&&b.click();return !!b})()`);
+  await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim().startsWith('husbil'));b&&b.click();return !!b})()`);
   await sleep(900);
   const altClicked = await ev(`(()=>{const inp=document.getElementById('searchInput');return inp?inp.value:null;})()`);
   console.log(theme + ' voice-alternative-click:', JSON.stringify(altClicked));
@@ -518,6 +527,17 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' features326 details:', JSON.stringify(det));
   if (!det || !det.ex.includes('Kandidaten valdes') || det.rows < 4) failures.push(theme + ': example/conjugation missing ' + JSON.stringify(det));
   await checkShot(`word-example-table-${theme}`);
+  // 3.3.3: مشاركة كلمة واحدة كنص من صفحتها، وضغط التنبيه يفتح أقدم كلمة
+  const sharedWord = await ev(`(async()=>{window.__sharedWord=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedWord=o;}});const b=document.querySelector('[data-testid="share-word"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__sharedWord?window.__sharedWord.text:null;})()`);
+  console.log(theme + ' share-word:', JSON.stringify(sharedWord && sharedWord.split('\n').slice(0,2)));
+  if (!sharedWord || !sharedWord.toLowerCase().includes('kandidat') || !sharedWord.includes('SnabbaLexin')) failures.push(theme + ': share word text bad ' + JSON.stringify(sharedWord));
+  await checkShot(`share-word-${theme}`);
+  await ev(`window.dispatchEvent(new CustomEvent('snabba-open-word',{detail:{word:'hus'}})); 1`);
+  await sleep(1800);
+  const openedWord = await ev(`(()=>{const h=document.querySelector('.details-word');return h?h.textContent.trim().toLowerCase():null;})()`);
+  console.log(theme + ' reminder-open-word:', JSON.stringify(openedWord));
+  if (!openedWord || !openedWord.includes('hus')) failures.push(theme + ': reminder open oldest word failed ' + JSON.stringify(openedWord));
+  await checkShot(`reminder-open-word-${theme}`);
   await ev(`location.reload(); 1`); await sleep(9000);
   await ev(`location.reload(); 1`); await sleep(9000);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها

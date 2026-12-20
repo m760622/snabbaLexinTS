@@ -21,6 +21,11 @@ interface DetailsViewProps {
     onBack: () => void;
 }
 
+/** نص مشاركة كلمة واحدة بترجمتها (3.3.3) من صفحتها. */
+export const buildWordShareText = (swe: string, arb: string, type = '', example = '', exampleAr = ''): string =>
+    [`${swe} · ${arb}`, type, example && exampleAr ? `${example} · ${exampleAr}` : example, 'SnabbaLexin']
+        .filter(Boolean).join('\n');
+
 
 
 // Gas Bubbles Background
@@ -398,6 +403,16 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                     <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>Detaljer · التفاصيل</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
+                    <button data-testid="share-word" aria-label={`Dela ordet som text · شارك الكلمة كنص: ${swe} · ${arb}`}
+                        onClick={async () => {
+                            HapticManager.light();
+                            const text = buildWordShareText(swe, arb, type, exSwe, exArb);
+                            try {
+                                if ((navigator as any).share) await (navigator as any).share({ title: `${swe} · ${arb}`, text });
+                                else { await navigator.clipboard.writeText(text); showToast('Kopierat · نُسخت الكلمة كنص ✓'); }
+                            } catch { /* ألغى المستخدم المشاركة */ }
+                        }}
+                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem' }}>↗</button>
                     <button onClick={() => { HapticManager.light(); setShowFocusMode(true); }}
                         style={{ background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor, padding: '8px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>🎯 Fokus · تركيز</button>
                     <button aria-label="Favorit · مفضلة" onClick={toggleFavorite}

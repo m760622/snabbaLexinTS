@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.3',
+        date: '20 Dec 2026',
+        titleSv: 'Väder och flygplats, påminnelsen öppnar ordet, dela ord',
+        titleAr: 'الطقس والمطار والتنبيه يفتح الكلمة ومشاركة كلمة',
+        changes: [
+            { type: 'feature', sv: 'Väder, årstider, flygplats och tåg:', ar: 'الطقس والفصول والمطار والقطار:', detailSv: 'Två nya situationslistor, nu sjutton, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم سبع عشرة، بكلمات من القاموس نفسه' },
+            { type: 'improvement', sv: 'Påminnelsen öppnar äldsta ordet:', ar: 'التنبيه يفتح أقدم كلمة:', detailSv: 'Ett tryck på påminnelsen öppnar det äldsta ordet direkt, och röstsökets alternativ visas med arabisk översättning', detailAr: 'ضغط التنبيه يفتح أقدم كلمة مستحقة مباشرة، وبدائل البحث الصوتي تظهر بترجمتها العربية بجانبها' },
+            { type: 'feature', sv: 'Dela ett ord som text:', ar: 'مشاركة كلمة كنص:', detailSv: 'Varje ordsida delar ordet med översättningen som text med en tryckning', detailAr: 'صفحة كل كلمة تشاركها بترجمتها كنص بضغطة واحدة' }
+        ]
+    },
+    {
         version: 'v3.3.2',
         date: '20 Dec 2026',
         titleSv: 'Kläder och trädgård, dela lista, docken nära kanten',

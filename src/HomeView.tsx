@@ -8,6 +8,7 @@ import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearch
 import { detectVoiceLang } from './utils/voiceLang';
 import { DailyContentService, DailyContent } from './services/daily-content.service';
 import { DetailsView } from './DetailsView';
+import { REMINDER_OPEN_EVENT, initReminderOpenListener } from './services/reminder.service';
 import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
@@ -157,6 +158,20 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
 // --- Sub Views ---
 
 // --- Main Container ---
+
+/** ترجمة بديل البحث الصوتي من القاموس نفسه (3.3.3): سويدي بعربيته، وعربي بسويديته. */
+export function voiceAltTranslation(alt: string): string {
+    const data: any[][] = (window as any).dictionaryData || [];
+    const q = alt.trim().toLowerCase();
+    if (!q) return '';
+    const rows = data.filter(r => String(r[2] || '').trim().toLowerCase() === q);
+    if (rows.length) {
+        const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
+        return String((noun || rows[0])[3] || '');
+    }
+    const arRow = data.find(r => String(r[3] || '').trim() === alt.trim());
+    return arRow ? String(arRow[2] || '') : '';
+}
 
 const HomeViewInner: React.FC = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -338,6 +353,21 @@ const HomeViewInner: React.FC = () => {
         return () => worker.terminate();
     }, []);
 
+    // ضغط التنبيه يفتح أقدم كلمة مستحقة مباشرة (3.3.3)
+    useEffect(() => {
+        const openWord = (word: string) => {
+            const data: any[][] = (window as any).dictionaryData || [];
+            const row = data.find(r => String(r[2] || '').trim().toLowerCase() === word.trim().toLowerCase());
+            setActiveTab('search');
+            if (row) { setSelectedWordId(row[0] as any); window.history.pushState({ view: 'details', id: row[0] }, '', `?id=${row[0]}`); }
+            else setSearchTerm(word);
+        };
+        const onEvent = (e: Event) => { const w = (e as CustomEvent).detail?.word; if (w) openWord(String(w)); };
+        window.addEventListener(REMINDER_OPEN_EVENT, onEvent);
+        const stopNative = initReminderOpenListener(openWord);
+        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); stopNative(); };
+    }, []);
+
     useEffect(() => {
         const h = () => setSelectedWordId(window.history.state?.id || null);
         window.addEventListener('popstate', h);
@@ -486,10 +516,10 @@ const HomeViewInner: React.FC = () => {
                                     {voiceAlternatives.map(alt => (
                                         <button key={alt} data-testid="voice-alternative"
                                             aria-pressed={alt === voiceHeard}
-                                            aria-label={`Menade du ${alt} · هل قصدت ${alt}`}
+                                            aria-label={`Menade du ${alt} · هل قصدت ${alt}${voiceAltTranslation(alt) ? ' · ' + voiceAltTranslation(alt) : ''}`}
                                             onClick={() => { setSearchTerm(alt); setVoiceHeard(alt); }}
                                             style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: alt === voiceHeard ? '#0d9488' : 'var(--bg-glass)', color: alt === voiceHeard ? '#fff' : 'var(--text-main)' }}>
-                                            {alt}
+                                            {alt}{voiceAltTranslation(alt) && <span dir="rtl" style={{ opacity: 0.85, fontWeight: 600 }}> · {voiceAltTranslation(alt)}</span>}
                                         </button>
                                     ))}
                                 </span>
