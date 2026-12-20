@@ -282,7 +282,7 @@ const checkTouchScroll = async theme => {
   if (pt) {
     await touchDrag(pt.x, pt.y, pt.y - 160);
     await touchDrag(pt.x, pt.y, pt.y - 300);
-    const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,details:!!document.querySelector('.details-page-container')};})()`);
+    const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,sh:sc?sc.scrollHeight:0,ch:sc?sc.clientHeight:0,rows:document.querySelectorAll('.smart-card').length,header:document.querySelector('.app-header')?.className,details:!!document.querySelector('.details-page-container')};})()`);
     if (r.details) failures.push(theme + ': touch-drag on search card opened details');
     if (r.top < 4) failures.push(theme + ': touch-drag on search card did not scroll (top=' + r.top + ')');
     console.log(theme + ' touch search:', JSON.stringify(r));
