@@ -280,6 +280,7 @@ const checkTouchScroll = async theme => {
   await sleep(4000);
   pt = await ev(`(()=>{const c=[...document.querySelectorAll('.smart-card')].find(e=>{const r=e.getBoundingClientRect();return r.top>200&&r.bottom<innerHeight-120;}); if(!c) return null; const r=c.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};})()`);
   if (pt) {
+    await touchDrag(pt.x, pt.y, pt.y - 160);
     await touchDrag(pt.x, pt.y, pt.y - 300);
     const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,details:!!document.querySelector('.details-page-container')};})()`);
     if (r.details) failures.push(theme + ': touch-drag on search card opened details');
