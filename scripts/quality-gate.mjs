@@ -534,9 +534,9 @@ for (const theme of ['light', 'dark']) {
   await checkShot(`share-word-${theme}`);
   await ev(`window.dispatchEvent(new CustomEvent('snabba-open-word',{detail:{word:'hus'}})); 1`);
   await sleep(1800);
-  const openedWord = await ev(`(()=>{const h=document.querySelector('.details-word');return h?h.textContent.trim().toLowerCase():null;})()`);
-  console.log(theme + ' reminder-open-word:', JSON.stringify(openedWord));
-  if (!openedWord || !openedWord.includes('hus')) failures.push(theme + ': reminder open oldest word failed ' + JSON.stringify(openedWord));
+  const reminderOpened333 = await ev(`(()=>{const h=document.querySelector('.details-word');return h?h.textContent.trim().toLowerCase():null;})()`);
+  console.log(theme + ' reminder-open-word:', JSON.stringify(reminderOpened333));
+  if (!reminderOpened333 || !reminderOpened333.includes('hus')) failures.push(theme + ': reminder open oldest word failed ' + JSON.stringify(reminderOpened333));
   await checkShot(`reminder-open-word-${theme}`);
   await ev(`location.reload(); 1`); await sleep(9000);
   await ev(`location.reload(); 1`); await sleep(9000);
