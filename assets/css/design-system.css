@@ -531,3 +531,11 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
   padding-top: 8px; text-align: right;
 }
 .smart-card .smart-word-col { flex: 1 1 auto; min-width: 0; }
+
+/* حواف بطاقات النتائج متحاذية مع حقل البحث والترويسة (20px) */
+@media (max-width: 700px) {
+  .results-grid { padding: 0 4px !important; }
+  .results-grid .smart-card { margin: 0 0 12px !important; }
+}
+[data-testid="history-header"] h3 { line-height: 1.25 !important; }
+[data-testid="history-header"] button { min-height: 0 !important; padding: 6px 4px !important; line-height: 1.25 !important; }
