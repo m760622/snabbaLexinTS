@@ -135,7 +135,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
                             <div className="forms-text">{word.forms}</div>
                         )}
                     </div>
-                    <div className="arabic-text" dir="rtl">
+                    <div className="arabic-text smart-translation" dir="rtl">
                         {word.arabic || 'لا توجد ترجمة'}
                     </div>
                 </div>
@@ -498,7 +498,7 @@ const HomeViewInner: React.FC = () => {
                         <div style={styles.searchRow} className="app-search-row">
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
-                                <input id="searchInput" type="text" dir="auto" placeholder="ابحث عن كلمة… · Sök ord…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
+                                <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث عن كلمة أو Sök ord" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -554,7 +554,7 @@ const HomeViewInner: React.FC = () => {
                                 aria-label="Läs första träffen högt · اقرأ النتيجة الأولى بصوت عالٍ"
                                 onClick={toggleVoiceReadFirst}
                                 style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: voiceReadFirst ? '#0d9488' : 'var(--bg-glass)', color: voiceReadFirst ? '#fff' : 'var(--text-main)' }}>
-                                {voiceReadFirst ? '🔊' : '🔇'} <span dir="rtl">اقرأ الأولى</span>
+                                🔊 <span dir="rtl">اقرأ الأولى: {voiceReadFirst ? 'مفعّلة' : 'مطفأة'}</span>
                             </button>
                             {([['sv-SE', 'Svenska'], ['ar-SA', 'العربية']] as const).map(([lang, label]) => (
                                 <button key={lang} data-testid={`voice-lang-${lang === 'sv-SE' ? 'sv' : 'ar'}`}
@@ -610,16 +610,16 @@ const HomeViewInner: React.FC = () => {
 
                                     {history.length > 0 && (
                                         <div style={{ marginTop: '20px' }}>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                                                <h3 style={{ fontSize: '0.9rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>Senaste sökningar · <span dir="rtl">آخر عمليات البحث</span></h3>
+                                            <div dir="rtl" data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'nowrap' }}>
+                                                <h3 style={{ fontSize: '0.95rem', color: '#888', fontWeight: 800, margin: 0, whiteSpace: 'nowrap' }}>آخر عمليات البحث <span dir="ltr" style={{ fontSize: '0.72rem', letterSpacing: '1px', textTransform: 'uppercase' }}>Senaste sökningar</span></h3>
                                                 <button
                                                     onClick={() => { SearchHistoryManager.clear(); setHistory([]); }}
                                                     style={{ background: 'transparent', border: 'none', color: accentColor, fontSize: '0.8rem', cursor: 'pointer' }}
                                                 >
-                                                    Rensa · مسح
+                                                    مسح <span dir="ltr">Rensa</span>
                                                 </button>
                                             </div>
-                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                            <div dir="rtl" data-testid="history-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'flex-start' }}>
                                                 {history.map((h, i) => (
                                                     <button
                                                         key={i}
@@ -757,7 +757,7 @@ const HomeViewInner: React.FC = () => {
                                         handleTabChange(tab);
                                     }
                                 }}
-                                className="app-dock-item"
+                                className="app-dock-item" data-tab={tab}
                                 style={{ ...styles.dockItem, backgroundColor: tab === 'add' ? '#f3e3bd' : isActive ? 'rgba(243,227,189,0.22)' : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: tab === 'add' ? '#0b3d2e' : '#f7ead2', transform: isActive ? 'scale(1.05) translateY(-3px)' : 'scale(1)' }}
                                 aria-label={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
                                 title={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
@@ -790,7 +790,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },
     scrollList: { flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '10px 16px 24px 16px', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', minHeight: 0, overscrollBehavior: 'contain', boxSizing: 'border-box' },
     emptyState: { textAlign: 'center', padding: '40px', color: '#8e8e93' },
-    card: { backgroundColor: 'var(--bg-glass)', borderRadius: '20px', marginBottom: '15px', display: 'flex', flexDirection: 'column', padding: '18px', cursor: 'pointer', border: '1px solid var(--glass-border)', margin: '0 20px 15px 20px', backdropFilter: 'blur(10px)', minHeight: '120px', touchAction: 'pan-y' },
+    card: { backgroundColor: 'var(--bg-glass)', borderRadius: '20px', marginBottom: '15px', display: 'flex', flexDirection: 'column', padding: '18px', cursor: 'pointer', border: '1px solid var(--glass-border)', margin: '0 4px 15px 4px', backdropFilter: 'blur(10px)', minHeight: '120px', touchAction: 'pan-y' },
     menuCard: { flex: 1, background: 'var(--bg-glass)', borderRadius: '24px', padding: '25px', textAlign: 'center', cursor: 'pointer', border: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', alignItems: 'center', backdropFilter: 'blur(10px)', touchAction: 'pan-y' },
     actionRow: { display: 'flex', gap: '12px', alignItems: 'center' },
     actionBtn: { background: 'transparent', border: 'none', color: '#8e8e93', cursor: 'pointer', display: 'flex', alignItems: 'center', fontSize: '20px' },

@@ -65,22 +65,27 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 </div>
             </button>
             <SituationLists onSearch={onSearch} />
-            <button style={card} onClick={onOpenStudy} aria-label="Studera repetition · ادرس مراجعة متباعدة">
-                <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
-                    🎓 STUDERA</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>ادرس
+            <button style={card} onClick={onOpenStudy} data-testid="home-study-card" aria-label="ادرس مراجعة متباعدة · Studera repetition">
+                <div dir="rtl" style={{ display: 'flex', alignItems: 'baseline', gap: '8px', textAlign: 'right' }}>
+                    <span style={{ fontSize: '1rem', fontWeight: 900 }}>🎓 ادرس</span>
+                    <span dir="ltr" style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>STUDERA</span>
                 </div>
-                <div style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '6px' }}>
-                    Repetition från favoriter och fel · <span dir="rtl">مراجعة متباعدة من المفضلة والأخطاء</span>
+                <div dir="rtl" style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '6px', textAlign: 'right' }}>
+                    مراجعة متباعدة من المفضلة والأخطاء
+                </div>
+                <div dir="ltr" style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '2px', textAlign: 'right' }}>
+                    Repetition från favoriter och fel
                 </div>
             </button>
             {nextLesson && (
-                <button style={card} onClick={onOpenLearn} aria-label="Fortsätt lektionen · أكمل درسك">
-                    <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
-                        📚 FORTSÄTT LEKTIONEN</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>أكمل درسك
+                <button style={card} onClick={onOpenLearn} data-testid="home-lesson-card" aria-label="أكمل درسك · Fortsätt lektionen">
+                    <div dir="rtl" style={{ display: 'flex', alignItems: 'baseline', gap: '8px', textAlign: 'right' }}>
+                        <span style={{ fontSize: '1rem', fontWeight: 900 }}>📚 أكمل درسك</span>
+                        <span dir="ltr" style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>FORTSÄTT LEKTIONEN</span>
                     </div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: '6px' }}>{nextLesson.title}</div>
-                    <div style={{ fontSize: '0.85rem', opacity: 0.7, marginTop: '2px' }}>
-                        {nextLesson.sections.length} avsnitt · {nextLesson.sections.length} قسم · {levelLabel(nextLesson.level)}
+                    <div dir="ltr" style={{ fontSize: '1.1rem', fontWeight: 700, marginTop: '6px', textAlign: 'right' }}>{nextLesson.title}</div>
+                    <div dir="rtl" style={{ fontSize: '0.85rem', opacity: 0.8, marginTop: '2px', textAlign: 'right' }}>
+                        {nextLesson.sections.length} أقسام · {levelLabel(nextLesson.level).split(' · ').reverse().join(' · ')}
                     </div>
                 </button>
             )}

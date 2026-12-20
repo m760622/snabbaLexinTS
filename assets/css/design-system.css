@@ -521,3 +521,13 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
 .app-dock-item .dock-label {
   font-size: 0.62rem; font-weight: 800; line-height: 1.1; white-space: nowrap;
 }
+/* زر إضافة: علامة واسم داكنان على الكريمي، لا أبيض شبه مختفٍ */
+.app-dock-item[data-tab="add"] { color: #0b3d2e !important; }
+.app-dock-item[data-tab="add"] .dock-icon,
+.app-dock-item[data-tab="add"] .dock-label { color: #0b3d2e !important; }
+/* ترجمة النتيجة: عمود عريض أفقي لا كلمة في كل سطر، وتشكيل لا يلامس الأزرار */
+.smart-card .smart-translation {
+  flex: 0 1 44%; min-width: 118px; line-height: 1.95 !important;
+  padding-top: 8px; text-align: right;
+}
+.smart-card .smart-word-col { flex: 1 1 auto; min-width: 0; }
