@@ -268,7 +268,7 @@ const checkTouchScroll = async theme => {
   } else failures.push(theme + ': touch settings row not found');
   // بطاقة نتيجة بحث
   await clickTab('home');
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); const sc=document.querySelector('.app-scroll'); if(sc) sc.scrollTop=0; return !!inp})()`);
   await sleep(2500);
   pt = await centerOf('.smart-card');
   if (pt) {
@@ -542,9 +542,9 @@ for (const theme of ['light', 'dark']) {
     if (!words335 || words335.length !== 12 || !words335.some(w=>w.startsWith(firstWord)) || words335.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words335));
     await checkShot(`situation-${sitId}-${theme}`);
   }
-  const sharedListImg = await ev(`(async()=>{window.__sharedListImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedListImg=o;}});const b=document.querySelector('[data-testid="situation-share-image-food-drink"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,900));const f=window.__sharedListImg&&window.__sharedListImg.files&&window.__sharedListImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__sharedListImg.text}:null;})()`);
+  const sharedListImg = await ev(`(async()=>{window.__sharedListImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedListImg=o;}});const b=document.querySelector('[data-testid="situation-share-image-daily-transport"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,900));const f=window.__sharedListImg&&window.__sharedListImg.files&&window.__sharedListImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__sharedListImg.text}:null;})()`);
   console.log(theme + ' situation-share-image:', JSON.stringify(sharedListImg && {name:sharedListImg.name,type:sharedListImg.type,size:sharedListImg.size,head:sharedListImg.text.split('\n').slice(0,2)}));
-  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Mat och dryck') || sharedListImg.text.split('\n').length !== 14) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
+  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Vardagstransport') || sharedListImg.text.split('\n').length !== 14) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
   await checkShot(`situation-share-image-${theme}`);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-time-numbers"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
@@ -642,16 +642,16 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' share-word-image:', JSON.stringify(sharedImg));
   if (!sharedImg || sharedImg.type !== 'image/png' || sharedImg.size < 1000 || !sharedImg.text.includes('SnabbaLexin')) failures.push(theme + ': share word image bad ' + JSON.stringify(sharedImg));
   await checkShot(`share-word-image-${theme}`);
+  const detSections = await ev(`(()=>{const secs=[...document.querySelectorAll('[data-testid^="details-section-"]')].map(e=>e.getAttribute('data-testid'));const bar=document.querySelector('[data-testid="details-action-bar"]');return {secs,bar:bar?bar.textContent.trim():null};})()`);
+  console.log(theme + ' details-sections:', JSON.stringify(detSections));
+  if (!detSections || !detSections.bar || !detSections.bar.includes('ادرس') || !detSections.bar.includes('مفضلة') || !detSections.bar.includes('شارك')) failures.push(theme + ': details action bar missing ' + JSON.stringify(detSections));
+  await checkShot(`details-sections-${theme}`);
   await ev(`window.dispatchEvent(new CustomEvent('snabba-study-oldest')); 1`);
   await sleep(1500);
   const studyOpened334 = await ev(`document.body.textContent.includes('Studera') && document.body.textContent.includes('مراجعة متباعدة')`);
   console.log(theme + ' reminder-study-open:', JSON.stringify(studyOpened334));
   if (!studyOpened334) failures.push(theme + ': reminder study action did not open review');
   await checkShot(`reminder-study-${theme}`);
-  const detSections = await ev(`(()=>{const secs=[...document.querySelectorAll('[data-testid^="details-section-"]')].map(e=>e.getAttribute('data-testid'));const bar=document.querySelector('[data-testid="details-action-bar"]');return {secs,bar:bar?bar.textContent.trim():null};})()`);
-  console.log(theme + ' details-sections:', JSON.stringify(detSections));
-  if (!detSections || !detSections.bar || !detSections.bar.includes('ادرس') || !detSections.bar.includes('مفضلة') || !detSections.bar.includes('شارك')) failures.push(theme + ': details action bar missing ' + JSON.stringify(detSections));
-  await checkShot(`details-sections-${theme}`);
   // 3.3.5: تأجيل التنبيه ساعة واحدة من زر إشعاره
   const snoozed335 = await ev(`(()=>{localStorage.removeItem('snabba_reminder_snooze_until');window.dispatchEvent(new CustomEvent('snabba-snooze-reminder'));const v=localStorage.getItem('snabba_reminder_snooze_until');return v?Math.round((new Date(v).getTime()-Date.now())/60000):null;})()`);
   console.log(theme + ' reminder-snooze-minutes:', JSON.stringify(snoozed335));
