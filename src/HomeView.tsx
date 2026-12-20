@@ -178,6 +178,8 @@ const HomeViewInner: React.FC = () => {
     const [isListening, setIsListening] = useState(false);
     // ما سمعه البحث الصوتي (3.3.1): يظهر رقاقة قابلة للتصحيح بضغطة
     const [voiceHeard, setVoiceHeard] = useState('');
+    // بدائل ما سمعه البحث الصوتي (3.3.2): رقائق قابلة للضغط
+    const [voiceAlternatives, setVoiceAlternatives] = useState<string[]>([]);
     const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
     const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); voiceLangRef.current = lang; localStorage.setItem('snabba_voice_lang', lang); };
     // بحث صوتي يقرأ النتيجة الأولى بصوت عالٍ (3.2.9)، ويُطفأ من رقاقة بجانب لغة الصوت
@@ -210,9 +212,10 @@ const HomeViewInner: React.FC = () => {
         }
         if (isListening) { VoiceSearchManager.stop(); setIsListening(false); voiceRetryRef.current = 0; return; }
         voiceRetryRef.current = 0;
-        const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean) => {
+        const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean, alternatives?: string[]) => {
             const clean = transcript.trim().replace(/[.!?]+$/, '');
             if (clean) { setSearchTerm(clean); setVoiceHeard(clean); }
+            if (alternatives && alternatives.length > 1) setVoiceAlternatives(alternatives);
             if (isFinal) { setIsListening(false); if (clean && voiceReadFirstRef.current) pendingVoiceReadRef.current = true; }
         });
         if (!ok) {
@@ -450,7 +453,7 @@ const HomeViewInner: React.FC = () => {
                         <div style={styles.searchRow} className="app-search-row">
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
-                                <input id="searchInput" type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) setVoiceHeard(''); }} style={styles.premiumInput} />
+                                <input id="searchInput" type="text" placeholder="Sök ord… · ابحث عن كلمة…" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -473,10 +476,24 @@ const HomeViewInner: React.FC = () => {
                             </button>
                             <button data-testid="voice-heard-dismiss"
                                 aria-label="Dölj · إخفاء"
-                                onClick={() => setVoiceHeard('')}
+                                onClick={() => { setVoiceHeard(''); setVoiceAlternatives([]); }}
                                 style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
                                 ✕
                             </button>
+                            {voiceAlternatives.length > 1 && (
+                                <span style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                    <span style={{ fontSize: '0.8rem', opacity: 0.75, fontWeight: 700 }}>Menade du · <span dir="rtl">هل قصدت؟</span></span>
+                                    {voiceAlternatives.map(alt => (
+                                        <button key={alt} data-testid="voice-alternative"
+                                            aria-pressed={alt === voiceHeard}
+                                            aria-label={`Menade du ${alt} · هل قصدت ${alt}`}
+                                            onClick={() => { setSearchTerm(alt); setVoiceHeard(alt); }}
+                                            style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: alt === voiceHeard ? '#0d9488' : 'var(--bg-glass)', color: alt === voiceHeard ? '#fff' : 'var(--text-main)' }}>
+                                            {alt}
+                                        </button>
+                                    ))}
+                                </span>
+                            )}
                         </div>
                     )}
                     {(activeTab === 'search' || activeTab === 'favorites') && (
@@ -661,7 +678,7 @@ const HomeViewInner: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
-                marginBottom: 'var(--dock-height, calc(105px + env(safe-area-inset-bottom, 0px)))',
+                marginBottom: 'var(--dock-height, calc(87px + env(safe-area-inset-bottom, 0px) * 0.3))',
                 transform: 'none',
                 backgroundColor: 'transparent'
             }}>
@@ -727,7 +744,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     cardMainContent: { display: 'flex', flexDirection: 'column', gap: '4px' },
     swedish: { fontWeight: '800', color: 'var(--text-main)' },
     arabic: { color: 'var(--text-arabic)', textAlign: 'right' },
-    dockContainer: { position: 'fixed', bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
+    dockContainer: { position: 'fixed', bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
     dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '10px', borderRadius: '25px', border: '1px solid var(--glass-border)', gap: '15px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
     dockItem: { width: '45px', height: '45px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
 };

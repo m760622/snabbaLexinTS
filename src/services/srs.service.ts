@@ -52,3 +52,12 @@ export function gradeCard(key: string, grade: Grade, now: number = Date.now()): 
 export function dueCount(now: number = Date.now()): number {
     return buildQueue(now).length;
 }
+
+/** أقدم كلمة مستحقة (3.3.2): أول الطابور مرتباً بالاستحقاق، أو لا شيء عند صفر. */
+export function oldestDueCard(now: number = Date.now()): SrsCard | null {
+    return buildQueue(now)[0] || null;
+}
+export function dueInfo(now: number = Date.now()): { count: number; oldest: SrsCard | null } {
+    const q = buildQueue(now);
+    return { count: q.length, oldest: q[0] || null };
+}

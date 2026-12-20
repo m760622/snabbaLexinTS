@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { dueCount } from './srs.service';
+import { dueCount, dueInfo } from './srs.service';
 
 /**
  * تنبيه يومي اختياري بعدد الكلمات المستحقة (3.2.7).
@@ -107,9 +107,12 @@ export const dailyReminderEnabled = (): boolean => {
     try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
 };
 
-const bodyFor = (n: number): string => n > 0
-    ? `Du har ${n} ord att repetera idag · عندك ${n} كلمة مستحقة للمراجعة اليوم`
+/** نص التنبيه (3.3.2): العدد وأقدم كلمة مستحقة باسمها إن وُجدت. */
+export const reminderBody = (n: number, oldest?: { swedish: string; arabic: string } | null): string => n > 0
+    ? `Du har ${n} ord att repetera idag · عندك ${n} كلمة مستحقة للمراجعة اليوم` +
+      (oldest ? ` · Äldsta: ${oldest.swedish} · أقدم كلمة: ${oldest.swedish}${oldest.arabic ? ` (${oldest.arabic})` : ''}` : '')
     : 'Inga ord att repetera idag · لا كلمات مستحقة اليوم، أحسنت';
+const bodyFor = (n: number): string => reminderBody(n, dueInfo().oldest);
 
 export const nextAt = (time: string = reminderTime()): Date => {
     const { hour, minute } = parseReminderTime(time);

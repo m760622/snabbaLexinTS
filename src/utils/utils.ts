@@ -13,13 +13,13 @@ export { memoize } from './memoization.util';
 export const VoiceSearchManager = {
     recognition: null as any,
     isListening: false,
-    onResult: null as ((transcript: string, isFinal: boolean) => void) | null,
+    onResult: null as ((transcript: string, isFinal: boolean, alternatives?: string[]) => void) | null,
 
     isSupported() {
         return 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
     },
 
-    init(onResultCallback: (transcript: string, isFinal: boolean) => void) {
+    init(onResultCallback: (transcript: string, isFinal: boolean, alternatives?: string[]) => void) {
         if (!this.isSupported()) {
             console.warn('Voice search not supported in this browser');
             return false;
@@ -29,7 +29,7 @@ export const VoiceSearchManager = {
         this.recognition = new SpeechRecognitionClass();
         this.recognition.continuous = false;
         this.recognition.interimResults = true;
-        this.recognition.maxAlternatives = 1;
+        this.recognition.maxAlternatives = 5; // بدائل ما سُمع رقائق قابلة للضغط (3.3.2)
 
         // Default to Swedish
         this.recognition.lang = 'sv-SE';
@@ -39,7 +39,8 @@ export const VoiceSearchManager = {
             const last = event.results.length - 1;
             const transcript = event.results[last][0].transcript;
             const isFinal = event.results[last].isFinal;
-            if (this.onResult) this.onResult(transcript, isFinal);
+            const alternatives = [...new Set(Array.from(event.results[last] as any, (a: any) => String(a.transcript || '').trim().replace(/[.!?]+$/, '')).filter(Boolean))];
+            if (this.onResult) this.onResult(transcript, isFinal, alternatives);
         };
 
         this.recognition.onend = () => {

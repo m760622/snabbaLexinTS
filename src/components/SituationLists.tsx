@@ -28,10 +28,28 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['marknad', 'butik', 'affär', 'kund', 'pris', 'rabatt', 'rea', 'kassa', 'kvitto', 'påse', 'grönsak', 'frukt'] },
     { id: 'mechanic-car', sv: 'Mekaniker och bil', ar: 'عند الميكانيكي والسيارة', icon: '🔧',
       words: ['bil', 'verkstad', 'mekaniker', 'däck', 'motor', 'broms', 'olja', 'bensin', 'hjul', 'batteri', 'reparation', 'besiktning'] },
+    { id: 'clothes-colors', sv: 'Kläder och färger', ar: 'الملابس والألوان', icon: '👕',
+      words: ['kläder', 'tröja', 'klänning', 'jacka', 'strumpor', 'mössa', 'halsduk', 'färg', 'röd', 'blå', 'grön', 'gul'] },
+    { id: 'garden-nature', sv: 'Trädgård och natur', ar: 'في الحديقة والطبيعة', icon: '🌿',
+      words: ['trädgård', 'blomma', 'träd', 'gräs', 'natur', 'skog', 'sjö', 'berg', 'sol', 'regn', 'fågel', 'växt'] },
 ];
+
+/** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
+export const buildSituationShareText = (sit: { sv: string; ar: string; words: string[] }, tr: Map<string, string>): string =>
+    [`${sit.sv} · ${sit.ar}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin'].join('\n');
 
 export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ onSearch }) => {
     const [open, setOpen] = useState<string | null>(null);
+    const [shared, setShared] = useState('');
+    // مشاركة القائمة كنص بضغطة (3.3.2): مشاركة النظام إن وُجدت وإلا نسخ للحافظة
+    const shareList = async (sit: typeof SITUATIONS[number]) => {
+        const text = buildSituationShareText(sit, translations);
+        try {
+            if ((navigator as any).share) { await (navigator as any).share({ title: `${sit.sv} · ${sit.ar}`, text }); }
+            else { await navigator.clipboard.writeText(text); }
+            setShared(sit.id); setTimeout(() => setShared(''), 2500);
+        } catch { /* ألغى المستخدم المشاركة */ }
+    };
     const translations = useMemo(() => {
         const data: any[][] = (window as any).dictionaryData || [];
         const map = new Map<string, string>();
@@ -41,7 +59,7 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                 const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
                 const row = noun || rows[0];
                 // معنى مقصود من صفوف القاموس نفسها حين يسبقه معنى آخر (bank: بنك لا جُرُف)
-                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية' };
+                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون' };
                 const prefRow = preferred[w] ? rows.find(r => String(r[3] || '').trim() === preferred[w]) : undefined;
                 const chosen = prefRow || row;
                 if (chosen) map.set(w, String(chosen[3] || ''));
@@ -75,6 +93,12 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
             </div>
             {SITUATIONS.filter(s => s.id === open).map(sit => (
                 <div key={sit.id} data-testid={`situation-words-${sit.id}`} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
+                    <button data-testid={`situation-share-${sit.id}`}
+                        aria-label={`Dela listan som text · شارك القائمة كنص: ${sit.sv} · ${sit.ar}`}
+                        onClick={() => shareList(sit)}
+                        style={{ flexBasis: '100%', background: 'rgba(13,148,136,0.15)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '9px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 800 }}>
+                        {shared === sit.id ? '✓ Delad · تمت المشاركة' : '↗ Dela som text · شارك القائمة كنص'}
+                    </button>
                     {sit.words.map(w => (
                         <button key={w} data-testid="situation-word"
                             aria-label={`${w} · ${translations.get(w) || ''}`}

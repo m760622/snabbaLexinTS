@@ -412,6 +412,10 @@ for (const theme of ['light', 'dark']) {
   const feat = await ev(`(()=>({review:!!document.querySelector('[data-testid="review-today"]'),count:(document.querySelector('[data-testid="review-today-count"]')||{}).textContent,mic:!!document.querySelector('[data-testid="voice-search"]'),sit:document.querySelectorAll('[data-testid^="situation-"]').length}))()`);
   console.log(theme + ' features326 home:', JSON.stringify(feat));
   if (!feat || !feat.review || !feat.mic || feat.sit < 8) failures.push(theme + ': 3.2.7 home features missing ' + JSON.stringify(feat));
+  // 3.3.2: قياس الفراغ أسفل الشريط السفلي فعلياً (لقطة محمد: فراغ كبير)
+  const dockGap = await ev(`(()=>{const d=document.querySelector('.app-dock');if(!d)return null;const r=d.getBoundingClientRect();return {gap:Math.round(window.innerHeight-r.bottom),dockH:Math.round(r.height),innerH:window.innerHeight};})()`);
+  console.log(theme + ' dock-gap:', JSON.stringify(dockGap));
+  if (!dockGap || dockGap.gap > 24 || dockGap.gap < 0) failures.push(theme + ': dock gap below bar too big ' + JSON.stringify(dockGap));
   await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); ar&&ar.click(); return !!ar})()`);
   await sleep(600);
   const vlang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); const sv=document.querySelector('[data-testid="voice-lang-sv"]'); return ar&&sv?{ar:ar.getAttribute('aria-pressed'),sv:sv.getAttribute('aria-pressed')}:null;})()`);
@@ -454,16 +458,38 @@ for (const theme of ['light', 'dark']) {
     if (!words331 || words331.length !== 12 || !words331.some(w=>w.startsWith(firstWord)) || words331.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words331));
     await checkShot(`situation-${sitId}-${theme}`);
   }
+  // 3.3.2: قائمتا الملابس/الألوان والحديقة/الطبيعة 12 كلمة، ومشاركة القائمة كنص
+  for (const [sitId, firstWord] of [['clothes-colors', 'kläder'], ['garden-nature', 'trädgård']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words332 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words332));
+    if (!words332 || words332.length !== 12 || !words332.some(w=>w.startsWith(firstWord)) || words332.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words332));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
+  const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-garden-nature"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
+  console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split('\n').slice(0,3)));
+  if (!sharedText || !sharedText.includes('Trädgård och natur') || !sharedText.includes('trädgård ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
+  await checkShot(`situation-share-${theme}`);
   // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
-  await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus'}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
+  await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus'},{transcript:'husbil'}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
   await sleep(1800);
   const heard = await ev(`(()=>{const c=document.querySelector('[data-testid="voice-heard"]');return c?c.textContent.trim():null;})()`);
   console.log(theme + ' voice-heard:', JSON.stringify(heard));
   if (!heard || !heard.includes('hus') || !heard.includes('سمعت')) failures.push(theme + ': voice heard chip missing ' + JSON.stringify(heard));
   await checkShot(`voice-heard-${theme}`);
+  // 3.3.2: بدائل ما سُمع رقائق قابلة للضغط، والضغط يبحث بالبديل
+  const alts = await ev(`[...document.querySelectorAll('[data-testid="voice-alternative"]')].map(b=>b.textContent.trim())`);
+  console.log(theme + ' voice-alternatives:', JSON.stringify(alts));
+  if (!alts || alts.length !== 2 || alts[0] !== 'hus' || alts[1] !== 'husbil') failures.push(theme + ': voice alternatives missing ' + JSON.stringify(alts));
+  await checkShot(`voice-alternatives-${theme}`);
+  const altClicked = await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim()==='husbil');if(!b)return null;b.click();const inp=document.getElementById('searchInput');return inp?inp.value:null;})()`);
+  await sleep(600);
+  console.log(theme + ' voice-alternative-click:', JSON.stringify(altClicked));
+  if (altClicked !== 'husbil') failures.push(theme + ': voice alternative click failed ' + JSON.stringify(altClicked));
   const corrected = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-heard-correct"]');if(!b)return null;b.click();const inp=document.getElementById('searchInput');return {focused:document.activeElement===inp,value:inp?inp.value:null,sel:inp?inp.selectionEnd-inp.selectionStart:null};})()`);
   console.log(theme + ' voice-heard-correct:', JSON.stringify(corrected));
-  if (!corrected || !corrected.focused || corrected.value !== 'hus' || corrected.sel !== 3) failures.push(theme + ': voice heard correct failed ' + JSON.stringify(corrected));
+  if (!corrected || !corrected.focused || corrected.value !== 'husbil' || corrected.sel !== 6) failures.push(theme + ': voice heard correct failed ' + JSON.stringify(corrected));
   await ev(`(()=>{const d=document.querySelector('[data-testid="voice-heard-dismiss"]');d&&d.click();const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);

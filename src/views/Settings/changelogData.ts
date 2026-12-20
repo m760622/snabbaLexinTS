@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.2',
+        date: '20 Dec 2026',
+        titleSv: 'Kläder och trädgård, dela lista, docken nära kanten',
+        titleAr: 'الملابس والحديقة ومشاركة القائمة والشريط قرب الحافة',
+        changes: [
+            { type: 'feature', sv: 'Kläder, färger, trädgård och natur:', ar: 'الملابس والألوان والحديقة والطبيعة:', detailSv: 'Två nya situationslistor, nu femton, och varje lista delas som text med en tryckning', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم خمس عشرة، وكل قائمة تُشارك كنص بضغطة واحدة' },
+            { type: 'improvement', sv: 'Påminnelsen namnger äldsta ordet:', ar: 'التنبيه يسمّي أقدم كلمة:', detailSv: 'Röstsöket visar också alternativ till det hörda som tryckbara chips', detailAr: 'والبحث الصوتي يعرض بدائل ما سمعه رقائق قابلة للضغط' },
+            { type: 'fix', sv: 'Docken sitter nära skärmkanten:', ar: 'الشريط السفلي قرب حافة الشاشة:', detailSv: 'Det stora tomrummet under docken är borta, bara en liten säker marginal kvar', detailAr: 'زال الفراغ الكبير أسفل الشريط وبقي هامش أمان صغير فقط' }
+        ]
+    },
+    {
         version: 'v3.3.1',
         date: '19 Dec 2026',
         titleSv: 'Marknad och mekaniker, tyst påminnelse, hörde-rätta',

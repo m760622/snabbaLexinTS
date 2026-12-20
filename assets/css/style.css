@@ -30,7 +30,7 @@
   --body-font: "Inter", sans-serif;
   /* Dimensions */
   --app-max-width: 720px;
-  --dock-height: calc(105px + env(safe-area-inset-bottom, 0px)); /* dock 65 + offset 20 + gap 20 + safe area */
+  --dock-height: calc(87px + env(safe-area-inset-bottom, 0px) * 0.3); /* dock 67 + offset 6+0.3*safe + gap 14 (3.3.2: لا فراغ كبير أسفل الشريط) */
 
   /* Z-Indices */
   --z-background: -1;

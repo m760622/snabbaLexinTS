@@ -6,9 +6,10 @@
 
 /* حجز الشريط السفلي لكل العروض (3.1.8): كان تعريف الجوال في style.css
    غير المضمّنة في البناء، فانهار الهامش على الهاتف واختفى آخر المحتوى
-   خلف الشريط. الشريط: ارتفاع 67 + إزاحة 20 + فجوة 18 + منطقة آمنة. */
+   خلف الشريط. 3.3.2: الشريط يجلس قرب الحافة: ارتفاع 67 + إزاحة
+   6 + ثلث منطقة الأمان + فجوة 14، فلا فراغ كبير أسفله على آيفون محمد. */
 :root {
-  --dock-height: calc(105px + env(safe-area-inset-bottom, 0px));
+  --dock-height: calc(87px + env(safe-area-inset-bottom, 0px) * 0.3);
 }
 
 @media (min-width: 768px) {
@@ -16,7 +17,7 @@
   body.iphone-view { max-width: none; margin: 0; border: none; border-radius: 0; }
   :root {
     --app-max-width: 1060px;
-    --dock-height: calc(118px + env(safe-area-inset-bottom, 0px));
+    --dock-height: calc(104px + env(safe-area-inset-bottom, 0px) * 0.3);
   }
 
   /* ─── هيكل عام: حشوة أوسع وشريط سفلي بعرض مناسب ─── */
@@ -25,7 +26,7 @@
   .app-topbar { padding: 18px 28px 14px !important; }
   .app-search-row { padding: 0 28px !important; justify-content: center; }
   .app-search-box { max-width: 760px; }
-  .app-dock-wrap { bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+  .app-dock-wrap { bottom: calc(8px + env(safe-area-inset-bottom, 0px) * 0.3) !important; }
   .app-dock {
     width: min(640px, calc(100vw - 64px));
     justify-content: space-between;

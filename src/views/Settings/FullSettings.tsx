@@ -419,7 +419,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     flex: 1,
     overflowY: 'scroll' as const,
     marginBottom: '20px',
-    paddingBottom: 'calc(var(--dock-height, 105px) + 24px)',
+    paddingBottom: 'calc(var(--dock-height, 87px) + 24px)',
     WebkitOverflowScrolling: 'touch' as const,
     touchAction: 'pan-y' as const,
     overscrollBehaviorY: 'contain' as const,
