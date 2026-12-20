@@ -120,7 +120,43 @@ export const REMINDER_OPEN_EVENT = 'snabba-open-word';
 export const REMINDER_STUDY_EVENT = 'snabba-study-oldest';
 export const REMINDER_ACTION_TYPE_ID = 'snabba-reminder-study';
 export const REMINDER_STUDY_ACTION_ID = 'study-oldest';
-export const reminderActionTypes = () => [{ id: REMINDER_ACTION_TYPE_ID, actions: [{ id: REMINDER_STUDY_ACTION_ID, title: 'Studera · ادرس' }] }];
+/** تأجيل التنبيه ساعة واحدة من زر في إشعاره (3.3.5): إجراء أصلي، وعلى الويب مؤقّت داخل الصفحة. */
+export const REMINDER_SNOOZE_ACTION_ID = 'snooze-1h';
+export const REMINDER_SNOOZE_EVENT = 'snabba-snooze-reminder';
+export const SNOOZE_NOTIF_ID = 32703;
+const SNOOZE_KEY = 'snabba_reminder_snooze_until';
+export const reminderActionTypes = () => [{ id: REMINDER_ACTION_TYPE_ID, actions: [
+    { id: REMINDER_STUDY_ACTION_ID, title: 'Studera · ادرس' },
+    { id: REMINDER_SNOOZE_ACTION_ID, title: 'Påminn om 1 timme · ذكّرني بعد ساعة' },
+] }];
+/** موعد التأجيل: ساعة واحدة من الآن بالضبط. */
+export const snoozeUntil = (from: Date = new Date()): Date => new Date(from.getTime() + 60 * 60 * 1000);
+let snoozeTimer: ReturnType<typeof setTimeout> | null = null;
+/** جدولة تنبيه مؤجل ساعة: أصلياً إشعار لمرة واحدة، وعلى الويب مؤقّت ما دامت الصفحة مفتوحة. */
+export function scheduleSnoozeReminder(from: Date = new Date()): Date {
+    const at = snoozeUntil(from);
+    try { localStorage.setItem(SNOOZE_KEY, at.toISOString()); } catch { /* ignore */ }
+    if (Capacitor.isNativePlatform()) {
+        LocalNotifications.schedule({ notifications: [{
+            id: SNOOZE_NOTIF_ID,
+            title: 'SnabbaLexin · راجع اليوم',
+            body: bodyFor(dueCount()),
+            extra: reminderOpenExtra(dueInfo().oldest),
+            actionTypeId: REMINDER_ACTION_TYPE_ID,
+            schedule: { at, allowWhileIdle: true },
+        }] }).catch(() => undefined);
+    } else if (typeof window !== 'undefined') {
+        if (snoozeTimer) clearTimeout(snoozeTimer);
+        snoozeTimer = setTimeout(() => {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const oldest = dueInfo().oldest;
+                const notif = new Notification('SnabbaLexin · راجع اليوم', { body: bodyFor(dueCount()), data: reminderOpenExtra(oldest) } as NotificationOptions);
+                notif.onclick = () => { window.focus(); const w = parseReminderOpenWord((notif as any).data); if (w) window.dispatchEvent(new CustomEvent(REMINDER_OPEN_EVENT, { detail: { word: w } })); notif.close(); };
+            }
+        }, Math.max(1000, at.getTime() - Date.now()));
+    }
+    return at;
+}
 export const reminderOpenExtra = (oldest?: { swedish: string; key?: string } | null): Record<string, string> =>
     oldest ? { openWord: oldest.swedish, openWordKey: oldest.key || '' } : {};
 export function parseReminderOpenWord(extra: any): string {
@@ -134,6 +170,7 @@ export function initReminderOpenListener(onOpen: (word: string) => void, onStudy
     LocalNotifications.registerActionTypes({ types: reminderActionTypes() }).catch(() => undefined);
     LocalNotifications.addListener('localNotificationActionPerformed', (e: any) => {
         if (e?.actionId === REMINDER_STUDY_ACTION_ID) { onStudy && onStudy(); return; }
+        if (e?.actionId === REMINDER_SNOOZE_ACTION_ID) { scheduleSnoozeReminder(); return; }
         const word = parseReminderOpenWord(e?.notification?.extra);
         if (word) onOpen(word);
     }).then(h => { handle = h as any; }).catch(() => undefined);
@@ -234,8 +271,10 @@ export async function disableDailyReminder(): Promise<void> {
     localStorage.removeItem(KEY);
     if (webTimer) { clearTimeout(webTimer); webTimer = null; }
     if (Capacitor.isNativePlatform()) {
-        await LocalNotifications.cancel({ notifications: allNotifIds().map(id => ({ id })) }).catch(() => undefined);
+        await LocalNotifications.cancel({ notifications: [...allNotifIds(), SNOOZE_NOTIF_ID].map(id => ({ id })) }).catch(() => undefined);
     }
+    if (snoozeTimer) { clearTimeout(snoozeTimer); snoozeTimer = null; }
+    try { localStorage.removeItem(SNOOZE_KEY); } catch { /* ignore */ }
 }
 
 /** حفظ وقت التنبيه وإعادة جدولته فوراً إن كان مفعّلاً؛ لا يطلب إذناً بنفسه. */

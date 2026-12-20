@@ -13,7 +13,7 @@ describe('3.3.4 features', () => {
         expect(home!.words).toContain('familj');
         expect(time!.words.length).toBe(12);
         expect(time!.words).toContain('datum');
-        expect(SITUATIONS.length).toBe(19);
+        expect(SITUATIONS.length).toBe(21);
         const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
         expect(lists).toContain("dag: 'يوم'");
         expect(lists).toContain("tid: 'وقت'");
@@ -35,7 +35,7 @@ describe('3.3.4 features', () => {
         expect(home).toContain('اضغط مطوّلاً لسماعه');
     });
     it('reminder shows study action opening oldest review', () => {
-        expect(reminderActionTypes()).toEqual([{ id: REMINDER_ACTION_TYPE_ID, actions: [{ id: REMINDER_STUDY_ACTION_ID, title: 'Studera · ادرس' }] }]);
+        expect(reminderActionTypes()[0].actions[0]).toEqual({ id: REMINDER_STUDY_ACTION_ID, title: 'Studera · ادرس' });
         expect(REMINDER_STUDY_EVENT).toBe('snabba-study-oldest');
         const svc = fs.readFileSync('src/services/reminder.service.ts', 'utf8');
         expect(svc).toContain('registerActionTypes');

@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.5',
+        date: '20 Dec 2026',
+        titleSv: 'Kropp och mat, listans bildkort, snooze',
+        titleAr: 'الجسم والأكل وبطاقة القائمة وتأجيل التنبيه',
+        changes: [
+            { type: 'feature', sv: 'Kropp, hälsa, mat och dryck:', ar: 'الجسم والصحة والأكل والشرب:', detailSv: 'Två nya situationslistor, nu tjugoen, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم إحدى وعشرين، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Dela listan som bildkort:', ar: 'مشاركة القائمة بصورة بطاقة:', detailSv: 'Varje situationslista delas som ett helt bildkort bredvid texten', detailAr: 'كل قائمة موقف تُشارك بصورة بطاقة كاملة بجانب النص' },
+            { type: 'improvement', sv: 'Dagens ord läses högt, snooze en timme:', ar: 'كلمة اليوم تُنطق وتأجيل ساعة:', detailSv: 'Dagens ord läses högt när det öppnas från kortet, och påminnelsen skjuts upp en timme från notisen', detailAr: 'كلمة اليوم تُنطق تلقائياً عند فتحها من بطاقتها، والتنبيه يُؤجَّل ساعة واحدة من زر في إشعاره' }
+        ]
+    },
+    {
         version: 'v3.3.4',
         date: '20 Dec 2026',
         titleSv: 'Hem och tid, bildkort, studera-knapp',

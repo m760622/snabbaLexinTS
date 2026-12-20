@@ -1,0 +1,42 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import fs from 'fs';
+import { SITUATIONS, situationCardLines } from '../components/SituationLists';
+import { reminderActionTypes, snoozeUntil, REMINDER_SNOOZE_ACTION_ID, REMINDER_SNOOZE_EVENT } from '../services/reminder.service';
+
+describe('3.3.5 features', () => {
+    beforeEach(() => localStorage.clear());
+    it('body/health and food/drink lists have twelve dictionary words', () => {
+        const body = SITUATIONS.find(s => s.id === 'body-health');
+        const food = SITUATIONS.find(s => s.id === 'food-drink');
+        expect(body!.words.length).toBe(12);
+        expect(body!.words).toContain('hjärta');
+        expect(food!.words.length).toBe(12);
+        expect(food!.words).toContain('vatten');
+        expect(SITUATIONS.length).toBe(21);
+    });
+    it('situation list shares as a full image card', () => {
+        const sit = SITUATIONS.find(s => s.id === 'food-drink')!;
+        const lines = situationCardLines(sit, new Map([['mat', 'طعام']]));
+        expect(lines.length).toBe(14);
+        expect(lines[0]).toContain('Mat och dryck');
+        expect(lines[1]).toBe('mat · طعام');
+        const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
+        expect(lists).toContain('situation-share-image-');
+        expect(lists).toContain('buildSituationCardImage');
+        expect(lists).toContain('شارك القائمة بصورة بطاقة');
+    });
+    it('daily word speaks when opened from its card', () => {
+        const extras = fs.readFileSync('src/components/HomeExtras.tsx', 'utf8');
+        expect(extras).toContain('data-testid="daily-word"');
+        expect(extras).toContain("TTSManager.speak(word.swedish, 'sv')");
+    });
+    it('reminder snoozes one hour from its notification action', () => {
+        const from = new Date('2026-12-20T09:00:00');
+        expect(snoozeUntil(from).getTime() - from.getTime()).toBe(60 * 60 * 1000);
+        expect(reminderActionTypes()[0].actions).toContainEqual({ id: REMINDER_SNOOZE_ACTION_ID, title: 'Påminn om 1 timme · ذكّرني بعد ساعة' });
+        expect(REMINDER_SNOOZE_EVENT).toBe('snabba-snooze-reminder');
+        const svc = fs.readFileSync('src/services/reminder.service.ts', 'utf8');
+        expect(svc).toContain('scheduleSnoozeReminder');
+        expect(svc).toContain('SNOOZE_NOTIF_ID');
+    });
+});

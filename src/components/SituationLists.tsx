@@ -40,9 +40,46 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['hem', 'familj', 'mamma', 'pappa', 'barn', 'bror', 'syster', 'son', 'dotter', 'förälder', 'make', 'maka'] },
     { id: 'time-numbers', sv: 'Tid, datum och nummer', ar: 'الوقت والتاريخ والأرقام', icon: '🕐',
       words: ['tid', 'dag', 'vecka', 'månad', 'år', 'timme', 'minut', 'sekund', 'datum', 'klocka', 'idag', 'nummer'] },
+    { id: 'body-health', sv: 'Kropp och hälsa', ar: 'الجسم والصحة', icon: '🫀',
+      words: ['kropp', 'huvud', 'hjärta', 'hand', 'fot', 'öga', 'öra', 'mun', 'tand', 'blod', 'hälsa', 'sjuk'] },
+    { id: 'food-drink', sv: 'Mat och dryck', ar: 'الأكل والشرب', icon: '🥗',
+      words: ['mat', 'dryck', 'vatten', 'bröd', 'mjölk', 'kött', 'fisk', 'ägg', 'frukt', 'grönsak', 'kaffe', 'soppa'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
+/** سطور بطاقة صورة قائمة موقف كاملة (3.3.5). */
+export const situationCardLines = (sit: { sv: string; ar: string; words: string[] }, tr: Map<string, string>): string[] =>
+    [`${sit.sv} · ${sit.ar}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin · قاموس سويدي عربي'];
+
+/** رسم قائمة موقف كاملة بطاقة صورة PNG على الجهاز نفسه، بلا بنفسجي. */
+export async function buildSituationCardImage(sit: { sv: string; ar: string; icon: string; words: string[] }, tr: Map<string, string>): Promise<Blob | null> {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, '#0b6b4f'); grad.addColorStop(1, '#0d9488');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(60, 110, 960, 1130, 48); ctx.fill();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#0b6b4f'; ctx.font = '800 64px system-ui, sans-serif';
+    ctx.fillText(`${sit.icon} ${sit.sv}`, 540, 225, 880);
+    ctx.direction = 'rtl'; ctx.fillStyle = '#134e4a'; ctx.font = '700 56px system-ui, sans-serif';
+    ctx.fillText(sit.ar, 540, 305, 880);
+    ctx.direction = 'ltr';
+    sit.words.forEach((w, i) => {
+        const y = 395 + i * 68;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#0b6b4f'; ctx.font = '800 44px system-ui, sans-serif';
+        ctx.fillText(w, 130, y, 420);
+        ctx.textAlign = 'right'; ctx.direction = 'rtl'; ctx.fillStyle = '#334155'; ctx.font = '600 42px system-ui, sans-serif';
+        ctx.fillText(tr.get(w) || '', 950, y, 420);
+        ctx.direction = 'ltr';
+    });
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '800 42px system-ui, sans-serif';
+    ctx.fillText('SnabbaLexin · قاموس سويدي عربي', 540, 1305, 940);
+    return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/png'));
+}
+
 export const buildSituationShareText = (sit: { sv: string; ar: string; words: string[] }, tr: Map<string, string>): string =>
     [`${sit.sv} · ${sit.ar}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin'].join('\n');
 
@@ -55,6 +92,23 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
         try {
             if ((navigator as any).share) { await (navigator as any).share({ title: `${sit.sv} · ${sit.ar}`, text }); }
             else { await navigator.clipboard.writeText(text); }
+            setShared(sit.id); setTimeout(() => setShared(''), 2500);
+        } catch { /* ألغى المستخدم المشاركة */ }
+    };
+    // مشاركة القائمة كاملة بصورة بطاقة بجانب النص (3.3.5)
+    const shareListImage = async (sit: typeof SITUATIONS[number]) => {
+        const blob = await buildSituationCardImage(sit, translations);
+        if (!blob) return;
+        const file = new File([blob], `snabbalexin-${sit.id}.png`, { type: 'image/png' });
+        const text = buildSituationShareText(sit, translations);
+        try {
+            if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) {
+                await (navigator as any).share({ title: `${sit.sv} · ${sit.ar}`, text, files: [file] });
+            } else {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }
             setShared(sit.id); setTimeout(() => setShared(''), 2500);
         } catch { /* ألغى المستخدم المشاركة */ }
     };
@@ -106,6 +160,12 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                         onClick={() => shareList(sit)}
                         style={{ flexBasis: '100%', background: 'rgba(13,148,136,0.15)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '9px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 800 }}>
                         {shared === sit.id ? '✓ Delad · تمت المشاركة' : '↗ Dela som text · شارك القائمة كنص'}
+                    </button>
+                    <button data-testid={`situation-share-image-${sit.id}`}
+                        aria-label={`Dela listan som bildkort · شارك القائمة بصورة بطاقة: ${sit.sv} · ${sit.ar}`}
+                        onClick={() => shareListImage(sit)}
+                        style={{ flexBasis: '100%', background: 'var(--bg-glass)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '9px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 800 }}>
+                        🖼️ Dela som bildkort · شارك القائمة بصورة بطاقة
                     </button>
                     {sit.words.map(w => (
                         <button key={w} data-testid="situation-word"

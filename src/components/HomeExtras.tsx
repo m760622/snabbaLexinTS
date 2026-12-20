@@ -3,6 +3,7 @@ import { lessonsData } from '../learn/lessonsData';
 import { levelLabel } from '../utils/bilingual';
 import { dueCount } from '../services/srs.service';
 import { SituationLists } from './SituationLists';
+import { TTSManager } from '../services/tts.service';
 
 /** رئيسية حية: كلمة اليوم (حتمية بالتاريخ) وأكمل درسك، دون ازدحام. */
 export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
@@ -37,7 +38,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
     return (
         <div className="home-extras" style={{ padding: '0 4px' }}>
             {word && (
-                <button style={card} onClick={() => onSearch(word.swedish)} aria-label={`Dagens ord ${word.swedish} · كلمة اليوم`}>
+                <button style={card} data-testid="daily-word" onClick={() => { TTSManager.speak(word.swedish, 'sv'); onSearch(word.swedish); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
                         📝 DAGENS ORD</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>كلمة اليوم
                     </div>

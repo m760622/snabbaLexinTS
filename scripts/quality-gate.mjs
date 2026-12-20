@@ -485,6 +485,29 @@ for (const theme of ['light', 'dark']) {
     if (!words334 || words334.length !== 12 || !words334.some(w=>w.startsWith(firstWord)) || words334.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words334));
     await checkShot(`situation-${sitId}-${theme}`);
   }
+  // 3.3.5: كلمة اليوم تُنطق عند فتحها من بطاقتها، وقائمتا الجسم/الصحة والأكل/الشرب وبطاقة صورة القائمة
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(900);
+  const dailySpoken = await ev(`(async()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(u)=>{window.__spoken.push(u&&u.text);if(u&&u.onend)setTimeout(()=>u.onend(),10);},cancel:()=>{},getVoices:()=>[],speaking:false,pending:false,paused:false,resume:()=>{},pause:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}});const b=document.querySelector('[data-testid="daily-word"]');if(!b)return null;const label=b.getAttribute('aria-label');b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,900));const inp=document.getElementById('searchInput');return {label,spoken:window.__spoken,search:inp?inp.value:null};})()`);
+  console.log(theme + ' daily-word-spoken:', JSON.stringify(dailySpoken));
+  if (!dailySpoken || !dailySpoken.search || !dailySpoken.spoken.includes(dailySpoken.search)) failures.push(theme + ': daily word not spoken on open ' + JSON.stringify(dailySpoken));
+  await checkShot(`daily-word-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(900);
+  for (const [sitId, firstWord] of [['body-health', 'kropp'], ['food-drink', 'mat']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words335 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words335));
+    if (!words335 || words335.length !== 12 || !words335.some(w=>w.startsWith(firstWord)) || words335.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words335));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
+  const sharedListImg = await ev(`(async()=>{window.__sharedListImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedListImg=o;}});const b=document.querySelector('[data-testid="situation-share-image-food-drink"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,900));const f=window.__sharedListImg&&window.__sharedListImg.files&&window.__sharedListImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__sharedListImg.text}:null;})()`);
+  console.log(theme + ' situation-share-image:', JSON.stringify(sharedListImg && {name:sharedListImg.name,type:sharedListImg.type,size:sharedListImg.size,head:sharedListImg.text.split('\n').slice(0,2)}));
+  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Mat och dryck') || sharedListImg.text.split('\n').length !== 14) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
+  await checkShot(`situation-share-image-${theme}`);
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situation-time-numbers"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+  await sleep(900);
   const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-time-numbers"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
   console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split('\n').slice(0,3)));
   if (!sharedText || !sharedText.includes('Tid, datum och nummer') || !sharedText.includes('tid ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
@@ -565,6 +588,11 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' reminder-study-open:', JSON.stringify(studyOpened334));
   if (!studyOpened334) failures.push(theme + ': reminder study action did not open review');
   await checkShot(`reminder-study-${theme}`);
+  // 3.3.5: تأجيل التنبيه ساعة واحدة من زر إشعاره
+  const snoozed335 = await ev(`(()=>{localStorage.removeItem('snabba_reminder_snooze_until');window.dispatchEvent(new CustomEvent('snabba-snooze-reminder'));const v=localStorage.getItem('snabba_reminder_snooze_until');return v?Math.round((new Date(v).getTime()-Date.now())/60000):null;})()`);
+  console.log(theme + ' reminder-snooze-minutes:', JSON.stringify(snoozed335));
+  if (!snoozed335 || snoozed335 < 55 || snoozed335 > 65) failures.push(theme + ': reminder snooze not one hour ' + JSON.stringify(snoozed335));
+  await checkShot(`reminder-snooze-${theme}`);
   await ev(`location.reload(); 1`); await sleep(9000);
   await ev(`location.reload(); 1`); await sleep(9000);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها

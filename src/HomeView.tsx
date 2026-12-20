@@ -8,7 +8,7 @@ import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearch
 import { detectVoiceLang } from './utils/voiceLang';
 import { DailyContentService, DailyContent } from './services/daily-content.service';
 import { DetailsView } from './DetailsView';
-import { REMINDER_OPEN_EVENT, REMINDER_STUDY_EVENT, initReminderOpenListener } from './services/reminder.service';
+import { REMINDER_OPEN_EVENT, REMINDER_STUDY_EVENT, REMINDER_SNOOZE_EVENT, initReminderOpenListener, scheduleSnoozeReminder } from './services/reminder.service';
 import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
@@ -381,8 +381,10 @@ const HomeViewInner: React.FC = () => {
         const onStudy = () => openStudy();
         window.addEventListener(REMINDER_OPEN_EVENT, onEvent);
         window.addEventListener(REMINDER_STUDY_EVENT, onStudy);
+        const onSnooze = () => { scheduleSnoozeReminder(); };
+        window.addEventListener(REMINDER_SNOOZE_EVENT, onSnooze);
         const stopNative = initReminderOpenListener(openWord, openStudy);
-        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); window.removeEventListener(REMINDER_STUDY_EVENT, onStudy); stopNative(); };
+        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); window.removeEventListener(REMINDER_STUDY_EVENT, onStudy); window.removeEventListener(REMINDER_SNOOZE_EVENT, onSnooze); stopNative(); };
     }, []);
 
     useEffect(() => {
