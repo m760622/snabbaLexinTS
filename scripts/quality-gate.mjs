@@ -476,9 +476,18 @@ for (const theme of ['light', 'dark']) {
     if (!words333 || words333.length !== 12 || !words333.some(w=>w.startsWith(firstWord)) || words333.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words333));
     await checkShot(`situation-${sitId}-${theme}`);
   }
-  const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-airport-train"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
+  // 3.3.4: قائمتا البيت/العائلة والوقت/التاريخ/الأرقام 12 كلمة بترجماتها
+  for (const [sitId, firstWord] of [['home-family', 'hem'], ['time-numbers', 'tid']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words334 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words334));
+    if (!words334 || words334.length !== 12 || !words334.some(w=>w.startsWith(firstWord)) || words334.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words334));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
+  const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-time-numbers"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
   console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split('\n').slice(0,3)));
-  if (!sharedText || !sharedText.includes('Flygplats och tåg') || !sharedText.includes('flygplats ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
+  if (!sharedText || !sharedText.includes('Tid, datum och nummer') || !sharedText.includes('tid ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
   await checkShot(`situation-share-${theme}`);
   // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
   await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus'},{transcript:'husbil'}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
@@ -492,6 +501,13 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' voice-alternatives:', JSON.stringify(alts));
   if (!alts || alts.length !== 2 || !alts[0].startsWith('hus') || !alts[1].startsWith('husbil') || !alts[0].includes('بيت') || !alts[1].includes('بيت متنقل')) failures.push(theme + ': voice alternatives with Arabic missing ' + JSON.stringify(alts));
   await checkShot(`voice-alternatives-${theme}`);
+  // 3.3.4: ضغط مطوّل على البديل ينطقه ولا يختاره، والضغطة التالية تختاره
+  await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim().startsWith('husbil'));b&&b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return !!b})()`);
+  await sleep(900);
+  const altLong = await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim().startsWith('husbil'));if(b){b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));b.click();}const inp=document.getElementById('searchInput');return inp?inp.value:null;})()`);
+  console.log(theme + ' voice-alternative-longpress:', JSON.stringify(altLong));
+  if (altLong !== 'hus') failures.push(theme + ': voice alternative long-press selected instead of speaking ' + JSON.stringify(altLong));
+  await checkShot(`voice-alternative-longpress-${theme}`);
   await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim().startsWith('husbil'));b&&b.click();return !!b})()`);
   await sleep(900);
   const altClicked = await ev(`(()=>{const inp=document.getElementById('searchInput');return inp?inp.value:null;})()`);
@@ -538,6 +554,17 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' reminder-open-word:', JSON.stringify(reminderOpened333));
   if (!reminderOpened333 || !reminderOpened333.includes('hus')) failures.push(theme + ': reminder open oldest word failed ' + JSON.stringify(reminderOpened333));
   await checkShot(`reminder-open-word-${theme}`);
+  // 3.3.4: مشاركة كلمة بصورة بطاقة، وزر دراسة يفتح المراجعة
+  const sharedImg = await ev(`(async()=>{window.__sharedImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedImg=o;}});const b=document.querySelector('[data-testid="share-word-image"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,900));const f=window.__sharedImg&&window.__sharedImg.files&&window.__sharedImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__sharedImg.text}:null;})()`);
+  console.log(theme + ' share-word-image:', JSON.stringify(sharedImg));
+  if (!sharedImg || sharedImg.type !== 'image/png' || sharedImg.size < 1000 || !sharedImg.text.includes('SnabbaLexin')) failures.push(theme + ': share word image bad ' + JSON.stringify(sharedImg));
+  await checkShot(`share-word-image-${theme}`);
+  await ev(`window.dispatchEvent(new CustomEvent('snabba-study-oldest')); 1`);
+  await sleep(1500);
+  const studyOpened334 = await ev(`document.body.textContent.includes('Studera') && document.body.textContent.includes('مراجعة متباعدة')`);
+  console.log(theme + ' reminder-study-open:', JSON.stringify(studyOpened334));
+  if (!studyOpened334) failures.push(theme + ': reminder study action did not open review');
+  await checkShot(`reminder-study-${theme}`);
   await ev(`location.reload(); 1`); await sleep(9000);
   await ev(`location.reload(); 1`); await sleep(9000);
   // أقسام الإعدادات أزرار حقيقية وتفتح كلها

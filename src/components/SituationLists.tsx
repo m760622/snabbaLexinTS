@@ -36,6 +36,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['väder', 'regn', 'snö', 'vind', 'moln', 'sol', 'vår', 'sommar', 'höst', 'vinter', 'temperatur', 'åska'] },
     { id: 'airport-train', sv: 'Flygplats och tåg', ar: 'في المطار والقطار', icon: '🚆',
       words: ['flygplats', 'flygplan', 'tåg', 'station', 'perrong', 'biljett', 'pass', 'bagage', 'avgång', 'ankomst', 'spår', 'gate'] },
+    { id: 'home-family', sv: 'Hem och familj', ar: 'في البيت والعائلة', icon: '🏡',
+      words: ['hem', 'familj', 'mamma', 'pappa', 'barn', 'bror', 'syster', 'son', 'dotter', 'förälder', 'make', 'maka'] },
+    { id: 'time-numbers', sv: 'Tid, datum och nummer', ar: 'الوقت والتاريخ والأرقام', icon: '🕐',
+      words: ['tid', 'dag', 'vecka', 'månad', 'år', 'timme', 'minut', 'sekund', 'datum', 'klocka', 'idag', 'nummer'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
@@ -63,10 +67,10 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                 const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
                 const row = noun || rows[0];
                 // معنى مقصود من صفوف القاموس نفسها حين يسبقه معنى آخر (bank: بنك لا جُرُف)
-                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون', vår: 'الربيع', pass: 'جواز سفر', avgång: 'انطلاق', spår: 'مَسار' };
+                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون', vår: 'الربيع', pass: 'جواز سفر', avgång: 'انطلاق', spår: 'مَسار', dag: 'يوم' };
                 const prefRow = preferred[w] ? rows.find(r => String(r[3] || '').trim() === preferred[w]) : undefined;
                 const chosen = prefRow || row;
-                if (chosen) map.set(w, w === 'vind' ? 'ريح' : String(chosen[3] || '')); // vind: ريح لا علية
+                if (chosen) map.set(w, ({ vind: 'ريح', tid: 'وقت', hem: 'بيت، منزل' } as Record<string,string>)[w] || String(chosen[3] || '')); // vind: ريح لا علية، tid: وقت مختصر، hem: بيت
             }
         }
         return map;

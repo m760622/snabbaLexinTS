@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.4',
+        date: '20 Dec 2026',
+        titleSv: 'Hem och tid, bildkort, studera-knapp',
+        titleAr: 'البيت والوقت وبطاقة صورة وزر دراسة',
+        changes: [
+            { type: 'feature', sv: 'Hem, familj, tid och datum:', ar: 'البيت والعائلة والوقت والتاريخ:', detailSv: 'Två nya situationslistor, nu nitton, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم تسع عشرة، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Dela ord som bildkort:', ar: 'مشاركة كلمة بصورة بطاقة:', detailSv: 'Varje ordsida delar ordet som bild bredvid texten', detailAr: 'صفحة كل كلمة تشاركها بصورة بطاقة بجانب النص' },
+            { type: 'improvement', sv: 'Håll inne alternativet, studera-knapp:', ar: 'اضغط البديل مطوّلاً وزر دراسة:', detailSv: 'Långtryck på röstsökets alternativ läser det högt, och påminnelsen har en studera-knapp till äldsta ordet', detailAr: 'الضغط المطوّل على بديل البحث الصوتي ينطقه قبل اختياره، والتنبيه يعرض زر دراسة يفتح مراجعة أقدم كلمة' }
+        ]
+    },
+    {
         version: 'v3.3.3',
         date: '20 Dec 2026',
         titleSv: 'Väder och flygplats, påminnelsen öppnar ordet, dela ord',

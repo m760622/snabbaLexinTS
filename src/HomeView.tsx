@@ -8,7 +8,7 @@ import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearch
 import { detectVoiceLang } from './utils/voiceLang';
 import { DailyContentService, DailyContent } from './services/daily-content.service';
 import { DetailsView } from './DetailsView';
-import { REMINDER_OPEN_EVENT, initReminderOpenListener } from './services/reminder.service';
+import { REMINDER_OPEN_EVENT, REMINDER_STUDY_EVENT, initReminderOpenListener } from './services/reminder.service';
 import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
@@ -203,6 +203,19 @@ const HomeViewInner: React.FC = () => {
     const pendingVoiceReadRef = useRef(false);
     const voiceLangRef = useRef(voiceLang);
     const voiceRetryRef = useRef(0);
+    // ضغط مطوّل على بديل البحث الصوتي ينطقه قبل اختياره (3.3.4)
+    const altPressTimerRef = useRef<any>(null);
+    const altPressSpokeRef = useRef(false);
+    const startAltPress = (alt: string) => {
+        altPressSpokeRef.current = false;
+        clearTimeout(altPressTimerRef.current);
+        altPressTimerRef.current = setTimeout(() => {
+            altPressSpokeRef.current = true;
+            HapticManager.light();
+            TTSManager.speak(alt, /[\u0600-\u06FF]/.test(alt) ? 'ar' : 'sv');
+        }, 500);
+    };
+    const cancelAltPress = () => clearTimeout(altPressTimerRef.current);
     const MAX_VOICE_RETRIES = 2;
     const toggleVoiceReadFirst = () => {
         const next = !voiceReadFirst;
@@ -363,9 +376,13 @@ const HomeViewInner: React.FC = () => {
             else setSearchTerm(word);
         };
         const onEvent = (e: Event) => { const w = (e as CustomEvent).detail?.word; if (w) openWord(String(w)); };
+        // زر دراسة في التنبيه (3.3.4): يفتح المراجعة وتبدأ بأقدم كلمة مستحقة
+        const openStudy = () => { setSelectedWordId(null); setActiveTab('study'); };
+        const onStudy = () => openStudy();
         window.addEventListener(REMINDER_OPEN_EVENT, onEvent);
-        const stopNative = initReminderOpenListener(openWord);
-        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); stopNative(); };
+        window.addEventListener(REMINDER_STUDY_EVENT, onStudy);
+        const stopNative = initReminderOpenListener(openWord, openStudy);
+        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); window.removeEventListener(REMINDER_STUDY_EVENT, onStudy); stopNative(); };
     }, []);
 
     useEffect(() => {
@@ -516,8 +533,13 @@ const HomeViewInner: React.FC = () => {
                                     {voiceAlternatives.map(alt => (
                                         <button key={alt} data-testid="voice-alternative"
                                             aria-pressed={alt === voiceHeard}
-                                            aria-label={`Menade du ${alt} · هل قصدت ${alt}${voiceAltTranslation(alt) ? ' · ' + voiceAltTranslation(alt) : ''}`}
-                                            onClick={() => { setSearchTerm(alt); setVoiceHeard(alt); }}
+                                            aria-label={`Menade du ${alt} · هل قصدت ${alt}${voiceAltTranslation(alt) ? ' · ' + voiceAltTranslation(alt) : ''} · Håll inne för att höra · اضغط مطوّلاً لسماعه`}
+                                            onPointerDown={() => startAltPress(alt)}
+                                            onPointerUp={cancelAltPress}
+                                            onPointerLeave={cancelAltPress}
+                                            onPointerCancel={cancelAltPress}
+                                            onContextMenu={(e) => e.preventDefault()}
+                                            onClick={() => { if (altPressSpokeRef.current) { altPressSpokeRef.current = false; return; } setSearchTerm(alt); setVoiceHeard(alt); }}
                                             style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: alt === voiceHeard ? '#0d9488' : 'var(--bg-glass)', color: alt === voiceHeard ? '#fff' : 'var(--text-main)' }}>
                                             {alt}{voiceAltTranslation(alt) && <span dir="rtl" style={{ opacity: 0.85, fontWeight: 600 }}> · {voiceAltTranslation(alt)}</span>}
                                         </button>

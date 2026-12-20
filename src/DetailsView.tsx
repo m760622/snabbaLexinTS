@@ -21,6 +21,35 @@ interface DetailsViewProps {
     onBack: () => void;
 }
 
+/** سطور بطاقة صورة الكلمة (3.3.4) للمشاركة بجانب النص. */
+export const wordCardLines = (swe: string, arb: string, type = '', example = '', exampleAr = ''): string[] =>
+    [swe, arb, type, example, exampleAr, 'SnabbaLexin · قاموس سويدي عربي'].filter(Boolean);
+
+/** رسم بطاقة الكلمة صورة PNG على الجهاز نفسه، بلا أي طلب خارجي وبلا بنفسجي. */
+export async function buildWordCardImage(swe: string, arb: string, type = '', example = '', exampleAr = ''): Promise<Blob | null> {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, '#0b6b4f'); grad.addColorStop(1, '#0d9488');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(70, 150, 940, 780, 48); ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0b6b4f'; ctx.font = '800 92px system-ui, sans-serif';
+    ctx.fillText(swe, 540, 360, 860);
+    ctx.direction = 'rtl'; ctx.fillStyle = '#134e4a'; ctx.font = '700 76px system-ui, sans-serif';
+    ctx.fillText(arb, 540, 490, 860);
+    ctx.direction = 'ltr';
+    if (type) { ctx.fillStyle = '#5f7168'; ctx.font = '600 40px system-ui, sans-serif'; ctx.fillText(type, 540, 575, 860); }
+    if (example) { ctx.fillStyle = '#334155'; ctx.font = 'italic 600 42px system-ui, sans-serif'; ctx.fillText(example, 540, 680, 860); }
+    if (exampleAr) { ctx.direction = 'rtl'; ctx.fillStyle = '#475569'; ctx.font = '600 42px system-ui, sans-serif'; ctx.fillText(exampleAr, 540, 755, 860); ctx.direction = 'ltr'; }
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 44px system-ui, sans-serif';
+    ctx.fillText('SnabbaLexin · قاموس سويدي عربي', 540, 1010, 940);
+    return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/png'));
+}
+
 /** نص مشاركة كلمة واحدة بترجمتها (3.3.3) من صفحتها. */
 export const buildWordShareText = (swe: string, arb: string, type = '', example = '', exampleAr = ''): string =>
     [`${swe} · ${arb}`, type, example && exampleAr ? `${example} · ${exampleAr}` : example, 'SnabbaLexin']
@@ -403,6 +432,25 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                     <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>Detaljer · التفاصيل</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
+                    <button data-testid="share-word-image" aria-label={`Dela ordet som bildkort · شارك الكلمة بصورة بطاقة: ${swe} · ${arb}`}
+                        onClick={async () => {
+                            HapticManager.light();
+                            const blob = await buildWordCardImage(swe, arb, type, exSwe, exArb);
+                            if (!blob) { showToast('Kunde inte skapa bild · تعذّر إنشاء الصورة'); return; }
+                            const file = new File([blob], `snabbalexin-${swe}.png`, { type: 'image/png' });
+                            const text = buildWordShareText(swe, arb, type, exSwe, exArb);
+                            try {
+                                if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) {
+                                    await (navigator as any).share({ title: `${swe} · ${arb}`, text, files: [file] });
+                                } else {
+                                    const url = URL.createObjectURL(blob);
+                                    const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+                                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                                    showToast('Bildkort nedladdat · نُزّلت صورة البطاقة ✓');
+                                }
+                            } catch { /* ألغى المستخدم المشاركة */ }
+                        }}
+                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem' }}>🖼️</button>
                     <button data-testid="share-word" aria-label={`Dela ordet som text · شارك الكلمة كنص: ${swe} · ${arb}`}
                         onClick={async () => {
                             HapticManager.light();
