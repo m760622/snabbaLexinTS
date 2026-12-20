@@ -278,7 +278,7 @@ const checkTouchScroll = async theme => {
   await clickTab('home');
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); const sc=document.querySelector('.app-scroll'); if(sc) sc.scrollTop=0; return !!inp})()`);
   await sleep(4000);
-  pt = await centerOf('.smart-card');
+  pt = await ev(`(()=>{const c=[...document.querySelectorAll('.smart-card')].find(e=>{const r=e.getBoundingClientRect();return r.top>200&&r.bottom<innerHeight-120;}); if(!c) return null; const r=c.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};})()`);
   if (pt) {
     await touchDrag(pt.x, pt.y, pt.y - 300);
     const r = await ev(`(()=>{const sc=document.querySelector('.app-scroll');return {top:sc?sc.scrollTop:0,details:!!document.querySelector('.details-page-container')};})()`);
@@ -359,7 +359,7 @@ for (const theme of ['light', 'dark']) {
   await clickTab('home');
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'بيت'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
   await sleep(2500);
-  const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>/^\d+ نتيجة$/.test(e.textContent.trim())); return el?el.textContent.trim():''})()`);
+  const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>e.textContent.includes('نتيجة')&&e.textContent.length<20); return el?el.textContent.trim():''})()`);
   if (!/\d+\s*نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
   await checkShot(`search-bayt-${theme}`);
   await checkScrollEnd(`search-bayt-${theme}`);
@@ -597,7 +597,7 @@ for (const theme of ['light', 'dark']) {
   // 3.3.6: نتائج مضغوطة نحو 70px، 6 ظاهرة على الأقل، بلا تغطية عداد ولا قصّ تسمية
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2500);
-  const compact = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const vh=innerHeight;const visible=rows.filter(r=>{const b=r.getBoundingClientRect();return b.bottom>0&&b.top<vh;});const mic=document.querySelector('[data-testid="voice-search"]');const counter=[...document.querySelectorAll('span[role="status"]')].find(e=>/^\d+ نتيجة$/.test(e.textContent.trim()));const mr=mic?mic.getBoundingClientRect():null;const cr=counter?counter.getBoundingClientRect():null;const overlap=(mr&&cr)?Math.max(0,Math.min(mr.right,cr.right)-Math.max(mr.left,cr.left)):null;const label=document.querySelector('.voice-lang-label');return {rows:rows.length,visible:visible.length,heights:rows.slice(0,8).map(r=>Math.round(r.getBoundingClientRect().height)),mic:mr?{l:Math.round(mr.left),r:Math.round(mr.right)}:null,counter:cr?{l:Math.round(cr.left),r:Math.round(cr.right),t:counter.textContent.trim()}:null,overlap,label:label?{t:label.textContent.trim(),sw:label.scrollWidth,cw:label.clientWidth}:null,vh};})()`);
+  const compact = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const vh=innerHeight;const visible=rows.filter(r=>{const b=r.getBoundingClientRect();return b.bottom>0&&b.top<vh;});const mic=document.querySelector('[data-testid="voice-search"]');const counter=[...document.querySelectorAll('span[role="status"]')].find(e=>e.textContent.includes('نتيجة')&&e.textContent.length<20);const mr=mic?mic.getBoundingClientRect():null;const cr=counter?counter.getBoundingClientRect():null;const overlap=(mr&&cr)?Math.max(0,Math.min(mr.right,cr.right)-Math.max(mr.left,cr.left)):null;const label=document.querySelector('.voice-lang-label');return {rows:rows.length,visible:visible.length,heights:rows.slice(0,8).map(r=>Math.round(r.getBoundingClientRect().height)),mic:mr?{l:Math.round(mr.left),r:Math.round(mr.right)}:null,counter:cr?{l:Math.round(cr.left),r:Math.round(cr.right),t:counter.textContent.trim()}:null,overlap,label:label?{t:label.textContent.trim(),sw:label.scrollWidth,cw:label.clientWidth}:null,vh};})()`);
   console.log(theme + ' compact-results:', JSON.stringify(compact));
   if (!compact || compact.visible < 6 || compact.heights.some(h => h > 76)) failures.push(theme + ': compact rows not 70px/6 visible ' + JSON.stringify(compact));
   if (!compact || compact.overlap !== 0) failures.push(theme + ': mic covers counter ' + JSON.stringify(compact));
