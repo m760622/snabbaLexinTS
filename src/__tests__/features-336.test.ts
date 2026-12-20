@@ -34,6 +34,33 @@ describe('3.3.6 features', () => {
         expect(home).toContain('data-testid="voice-heard-translation"');
         expect(home).toContain('voiceAltTranslation(voiceHeard)');
     });
+    it('compact results, density setting, shrinking header, organized details', () => {
+        const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
+        expect(home).toContain('result-row-compact');
+        expect(home).toContain("localStorage.getItem('snabba_density')");
+        expect(home).toContain('app-header--scrolled');
+        const css = fs.readFileSync('assets/css/design-system.css', 'utf8');
+        expect(css).toContain('.smart-card-compact');
+        expect(css).toContain('height: 70px');
+        const settings = fs.readFileSync('src/views/Settings/FullSettings.tsx', 'utf8');
+        expect(settings).toContain('data-testid="density-compact"');
+        expect(settings).toContain('data-testid="density-comfortable"');
+        const details = fs.readFileSync('src/DetailsView.tsx', 'utf8');
+        expect(details).toContain('details-section-meaning');
+        expect(details).toContain('details-section-example');
+        expect(details).toContain('details-section-conjugation');
+        expect(details).toContain('details-section-root');
+        expect(details).toContain('details-section-similar');
+        expect(details).toContain('data-testid="details-action-bar"');
+        expect(details.indexOf('details-section-meaning')).toBeLessThan(details.indexOf('details-section-example'));
+        expect(details.indexOf('details-section-example')).toBeLessThan(details.indexOf('details-section-conjugation'));
+        expect(details.indexOf('details-section-conjugation')).toBeLessThan(details.indexOf('details-section-root'));
+        expect(details.indexOf('details-section-root')).toBeLessThan(details.indexOf('details-section-similar'));
+        const gate = fs.readFileSync('scripts/quality-gate.mjs', 'utf8');
+        expect(gate).toContain('compact-results');
+        expect(gate).toContain('mic covers counter');
+        expect(gate).toContain('voice label clipped');
+    });
     it('quality gate measures contrast of every dock button', () => {
         const gate = fs.readFileSync('scripts/quality-gate.mjs', 'utf8');
         expect(gate).toContain('dockContrasts');

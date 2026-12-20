@@ -481,13 +481,14 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
   direction: rtl;
 }
 .voice-lang-label {
-  flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; text-align: right;
-  font-size: 0.85rem; opacity: 0.8; font-weight: 800;
+  flex: 0 0 auto; white-space: nowrap; overflow: visible;
+  text-align: right;
+  font-size: 0.8rem; opacity: 0.85; font-weight: 800;
 }
+.voice-lang-row { gap: 5px; padding: 0 12px; }
 .voice-lang-row button {
-  flex: 0 0 auto; white-space: nowrap; padding: 6px 10px !important;
-  font-size: 0.85rem;
+  flex: 0 0 auto; white-space: nowrap; padding: 6px 8px !important;
+  font-size: 0.8rem;
 }
 .app-search-box input { text-align: start; }
 .smart-card { border-radius: 20px !important; }
@@ -548,3 +549,46 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
 [data-testid="history-header"] h3 { font-size: 0.95rem !important; padding: 0 !important; }
 [data-testid="history-header"] button { font-size: 0.85rem !important; }
 [data-testid="history-header"] { height: 30px !important; align-items: center !important; }
+
+/* ═══ 3.3.6: نتائج مضغوطة وترويسة تنكمش عند التمرير ═══ */
+.smart-card-compact {
+  display: flex; align-items: center; gap: 10px;
+  height: 70px; min-height: 70px; max-height: 70px;
+  padding: 8px 12px; box-sizing: border-box; overflow: hidden;
+}
+.smart-card-compact .compact-type-dot {
+  flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%;
+}
+.smart-card-compact .compact-text { flex: 1 1 auto; min-width: 0; }
+.smart-card-compact .compact-swedish {
+  font-size: 1.05rem; font-weight: 800; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.smart-card-compact .compact-arabic {
+  font-size: 0.95rem; line-height: 1.5; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.smart-card-compact .compact-btn {
+  flex: 0 0 auto; min-width: 34px !important; min-height: 34px !important;
+  width: 34px; height: 34px; font-size: 0.85rem;
+}
+@media (max-width: 700px) {
+  .results-grid .smart-card-compact { margin: 0 0 8px !important; }
+}
+.app-header { position: sticky; top: 0; }
+.app-header--scrolled .app-topbar,
+.app-header--scrolled .voice-lang-row { display: none !important; }
+.app-header--scrolled { padding-bottom: 6px !important; }
+.details-section summary { cursor: pointer; list-style: none; }
+.details-section summary::-webkit-details-marker { display: none; }
+.details-action-bar {
+  position: sticky; bottom: 12px; z-index: 60;
+  display: flex; gap: 8px; padding: 8px; margin: 0 16px;
+  border-radius: 18px; background: var(--header-bar);
+  border: 1px solid var(--glass-border); backdrop-filter: blur(18px);
+}
+.details-action-bar button {
+  flex: 1; min-height: 44px; border-radius: 12px; cursor: pointer;
+  font-weight: 800; border: 1px solid var(--glass-border);
+  background: var(--card-2); color: var(--ink);
+}

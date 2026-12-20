@@ -584,6 +584,23 @@ for (const theme of ['light', 'dark']) {
   if (!corrected || !corrected.focused || corrected.value !== 'husbil' || corrected.sel !== 6) failures.push(theme + ': voice heard correct failed ' + JSON.stringify(corrected));
   await ev(`(()=>{const d=document.querySelector('[data-testid="voice-heard-dismiss"]');d&&d.click();const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
+  // 3.3.6: نتائج مضغوطة نحو 70px، 6 ظاهرة على الأقل، بلا تغطية عداد ولا قصّ تسمية
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2500);
+  const compact = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const vh=innerHeight;const visible=rows.filter(r=>{const b=r.getBoundingClientRect();return b.bottom>0&&b.top<vh;});const mic=document.querySelector('[data-testid="voice-search"]');const counter=[...document.querySelectorAll('span[role="status"]')].find(e=>e.textContent.includes('träffar'));const mr=mic?mic.getBoundingClientRect():null;const cr=counter?counter.getBoundingClientRect():null;const overlap=(mr&&cr)?Math.max(0,Math.min(mr.right,cr.right)-Math.max(mr.left,cr.left)):null;const label=document.querySelector('.voice-lang-label');return {rows:rows.length,visible:visible.length,heights:rows.slice(0,8).map(r=>Math.round(r.getBoundingClientRect().height)),mic:mr?{l:Math.round(mr.left),r:Math.round(mr.right)}:null,counter:cr?{l:Math.round(cr.left),r:Math.round(cr.right),t:counter.textContent.trim()}:null,overlap,label:label?{t:label.textContent.trim(),sw:label.scrollWidth,cw:label.clientWidth}:null,vh};})()`);
+  console.log(theme + ' compact-results:', JSON.stringify(compact));
+  if (!compact || compact.visible < 6 || compact.heights.some(h => h > 76)) failures.push(theme + ': compact rows not 70px/6 visible ' + JSON.stringify(compact));
+  if (!compact || compact.overlap !== 0) failures.push(theme + ': mic covers counter ' + JSON.stringify(compact));
+  if (!compact || !compact.label || !compact.label.t.includes('لغة الصوت') || compact.label.sw > compact.label.cw + 1) failures.push(theme + ': voice label clipped ' + JSON.stringify(compact && compact.label));
+  await checkShot(`compact-results-${theme}`);
+  await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=600;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}return sc?sc.scrollTop:null})()`);
+  await sleep(700);
+  const shrunk = await ev(`(()=>{const h=document.querySelector('.app-header');const top=document.querySelector('.app-topbar');const row=document.querySelector('.voice-lang-row');const inp=document.getElementById('searchInput');return {cls:h?h.className:null,topVisible:top?getComputedStyle(top).display:null,rowVisible:row?getComputedStyle(row).display:null,searchTop:inp?Math.round(inp.getBoundingClientRect().top):null};})()`);
+  console.log(theme + ' header-shrink:', JSON.stringify(shrunk));
+  if (!shrunk || !String(shrunk.cls).includes('app-header--scrolled') || shrunk.topVisible !== 'none' || shrunk.rowVisible !== 'none' || shrunk.searchTop < 0 || shrunk.searchTop > 120) failures.push(theme + ': header did not shrink/search not sticky ' + JSON.stringify(shrunk));
+  await checkShot(`header-shrink-${theme}`);
+  await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=0;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(900);
   const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);
   await sleep(600);
   const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
@@ -631,6 +648,10 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' reminder-study-open:', JSON.stringify(studyOpened334));
   if (!studyOpened334) failures.push(theme + ': reminder study action did not open review');
   await checkShot(`reminder-study-${theme}`);
+  const detSections = await ev(`(()=>{const secs=[...document.querySelectorAll('[data-testid^="details-section-"]')].map(e=>e.getAttribute('data-testid'));const bar=document.querySelector('[data-testid="details-action-bar"]');return {secs,bar:bar?bar.textContent.trim():null};})()`);
+  console.log(theme + ' details-sections:', JSON.stringify(detSections));
+  if (!detSections || !detSections.bar || !detSections.bar.includes('ادرس') || !detSections.bar.includes('مفضلة') || !detSections.bar.includes('شارك')) failures.push(theme + ': details action bar missing ' + JSON.stringify(detSections));
+  await checkShot(`details-sections-${theme}`);
   // 3.3.5: تأجيل التنبيه ساعة واحدة من زر إشعاره
   const snoozed335 = await ev(`(()=>{localStorage.removeItem('snabba_reminder_snooze_until');window.dispatchEvent(new CustomEvent('snabba-snooze-reminder'));const v=localStorage.getItem('snabba_reminder_snooze_until');return v?Math.round((new Date(v).getTime()-Date.now())/60000):null;})()`);
   console.log(theme + ' reminder-snooze-minutes:', JSON.stringify(snoozed335));

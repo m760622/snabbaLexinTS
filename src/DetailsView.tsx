@@ -109,39 +109,27 @@ const BubblesBackground = ({ color, usePortal = true }: { color: string, usePort
 };
 
 // Glass Card Component
-const GlassCard = ({ title, icon, children, color, delay = 0 }: any) => (
-    <div className="glass-card" style={{
+const GlassCard = ({ title, icon, children, color, delay = 0, testId }: any) => (
+    <details open className="glass-card details-section" data-testid={testId || 'details-section'} style={{
         background: 'var(--card)',
         backdropFilter: 'blur(25px) saturate(180%)',
         padding: '20px',
         borderRadius: '24px',
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255,255,255,0.08)', borderInlineStart: `3px solid ${color}`,
         marginBottom: '16px',
         position: 'relative',
         overflow: 'hidden',
         animation: `glassSlideIn 0.5s ease-out ${delay}s both`
     }}>
-        {/* Glass reflection */}
-        <div style={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: '50%',
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%)',
-            borderRadius: '24px 24px 0 0', pointerEvents: 'none'
-        }} />
-        {/* Accent line */}
-        <div style={{
-            position: 'absolute', left: 0, top: '20%', bottom: '20%', width: '3px',
-            background: `linear-gradient(180deg, transparent, ${color}, transparent)`,
-            borderRadius: '0 3px 3px 0'
-        }} />
-        <h3 style={{
+        <summary style={{
             fontSize: '0.72rem', color: 'var(--ink-3)', marginBottom: '16px',
             display: 'flex', alignItems: 'center', gap: '10px', textTransform: 'uppercase',
-            letterSpacing: '1.5px', fontWeight: '600', position: 'relative'
+            letterSpacing: '1.5px', fontWeight: '600', position: 'relative', minHeight: '24px'
         }}>
             <span style={{ fontSize: '1.1rem' }}>{icon}</span> {title}
-        </h3>
+        </summary>
         <div style={{ position: 'relative' }}>{children}</div>
-    </div>
+    </details>
 );
 
 // Focus Mode Component
@@ -665,30 +653,20 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             </div>
                         </div>
 
-                        {(similarFavorites.length > 0) && (
-                            <GlassCard title="Liknande sparade ord · كلمات مشابهة حفظتها" icon="⭐" color={primaryColor} delay={0}>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0' }}>
-                                    {similarFavorites.map(w => (
-                                        <button key={w[0]} onClick={() => handleSmartLink(w[2])}
-                                            style={{ background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.08)', padding: '12px 18px', borderRadius: '16px', flex: '1 1 30%', color: 'var(--ink)', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
-                                            <span>{w[2]}</span><span style={{ fontSize: '0.75rem', color: primaryColor }}>{w[3]}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </GlassCard>
-                        )}
                         <AIAnalysis word={swe} type={type} forms={forms} />
                         <AIStoryFlash swe={swe} arb={arb} type={type} exampleSwe={exSwe} exampleArb={exArb} />
-                        <GlassCard title={t('details.meaning')} icon="📝" color={primaryColor} delay={0.1}>
+                        {(arbExt || def) && (
+                        <GlassCard title={t('details.meaning')} icon="📝" color={primaryColor} delay={0.1} testId="details-section-meaning">
                             {arbExt && <div dir="rtl" style={{ fontSize: '1rem', color: 'var(--ink-2)', fontFamily: '"Tajawal", sans-serif', lineHeight: 1.6, marginBottom: def ? '12px' : 0 }}>{arbExt}</div>}
                             {def && <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--ink-2)', padding: '14px', background: 'var(--card-2)', borderRadius: '14px' }}><SmartLinkedText text={def} onLinkClick={handleSmartLink} /></div>}
                         </GlassCard>
+                        )}
 
 
                         <LexinExtraSection wordId={wordId.toString()} color={primaryColor} />
 
                         {(exSwe || exArb) && (
-                            <GlassCard title="Exempelmening · جملة مثال" icon="💬" color={primaryColor} delay={0.2}>
+                            <GlassCard title="Exempelmening · جملة مثال" icon="💬" color={primaryColor} delay={0.2} testId="details-section-example">
                                 <div data-testid="example-sentence">
                                     {exSwe && (
                                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
@@ -704,7 +682,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         )}
 
                         {formsList.length > 0 && (
-                            <GlassCard title="Böjningstabell · جدول التصريف" icon="🔗" color={primaryColor} delay={0.3}>
+                            <GlassCard title="Böjningstabell · جدول التصريف" icon="🔗" color={primaryColor} delay={0.3} testId="details-section-conjugation">
                                 <table data-testid="conjugation-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                                     <tbody>
                                         {conjugationRows(type, swe, forms).map((row, i) => (
@@ -725,7 +703,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         )}
 
                         {rootWords.length > 0 && (
-                            <GlassCard title={rootLetters ? `Samma arabiska rot (${rootLetters}) · من نفس الجذر: ${rootLetters}` : "Samma arabiska rot · من نفس الجذر"} icon="🌱" color={primaryColor}>
+                            <GlassCard title={rootLetters ? `Samma arabiska rot (${rootLetters}) · من نفس الجذر: ${rootLetters}` : "Samma arabiska rot · من نفس الجذر"} icon="🌱" color={primaryColor} testId="details-section-root">
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
                                     {rootWords.map(rw => (
                                         <button key={rw[0]} data-testid="same-root-word" aria-label={rw[2] + ' · ' + rw[3]} onClick={() => handleSmartLink(rw[2])}
@@ -737,7 +715,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                 </div>
                             </GlassCard>
                         )}
-                        <GlassCard title="كلمات ذات صلة" icon="✨" color={primaryColor}>
+                        {relatedWords.length > 0 && (
+                        <GlassCard title="Liknande ord · كلمات مشابهة" icon="✨" color={primaryColor} testId="details-section-similar">
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0', paddingTop: '4px' }}>
                                 {relatedWords.map(rw => (
                                     <button key={rw[0]} onClick={() => handleSmartLink(rw[2])}
@@ -748,6 +727,19 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                 ))}
                             </div>
                         </GlassCard>
+                        )}
+                        {(similarFavorites.length > 0) && (
+                            <GlassCard title="Liknande sparade ord · كلمات مشابهة حفظتها" icon="⭐" color={primaryColor} delay={0}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0' }}>
+                                    {similarFavorites.map(w => (
+                                        <button key={w[0]} onClick={() => handleSmartLink(w[2])}
+                                            style={{ background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.08)', padding: '12px 18px', borderRadius: '16px', flex: '1 1 30%', color: 'var(--ink)', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+                                            <span>{w[2]}</span><span style={{ fontSize: '0.75rem', color: primaryColor }}>{w[3]}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </GlassCard>
+                        )}
                         <GlassCard title="Dina anteckningar · ملاحظاتك" icon="✍️" color={primaryColor} delay={0.4}>
                             <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="اكتب ملاحظة..."
                                 style={{ width: '100%', minHeight: '85px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', padding: '14px', color: 'var(--ink)', fontSize: '0.9rem', resize: 'none', marginBottom: '12px' }} />
@@ -776,6 +768,11 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
 
 
+            <div className="details-action-bar" data-testid="details-action-bar" role="group" aria-label="Ordåtgärder · إجراءات الكلمة">
+                <button data-testid="details-study" onClick={() => { HapticManager.light(); setShowFlipCard(true); }}>🎓 Studera · <span dir="rtl">ادرس</span></button>
+                <button data-testid="details-favorite" aria-pressed={isFav} onClick={toggleFavorite}>{isFav ? '⭐' : '☆'} Favorit · <span dir="rtl">مفضلة</span></button>
+                <button data-testid="details-share" onClick={async () => { HapticManager.light(); const text = buildWordShareText(swe, arb, type, exSwe, exArb); try { if ((navigator as any).share) await (navigator as any).share({ title: `${swe} · ${arb}`, text }); else { await navigator.clipboard.writeText(text); showToast('Kopierat · نُسخت الكلمة كنص ✓'); } } catch { /* ألغى المستخدم المشاركة */ } }}>↗ Dela · <span dir="rtl">شارك</span></button>
+            </div>
             <div style={{ height: '120px', flexShrink: 0 }} />
         </div>
     );

@@ -45,7 +45,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 
 // --- UI Components ---
 
-const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }: any) => {
+const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, density = 'compact' }: any) => {
     const [isPlaying, setIsPlaying] = useState(false);
     if (!word) return null;
 
@@ -73,6 +73,27 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
         navigator.clipboard.writeText(`${word.swedish} - ${word.arabic}`);
         showToast('Kopierat! · تم النسخ!', 'success');
     };
+
+    // صف نتيجة مضغوط نحو 70px (3.3.6): كلمة وترجمة ونقطة نوع ونجمة وسماعة،
+    // والتعريف والصيغ والمثال في التفاصيل لا في النتيجة.
+    if (density === 'compact') {
+        return (
+            <div className="smart-card smart-card-compact" data-testid="result-row-compact" onClick={onClick}
+                style={{ '--glow-color': primaryColor } as React.CSSProperties}>
+                <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
+                <div className="compact-text">
+                    <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
+                    <div className="compact-arabic" dir="rtl">{word.arabic || 'لا توجد ترجمة'}</div>
+                </div>
+                <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
+                    aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
+                <button className={`smart-btn icon-only compact-btn ${isFav ? 'active' : ''}`} onClick={(e) => handleFav(e as any)}
+                    aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
+                    title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}
+                    style={isFav ? { background: '#f59e0b', borderColor: '#f59e0b', color: '#fff' } : {}}>⭐</button>
+            </div>
+        );
+    }
 
     return (
         <div
@@ -149,7 +170,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor }:
             </div>
         </div>
     );
-}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor);
+}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density);
 
 // --- Sub Views ---
 
@@ -189,6 +210,14 @@ const HomeViewInner: React.FC = () => {
     const [isListening, setIsListening] = useState(false);
     // ما سمعه البحث الصوتي (3.3.1): يظهر رقاقة قابلة للتصحيح بضغطة
     const [voiceHeard, setVoiceHeard] = useState('');
+    // كثافة النتائج (3.3.6): مضغوطة افتراضياً، تُحفظ وتتغير من الإعدادات
+    const [density, setDensity] = useState<'compact' | 'comfortable'>(() => { try { return localStorage.getItem('snabba_density') === 'comfortable' ? 'comfortable' : 'compact'; } catch { return 'compact'; } });
+    const [headerScrolled, setHeaderScrolled] = useState(false);
+    useEffect(() => {
+        const onDensity = (e: any) => setDensity(e?.detail === 'comfortable' ? 'comfortable' : 'compact');
+        window.addEventListener('snabba-density', onDensity);
+        return () => window.removeEventListener('snabba-density', onDensity);
+    }, []);
     // بدائل ما سمعه البحث الصوتي (3.3.2): رقائق قابلة للضغط
     const [voiceAlternatives, setVoiceAlternatives] = useState<string[]>([]);
     const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE');
@@ -424,6 +453,7 @@ const HomeViewInner: React.FC = () => {
     const handleScroll = useCallback(() => {
         if (!scrollContainerRef.current) return;
         const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
+        setHeaderScrolled(scrollTop > 40);
         if (scrollTop + clientHeight >= scrollHeight - 300) {
             if (visibleCount < results.length) {
                 setVisibleCount(prev => prev + 20);
@@ -484,7 +514,7 @@ const HomeViewInner: React.FC = () => {
 
         return (
             <>
-                <div style={styles.header} className="app-header">
+                <div style={styles.header} className={`app-header${headerScrolled ? ' app-header--scrolled' : ''}`}>
                     <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
                         <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
@@ -503,7 +533,7 @@ const HomeViewInner: React.FC = () => {
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
                                     title="Sök med rösten · ابحث بصوتك"
-                                    style={{ position: 'absolute', left: results.length > 0 ? '108px' : '10px', top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px', borderRadius: '12px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    style={{ position: 'absolute', left: '10px', zIndex: 2, top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px', borderRadius: '12px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     🎤
                                 </button>
                                 {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}><bdi>{results.length} نتيجة</bdi> · <bdi>{results.length} träffar</bdi></span>}
@@ -666,7 +696,7 @@ const HomeViewInner: React.FC = () => {
                                     {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: 'var(--surface-hover)', opacity: 0.5 }} className="shimmer"></div>) : (
                                         <>
                                             {results.slice(0, visibleCount).map((word) => (
-                                                <WordCard key={word.id} word={word} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
+                                                <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
                                             ))}
                                             {activeTab === 'favorites' && favoritesSet.size === 0 && (
                                                 <div data-testid="favorites-empty" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-main)', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '20px', margin: '0 4px' }}>
@@ -784,9 +814,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
     searchRow: { display: 'flex', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 45px 14px 128px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', padding: '14px 45px 14px 190px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
-    resultCounterInside: { position: 'absolute', left: '12px', color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
+    resultCounterInside: { position: 'absolute', left: '56px', zIndex: 1, color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },
     scrollList: { flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '10px 16px 24px 16px', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', minHeight: 0, overscrollBehavior: 'contain', boxSizing: 'border-box' },
     emptyState: { textAlign: 'center', padding: '40px', color: '#8e8e93' },

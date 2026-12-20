@@ -32,6 +32,8 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [eyeCare, setEyeCare] = useState(false);
   const [animations, setAnimations] = useState(true);
   const [voiceType, setVoiceType] = useState('natural');
+  const [density, setDensity] = useState<'compact' | 'comfortable'>(() => { try { return localStorage.getItem('snabba_density') === 'comfortable' ? 'comfortable' : 'compact'; } catch { return 'compact'; } });
+  const handleDensity = (d: 'compact' | 'comfortable') => { setDensity(d); try { localStorage.setItem('snabba_density', d); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent('snabba-density', { detail: d })); };
   const [dailyReminder, setDailyReminder] = useState(() => dailyReminderEnabled());
   const [reminderAt, setReminderAt] = useState(() => reminderTime());
   const [eveningReminder, setEveningReminder] = useState(() => eveningReminderEnabled());
@@ -240,6 +242,16 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
 
           <Section id="appearance" icon="🎨" titleSv="Utseende" titleAr="المظهر">
             <ToggleItem icon="📱" nameSv="Mobilvy" nameAr="عرض الجوال" checked={mobileView} onChange={(c) => handleToggle('mobileView', c, setMobileView, 'mobileView')} />
+            <div data-testid="density-setting" role="group" aria-label="Resultattäthet · كثافة النتائج" style={{ display: 'flex', gap: '8px', margin: '12px 0' }}>
+              <button type="button" data-testid="density-compact" aria-pressed={density === 'compact'} onClick={() => handleDensity('compact')}
+                style={{ flex: 1, minHeight: '44px', borderRadius: '12px', cursor: 'pointer', fontWeight: 800, border: `1px solid ${density === 'compact' ? accentColor : 'var(--glass-border)'}`, background: density === 'compact' ? `${accentColor}22` : 'transparent', color: 'var(--text-main)' }}>
+                Kompakt · <span dir="rtl">مضغوطة</span>
+              </button>
+              <button type="button" data-testid="density-comfortable" aria-pressed={density === 'comfortable'} onClick={() => handleDensity('comfortable')}
+                style={{ flex: 1, minHeight: '44px', borderRadius: '12px', cursor: 'pointer', fontWeight: 800, border: `1px solid ${density === 'comfortable' ? accentColor : 'var(--glass-border)'}`, background: density === 'comfortable' ? `${accentColor}22` : 'transparent', color: 'var(--text-main)' }}>
+                Bekväm · <span dir="rtl">مريحة</span>
+              </button>
+            </div>
             <ToggleItem icon="✨" nameSv="Animationer" nameAr="تأثيرات حركية" checked={animations} onChange={(c) => handleToggle('animations', c, setAnimations)} />
 
             <div style={{ margin: '15px 0' }}>
