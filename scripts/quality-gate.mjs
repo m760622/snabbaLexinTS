@@ -483,8 +483,9 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' voice-alternatives:', JSON.stringify(alts));
   if (!alts || alts.length !== 2 || alts[0] !== 'hus' || alts[1] !== 'husbil') failures.push(theme + ': voice alternatives missing ' + JSON.stringify(alts));
   await checkShot(`voice-alternatives-${theme}`);
-  const altClicked = await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim()==='husbil');if(!b)return null;b.click();const inp=document.getElementById('searchInput');return inp?inp.value:null;})()`);
-  await sleep(600);
+  await ev(`(()=>{const bs=[...document.querySelectorAll('[data-testid="voice-alternative"]')];const b=bs.find(x=>x.textContent.trim()==='husbil');b&&b.click();return !!b})()`);
+  await sleep(900);
+  const altClicked = await ev(`(()=>{const inp=document.getElementById('searchInput');return inp?inp.value:null;})()`);
   console.log(theme + ' voice-alternative-click:', JSON.stringify(altClicked));
   if (altClicked !== 'husbil') failures.push(theme + ': voice alternative click failed ' + JSON.stringify(altClicked));
   const corrected = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-heard-correct"]');if(!b)return null;b.click();const inp=document.getElementById('searchInput');return {focused:document.activeElement===inp,value:inp?inp.value:null,sel:inp?inp.selectionEnd-inp.selectionStart:null};})()`);
