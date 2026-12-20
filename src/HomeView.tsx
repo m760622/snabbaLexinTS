@@ -733,13 +733,13 @@ const HomeViewInner: React.FC = () => {
                                 </div>
                             )}
                             {activeTab === 'games' && <GamesView />}
-                            {activeTab === 'learn' && (<>
+                            {activeTab === 'learn' && (<div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
                                 <div dir="rtl" data-testid="learn-entries" style={{ display: 'flex', gap: '10px', padding: '0 4px 12px' }}>
                                     <button data-testid="learn-games-entry" onClick={() => handleTabChange('games')} style={{ flex: 1, minHeight: '48px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>🎮 ألعاب</button>
                                     <button data-testid="learn-study-entry" onClick={() => handleTabChange('study')} style={{ flex: 1, minHeight: '48px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>🎓 ادرس</button>
                                 </div>
-                                <LearnView />
-                            </>)}
+                                <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}><LearnView /></div>
+                            </div>)}
                             {activeTab === 'study' && <StudyView onClose={() => handleTabChange('search')} />}
                             {activeTab === 'profile' && <ProfileView />}
                             {activeTab === 'add' && <AddWordView onBack={() => setActiveTab('search')} />}

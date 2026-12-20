@@ -347,18 +347,18 @@ export const LanguageManager = {
         // Set document direction and language class
         if (lang === 'ar') {
             // User requested NO RTL for Arabic
-            document.documentElement.setAttribute('dir', 'ltr'); // Changed from rtl to ltr
+            document.documentElement.setAttribute('dir', 'rtl'); // العربية أساسية واتجاه ثابت (3.3.6)
             document.documentElement.setAttribute('lang', 'ar');
             document.body.classList.add('lang-ar'); // Removed 'rtl' class
             document.body.classList.remove('rtl', 'ltr', 'lang-sv', 'lang-both');
         } else if (lang === 'sv') {
-            document.documentElement.setAttribute('dir', 'ltr');
+            document.documentElement.setAttribute('dir', 'rtl'); // اتجاه ثابت لا ينقلب بين الشاشات
             document.documentElement.setAttribute('lang', 'sv');
             document.body.classList.add('ltr', 'lang-sv');
             document.body.classList.remove('rtl', 'lang-ar', 'lang-both');
         } else {
             // Both - default to LTR
-            document.documentElement.setAttribute('dir', 'ltr');
+            document.documentElement.setAttribute('dir', 'rtl'); // اتجاه ثابت لا ينقلب بين الشاشات
             document.documentElement.setAttribute('lang', 'sv');
             document.body.classList.add('lang-both');
             document.body.classList.remove('rtl', 'ltr', 'lang-ar', 'lang-sv');

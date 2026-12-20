@@ -277,7 +277,7 @@ const checkTouchScroll = async theme => {
   // بطاقة نتيجة بحث
   await clickTab('home');
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); const sc=document.querySelector('.app-scroll'); if(sc) sc.scrollTop=0; return !!inp})()`);
-  await sleep(2500);
+  await sleep(4000);
   pt = await centerOf('.smart-card');
   if (pt) {
     await touchDrag(pt.x, pt.y, pt.y - 300);
