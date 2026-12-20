@@ -39,4 +39,13 @@ describe('3.3.5 features', () => {
         expect(svc).toContain('scheduleSnoozeReminder');
         expect(svc).toContain('SNOOZE_NOTIF_ID');
     });
+    it("design fixes from Mohammed screenshot: RTL greeting, compact card, labelled dock", () => {
+        const home = fs.readFileSync("src/HomeView.tsx", "utf8");
+        expect(home).toContain("voice-lang-row");
+        expect(home).toContain("dock-label");
+        expect(home).toContain("smart-word-col");
+        const css = fs.readFileSync("assets/css/design-system.css", "utf8");
+        expect(css).toContain(".home-greeting h1");
+        expect(css).toContain("border-left: none !important");
+    });
 });

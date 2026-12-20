@@ -467,3 +467,57 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-info 
 html[data-theme] .learn-view-container .daily-challenge.compact * { color: #ffffff !important; }
 html[data-theme] .learn-view-container .daily-challenge.compact .challenge-reward,
 html[data-theme] .learn-view-container .daily-challenge.compact .challenge-reward * { color: #0b5c46 !important; }
+
+/* ═══ إصلاحات لقطة محمد 20 ديسمبر 2026: بلا فراغ مهدور وبلا قصّ ═══ */
+.home-greeting { direction: rtl; text-align: right; width: 100%; box-sizing: border-box; }
+.home-greeting .ds-kicker { text-align: right; direction: rtl; }
+.home-greeting h1 {
+  direction: rtl; text-align: right; width: 100%; max-width: none;
+  font-size: clamp(1.55rem, 7.2vw, 2rem); line-height: 1.35;
+}
+.voice-lang-row {
+  display: flex; gap: 6px; align-items: center; flex-wrap: nowrap;
+  margin-top: 8px; padding: 0 16px; box-sizing: border-box; width: 100%;
+  direction: rtl;
+}
+.voice-lang-label {
+  flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; text-align: right;
+  font-size: 0.85rem; opacity: 0.8; font-weight: 800;
+}
+.voice-lang-row button {
+  flex: 0 0 auto; white-space: nowrap; padding: 6px 10px !important;
+  font-size: 0.85rem;
+}
+.app-search-box input { text-align: start; }
+.smart-card { border-radius: 20px !important; }
+.smart-card .progress-bar { border-radius: 20px 20px 0 0; }
+.smart-card .smart-inner { padding: 12px 14px; gap: 6px; border-radius: 0 0 20px 20px; }
+.smart-card .smart-header { gap: 8px; }
+.smart-card .header-left { min-width: 0; flex: 0 1 auto; }
+.smart-card .type-label {
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap; letter-spacing: 0; font-size: 0.74rem;
+  padding: 5px 11px; max-width: 100%;
+}
+.smart-card .type-label .status-dot { flex: 0 0 auto; }
+.smart-card .smart-actions { flex: 0 0 auto; }
+.smart-card .smart-btn { min-width: 38px; min-height: 38px; }
+.smart-card .smart-body {
+  flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.smart-card .smart-word-col { min-width: 0; flex: 1 1 auto; }
+.smart-card .swedish-text { font-size: 1.35rem !important; }
+.smart-card .arabic-text {
+  flex: 0 1 auto; text-align: right; font-size: 1.18rem !important;
+  line-height: 1.4; padding-top: 2px;
+}
+.smart-card .definition-text {
+  border-left: none !important; border-inline-start: none !important;
+  background: var(--surface-secondary); border-radius: 10px;
+  padding: 6px 10px; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.app-dock-item .dock-icon { line-height: 1.1; }
+.app-dock-item .dock-label {
+  font-size: 0.62rem; font-weight: 800; line-height: 1.1; white-space: nowrap;
+}

@@ -23,7 +23,7 @@ describe('iPad layout (3.1.7)', () => {
       rest = rest.slice(0, i) + rest.slice(j + 1);
     }
     // الاستثناء الوحيد: حجز الشريط السفلي الأساسي لكل العروض (3.1.8)
-    expect(rest).toContain('--dock-height: calc(87px + env(safe-area-inset-bottom, 0px) * 0.3)');
+    expect(rest).toContain('--dock-height: calc(96px + env(safe-area-inset-bottom, 0px) * 0.3)');
     expect(rest.replace(/:root\s*\{[^}]*\}/, '').trim()).toBe('');
     expect(css).toContain('@media (min-width: 768px)');
     expect(css).toContain('@media (min-width: 1024px)');

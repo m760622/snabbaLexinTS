@@ -12,13 +12,13 @@ const home = fs.readFileSync(path.resolve('src/HomeView.tsx'), 'utf8');
 describe('dock reserve (3.1.8)', () => {
   it('base --dock-height defined outside any media query in bundled css', () => {
     const base = ipad.split('@media')[0];
-    expect(base).toContain('--dock-height: calc(87px + env(safe-area-inset-bottom, 0px) * 0.3)');
+    expect(base).toContain('--dock-height: calc(96px + env(safe-area-inset-bottom, 0px) * 0.3)');
     expect(main).toContain("import '../assets/css/ipad.css'");
   });
 
   it('HomeView reserve has a fallback so it can never collapse to 0', () => {
     expect(home).toContain(
-      "marginBottom: 'var(--dock-height, calc(87px + env(safe-area-inset-bottom, 0px) * 0.3))'"
+      "marginBottom: 'var(--dock-height, calc(96px + env(safe-area-inset-bottom, 0px) * 0.3))'"
     );
   });
 });

@@ -9,7 +9,7 @@
    خلف الشريط. 3.3.2: الشريط يجلس قرب الحافة: ارتفاع 67 + إزاحة
    6 + ثلث منطقة الأمان + فجوة 14، فلا فراغ كبير أسفله على آيفون محمد. */
 :root {
-  --dock-height: calc(87px + env(safe-area-inset-bottom, 0px) * 0.3);
+  --dock-height: calc(96px + env(safe-area-inset-bottom, 0px) * 0.3);
 }
 
 @media (min-width: 768px) {

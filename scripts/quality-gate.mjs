@@ -416,6 +416,30 @@ for (const theme of ['light', 'dark']) {
   const dockGap = await ev(`(()=>{const d=document.querySelector('.app-dock');if(!d)return null;const r=d.getBoundingClientRect();return {gap:Math.round(window.innerHeight-r.bottom),dockH:Math.round(r.height),innerH:window.innerHeight};})()`);
   console.log(theme + ' dock-gap:', JSON.stringify(dockGap));
   if (!dockGap || dockGap.gap > 24 || dockGap.gap < 0) failures.push(theme + ': dock gap below bar too big ' + JSON.stringify(dockGap));
+  // إصلاحات لقطة محمد 20 ديسمبر: عنوان RTL بلا فراغ، رقائق بلا قصّ،
+  // بحث RTL، بطاقة مضغوطة، شريط بأسماء — بعرض هاتفه الفعلي 393
+  await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
+  await sleep(900);
+  const designHome = await ev(`(()=>{const vw=innerWidth;const h=document.querySelector('.home-greeting h1');const hr=h?h.getBoundingClientRect():null;const lh=h?parseFloat(getComputedStyle(h).lineHeight):0;const k=document.querySelector('.ds-kicker');const chips=[...document.querySelectorAll('.voice-lang-row button')].map(b=>{const r=b.getBoundingClientRect();return {t:b.textContent.trim(),l:Math.round(r.left),r:Math.round(r.right)};});const row=document.querySelector('.voice-lang-row');const labels=[...document.querySelectorAll('.dock-label')].map(e=>e.textContent.trim());const addBtn=[...document.querySelectorAll('.app-dock-item')].find(b=>b.getAttribute('aria-label')&&b.getAttribute('aria-label').includes('إضافة'));return {vw,hLines:hr&&lh?+(hr.height/lh).toFixed(2):null,hRight:hr?Math.round(hr.right):null,hWidth:hr?Math.round(hr.width):null,kicker:k?k.textContent.trim():null,chips,rowH:row?Math.round(row.getBoundingClientRect().height):null,labels,addBg:addBtn?getComputedStyle(addBtn).backgroundColor:null};})()`);
+  console.log(theme + ' design-home-393:', JSON.stringify(designHome));
+  if (!designHome || designHome.hLines > 2.1 || designHome.hRight < designHome.vw - 28 || designHome.hWidth < designHome.vw - 64) failures.push(theme + ': greeting title wasted/clipped ' + JSON.stringify(designHome));
+  if (!designHome.kicker || !designHome.kicker.startsWith('قاموس')) failures.push(theme + ': kicker direction ' + JSON.stringify(designHome.kicker));
+  if (designHome.chips.some(c => c.l < 0 || c.r > designHome.vw) || designHome.rowH > 46) failures.push(theme + ': voice chips clipped/wrapped ' + JSON.stringify(designHome.chips) + ' rowH=' + designHome.rowH);
+  if (designHome.labels.length !== 6 || !designHome.labels.includes('إضافة') || !designHome.labels.includes('بحث')) failures.push(theme + ': dock labels missing ' + JSON.stringify(designHome.labels));
+  await checkShot(`design-home-393-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'جهالة');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2800);
+  const designCard = await ev(`(()=>{const vw=innerWidth;const inp=document.getElementById('searchInput');const mic=document.querySelector('[data-testid="voice-search"]');const counter=document.querySelector('[role="status"]');const card=document.querySelector('.smart-card');if(!card)return {vw,noCard:true};const cr=card.getBoundingClientRect();const label=card.querySelector('.type-label');const swe=card.querySelector('.swedish-text');const ar=card.querySelector('.arabic-text');const def=card.querySelector('.definition-text');const cs=getComputedStyle(card);return {vw,inputDir:inp?getComputedStyle(inp).direction:null,micRight:mic?Math.round(mic.getBoundingClientRect().right):null,counterText:counter?counter.textContent.trim():null,counterRight:counter?Math.round(counter.getBoundingClientRect().right):null,cardH:Math.round(cr.height),labelH:label?Math.round(label.getBoundingClientRect().height):null,labelText:label?label.textContent.trim():null,arTop:ar?Math.round(ar.getBoundingClientRect().top-cr.top):null,sweTop:swe?Math.round(swe.getBoundingClientRect().top-cr.top):null,defBorderLeft:def?getComputedStyle(def).borderLeftWidth:null,radii:[cs.borderTopLeftRadius,cs.borderTopRightRadius,cs.borderBottomLeftRadius,cs.borderBottomRightRadius]};})()`);
+  console.log(theme + ' design-card-393:', JSON.stringify(designCard));
+  if (!designCard || designCard.noCard || designCard.labelH > 36 || Math.abs(designCard.arTop - designCard.sweTop) > 64 || designCard.cardH > 250) failures.push(theme + ': result card wasted/broken ' + JSON.stringify(designCard));
+  if (designCard.defBorderLeft !== '0px') failures.push(theme + ': definition orphan bracket border ' + JSON.stringify(designCard.defBorderLeft));
+  if (new Set(designCard.radii).size !== 1) failures.push(theme + ': card corners inconsistent ' + JSON.stringify(designCard.radii));
+  if (designCard.micRight > designCard.vw / 2 || designCard.counterRight > designCard.vw / 2) failures.push(theme + ': search order not RTL ' + JSON.stringify(designCard));
+  await checkShot(`design-card-393-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(700);
+  await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 932, deviceScaleFactor: 1, mobile: true });
+  await sleep(700);
   await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); ar&&ar.click(); return !!ar})()`);
   await sleep(600);
   const vlang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); const sv=document.querySelector('[data-testid="voice-lang-sv"]'); return ar&&sv?{ar:ar.getAttribute('aria-pressed'),sv:sv.getAttribute('aria-pressed')}:null;})()`);

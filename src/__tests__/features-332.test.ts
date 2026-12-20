@@ -57,7 +57,7 @@ describe('3.3.2 features', () => {
         expect(home).toContain("bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)'");
         expect(home).not.toContain("bottom: 'calc(20px + env(safe-area-inset-bottom");
         const ipad = fs.readFileSync('assets/css/ipad.css', 'utf8');
-        expect(ipad).toContain('--dock-height: calc(87px + env(safe-area-inset-bottom, 0px) * 0.3)');
+        expect(ipad).toContain('--dock-height: calc(96px + env(safe-area-inset-bottom, 0px) * 0.3)');
         expect(ipad).toContain('.app-dock-wrap { bottom: calc(8px + env(safe-area-inset-bottom, 0px) * 0.3) !important; }');
     });
 });
