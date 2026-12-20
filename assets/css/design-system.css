@@ -625,3 +625,48 @@ html { direction: rtl; }
   box-sizing: border-box; overflow-x: hidden;
 }
 html, body, .app-shell, .app-scroll, .results-grid { overflow-anchor: none !important; }
+
+/* ═══ إصلاحات بصرية 20 ديسمبر 2026 (محلي، بلا نشر) ═══ */
+/* حبة اقرأ الأولى: الأيقونة لا تلامس النص العربي */
+.voice-lang-row { flex-wrap: wrap; row-gap: 6px; }
+.voice-lang-row button { display: inline-flex; align-items: center; gap: 6px; }
+.voice-lang-row [data-testid="voice-read-first"] span { unicode-bidi: isolate; }
+/* مداخل التعلّم والإعدادات بعرض الحاوية كاملًا لا عمود ضيق */
+body.lang-both [data-testid="learn-entries"], body.lang-both [data-testid="settings-entries"], [data-testid="learn-entries"], [data-testid="settings-entries"] {
+  width: min(1028px, calc(100vw - 32px)); min-width: min(1028px, calc(100vw - 32px)); flex: 0 0 auto; box-sizing: border-box; align-self: stretch; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+}
+[data-testid="learn-entries"] button, [data-testid="settings-entries"] button {
+  flex: 1 1 0; min-width: 0;
+}
+/* أزرار إجراءات التفاصيل صف واحد متساوٍ */
+body.lang-both .details-quick-actions { display: flex !important; }
+.details-quick-actions button {
+  flex: 1 1 0; min-width: 0; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.details-badge { unicode-bidi: isolate; }
+/* شريط إجراءات التفاصيل فوق الشريط السفلي ولا يحجب آخر المحتوى */
+.details-action-bar { bottom: calc(var(--dock-height, 96px) + 10px); }
+.details-page-container { padding-bottom: calc(var(--dock-height, 96px) + 90px); }
+/* حجز أسفل التمرير للشريط العائم */
+.app-scroll { padding-bottom: calc(var(--dock-height, 96px) + 28px) !important; scroll-padding-bottom: calc(var(--dock-height, 96px) + 28px); }
+/* بلاطات المواقف: عنوان لا يخرج ولا يتداخل مع الأيقونة */
+.situation-tile { min-width: 0; overflow: hidden; }
+.situation-tile-icon { display: block; margin-bottom: 2px; }
+.situation-tile-ar { overflow-wrap: break-word; line-height: 1.35; }
+.situation-tile-sv { overflow-wrap: anywhere; word-break: break-word; line-height: 1.3; }
+/* بطاقات النتائج المدمجة: ترجمة على سطرين بدل قصّ فوري */
+.smart-card-compact { height: 76px; min-height: 76px; max-height: 76px; }
+.smart-card-compact .compact-arabic {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.85rem; line-height: 1.35;
+}
+/* أزرار الوصول السريع في التعلّم: تسمية عربية كاملة بلا كسر وسط الكلمة */
+.quick-access-row { flex-wrap: wrap; }
+.quick-btn { flex: 1 1 0; max-width: none; min-width: 0; }
+.quick-btn .quick-label {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: normal; word-break: keep-all; line-height: 1.35;
+  font-size: 0.72rem; max-width: 100%;
+}

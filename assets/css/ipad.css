@@ -22,7 +22,7 @@
 
   /* ─── هيكل عام: حشوة أوسع وشريط سفلي بعرض مناسب ─── */
   .app-shell > * { min-width: 0; }
-  .app-scroll { padding: 14px 28px 28px !important; }
+  .app-scroll { padding: 14px 28px calc(var(--dock-height, 104px) + 28px) !important; }
   .app-topbar { padding: 18px 28px 14px !important; }
   .app-search-row { padding: 0 28px !important; justify-content: center; }
   .app-search-box { max-width: 760px; }
@@ -54,9 +54,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     padding: 0 !important;
-    align-items: stretch;
+    align-items: start;
   }
-  .home-extras > button { margin: 0 !important; height: 100%; }
+  .home-extras > button { margin: 0 !important; height: auto; }
   .home-extras > button:last-child { grid-column: 1 / -1; }
 
   /* ─── نتائج البحث والمفضلة: شبكة بطاقات ─── */
@@ -99,11 +99,12 @@
   .settings-scroll-area {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
     gap: 14px;
     align-items: start;
     align-content: start;
   }
-  .settings-section { margin-bottom: 0 !important; min-width: 0; }
+  .settings-section { margin-bottom: 0 !important; min-width: 0; min-height: max-content; }
   .settings-section:has(> div) { grid-column: 1 / -1; }
 
   /* ─── الملف الشخصي: إحصاء وإنجازات جنباً إلى جنب ─── */

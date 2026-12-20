@@ -15,7 +15,7 @@ const QuickAccessRow: React.FC<QuickAccessRowProps> = ({ onNavigate }) => {
             <button className="quick-btn" onClick={() => onNavigate('asma')} title="Guds 99 Namn · أسماء الله الحسنى" aria-label="Guds 99 Namn · أسماء الله الحسنى">
                 <span className="quick-icon">📿</span>
                 <span className="quick-label sv-text">99 Namn</span>
-                <span className="quick-label ar-text">أسماء الله</span>
+                <span className="quick-label ar-text">أسماء الله الحسنى</span>
             </button>
             <button className="quick-btn" onClick={() => onNavigate('ordsprak')} title="Svenska Ordspråk · الأمثال السويدية" aria-label="Svenska Ordspråk · الأمثال السويدية">
                 <span className="quick-icon">📜</span>

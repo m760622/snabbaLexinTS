@@ -145,14 +145,14 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
             <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>🧭 قوائم مواقف</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
                 {SITUATIONS.map(sit => (
-                    <button key={sit.id} data-testid={`situation-${sit.id}`}
+                    <button key={sit.id} className="situation-tile" data-testid={`situation-${sit.id}`}
                         aria-expanded={open === sit.id}
                         aria-label={`${sit.sv} · ${sit.ar}`}
                         onClick={() => setOpen(open === sit.id ? null : sit.id)}
                         style={{ background: open === sit.id ? 'rgba(13,148,136,0.15)' : 'var(--surface-secondary)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '12px', minHeight: '64px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box' }}>
-                        <div style={{ fontSize: '1.2rem' }}>{sit.icon}</div>
-                        <div dir="rtl" style={{ textAlign: 'right', fontWeight: 800 }}>{sit.ar}</div>
-                        <div dir="ltr" style={{ textAlign: 'left', fontWeight: 600, opacity: 0.7, fontSize: '0.8rem', borderTop: '1px solid var(--glass-border)', marginTop: '6px', paddingTop: '6px' }}>{sit.sv}</div>
+                        <div className="situation-tile-icon" style={{ fontSize: '1.2rem', lineHeight: 1.2 }}>{sit.icon}</div>
+                        <div dir="rtl" className="situation-tile-ar" style={{ textAlign: 'right', fontWeight: 800 }}>{sit.ar}</div>
+                        <div dir="ltr" className="situation-tile-sv" style={{ textAlign: 'left', fontWeight: 600, opacity: 0.7, fontSize: '0.8rem', borderTop: '1px solid var(--glass-border)', marginTop: '6px', paddingTop: '6px' }}>{sit.sv}</div>
                     </button>
                 ))}
             </div>

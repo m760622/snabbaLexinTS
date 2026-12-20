@@ -554,7 +554,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         {gender && (
                             <span className="details-badge details-badge-gold" dir="ltr">{gender}</span>
                         )}
-                        <span className="details-badge" style={{
+                        <span className="details-badge" dir="ltr" style={{
                             background: `${primaryColor}18`,
                             color: primaryColor,
                             border: `1px solid ${primaryColor}40`,
@@ -593,7 +593,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
             <div style={{ padding: '0 16px', maxWidth: '600px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 'var(--z-content)', marginTop: '10px' }}>
                 {activeTab === 'info' ? (
                     <>
-                        <div dir="rtl" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', margin: '4px 0 16px' }}>
+                        <div dir="rtl" className="details-quick-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', margin: '4px 0 16px', width: '100%', boxSizing: 'border-box' }}>
                             <button onClick={() => { HapticManager.light(); TTSManager.speak(swe, 'sv'); }} style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '10px 18px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', minHeight: '44px' }}>🔊 استمع</button>
                             <button onClick={() => { HapticManager.light(); setShowFlipCard(true); }} style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '10px 18px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', minHeight: '44px' }}>🎴 بطاقة قلب</button>
                             <button onClick={() => { HapticManager.light(); setShowQuickQuiz(true); }} style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '10px 18px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', minHeight: '44px' }}>⚡ اختبار سريع</button>

@@ -64,7 +64,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                         <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>{word.swedish}</span>
                         <span dir="rtl" style={{ fontSize: '1.25rem', fontWeight: 700 }}>{word.arabic}</span>
                     </div>
-                    {word.type && <div style={{ fontSize: '0.8rem', opacity: 0.65, marginTop: '2px' }}>{word.type}</div>}
+                    {word.type && <div dir="ltr" style={{ fontSize: '0.8rem', opacity: 0.65, marginTop: '2px', textAlign: 'left', unicodeBidi: 'isolate' }}>{word.type}</div>}
                 </button>
                 <button data-testid="daily-word-share-image" onClick={shareDailyWordImage}
                     aria-label={`Dela dagens ord som bildkort · شارك كلمة اليوم بصورة بطاقة: ${word.swedish} · ${word.arabic}`}
