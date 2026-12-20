@@ -242,9 +242,9 @@ const checkScrollEnd = async name => {
 const touchDrag = async (x, y1, y2) => {
   y2 = Math.max(60, y2); // إصبع حقيقي لا يخرج عن الشاشة؛ الخروج كان يلغي السحب
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y1, id: 1 }] });
-  for (let i = 1; i <= 12; i++) {
-    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y1 + (y2 - y1) * i / 12, id: 1 }] });
-    await sleep(40);
+  for (let i = 1; i <= 24; i++) {
+    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y1 + (y2 - y1) * i / 24, id: 1 }] });
+    await sleep(30);
   }
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await sleep(700);
