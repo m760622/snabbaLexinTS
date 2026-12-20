@@ -49,6 +49,16 @@ arabic_ext (field 4) by --fill-gaps, add-only and idempotent, so regeneration
 from the pre-wave-1 backup reproduces them exactly. Edit that dict, never
 data.json directly, or the addition is lost on regeneration.
 
+TypeSafe wave (2026-12-20, user-approved): the 366 remaining human/weak
+lexemes judged by TypeSafe Jev on 2026-12-18 and cleared by a stratified
+audit (359 accepts + 7 reassignments; the two unclean A3 accepts eftersom
+and c are held back) are classified in scripts/lexin_typesafe_pairs.csv
+and merged exactly like the multisense wave: a new primary entry when the
+row has none, otherwise an additional senses[] item labeled by its Swedish
+definition with conf="TypeSafe" and score = same-sense probability x100.
+No gap-filling in data.json from this wave. That CSV is the decisive
+selection reference.
+
 Search index: the same run also writes public/data/lexin-search.json
 (--search-out), a compact {rowId: "tr | tr | ..."} map of sidecar tr plus
 senses[].tr only (~1.4 MB vs the 8.6 MB sidecar), which the search worker
@@ -69,6 +79,8 @@ _ap.add_argument("--wave2-pairs", default=str(ROOT / "scripts/lexin_wave2_pairs.
 _ap.add_argument("--fill-out", default="", help="where --fill-gaps writes (default: --data-json)")
 _ap.add_argument("--multisense-pairs", default=str(ROOT / "scripts/lexin_multisense_pairs.csv"),
                  help="CSV of multisense lexin_id,data_id,tier,score,margin; empty string disables the merge")
+_ap.add_argument("--typesafe-pairs", default=str(ROOT / "scripts/lexin_typesafe_pairs.csv"),
+                 help="CSV of TypeSafe-wave lexin_id,data_id pairs; empty string disables the wave")
 _ap.add_argument("--search-out", default=str(ROOT / "public/data/lexin-search.json"),
                  help="compact tr+senses.tr search index for the search worker; empty string disables")
 _ap.add_argument("--add-nomatch", action=argparse.BooleanOptionalAction, default=True,
@@ -412,6 +424,98 @@ if ARGS.multisense_pairs:
     print(json.dumps({"multisense": ms_summary}, ensure_ascii=False))
 
 
+# --- TypeSafe wave: 366 Jev-judged human/weak senses (user-approved) ---
+ts_summary = None
+if ARGS.typesafe_pairs:
+    lexin_by_id = {lx["id"]: lx for lx in lexin}
+    row_by_id = {row["id"]: row for row in rows}
+    taken_lex = {r["lx"]["id"] for r in combined}
+    if ARGS.multisense_pairs:
+        with open(ARGS.multisense_pairs, encoding="utf-8") as f:
+            taken_lex |= {rec["lexin_id"] for rec in csv.DictReader(f)}
+    ts_pairs = []
+    with open(ARGS.typesafe_pairs, encoding="utf-8") as f:
+        for rec in csv.DictReader(f):
+            assert rec["lexin_id"] in lexin_by_id and rec["data_id"] in row_by_id, rec
+            assert rec["lexin_id"] not in taken_lex, rec
+            row_hw = norm_sv(row_by_id[rec["data_id"]]["headword"])
+            assert norm_sv(rec["headword"]) in {norm_sv(x) for x in re.split(r"[,;]", row_hw)} | {row_hw.rstrip(".")}, rec
+            ts_pairs.append(rec)
+    assert len(ts_pairs) == 366, len(ts_pairs)
+    assert len({r["lexin_id"] for r in ts_pairs}) == 366
+    assert not ({r["headword"] for r in ts_pairs} & {"eftersom", "c"}), "held-back A3 accept leaked in"
+    kind_counts = collections.Counter(r["kind"] for r in ts_pairs)
+    assert kind_counts == {"accept": 359, "reassign": 7}, kind_counts
+
+    def ts_payload(rec, existing_ar, existing_ex_sv, existing_idm_sv, full=False):
+        lx = lexin_by_id[rec["lexin_id"]]
+        e = extra_src.get(lx["id"], {})
+        tr = [t for t in lx["ara"]["translations"] if norm_ar(t) not in existing_ar]
+        ex = [[lx["examples_sv"][k], v] for k, v in lx["ara"]["examples"].items()
+              if k in lx["examples_sv"] and norm_sv(lx["examples_sv"][k]) not in existing_ex_sv]
+        cp = [[lx["compounds_sv"][k], v] for k, v in lx["ara"]["compounds"].items() if k in lx["compounds_sv"]]
+        idm = [[lx["idioms_sv"][k], v] for k, v in lx["ara"]["idioms"].items()
+               if k in lx["idioms_sv"] and norm_sv(lx["idioms_sv"][k]) not in existing_idm_sv]
+        out = {"lx": lx["id"], "def": lx["definition"], "conf": "TypeSafe",
+               "score": round(float(rec["same_sense"]) * 100), "margin": 0}
+        if full:
+            for k in ["p", "a", "infl", "rank", "variant", "altp", "alt"]:
+                if e.get(k): out[k] = e[k]
+        if tr: out["tr"] = tr
+        if ex: out["ex"] = ex
+        if cp: out["cp"] = cp
+        if idm: out["idm"] = idm
+        for k in ["gi", "cm", "ref", "theme", "ill", "cyc"]:
+            if e.get(k): out[k] = e[k]
+        idm_def = {k: v for k, v in e.get("idm_def", {}).items() if v}
+        if idm_def: out["idm_def"] = idm_def
+        if e.get("expl_sv") or e.get("expl_ar"): out["expl"] = [e.get("expl_sv", []), e.get("expl_ar", [])]
+        if e.get("abbr_sv") or e.get("abbr_ar"): out["abbr"] = [e.get("abbr_sv", []), e.get("abbr_ar", [])]
+        return out
+
+    ts_gain = collections.Counter(); ts_new_primaries = 0; ts_senses_added = 0
+    by_row = collections.defaultdict(list)
+    for rec in ts_pairs:
+        by_row[rec["data_id"]].append(rec)
+    for data_id, recs in by_row.items():
+        row = row_by_id[data_id]
+        recs.sort(key=lambda r: (-float(r["same_sense"]), int(r["lexin_id"])))
+        existing_ar = ar_components(row) | {norm_ar(row["ex_ar"]), norm_ar(row["idiom_ar"])}
+        existing_ex = {norm_sv(row["ex_sv"])} if row["ex_sv"] else set()
+        existing_idm = {norm_sv(row["idiom_sv"])} if row["idiom_sv"] else set()
+        if data_id in sidecar:
+            prim = sidecar[data_id]
+            existing_ar |= {norm_ar(t) for t in prim.get("tr", [])}
+            existing_ex |= {norm_sv(x[0]) for x in prim.get("ex", [])}
+            existing_idm |= {norm_sv(x[0]) for x in prim.get("idm", [])}
+            for sense in prim.get("senses") or []:
+                existing_ar |= {norm_ar(t) for t in sense.get("tr", [])}
+                existing_ex |= {norm_sv(x[0]) for x in sense.get("ex", [])}
+                existing_idm |= {norm_sv(x[0]) for x in sense.get("idm", [])}
+            start = 0
+        else:
+            prim = ts_payload(recs[0], existing_ar, existing_ex, existing_idm, full=True)
+            sidecar[data_id] = prim; ts_new_primaries += 1
+            for k in ["tr", "ex", "cp", "idm"]: ts_gain[k] += len(prim.get(k, []))
+            existing_ar |= {norm_ar(t) for t in prim.get("tr", [])}
+            existing_ex |= {norm_sv(x[0]) for x in prim.get("ex", [])}
+            existing_idm |= {norm_sv(x[0]) for x in prim.get("idm", [])}
+            start = 1
+        for rec in recs[start:]:
+            sense = ts_payload(rec, existing_ar, existing_ex, existing_idm, full=False)
+            sidecar[data_id].setdefault("senses", []).append(sense)
+            ts_senses_added += 1
+            for k in ["tr", "ex", "cp", "idm"]: ts_gain[k] += len(sense.get(k, []))
+            existing_ar |= {norm_ar(t) for t in sense.get("tr", [])}
+            existing_ex |= {norm_sv(x[0]) for x in sense.get("ex", [])}
+    ts_summary = {"accepted_senses": len(ts_pairs), "kinds": dict(kind_counts),
+                  "rows_touched": len(by_row), "new_primary_entries": ts_new_primaries,
+                  "senses_added": ts_senses_added, "gain": dict(ts_gain)}
+    assert ts_new_primaries == 362 and ts_senses_added == 4, ts_summary
+    assert ts_gain == {"tr": 594, "ex": 183, "cp": 60, "idm": 38}, ts_gain
+    print(json.dumps({"typesafe": ts_summary}, ensure_ascii=False))
+
+
 # --- no-match addition: all 4,104 as new LexinX rows (user-approved) ---
 new_rows = []
 nm_summary = None
@@ -496,7 +600,7 @@ if ARGS.add_nomatch:
     assert all(len(r) == 14 for r in new_rows)
     for lx, r in zip(nm, new_rows):
         sidecar[r[0]] = make_entry(lx, r)
-    assert len(sidecar) == 24207, len(sidecar)
+    assert len(sidecar) == 24207 + (ts_summary["new_primary_entries"] if ts_summary else 0), len(sidecar)
     nm_summary = {"new_rows": len(new_rows),
                   "with_example": sum(bool(r[7]) for r in new_rows),
                   "with_idiom": sum(bool(r[9]) for r in new_rows),
@@ -525,7 +629,7 @@ if ARGS.add_nomatch:
 
 
 doc = {"meta": {"version": 4 if nm_summary else (3 if ms_summary else 2), "source": "Lexin swe_swe+swe_ara (ISOF, CC BY 4.0)",
-                "scope": ("wave1+wave2 + multisense + all 4,104 no-match as new LexinX rows (user-approved)"
+                "scope": ("wave1+wave2 + multisense + TypeSafe 366 + all 4,104 no-match as new LexinX rows (user-approved)"
                           if nm_summary else
                           "wave1+wave2 + multisense (A1/A2/B1/B2/B3/C; human tiers excluded)"
                           if ms_summary else
