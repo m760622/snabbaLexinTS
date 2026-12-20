@@ -352,7 +352,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'بيت'); inp.dispatchEvent(new Event('input',{bubbles:true})); return !!inp})()`);
   await sleep(2500);
   const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>/träffar/.test(e.textContent)&&/نتيجة/.test(e.textContent)); return el?el.textContent.trim():''})()`);
-  if (!/\d+ träffar · \d+ نتيجة/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
+  if (!/\d+ نتيجة · \d+ träffar/.test(counter || '')) failures.push(theme + ': unclear result counter "' + counter + '"');
   await checkShot(`search-bayt-${theme}`);
   await checkScrollEnd(`search-bayt-${theme}`);
   // بحث Kandidat (3.2.5): بطاقاته كانت مقصوصة الطرفين في لقطة محمد
