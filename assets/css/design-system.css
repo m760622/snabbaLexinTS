@@ -616,3 +616,6 @@ html { direction: rtl; }
 }
 .app-dock-item { min-width: 72px; }
 .voice-lang-row { direction: rtl; }
+/* شاشات التعلّم الفرعية مصممة بتخطيطها الداخلي، والنص العربي داخلها RTL */
+.learn-view-container, .quran-view-container, .cognates-view-container,
+.asma-view-container, .ordsprak-view-container { direction: ltr; }
