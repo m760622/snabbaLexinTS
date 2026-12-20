@@ -56,11 +56,11 @@ describe("3.3.5 design fixes round 2 (Mohammed screenshots 11:16)", () => {
     expect(css).toContain(".app-dock-item[data-tab=\"add\"] { color: #0b3d2e !important; }");
     expect(css).toContain(".smart-card .smart-translation");
     const extras = fs.readFileSync("src/components/HomeExtras.tsx", "utf8");
-    expect(extras.indexOf("🎓 ادرس")).toBeLessThan(extras.indexOf("STUDERA"));
-    expect(extras.indexOf("📚 أكمل درسك")).toBeLessThan(extras.indexOf("FORTSÄTT LEKTIONEN"));
+    expect(extras).toContain("🎓 ادرس"); expect(extras).not.toContain("STUDERA");
+    expect(extras).toContain("📚 أكمل درسك"); expect(extras).not.toContain("FORTSÄTT");
     const home = fs.readFileSync("src/HomeView.tsx", "utf8");
     expect(home).toContain("آخر عمليات البحث");
-    expect(home).toContain("placeholder=\"ابحث عن كلمة أو Sök ord\"");
+    expect(home).toContain("placeholder=\"ابحث بالعربية أو السويدية\"");
     expect(home).toContain("اقرأ الأولى:"); expect(home).toContain("مفعّلة"); expect(home).toContain("مطفأة");
     expect(home).toContain('🔊 <span dir="rtl">اقرأ الأولى:');
     expect(home).toContain("0 4px 15px 4px");

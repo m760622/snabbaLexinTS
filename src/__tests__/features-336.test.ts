@@ -67,3 +67,21 @@ describe('3.3.6 features', () => {
         expect(gate).toContain('dock contrast below 4.5');
     });
 });
+
+describe('3.3.6 professional simplification (Mohammed screenshots)', () => {
+    it('four dock tabs, Arabic-first, no zero flame/trophy, no random percent', () => {
+        const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
+        expect(home).toContain("['search', 'learn', 'favorites', 'settings']");
+        expect(home).toContain('learn-games-entry');
+        expect(home).toContain('settings-profile-entry');
+        expect(home).toContain('settings-add-entry');
+        expect(home).not.toContain('🔥 {stats.streak}');
+        expect(home).toContain('type-dot-legend');
+        expect(home).toContain('searchTerm && results.length > 0');
+        const details = fs.readFileSync('src/DetailsView.tsx', 'utf8');
+        expect(details).not.toContain('Math.random() * 40');
+        expect(details).toContain('محفوظة في مفضلتي');
+        const idx = fs.readFileSync('index.html', 'utf8');
+        expect(idx).toContain('<html lang="ar" dir="rtl">');
+    });
+});

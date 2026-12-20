@@ -48,9 +48,9 @@ describe('bilingual labels', () => {
     }
   });
 
-  it('result counter is explicit in both languages', () => {
+  it('result counter is Arabic-first (3.3.6 simplification)', () => {
     const home = read('src/HomeView.tsx');
-    expect(home).toContain('träffar ·');
+    expect(home).toContain('{results.length} نتيجة');
     expect(home).toContain('نتيجة');
     expect(home).not.toContain('{results.length}x');
   });
@@ -71,10 +71,9 @@ describe('accessible names', () => {
     expect(s).toContain('Båda språken · كلتا اللغتين');
   });
 
-  it('bottom navigation is named in both languages', () => {
+  it('bottom navigation is four Arabic tabs (3.3.6)', () => {
     const home = read('src/HomeView.tsx');
-    for (const t of ['Sök · بحث', 'Spel · ألعاب', 'Lär dig · تعلّم',
-      'Lägg till ord · إضافة كلمة', 'Profil · الملف الشخصي', 'Inställningar · الإعدادات'])
+    for (const t of ["'search', 'learn', 'favorites', 'settings'", 'learn-games-entry', 'settings-add-entry', 'settings-profile-entry'])
       expect(home).toContain(t);
   });
 

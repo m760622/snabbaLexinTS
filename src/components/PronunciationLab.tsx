@@ -170,9 +170,9 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
         <div style={{
             position: 'relative',
             width: '100%',
-            height: '400px',
-            background: 'radial-gradient(circle at center, #1e293b 0%, #0f172a 100%)',
-            borderRadius: '32px',
+            height: '260px',
+            background: 'var(--card)',
+            borderRadius: '20px',
             overflow: 'hidden',
             border: `1px solid ${waveColor}33`,
             boxShadow: `0 20px 60px -10px ${waveColor}22`,
@@ -193,7 +193,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
             {/* Main Word Display */}
             <div style={{
                 position: 'relative', zIndex: 10,
-                fontSize: '3rem', fontWeight: '900',
+                fontSize: '1.6rem', fontWeight: '900',
                 color: 'var(--ink)',
                 textShadow: `0 0 30px ${waveColor}66`,
                 marginBottom: '20px',
@@ -220,7 +220,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
             <div
                 onClick={toggleRecording}
                 style={{
-                    width: '180px', height: '180px',
+                    width: '96px', height: '96px',
                     borderRadius: '50%',
                     background: 'var(--card-2)',
                     border: `2px solid ${waveColor}44`,

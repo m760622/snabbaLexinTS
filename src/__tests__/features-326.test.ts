@@ -12,7 +12,9 @@ describe('3.2.6 features', () => {
     });
     it('conjugation table labels verb forms', () => {
         const rows = conjugationRows('Verb.', 'arbeta', 'arbeta, arbetar, arbetade, arbetat');
-        expect(rows.map(r => r.labelSv)).toEqual(['Infinitiv', 'Presens', 'Preteritum', 'Supinum']);
+        expect(rows.map(r => r.labelSv)).toEqual(['Infinitiv / Imperativ', 'Presens', 'Preteritum', 'Supinum']);
+        const bet = conjugationRows('Verb.', 'Betvingar', 'betvingar, betvingare, betvingade, betvingat, betvinga');
+        expect(bet.map(r => r.labelAr)).toEqual(['المضارع', 'اسم فاعل', 'الماضي', 'اسم المفعول', 'المصدر / الأمر']);
     });
     it('situation lists: twenty-three situations, twelve dictionary words each', () => {
         expect(SITUATIONS.map(s => s.id)).toEqual(['doctor', 'school', 'work', 'municipality', 'travel', 'housing', 'emergency', 'bank-post', 'dentist-pharmacy', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'airport-train', 'home-family', 'time-numbers', 'body-health', 'food-drink', 'winter-clothes-body', 'daily-transport']);

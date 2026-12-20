@@ -142,8 +142,7 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
 
     return (
         <div style={card} data-testid="situation-lists">
-            <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>🧭 SITUATIONER</div>
-            <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>قوائم مواقف</div>
+            <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>🧭 قوائم مواقف</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
                 {SITUATIONS.map(sit => (
                     <button key={sit.id} data-testid={`situation-${sit.id}`}
@@ -152,8 +151,8 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                         onClick={() => setOpen(open === sit.id ? null : sit.id)}
                         style={{ background: open === sit.id ? 'rgba(13,148,136,0.15)' : 'var(--surface-secondary)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '12px', minHeight: '64px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box' }}>
                         <div style={{ fontSize: '1.2rem' }}>{sit.icon}</div>
-                        <div style={{ fontWeight: 800 }}>{sit.sv}</div>
-                        <div dir="rtl" style={{ textAlign: 'right', fontWeight: 700, opacity: 0.85 }}>{sit.ar}</div>
+                        <div dir="rtl" style={{ textAlign: 'right', fontWeight: 800 }}>{sit.ar}</div>
+                        <div dir="ltr" style={{ textAlign: 'left', fontWeight: 600, opacity: 0.7, fontSize: '0.8rem', borderTop: '1px solid var(--glass-border)', marginTop: '6px', paddingTop: '6px' }}>{sit.sv}</div>
                     </button>
                 ))}
             </div>
@@ -163,13 +162,13 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                         aria-label={`Dela listan som text · شارك القائمة كنص: ${sit.sv} · ${sit.ar}`}
                         onClick={() => shareList(sit)}
                         style={{ flexBasis: '100%', background: 'rgba(13,148,136,0.15)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '9px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 800 }}>
-                        {shared === sit.id ? '✓ Delad · تمت المشاركة' : '↗ Dela som text · شارك القائمة كنص'}
+                        {shared === sit.id ? '✓ تمت المشاركة' : '↗ شارك القائمة كنص'}
                     </button>
                     <button data-testid={`situation-share-image-${sit.id}`}
                         aria-label={`Dela listan som bildkort · شارك القائمة بصورة بطاقة: ${sit.sv} · ${sit.ar}`}
                         onClick={() => shareListImage(sit)}
                         style={{ flexBasis: '100%', background: 'var(--bg-glass)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '9px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 800 }}>
-                        🖼️ Dela som bildkort · شارك القائمة بصورة بطاقة
+                        🖼️ شارك القائمة بصورة بطاقة
                     </button>
                     {sit.words.map(w => (
                         <button key={w} data-testid="situation-word"

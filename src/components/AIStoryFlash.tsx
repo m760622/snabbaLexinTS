@@ -40,7 +40,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
             setContent({
                 sv: exampleSwe,
                 ar: exampleArb,
-                tag: '📚 Dictionary Context',
+                tag: '📚 مثال من القاموس',
                 isReal: true
             });
             setStatus('ready');
@@ -170,11 +170,9 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
 
     return (
         <div style={{
-            background: content?.isReal
-                ? 'linear-gradient(160deg, #064e3b 0%, #022c22 100%)' // Deep Green for Real
-                : 'linear-gradient(160deg, #1c1c1e 0%, #0f172a 100%)', // Blue/Dark for AI
-            borderRadius: '24px', padding: '30px',
-            margin: '25px 0', border: `1px solid ${content?.isReal ? '#059669' : '#333'}`,
+            background: 'var(--card)',
+            borderRadius: '20px', padding: '20px',
+            margin: '16px 0', border: '1px solid var(--line)',
             boxShadow: '0 20px 50px -10px rgba(0,0,0,0.5)',
             position: 'relative', overflow: 'hidden'
         }}>
@@ -187,17 +185,16 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
             }}></div>
 
             {/* Tag Badge */}
-            <div style={{
-                position: 'absolute', top: '15px', right: '15px',
-                background: 'var(--card-2)', padding: '4px 12px', borderRadius: '12px',
-                fontSize: '0.75rem', color: 'var(--ink)', border: '1px solid rgba(255,255,255,0.1)'
+            <div dir="rtl" style={{
+                background: 'var(--card-2)', padding: '4px 12px', borderRadius: '12px', display: 'inline-block', marginBottom: '12px',
+                fontSize: '0.75rem', color: 'var(--ink)', border: '1px solid var(--line)'
             }}>
                 {content?.tag}
             </div>
 
             {/* Swedish Content */}
             <div style={{
-                fontSize: '1.3rem', lineHeight: 1.6, color: '#e2e8f0',
+                fontSize: '1.1rem', lineHeight: 1.6, color: 'var(--ink)',
                 marginBottom: '25px', textAlign: 'center',
                 fontFamily: '"Inter", sans-serif', letterSpacing: '-0.01em'
             }}>
@@ -209,7 +206,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
 
             {/* Arabic Content */}
             <div dir="rtl" style={{
-                fontSize: '1.6rem', lineHeight: 1.8, color: '#f8fafc',
+                fontSize: '1.2rem', lineHeight: 1.8, color: 'var(--ink)',
                 fontFamily: '"Tajawal", sans-serif',
                 textAlign: 'center', fontWeight: '500'
             }}>
@@ -228,7 +225,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
                             transition: 'all 0.2s'
                         }}
                     >
-                        🔄 Ny Mening · 🔄 جملة جديدة
+                        🔄 جملة جديدة
                     </button>
                 </div>
             )}

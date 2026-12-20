@@ -518,17 +518,13 @@ const HomeViewInner: React.FC = () => {
                     <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
                         <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
-                        <div style={{ ...styles.statsBadge, gap: '8px' }} className="premium-card">
-                            <span className="fire-active" title="Dagar i rad · أيام متتالية" aria-label={`Dagar i rad: ${stats.streak} · أيام متتالية: ${stats.streak}`}>🔥 {stats.streak}</span>
-                            <span style={{ opacity: 0.3 }}>|</span>
-                            <span title="Prestationer · الإنجازات" aria-label={`Prestationer: ${stats.unlocked} av ${stats.total} · الإنجازات: ${stats.unlocked} من ${stats.total}`}>🏆 {stats.unlocked}</span>
-                        </div>
+
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow} className="app-search-row">
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
-                                <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث عن كلمة أو Sök ord" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
+                                <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -536,18 +532,18 @@ const HomeViewInner: React.FC = () => {
                                     style={{ position: 'absolute', left: '10px', zIndex: 2, top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px', borderRadius: '12px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     🎤
                                 </button>
-                                {results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} träffar · ${results.length} نتيجة`}><bdi>{results.length} نتيجة</bdi> · <bdi>{results.length} träffar</bdi></span>}
+                                {searchTerm && results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} نتيجة`}>{results.length} نتيجة</span>}
                             </div>
                         </div>
                     )}
                     {(activeTab === 'search' || activeTab === 'favorites') && voiceHeard && (
                         <div data-testid="voice-heard" role="status" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 Hörde: «{voiceHeard}» · <span dir="rtl">سمعت: «{voiceHeard}»</span>{voiceAltTranslation(voiceHeard) && <span data-testid="voice-heard-translation" dir="rtl"> · {voiceAltTranslation(voiceHeard)}</span>}</span>
+                            <span dir="rtl" style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 سمعت: «{voiceHeard}»{voiceAltTranslation(voiceHeard) && <span data-testid="voice-heard-translation" dir="rtl"> · {voiceAltTranslation(voiceHeard)}</span>}</span>
                             <button data-testid="voice-heard-correct"
                                 aria-label="Rätta det hörda · صحّح ما سمعته"
                                 onClick={() => { const inp = document.getElementById('searchInput') as HTMLInputElement | null; if (inp) { inp.focus(); inp.select(); } }}
                                 style={{ minHeight: '36px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
-                                ✏️ Rätta · <span dir="rtl">صحّح</span>
+                                ✏️ صحّح
                             </button>
                             <button data-testid="voice-heard-dismiss"
                                 aria-label="Dölj · إخفاء"
@@ -557,7 +553,7 @@ const HomeViewInner: React.FC = () => {
                             </button>
                             {voiceAlternatives.length > 1 && (
                                 <span style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '0.8rem', opacity: 0.75, fontWeight: 700 }}>Menade du · <span dir="rtl">هل قصدت؟</span></span>
+                                    <span dir="rtl" style={{ fontSize: '0.8rem', opacity: 0.75, fontWeight: 700 }}>هل قصدت؟</span>
                                     {voiceAlternatives.map(alt => (
                                         <button key={alt} data-testid="voice-alternative"
                                             aria-pressed={alt === voiceHeard}
@@ -604,7 +600,7 @@ const HomeViewInner: React.FC = () => {
                             {activeTab === 'search' && !searchTerm && (
                                 <div style={{ marginBottom: '20px' }} className="home-sections tab-content-active">
                                     <div className="home-greeting" dir="rtl">
-                                        <div className="ds-kicker">قاموس سويدي عربي · <span dir="ltr">SNABBALEXIN</span></div>
+                                        <div className="ds-kicker">قاموس سويدي عربي</div>
                                         <h1>ماذا تريد أن تتعلم اليوم؟</h1>
                                     </div>
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '0 4px', marginBottom: '14px' }}>
@@ -619,7 +615,7 @@ const HomeViewInner: React.FC = () => {
                                                 <span data-testid="home-favorites-count" style={{ background: '#0d9488', color: '#fff', fontSize: '0.85rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{favoritesSet.size}</span>
                                             </div>
                                             <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: '6px', textAlign: 'right' }}>مفضلتي</div>
-                                            <div style={{ fontSize: '0.85rem', opacity: 0.75 }}>Mina favoriter</div>
+                                            <div dir="rtl" style={{ fontSize: '0.85rem', opacity: 0.75, textAlign: 'right' }}>كلماتك المحفوظة</div>
                                         </button>
                                         <button
                                             data-testid="home-mistakes-entry"
@@ -632,7 +628,7 @@ const HomeViewInner: React.FC = () => {
                                                 <span data-testid="home-mistakes-count" style={{ background: '#ef4444', color: '#fff', fontSize: '0.85rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{mistakesCount}</span>
                                             </div>
                                             <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: '6px', textAlign: 'right' }}>أخطائي</div>
-                                            <div style={{ fontSize: '0.85rem', opacity: 0.75 }}>Mina fel</div>
+                                            <div dir="rtl" style={{ fontSize: '0.85rem', opacity: 0.75, textAlign: 'right' }}>كلمات أخطأت فيها</div>
                                         </button>
                                     </div>
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
@@ -641,12 +637,12 @@ const HomeViewInner: React.FC = () => {
                                     {history.length > 0 && (
                                         <div style={{ marginTop: '20px' }}>
                                             <div dir="rtl" data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'nowrap' }}>
-                                                <h3 style={{ fontSize: '0.95rem', color: '#888', fontWeight: 800, margin: 0, whiteSpace: 'nowrap' }}>آخر عمليات البحث <span dir="ltr" style={{ fontSize: '0.72rem', letterSpacing: '1px', textTransform: 'uppercase' }}>Senaste sökningar</span></h3>
+                                                <h3 style={{ fontSize: '0.95rem', color: '#888', fontWeight: 800, margin: 0, whiteSpace: 'nowrap' }}>آخر عمليات البحث</h3>
                                                 <button
                                                     onClick={() => { SearchHistoryManager.clear(); setHistory([]); }}
                                                     style={{ background: 'transparent', border: 'none', color: accentColor, fontSize: '0.8rem', cursor: 'pointer' }}
                                                 >
-                                                    مسح <span dir="ltr">Rensa</span>
+                                                    مسح
                                                 </button>
                                             </div>
                                             <div dir="rtl" data-testid="history-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'flex-start' }}>
@@ -677,6 +673,15 @@ const HomeViewInner: React.FC = () => {
                             )}
                             {(activeTab === 'search' || activeTab === 'favorites') && (
                                 <div className="results-grid tab-content-active">
+                                    {searchTerm && results.length > 0 && (
+                                        <div dir="rtl" data-testid="type-dot-legend" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', padding: '0 4px 10px', fontSize: '0.78rem', opacity: 0.85 }}>
+                                            <span>نقطة اللون = نوع الكلمة:</span>
+                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#dc2626', marginInlineEnd: 4 }} />فعل</span>
+                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#0d9488', marginInlineEnd: 4 }} />اسم</span>
+                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#3b82f6', marginInlineEnd: 4 }} />صفة</span>
+                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#0ea5e9', marginInlineEnd: 4 }} />ظرف</span>
+                                        </div>
+                                    )}
                                     {activeTab === 'favorites' && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '0 4px' }}>
                                             <button
@@ -684,11 +689,11 @@ const HomeViewInner: React.FC = () => {
                                                 aria-label="Tillbaka · رجوع"
                                                 style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '12px', color: 'var(--text-main)', padding: '10px 14px', minHeight: '44px', cursor: 'pointer', fontWeight: 700 }}
                                             >
-                                                ← Tillbaka · <span dir="rtl">Tillbaka · رجوع</span>
+                                                ← رجوع
                                             </button>
                                             <h2 style={{ margin: 0, fontSize: '1.05rem', lineHeight: 1.25 }}>
                                                 <span dir="rtl" style={{ display: 'block' }}>مفضلتي</span>
-                                                <span style={{ display: 'block', fontSize: '0.85rem', opacity: 0.75, fontWeight: 700 }}>Mina favoriter</span>
+
                                             </h2>
                                             <span data-testid="favorites-list-count" style={{ background: '#0d9488', color: '#fff', fontSize: '0.8rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{favoritesSet.size}</span>
                                         </div>
@@ -702,18 +707,18 @@ const HomeViewInner: React.FC = () => {
                                                 <div data-testid="favorites-empty" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-main)', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '20px', margin: '0 4px' }}>
                                                     <div style={{ fontSize: '2.2rem', marginBottom: '10px' }}>⭐</div>
                                                     <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.1rem' }}>لا مفضلة بعد</div>
-                                                    <div style={{ fontWeight: 700, marginTop: '4px' }}>Inga favoriter ännu</div>
+                                                    
                                                     <p dir="rtl" style={{ opacity: 0.75, margin: '10px 0 2px' }}>اضغط النجمة على أي كلمة لحفظها هنا.</p>
-                                                    <p style={{ opacity: 0.75, margin: 0 }}>Tryck på stjärnan på ett ord för att spara det här.</p>
+                                                    
                                                 </div>
                                             )}
-                                            {isDataReady && activeTab === 'favorites' && results.length === 0 && searchTerm && favoritesSet.size > 0 && <div style={styles.emptyState}>Inga resultat · <span dir="rtl">لا نتائج</span></div>}
+                                            {isDataReady && activeTab === 'favorites' && results.length === 0 && searchTerm && favoritesSet.size > 0 && <div style={styles.emptyState}>لا نتائج</div>}
                                             {isDataReady && activeTab === 'search' && results.length === 0 && searchTerm && (
                                                 <div style={styles.emptyState} data-testid="search-no-results">
-                                                    <div>Inga resultat · <span dir="rtl">لا نتائج</span></div>
+                                                    <div dir="rtl">لا نتائج</div>
                                                     {suggestions.length > 0 && (
                                                         <div style={{ marginTop: '16px' }}>
-                                                            <div style={{ fontWeight: 700, marginBottom: '10px' }}>Menade du? · <span dir="rtl">هل تقصد؟</span></div>
+                                                            <div dir="rtl" style={{ fontWeight: 700, marginBottom: '10px' }}>هل تقصد؟</div>
                                                             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
                                                                 {suggestions.map(s => (
                                                                     <button key={s} data-testid="search-suggestion" aria-label={'Menade du ' + s + ' · هل تقصد ' + s} onClick={() => setSearchTerm(s)} style={{ background: 'var(--bg-glass)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '10px 18px', minHeight: '44px', cursor: 'pointer', fontWeight: 800, fontSize: '1rem' }}>{s}</button>
@@ -728,21 +733,31 @@ const HomeViewInner: React.FC = () => {
                                 </div>
                             )}
                             {activeTab === 'games' && <GamesView />}
-                            {activeTab === 'learn' && <LearnView />}
+                            {activeTab === 'learn' && (<>
+                                <div dir="rtl" data-testid="learn-entries" style={{ display: 'flex', gap: '10px', padding: '0 4px 12px' }}>
+                                    <button data-testid="learn-games-entry" onClick={() => handleTabChange('games')} style={{ flex: 1, minHeight: '48px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>🎮 ألعاب</button>
+                                    <button data-testid="learn-study-entry" onClick={() => handleTabChange('study')} style={{ flex: 1, minHeight: '48px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>🎓 ادرس</button>
+                                </div>
+                                <LearnView />
+                            </>)}
                             {activeTab === 'study' && <StudyView onClose={() => handleTabChange('search')} />}
                             {activeTab === 'profile' && <ProfileView />}
                             {activeTab === 'add' && <AddWordView onBack={() => setActiveTab('search')} />}
                         </div>
                     )}
                     {/* Settings views outside scrollList to prevent nested scroll on iOS */}
-                    {activeTab === 'settings' && (
+                    {activeTab === 'settings' && (<>
+                        <div dir="rtl" data-testid="settings-entries" style={{ display: 'flex', gap: '10px', padding: '12px 20px 0' }}>
+                            <button data-testid="settings-profile-entry" onClick={() => handleTabChange('profile')} style={{ flex: 1, minHeight: '48px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>👤 حسابي</button>
+                            <button data-testid="settings-add-entry" onClick={() => handleTabChange('add')} style={{ flex: 1, minHeight: '48px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>➕ إضافة كلمة</button>
+                        </div>
                         <FullSettings
                             accentColor={accentColor}
                             onAccentChange={(c: string) => { setAccentColor(c); localStorage.setItem('snabba_accent_color', c); }}
                             onOpenChangelog={() => setActiveTab('changelog' as any)}
                             onOpenDeviceInfo={() => setActiveTab('device' as any)}
                         />
-                    )}
+                    </>)}
                     {activeTab === 'changelog' && <ChangelogView onBack={() => setActiveTab('settings')} />}
                     {activeTab === 'device' && <DeviceInfoView onBack={() => setActiveTab('settings')} />}
                 </div>
@@ -768,10 +783,10 @@ const HomeViewInner: React.FC = () => {
             {/* Dock - Always visible */}
             <div style={styles.dockContainer} className="app-dock-wrap">
                 <div style={styles.dock} className="app-dock">
-                    {(['search', 'games', 'learn', 'add', 'profile', 'settings'] as const).map(tab => {
-                        const icons = { search: '🔍', games: '🎮', learn: '📚', add: '+', profile: '👤', settings: '⚙️' };
-                        const dockLabels = { search: 'بحث', games: 'ألعاب', learn: 'تعلّم', add: 'إضافة', profile: 'حسابي', settings: 'إعدادات' };
-                        const isActive = (activeTab === tab && !selectedWordId);
+                    {(['search', 'learn', 'favorites', 'settings'] as const).map(tab => {
+                        const icons = { search: '🔍', learn: '📚', favorites: '⭐', settings: '⚙️' };
+                        const dockLabels = { search: 'بحث', learn: 'تعلّم', favorites: 'مفضلتي', settings: 'إعدادات' };
+                        const isActive = !selectedWordId && (activeTab === tab || (tab === 'learn' && ['games','study'].includes(activeTab)) || (tab === 'settings' && ['profile','add'].includes(activeTab)));
                         return (
                             <button key={tab}
                                 onClick={() => {
@@ -788,11 +803,11 @@ const HomeViewInner: React.FC = () => {
                                     }
                                 }}
                                 className="app-dock-item" data-tab={tab}
-                                style={{ ...styles.dockItem, backgroundColor: tab === 'add' ? '#f3e3bd' : isActive ? 'rgba(243,227,189,0.22)' : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: tab === 'add' ? '#0b3d2e' : '#f7ead2', transform: isActive ? 'scale(1.05) translateY(-3px)' : 'scale(1)' }}
-                                aria-label={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
-                                title={{ search: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', add: 'Lägg till ord · إضافة كلمة', profile: 'Profil · الملف الشخصي', settings: 'Inställningar · الإعدادات' }[tab]}
+                                style={{ ...styles.dockItem, backgroundColor: isActive ? 'rgba(243,227,189,0.22)' : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: '#f7ead2', transform: isActive ? 'scale(1.05) translateY(-3px)' : 'scale(1)' }}
+                                aria-label={dockLabels[tab]}
+                                title={dockLabels[tab]}
                             >
-                                <span className="dock-icon" aria-hidden="true" style={tab === 'add' ? { fontWeight: 900, fontSize: '26px', lineHeight: 1 } : undefined}>{icons[tab]}</span>
+                                <span className="dock-icon" aria-hidden="true">{icons[tab]}</span>
                                 <span className="dock-label" dir="rtl">{dockLabels[tab]}</span>
                                 {isActive && <div style={{ position: 'absolute', bottom: '3px', width: '4px', height: '4px', borderRadius: '50%', background: '#f3e3bd' }} />}
                             </button>
@@ -814,7 +829,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
     searchRow: { display: 'flex', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 45px 14px 190px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', padding: '14px 45px 14px 120px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
     resultCounterInside: { position: 'absolute', left: '56px', zIndex: 1, color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },
@@ -829,7 +844,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     arabic: { color: 'var(--text-arabic)', textAlign: 'right' },
     dockContainer: { position: 'fixed', bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
     dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '8px 10px', borderRadius: '25px', border: '1px solid var(--glass-border)', gap: '6px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
-    dockItem: { width: '52px', height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
+    dockItem: { width: '72px', height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
 };
 
 export const HomeView: React.FC = () => (<ErrorBoundary><HomeViewInner /></ErrorBoundary>);

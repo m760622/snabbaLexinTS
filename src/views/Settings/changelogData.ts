@@ -19,8 +19,9 @@ export const CHANGELOG_DATA: VersionEntry[] = [
         version: 'v3.3.6',
         date: '20 Dec 2026',
         titleSv: 'Vinter och transport, dagens ord som bildkort',
-        titleAr: 'الشتاء والمواصلات ونتائج مضغوطة وتفاصيل منظمة',
+        titleAr: 'الشتاء والمواصلات ونتائج مضغوطة وتبسيط احترافي',
         changes: [
+            { type: 'improvement', sv: 'Enklare gränssnitt:', ar: 'واجهة أبسط:', detailSv: 'Arabiska först, fyra flikar, lugn ordsida, korrekta böjningsetiketter', detailAr: 'العربية أساسية، أربعة تبويبات، صفحة كلمة هادئة وتسميات تصريف صحيحة من البيانات' },
             { type: 'feature', sv: 'Vinterkläder och vardagstransport:', ar: 'ملابس الشتاء والمواصلات اليومية:', detailSv: 'Två nya situationslistor, nu tjugotre, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم ثلاثاً وعشرين، بكلمات من القاموس نفسه' },
             { type: 'feature', sv: 'Dagens ord som bildkort:', ar: 'كلمة اليوم بصورة بطاقة:', detailSv: 'Dagens ord delas som bildkort och läses på svenska sedan arabiska', detailAr: 'كلمة اليوم تُشارك بصورة بطاقة وتُنطق بالسويدية ثم ترجمتها بالعربية عند فتحها' },
             { type: 'improvement', sv: 'Kompakta resultat och organiserade detaljer:', ar: 'نتائج مضغوطة وتفاصيل منظمة:', detailSv: 'Resultatraderna är kompakta med täthetsval i inställningarna, huvudet krymper vid rullning och ordsidan har fasta hopfällbara avsnitt med åtgärdsrad', detailAr: 'صفوف النتائج مضغوطة بخيار كثافة في الإعدادات، والترويسة تنكمش عند التمرير، وصفحة الكلمة بأقسام ثابتة قابلة للطي وشريط إجراءات لاصق' },

@@ -148,11 +148,11 @@ const FocusMode = ({ swe, arb, color, onClose }: { swe: string, arb: string, col
                 <button onClick={() => TTSManager.speak(swe, 'sv')} style={{
                     background: `${color}25`, border: `2px solid ${color}60`, color: color,
                     padding: '15px 30px', borderRadius: '30px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer'
-                }}>🔊 Svenska · 🔊 السويدية</button>
+                }}>🔊 السويدية</button>
                 <button onClick={() => TTSManager.speak(arb, 'ar')} style={{
                     background: 'rgba(251,191,36,0.2)', border: '2px solid rgba(251,191,36,0.5)', color: 'var(--gold)',
                     padding: '15px 30px', borderRadius: '30px', fontSize: '1rem', fontWeight: '600', cursor: 'pointer'
-                }}>🔊 Arabiska · العربية</button>
+                }}>🔊 العربية</button>
             </div>
             <button onClick={onClose} style={{
                 marginTop: '40px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.2)',
@@ -173,7 +173,7 @@ const FlipCard = ({ swe, arb, color, onClose }: { swe: string, arb: string, colo
     return (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(90px)', zIndex: 'var(--z-modal)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
 
-            <p style={{ color: 'var(--ink-3)', marginBottom: '25px', fontSize: '0.95rem' }}>Tryck på kortet för att vända · اضغط على البطاقة لقلبها</p>
+            <p style={{ color: 'var(--ink-3)', marginBottom: '25px', fontSize: '0.95rem' }}>اضغط على البطاقة لقلبها</p>
             <div onClick={() => { setIsFlipped(!isFlipped); HapticManager.medium(); }} style={{ width: '320px', height: '220px', perspective: '1000px', cursor: 'pointer' }}>
                 <div style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', transition: 'transform 0.7s cubic-bezier(0.4, 0, 0.2, 1)', transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0)' }}>
                     <div style={{ position: 'absolute', width: '100%', height: '100%', backfaceVisibility: 'hidden', background: `linear-gradient(145deg, ${color}35, ${color}10)`, borderRadius: '28px', border: `2px solid ${color}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', boxShadow: `0 25px 50px ${color}25` }}>
@@ -185,8 +185,8 @@ const FlipCard = ({ swe, arb, color, onClose }: { swe: string, arb: string, colo
                 </div>
             </div>
             <div style={{ display: 'flex', gap: '15px', marginTop: '35px' }}>
-                <button onClick={() => TTSManager.speak(swe, 'sv')} style={{ background: `${color}25`, border: `1px solid ${color}50`, color: color, padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 Svenska · 🔊 السويدية</button>
-                <button onClick={() => TTSManager.speak(arb, 'ar')} style={{ background: 'rgba(251,191,36,0.2)', border: '1px solid rgba(251,191,36,0.45)', color: 'var(--gold)', padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 Arabiska · العربية</button>
+                <button onClick={() => TTSManager.speak(swe, 'sv')} style={{ background: `${color}25`, border: `1px solid ${color}50`, color: color, padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 السويدية</button>
+                <button onClick={() => TTSManager.speak(arb, 'ar')} style={{ background: 'rgba(251,191,36,0.2)', border: '1px solid rgba(251,191,36,0.45)', color: 'var(--gold)', padding: '14px 28px', borderRadius: '30px', fontWeight: '600', cursor: 'pointer' }}>🔊 العربية</button>
             </div>
             <button onClick={onClose} style={{
                 marginTop: '30px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.2)',
@@ -209,7 +209,7 @@ const QuickQuiz = ({ swe, arb, options, color, onClose }: { swe: string, arb: st
     return (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(90px)', zIndex: 'var(--z-modal)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
 
-            <div style={{ fontSize: '0.9rem', color: 'var(--ink-3)', marginBottom: '15px' }}>⚡ Snabbutmaning · تحدي سريع</div>
+            <div style={{ fontSize: '0.9rem', color: 'var(--ink-3)', marginBottom: '15px' }}>⚡ تحدي سريع</div>
             <div style={{ fontSize: getSwedishFontSize(swe), fontWeight: '800', color: 'var(--ink)', marginBottom: '35px', textShadow: `0 0 40px ${color}40` }}>{swe}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', maxWidth: '320px' }}>
                 {options.map((opt, i) => (
@@ -332,7 +332,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
             if (found) {
                 setWordData(found);
                 setIsFav(FavoritesManager.has(wordId.toString()));
-                setKnowledgeLevel(FavoritesManager.has(wordId.toString()) ? 75 : Math.floor(Math.random() * 40) + 10);
+                setKnowledgeLevel(FavoritesManager.has(wordId.toString()) ? 1 : 0); // محفوظة أم جديدة، بلا نسبة مخترعة
 
                 setRootWords(sameArabicRootRows(found, allData));
                 setRootLetters(arabicRootLettersOf(found));
@@ -387,8 +387,6 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
         <div ref={containerRef} onScroll={handleScroll} className="details-page-container" style={{
             height: '100%', width: '100%', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
             background: 'var(--bg-glass)', display: 'flex', flexDirection: 'column',
-            maskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent 100%)',
             overscrollBehavior: 'contain',
             touchAction: 'pan-y', // Fix for mobile scrolling
             minHeight: 'calc(100% + 1px)', // Fix #3: Always allow scroll
@@ -417,7 +415,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5" /><polyline points="12 19 5 12 12 5" /></svg>
                     </button>
-                    <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>Detaljer · التفاصيل</span>
+                    <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>التفاصيل</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <button data-testid="share-word-image" aria-label={`Dela ordet som bildkort · شارك الكلمة بصورة بطاقة: ${swe} · ${arb}`}
@@ -450,7 +448,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         }}
                         style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem' }}>↗</button>
                     <button onClick={() => { HapticManager.light(); setShowFocusMode(true); }}
-                        style={{ background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor, padding: '8px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>🎯 Fokus · تركيز</button>
+                        style={{ background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor, padding: '8px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>🎯 تركيز</button>
                     <button aria-label="Favorit · مفضلة" onClick={toggleFavorite}
                         style={{
                             background: isFav ? 'rgba(239,68,68,0.12)' : 'var(--card-2)', border: 'none', color: isFav ? '#ef4444' : 'var(--ink-3)',
@@ -465,7 +463,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
             {/* FLOATING CARD HERO */}
             <div style={{
-                padding: '30px 16px 40px',
+                padding: '14px 16px 18px',
                 background: `linear-gradient(180deg, ${primaryColor}08 0%, transparent 100%)`,
                 zIndex: 'var(--z-floating)'
             }}>
@@ -473,8 +471,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 <div className="details-hero" style={{
                     background: 'var(--hero-card)',
                     backdropFilter: 'blur(10px)',
-                    borderRadius: '28px',
-                    padding: '30px 24px',
+                    borderRadius: '20px',
+                    padding: '18px 20px',
                     border: `1px solid ${primaryColor}25`,
                     boxShadow: `
                         0 20px 60px rgba(0,0,0,0.5),
@@ -498,15 +496,14 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                     }} />
 
                     {/* Local Bubbles for Hero Card */}
-                    <BubblesBackground color={primaryColor} usePortal={false} />
+                    
 
                     {/* Swedish Word - Option 3: BOLD HEADLINE (CLEAN) */}
                     <h2 className="details-word" style={{
                         color: 'var(--ink)', // Always white as requested
                         fontSize: getSwedishFontSize(swe), // Dynamic based on text length
                         fontWeight: '900', // Ultra Bold
-                        textTransform: 'uppercase', // Uppercase for headline feel
-                        letterSpacing: '4px', // Wide spacing
+                        letterSpacing: '0.5px',
                         margin: 0,
                         textAlign: 'center',
                         lineHeight: 1.1,
@@ -573,27 +570,18 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         }}>
                             {type === 'verb' ? '⚡' : type === 'substantiv' ? '📦' : type === 'adjektiv' ? '🎨' : '✨'} {type}
                         </span>
-                        <span style={{
-                            background: 'var(--line)',
-                            color: 'var(--ink-2)',
-                            padding: '6px 14px',
-                            borderRadius: '20px',
-                            fontSize: '0.75rem',
-                            fontWeight: '600'
-                        }}>
-                            {knowledgeLevel}% {knowledgeLevel >= 70 ? '⭐' : knowledgeLevel >= 40 ? '📚' : '🆕'}
-                        </span>
+                        <span dir="rtl" style={{ background: 'var(--line)', color: 'var(--ink-2)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: '600' }}>{knowledgeLevel ? '⭐ محفوظة في مفضلتي' : '🆕 كلمة جديدة عليك'}</span>
                     </div>
                 </div>
             </div>
 
             {/* 3. Tabs System (Moved Here) */}
-            <div style={{ padding: '0 16px', maxWidth: '600px', margin: '0 auto', width: '100%', marginBottom: '0', marginTop: '-20px', position: 'sticky', top: '65px', zIndex: 'var(--z-floating)' }}>
+            <div style={{ padding: '0 16px', maxWidth: '600px', margin: '0 auto', width: '100%', marginBottom: '0', marginTop: '0', position: 'relative', zIndex: 'var(--z-floating)' }}>
                 <div style={{ display: 'flex', background: 'var(--header-bar)', backdropFilter: 'blur(15px)', borderRadius: '16px 16px 0 0', padding: '4px', border: `1px solid ${primaryColor}25`, borderBottom: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
                     <button onClick={() => { HapticManager.light(); setActiveTab('info'); }}
-                        style={{ flex: 1, padding: '12px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 Information · معلومات</button>
+                        style={{ flex: 1, padding: '12px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 معلومات</button>
                     <button onClick={() => { HapticManager.light(); setActiveTab('interact'); }}
-                        style={{ flex: 1, padding: '12px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 Lär dig · تعلّم</button>
+                        style={{ flex: 1, padding: '12px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 تعلّم</button>
                 </div>
             </div>
 
@@ -605,52 +593,10 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
             <div style={{ padding: '0 16px', maxWidth: '600px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 'var(--z-content)', marginTop: '10px' }}>
                 {activeTab === 'info' ? (
                     <>
-                        {/* Smart Knowledge Bar (Inside Info Tab) */}
-                        <div style={{
-                            display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px',
-                            margin: '-16px -16px 16px -16px', // Full width relative to this tab container
-                            background: `linear-gradient(90deg, ${primaryColor}12, transparent)`,
-                            borderBottom: '1px solid rgba(255,255,255,0.05)',
-                            borderRadius: '0'
-                        }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                                {/* Small Progress Ring */}
-                                <div style={{ position: 'relative', width: '50px', height: '50px' }}>
-                                    <svg width="50" height="50" style={{ transform: 'rotate(-90deg)' }}>
-                                        <circle cx="25" cy="25" r="20" fill="none" stroke="var(--line)" strokeWidth="4" />
-                                        <circle cx="25" cy="25" r="20" fill="none" stroke={primaryColor} strokeWidth="4"
-                                            strokeDasharray={2 * Math.PI * 20} strokeDashoffset={(2 * Math.PI * 20) - (knowledgeLevel / 100) * (2 * Math.PI * 20)}
-                                            strokeLinecap="round" style={{ transition: 'stroke-dashoffset 1s ease-out' }} />
-                                    </svg>
-                                    <div style={{
-                                        position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        fontSize: '0.7rem', fontWeight: '700', color: primaryColor
-                                    }}>{knowledgeLevel}%</div>
-                                </div>
-                                <div>
-                                    <div style={{ fontSize: '0.72rem', color: 'var(--ink-3)', marginBottom: '3px' }}>Din kunskapsnivå · مستوى معرفتك</div>
-                                    <div style={{ fontSize: '1rem', fontWeight: '600', color: 'var(--ink)' }}>
-                                        {knowledgeLevel >= 70 ? '⭐ متقن' : knowledgeLevel >= 40 ? '📚 تتعلم' : '🆕 جديد'}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="details-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                <button onClick={() => { HapticManager.light(); TTSManager.speak(swe, 'sv'); }}
-                                    style={{
-                                        background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)',
-                                        padding: '9px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer'
-                                    }}>🔊 Lyssna · استمع</button>
-                                <button onClick={() => { HapticManager.light(); setShowFlipCard(true); }}
-                                    style={{
-                                        background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--ink)',
-                                        padding: '9px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer'
-                                    }}>🎴 Kort · بطاقة</button>
-                                <button onClick={() => { HapticManager.light(); setShowQuickQuiz(true); }}
-                                    style={{
-                                        background: `${primaryColor}18`, border: `1px solid ${primaryColor}35`, color: primaryColor,
-                                        padding: '9px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer'
-                                    }}>⚡ Utmaning · تحدي</button>
-                            </div>
+                        <div dir="rtl" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', margin: '4px 0 16px' }}>
+                            <button onClick={() => { HapticManager.light(); TTSManager.speak(swe, 'sv'); }} style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '10px 18px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', minHeight: '44px' }}>🔊 استمع</button>
+                            <button onClick={() => { HapticManager.light(); setShowFlipCard(true); }} style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '10px 18px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', minHeight: '44px' }}>🎴 بطاقة قلب</button>
+                            <button onClick={() => { HapticManager.light(); setShowQuickQuiz(true); }} style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', padding: '10px 18px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', minHeight: '44px' }}>⚡ اختبار سريع</button>
                         </div>
 
                         <AIAnalysis word={swe} type={type} forms={forms} />
@@ -666,7 +612,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         <LexinExtraSection wordId={wordId.toString()} color={primaryColor} />
 
                         {(exSwe || exArb) && (
-                            <GlassCard title="Exempelmening · جملة مثال" icon="💬" color={primaryColor} delay={0.2} testId="details-section-example">
+                            <GlassCard title="جملة مثال" icon="💬" color={primaryColor} delay={0.2} testId="details-section-example">
                                 <div data-testid="example-sentence">
                                     {exSwe && (
                                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
@@ -676,19 +622,19 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                         </div>
                                     )}
                                     {exArb && <p dir="rtl" style={{ margin: '10px 0 0', fontSize: '1.05rem', lineHeight: 1.8, color: 'var(--ink-2)', fontFamily: '"Tajawal", sans-serif', textAlign: 'right' }}>{exArb}</p>}
-                                    <p style={{ margin: '10px 0 0', fontSize: '0.75rem', opacity: 0.6 }}>Ur Lexin (Isof, CC BY 4.0) · من Lexin</p>
+                                    <p style={{ margin: '10px 0 0', fontSize: '0.75rem', opacity: 0.6 }}>المصدر: Lexin (Isof, CC BY 4.0)</p>
                                 </div>
                             </GlassCard>
                         )}
 
                         {formsList.length > 0 && (
-                            <GlassCard title="Böjningstabell · جدول التصريف" icon="🔗" color={primaryColor} delay={0.3} testId="details-section-conjugation">
+                            <GlassCard title="جدول التصريف" icon="🔗" color={primaryColor} delay={0.3} testId="details-section-conjugation">
                                 <table data-testid="conjugation-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                                     <tbody>
                                         {conjugationRows(type, swe, forms).map((row, i) => (
                                             <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
                                                 <td style={{ padding: '10px 8px', fontSize: '0.85rem', color: 'var(--ink-3)', fontWeight: '700', whiteSpace: 'nowrap' }}>
-                                                    {row.labelSv} · <span dir="rtl">{row.labelAr}</span>
+                                                    <span dir="rtl">{row.labelAr}</span> <span dir="ltr" style={{ opacity: 0.65, fontSize: '0.75rem' }}>({row.labelSv})</span>
                                                 </td>
                                                 <td style={{ padding: '10px 8px', fontSize: '1rem', fontWeight: '700', color: 'var(--ink)' }}>{row.form}</td>
                                                 <td style={{ padding: '6px 0', width: '48px', textAlign: 'right' }}>
@@ -703,7 +649,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         )}
 
                         {rootWords.length > 0 && (
-                            <GlassCard title={rootLetters ? `Samma arabiska rot (${rootLetters}) · من نفس الجذر: ${rootLetters}` : "Samma arabiska rot · من نفس الجذر"} icon="🌱" color={primaryColor} testId="details-section-root">
+                            <GlassCard title={rootLetters ? `من نفس الجذر: ${rootLetters}` : "من نفس الجذر"} icon="🌱" color={primaryColor} testId="details-section-root">
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
                                     {rootWords.map(rw => (
                                         <button key={rw[0]} data-testid="same-root-word" aria-label={rw[2] + ' · ' + rw[3]} onClick={() => handleSmartLink(rw[2])}
@@ -716,7 +662,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             </GlassCard>
                         )}
                         {relatedWords.length > 0 && (
-                        <GlassCard title="Liknande ord · كلمات مشابهة" icon="✨" color={primaryColor} testId="details-section-similar">
+                        <GlassCard title="كلمات مشابهة" icon="✨" color={primaryColor} testId="details-section-similar">
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0', paddingTop: '4px' }}>
                                 {relatedWords.map(rw => (
                                     <button key={rw[0]} onClick={() => handleSmartLink(rw[2])}
@@ -729,7 +675,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         </GlassCard>
                         )}
                         {(similarFavorites.length > 0) && (
-                            <GlassCard title="Liknande sparade ord · كلمات مشابهة حفظتها" icon="⭐" color={primaryColor} delay={0}>
+                            <GlassCard title="كلمات مشابهة حفظتها" icon="⭐" color={primaryColor} delay={0}>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingBottom: '0' }}>
                                     {similarFavorites.map(w => (
                                         <button key={w[0]} onClick={() => handleSmartLink(w[2])}
@@ -740,7 +686,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                 </div>
                             </GlassCard>
                         )}
-                        <GlassCard title="Dina anteckningar · ملاحظاتك" icon="✍️" color={primaryColor} delay={0.4}>
+                        <GlassCard title="ملاحظاتك" icon="✍️" color={primaryColor} delay={0.4}>
                             <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="اكتب ملاحظة..."
                                 style={{ width: '100%', minHeight: '85px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', padding: '14px', color: 'var(--ink)', fontSize: '0.9rem', resize: 'none', marginBottom: '12px' }} />
                             <button onClick={handleSaveNote} disabled={isSavingNote}
@@ -769,9 +715,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
 
             <div className="details-action-bar" data-testid="details-action-bar" role="group" aria-label="Ordåtgärder · إجراءات الكلمة">
-                <button data-testid="details-study" onClick={() => { HapticManager.light(); setShowFlipCard(true); }}>🎓 Studera · <span dir="rtl">ادرس</span></button>
-                <button data-testid="details-favorite" aria-pressed={isFav} onClick={toggleFavorite}>{isFav ? '⭐' : '☆'} Favorit · <span dir="rtl">مفضلة</span></button>
-                <button data-testid="details-share" onClick={async () => { HapticManager.light(); const text = buildWordShareText(swe, arb, type, exSwe, exArb); try { if ((navigator as any).share) await (navigator as any).share({ title: `${swe} · ${arb}`, text }); else { await navigator.clipboard.writeText(text); showToast('Kopierat · نُسخت الكلمة كنص ✓'); } } catch { /* ألغى المستخدم المشاركة */ } }}>↗ Dela · <span dir="rtl">شارك</span></button>
+                <button data-testid="details-study" onClick={() => { HapticManager.light(); setShowFlipCard(true); }}>🎓 ادرس</button>
+                <button data-testid="details-favorite" aria-pressed={isFav} onClick={toggleFavorite}>{isFav ? '⭐' : '☆'} مفضلة</button>
+                <button data-testid="details-share" onClick={async () => { HapticManager.light(); const text = buildWordShareText(swe, arb, type, exSwe, exArb); try { if ((navigator as any).share) await (navigator as any).share({ title: `${swe} · ${arb}`, text }); else { await navigator.clipboard.writeText(text); showToast('Kopierat · نُسخت الكلمة كنص ✓'); } } catch { /* ألغى المستخدم المشاركة */ } }}>↗ شارك</button>
             </div>
             <div style={{ height: '120px', flexShrink: 0 }} />
         </div>

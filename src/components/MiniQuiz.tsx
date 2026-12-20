@@ -58,20 +58,20 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
     };
 
     return (
-        <div style={{ background: '#1c1c1e', padding: '16px', borderRadius: '12px', border: '1px solid #333', marginBottom: '16px' }}>
+        <div style={{ background: 'var(--card)', padding: '16px', borderRadius: '16px', border: '1px solid var(--line)', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-                <h3 style={{ margin: 0, color: 'var(--ink)', fontSize: '1rem' }}>⚡ Snabbtest / اختبار سريع</h3>
+                <h3 style={{ margin: 0, color: 'var(--ink)', fontSize: '1rem' }}>⚡ اختبار سريع</h3>
                 {streak > 0 && <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>🔥 {streak}</span>}
             </div>
 
             <div style={{ marginBottom: '20px', fontSize: '1.1rem', textAlign: 'center' }}>
-                Vad betyder · ما معنى <span style={{ fontWeight: 'bold', color: 'var(--ink)' }}>"{swe}"</span>?
+                <span dir="rtl">ما معنى</span> <span dir="ltr" style={{ fontWeight: 'bold', color: 'var(--ink)' }}>"{swe}"</span>؟
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 {options.map((opt, i) => {
-                    let bg = '#2c2c2e';
-                    let borderColor = '#444';
+                    let bg = 'var(--card-2)';
+                    let borderColor = 'var(--line)';
 
                     if (selected) {
                         if (opt === correctAnswer) {
@@ -81,8 +81,8 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
                             bg = 'rgba(239, 68, 68, 0.2)'; // Red
                             borderColor = '#ef4444';
                         } else {
-                            bg = '#1c1c1e';
-                            borderColor = '#333';
+                            bg = 'var(--card)';
+                            borderColor = 'var(--line)';
                         }
                     }
 
@@ -110,9 +110,9 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
                     </div>
                     <button
                         onClick={generateQuestion}
-                        style={{ background: '#3b82f6', color: 'var(--ink)', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
+                        style={{ background: '#0d9488', color: '#ffffff', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
                     >
-                        Nästa fråga ➡️ · السؤال التالي ➡️
+                        السؤال التالي
                     </button>
                 </div>
             )}

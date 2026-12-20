@@ -593,3 +593,26 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
   font-weight: 800; border: 1px solid var(--glass-border);
   background: var(--card-2); color: var(--ink);
 }
+
+/* ═══ 3.3.6 تبسيط احترافي: عربية أساسية واتجاه ثابت ═══ */
+html { direction: rtl; }
+.app-shell, .app-header, .app-dock { direction: rtl; }
+.smart-card-compact { direction: ltr; text-align: left; }
+.smart-card-compact .compact-arabic { direction: rtl; text-align: right; }
+.details-page-container { direction: rtl; }
+.details-word, .compact-swedish { direction: ltr; unicode-bidi: isolate; }
+.details-section {
+  background: var(--card) !important; border-radius: 18px !important;
+  padding: 16px !important; margin-bottom: 12px !important;
+  box-shadow: none !important; backdrop-filter: none !important;
+}
+.details-section summary {
+  font-size: 0.95rem !important; letter-spacing: 0 !important;
+  text-transform: none !important; color: var(--ink) !important; font-weight: 800 !important;
+}
+.details-action-bar {
+  direction: rtl; bottom: 10px; background: var(--card);
+  box-shadow: 0 -6px 24px rgba(0,0,0,0.14);
+}
+.app-dock-item { min-width: 72px; }
+.voice-lang-row { direction: rtl; }
