@@ -576,6 +576,7 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
   .results-grid .smart-card-compact { margin: 0 0 8px !important; }
 }
 .app-header { position: sticky; top: 0; }
+.app-scroll { overflow-anchor: none; }
 .app-header--scrolled .app-topbar,
 .app-header--scrolled .voice-lang-row { display: none !important; }
 .app-header--scrolled { padding-bottom: 6px !important; }
