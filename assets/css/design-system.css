@@ -547,3 +547,4 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
 [data-testid="history-header"] { min-height: 0 !important; padding: 0 !important; }
 [data-testid="history-header"] h3 { font-size: 0.95rem !important; padding: 0 !important; }
 [data-testid="history-header"] button { font-size: 0.85rem !important; }
+[data-testid="history-header"] { height: 30px !important; align-items: center !important; }
