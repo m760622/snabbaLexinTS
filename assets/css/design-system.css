@@ -539,3 +539,11 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
 }
 [data-testid="history-header"] h3 { line-height: 1.25 !important; }
 [data-testid="history-header"] button { min-height: 0 !important; padding: 6px 4px !important; line-height: 1.25 !important; }
+
+@media (max-width: 700px) {
+  .results-grid { display: block !important; }
+  .results-grid .smart-card { width: auto !important; }
+}
+[data-testid="history-header"] { min-height: 0 !important; padding: 0 !important; }
+[data-testid="history-header"] h3 { font-size: 0.95rem !important; padding: 0 !important; }
+[data-testid="history-header"] button { font-size: 0.85rem !important; }
