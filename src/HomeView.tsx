@@ -377,7 +377,7 @@ const HomeViewInner: React.FC = () => {
         const onStudy = () => openStudy();
         window.addEventListener(REMINDER_OPEN_EVENT, onEvent);
         window.addEventListener(REMINDER_STUDY_EVENT, onStudy);
-        const onSnooze = () => { scheduleSnoozeReminder(); };
+        const onSnooze = (e: any) => { scheduleSnoozeReminder(new Date(), e?.detail?.option || '1h'); };
         window.addEventListener(REMINDER_SNOOZE_EVENT, onSnooze);
         const stopNative = initReminderOpenListener(openWord, openStudy);
         return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); window.removeEventListener(REMINDER_STUDY_EVENT, onStudy); window.removeEventListener(REMINDER_SNOOZE_EVENT, onSnooze); stopNative(); };
@@ -512,7 +512,7 @@ const HomeViewInner: React.FC = () => {
                     )}
                     {(activeTab === 'search' || activeTab === 'favorites') && voiceHeard && (
                         <div data-testid="voice-heard" role="status" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 Hörde: «{voiceHeard}» · <span dir="rtl">سمعت: «{voiceHeard}»</span></span>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 Hörde: «{voiceHeard}» · <span dir="rtl">سمعت: «{voiceHeard}»</span>{voiceAltTranslation(voiceHeard) && <span data-testid="voice-heard-translation" dir="rtl"> · {voiceAltTranslation(voiceHeard)}</span>}</span>
                             <button data-testid="voice-heard-correct"
                                 aria-label="Rätta det hörda · صحّح ما سمعته"
                                 onClick={() => { const inp = document.getElementById('searchInput') as HTMLInputElement | null; if (inp) { inp.focus(); inp.select(); } }}

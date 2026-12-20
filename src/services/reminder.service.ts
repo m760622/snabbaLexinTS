@@ -122,19 +122,25 @@ export const REMINDER_ACTION_TYPE_ID = 'snabba-reminder-study';
 export const REMINDER_STUDY_ACTION_ID = 'study-oldest';
 /** تأجيل التنبيه ساعة واحدة من زر في إشعاره (3.3.5): إجراء أصلي، وعلى الويب مؤقّت داخل الصفحة. */
 export const REMINDER_SNOOZE_ACTION_ID = 'snooze-1h';
+export const REMINDER_SNOOZE_15M_ACTION_ID = 'snooze-15m';
+export const REMINDER_SNOOZE_TOMORROW_ACTION_ID = 'snooze-tomorrow';
+export type SnoozeOption = '15m' | '1h' | 'tomorrow';
 export const REMINDER_SNOOZE_EVENT = 'snabba-snooze-reminder';
 export const SNOOZE_NOTIF_ID = 32703;
 const SNOOZE_KEY = 'snabba_reminder_snooze_until';
 export const reminderActionTypes = () => [{ id: REMINDER_ACTION_TYPE_ID, actions: [
     { id: REMINDER_STUDY_ACTION_ID, title: 'Studera · ادرس' },
+    { id: REMINDER_SNOOZE_15M_ACTION_ID, title: 'Påminn om 15 minuter · ذكّرني بعد 15 دقيقة' },
     { id: REMINDER_SNOOZE_ACTION_ID, title: 'Påminn om 1 timme · ذكّرني بعد ساعة' },
+    { id: REMINDER_SNOOZE_TOMORROW_ACTION_ID, title: 'Påminn imorgon · ذكّرني غداً' },
 ] }];
-/** موعد التأجيل: ساعة واحدة من الآن بالضبط. */
-export const snoozeUntil = (from: Date = new Date()): Date => new Date(from.getTime() + 60 * 60 * 1000);
+/** موعد التأجيل بمدة مختارة (3.3.6): 15 دقيقة أو ساعة أو للغد (يوم كامل). */
+export const snoozeUntil = (from: Date = new Date(), option: SnoozeOption = '1h'): Date =>
+    new Date(from.getTime() + (option === '15m' ? 15 : option === 'tomorrow' ? 24 * 60 : 60) * 60 * 1000);
 let snoozeTimer: ReturnType<typeof setTimeout> | null = null;
 /** جدولة تنبيه مؤجل ساعة: أصلياً إشعار لمرة واحدة، وعلى الويب مؤقّت ما دامت الصفحة مفتوحة. */
-export function scheduleSnoozeReminder(from: Date = new Date()): Date {
-    const at = snoozeUntil(from);
+export function scheduleSnoozeReminder(from: Date = new Date(), option: SnoozeOption = '1h'): Date {
+    const at = snoozeUntil(from, option);
     try { localStorage.setItem(SNOOZE_KEY, at.toISOString()); } catch { /* ignore */ }
     if (Capacitor.isNativePlatform()) {
         LocalNotifications.schedule({ notifications: [{
@@ -170,6 +176,8 @@ export function initReminderOpenListener(onOpen: (word: string) => void, onStudy
     LocalNotifications.registerActionTypes({ types: reminderActionTypes() }).catch(() => undefined);
     LocalNotifications.addListener('localNotificationActionPerformed', (e: any) => {
         if (e?.actionId === REMINDER_STUDY_ACTION_ID) { onStudy && onStudy(); return; }
+        if (e?.actionId === REMINDER_SNOOZE_15M_ACTION_ID) { scheduleSnoozeReminder(new Date(), '15m'); return; }
+        if (e?.actionId === REMINDER_SNOOZE_TOMORROW_ACTION_ID) { scheduleSnoozeReminder(new Date(), 'tomorrow'); return; }
         if (e?.actionId === REMINDER_SNOOZE_ACTION_ID) { scheduleSnoozeReminder(); return; }
         const word = parseReminderOpenWord(e?.notification?.extra);
         if (word) onOpen(word);

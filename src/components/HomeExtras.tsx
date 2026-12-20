@@ -4,6 +4,7 @@ import { levelLabel } from '../utils/bilingual';
 import { dueCount } from '../services/srs.service';
 import { SituationLists } from './SituationLists';
 import { TTSManager } from '../services/tts.service';
+import { buildWordCardImage } from '../DetailsView';
 
 /** رئيسية حية: كلمة اليوم (حتمية بالتاريخ) وأكمل درسك، دون ازدحام. */
 export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
@@ -35,10 +36,29 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
         color: 'var(--text-main)', textAlign: 'left', width: '100%', boxSizing: 'border-box', display: 'block'
     };
 
+    // بطاقة صورة لكلمة اليوم تُشارك بجانب النص (3.3.6)
+    const shareDailyWordImage = async () => {
+        if (!word) return;
+        const blob = await buildWordCardImage(word.swedish, word.arabic, word.type);
+        if (!blob) return;
+        const file = new File([blob], `snabbalexin-dagens-ord-${word.swedish}.png`, { type: 'image/png' });
+        const text = `Dagens ord · كلمة اليوم\n${word.swedish} · ${word.arabic}\nSnabbaLexin · قاموس سويدي عربي`;
+        try {
+            if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) {
+                await (navigator as any).share({ title: `Dagens ord · كلمة اليوم: ${word.swedish}`, text, files: [file] });
+            } else {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }
+        } catch { /* ألغى المستخدم المشاركة */ }
+    };
+
     return (
         <div className="home-extras" style={{ padding: '0 4px' }}>
             {word && (
-                <button style={card} data-testid="daily-word" onClick={() => { TTSManager.speak(word.swedish, 'sv'); onSearch(word.swedish); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
+              <div style={{ position: 'relative' }}>
+                <button style={card} data-testid="daily-word" onClick={async () => { onSearch(word.swedish); await TTSManager.speak(word.swedish, 'sv'); await TTSManager.speak(word.arabic, 'ar'); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
                     <div style={{ fontSize: '0.75rem', letterSpacing: '1px', opacity: 0.7, fontWeight: 800 }}>
                         📝 DAGENS ORD</div><div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>كلمة اليوم
                     </div>
@@ -48,6 +68,12 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                     </div>
                     {word.type && <div style={{ fontSize: '0.8rem', opacity: 0.65, marginTop: '2px' }}>{word.type}</div>}
                 </button>
+                <button data-testid="daily-word-share-image" onClick={shareDailyWordImage}
+                    aria-label={`Dela dagens ord som bildkort · شارك كلمة اليوم بصورة بطاقة: ${word.swedish} · ${word.arabic}`}
+                    style={{ position: 'absolute', top: '12px', insetInlineEnd: '12px', minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                    🖼️ <span dir="rtl">شاركها بصورة</span>
+                </button>
+              </div>
             )}
             <button style={card} data-testid="review-today" onClick={onOpenStudy}
                 aria-label={`Repetera idag: ${due} ord · راجع اليوم: ${due} كلمة مستحقة`}>

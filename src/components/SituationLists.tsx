@@ -44,6 +44,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['kropp', 'huvud', 'hjärta', 'hand', 'fot', 'öga', 'öra', 'mun', 'tand', 'blod', 'hälsa', 'sjuk'] },
     { id: 'food-drink', sv: 'Mat och dryck', ar: 'الأكل والشرب', icon: '🥗',
       words: ['mat', 'dryck', 'vatten', 'bröd', 'mjölk', 'kött', 'fisk', 'ägg', 'frukt', 'grönsak', 'kaffe', 'soppa'] },
+    { id: 'winter-clothes-body', sv: 'Kläder och kropp på vintern', ar: 'الملابس والجسم في الشتاء', icon: '🧣',
+      words: ['vinter', 'snö', 'jacka', 'mössa', 'halsduk', 'vante', 'handske', 'stövel', 'ylle', 'filt', 'kall', 'is'] },
+    { id: 'daily-transport', sv: 'Vardagstransport', ar: 'المواصلات اليومية', icon: '🚌',
+      words: ['buss', 'tåg', 'spårvagn', 'tunnelbana', 'cykel', 'bil', 'taxi', 'hållplats', 'biljett', 'färja', 'försening', 'chaufför'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */

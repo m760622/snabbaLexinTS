@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.6',
+        date: '20 Dec 2026',
+        titleSv: 'Vinter och transport, dagens ord som bildkort',
+        titleAr: 'الشتاء والمواصلات وكلمة اليوم بصورة بطاقة',
+        changes: [
+            { type: 'feature', sv: 'Vinterkläder och vardagstransport:', ar: 'ملابس الشتاء والمواصلات اليومية:', detailSv: 'Två nya situationslistor, nu tjugotre, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم ثلاثاً وعشرين، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Dagens ord som bildkort:', ar: 'كلمة اليوم بصورة بطاقة:', detailSv: 'Dagens ord delas som bildkort och läses på svenska sedan arabiska', detailAr: 'كلمة اليوم تُشارك بصورة بطاقة وتُنطق بالسويدية ثم ترجمتها بالعربية عند فتحها' },
+            { type: 'improvement', sv: 'Snooze 15 minuter, en timme eller imorgon:', ar: 'تأجيل 15 دقيقة أو ساعة أو للغد:', detailSv: 'Påminnelsen skjuts upp med vald tid från notisen, och det hörda visas med översättning', detailAr: 'التنبيه يُؤجَّل بمدة مختارة من إشعاره، وما سمعه البحث الصوتي يظهر بترجمته' }
+        ]
+    },
+    {
         version: 'v3.3.5',
         date: '20 Dec 2026',
         titleSv: 'Kropp och mat, listans bildkort, snooze',
