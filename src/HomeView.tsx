@@ -197,6 +197,7 @@ const HomeViewInner: React.FC = () => {
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [visibleCount, setVisibleCount] = useState(20);
     const [history, setHistory] = useState<string[]>([]);
+    const [searchFocused, setSearchFocused] = useState(false);
     const [isDataReady, setIsDataReady] = useState(false);
     const [lexinSearchReady, setLexinSearchReady] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -524,7 +525,7 @@ const HomeViewInner: React.FC = () => {
                         <div style={styles.searchRow} className="app-search-row">
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
-                                <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
+                                <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -593,6 +594,22 @@ const HomeViewInner: React.FC = () => {
                             ))}
                         </div>
                     )}
+                    {activeTab === 'search' && searchFocused && !searchTerm && history.length > 0 && (
+                        <div dir="rtl" data-testid="recent-searches" style={{ marginTop: '12px', padding: '0 16px', boxSizing: 'border-box' }}>
+                            <div data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                                <h3 style={{ fontSize: '0.85rem', color: 'var(--text-muted, #5c6f66)', fontWeight: 800, margin: 0 }}>آخر عمليات البحث</h3>
+                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: '#2e9e7b', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', minHeight: '36px', padding: '4px 8px' }}>مسح</button>
+                            </div>
+                            <div data-testid="history-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                {history.slice(0, 8).map((h) => (
+                                    <span key={h.toLowerCase()} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', background: '#f3ecdb', border: '1px solid #e7dcc4', borderRadius: '999px', padding: '2px 6px 2px 12px' }}>
+                                        <button data-testid="history-chip" dir="auto" onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchTerm(h)} style={{ background: 'transparent', border: 'none', color: '#0b3d2e', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', minHeight: '36px', padding: '4px 2px' }}>{h}</button>
+                                        <button data-testid="history-chip-remove" aria-label={`Ta bort ${h} · احذف ${h}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.remove(h); setHistory(SearchHistoryManager.get()); }} style={{ background: 'transparent', border: 'none', color: '#9aa79f', fontSize: '0.75rem', cursor: 'pointer', minWidth: '32px', minHeight: '36px', padding: '4px' }}>✕</button>
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
                 <div style={styles.contentArea}>
                     {['search', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
@@ -634,38 +651,6 @@ const HomeViewInner: React.FC = () => {
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
                                     <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onSearch={(w) => setSearchTerm(w)} />
 
-                                    {history.length > 0 && (
-                                        <div style={{ marginTop: '20px' }}>
-                                            <div dir="rtl" data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '10px', flexWrap: 'nowrap' }}>
-                                                <h3 style={{ fontSize: '0.95rem', color: '#888', fontWeight: 800, margin: 0, whiteSpace: 'nowrap' }}>آخر عمليات البحث</h3>
-                                                <button
-                                                    onClick={() => { SearchHistoryManager.clear(); setHistory([]); }}
-                                                    style={{ background: 'transparent', border: 'none', color: accentColor, fontSize: '0.8rem', cursor: 'pointer' }}
-                                                >
-                                                    مسح
-                                                </button>
-                                            </div>
-                                            <div dir="rtl" data-testid="history-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'flex-start' }}>
-                                                {history.map((h, i) => (
-                                                    <button
-                                                        key={i}
-                                                        onClick={() => setSearchTerm(h)}
-                                                        style={{
-                                                            background: 'var(--surface-secondary)',
-                                                            border: '1px solid var(--glass-border)',
-                                                            padding: '8px 15px',
-                                                            borderRadius: '12px',
-                                                            color: 'var(--text-main)',
-                                                            fontSize: '0.9rem',
-                                                            cursor: 'pointer'
-                                                        }}
-                                                    >
-                                                        {h}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             )}
                             {activeTab === 'mistakes' && (

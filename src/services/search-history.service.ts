@@ -2,7 +2,7 @@
 import { AppConfig } from '../config';
 
 export class SearchHistoryManager {
-    private static readonly MAX_ITEMS = 10;
+    private static readonly MAX_ITEMS = 8;
     private static readonly STORAGE_KEY = AppConfig.STORAGE_KEYS.SEARCH_HISTORY || 'searchHistory';
 
     /**
@@ -33,11 +33,20 @@ export class SearchHistoryManager {
     static get(): string[] {
         try {
             const json = localStorage.getItem(this.STORAGE_KEY);
-            return json ? JSON.parse(json) : [];
+            const raw: string[] = json ? JSON.parse(json) : [];
+            // حذف تكرار قديم بلا حساسية لحالة الأحرف (betvingare/Betvingar واحدة)
+            const seen = new Set<string>();
+            return raw.filter(q => { const k = String(q).trim().toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, this.MAX_ITEMS);
         } catch (e) {
             console.error('Failed to load search history', e);
             return [];
         }
+    }
+
+    /** Remove one query (case-insensitive). */
+    static remove(query: string): void {
+        const k = query.trim().toLowerCase();
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.get().filter(q => q.toLowerCase() !== k)));
     }
 
     /**
