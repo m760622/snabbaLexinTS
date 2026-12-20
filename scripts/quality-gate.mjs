@@ -476,9 +476,9 @@ for (const theme of ['light', 'dark']) {
     if (!words333 || words333.length !== 12 || !words333.some(w=>w.startsWith(firstWord)) || words333.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words333));
     await checkShot(`situation-${sitId}-${theme}`);
   }
-  const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-garden-nature"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
+  const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-airport-train"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
   console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split('\n').slice(0,3)));
-  if (!sharedText || !sharedText.includes('Trädgård och natur') || !sharedText.includes('trädgård ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
+  if (!sharedText || !sharedText.includes('Flygplats och tåg') || !sharedText.includes('flygplats ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
   await checkShot(`situation-share-${theme}`);
   // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
   await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus'},{transcript:'husbil'}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
