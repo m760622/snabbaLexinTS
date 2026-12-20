@@ -278,7 +278,7 @@ const checkTouchScroll = async theme => {
   await clickTab('home');
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'hus'); inp.dispatchEvent(new Event('input',{bubbles:true})); const sc=document.querySelector('.app-scroll'); if(sc) sc.scrollTop=0; return !!inp})()`);
   await sleep(4000);
-  pt = await ev(`(()=>{const c=[...document.querySelectorAll('.smart-card')].find(e=>{const r=e.getBoundingClientRect();return r.top>200&&r.bottom<innerHeight-120;}); if(!c) return null; const r=c.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};})()`);
+  pt = await ev(`(()=>{const c=[...document.querySelectorAll('.smart-card')].find(e=>{const r=e.getBoundingClientRect();return r.top>450&&r.bottom<innerHeight-120;}); if(!c) return null; const r=c.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};})()`);
   if (pt) {
     await touchDrag(pt.x, pt.y, pt.y - 160);
     await touchDrag(pt.x, pt.y, pt.y - 300);
