@@ -624,3 +624,4 @@ html { direction: rtl; }
   width: 100%; max-width: 100%; margin-inline: auto;
   box-sizing: border-box; overflow-x: hidden;
 }
+html, body, .app-shell, .app-scroll, .results-grid { overflow-anchor: none !important; }
