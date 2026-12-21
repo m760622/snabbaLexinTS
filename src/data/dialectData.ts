@@ -259,11 +259,22 @@ export function normalizeDialect(text: string): string {
         .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
         .replace(/\s+/g, ' ').trim();
 }
+/** تطبيع سويدي للبحث بالمقابل التقريبي: حروف صغيرة وطيّ å/ä/ö وعلامات الترقيم. */
+export function normalizeSwedish(s: string): string {
+    return s.toLowerCase().replace(/[åä]/g, 'a').replace(/ö/g, 'o')
+        .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
 export function dialectMatches(query: string, limit = 3): DialectTerm[] {
     const q = normalizeDialect(query);
     if (q.length < 2) return [];
     const exact = DIALECT_TERMS.filter(t => normalizeDialect(t.term) === q);
     const partial = DIALECT_TERMS.filter(t => normalizeDialect(t.term) !== q
         && (normalizeDialect(t.term).includes(q) || q.includes(normalizeDialect(t.term))));
-    return [...exact, ...partial].slice(0, limit);
+    // بحث العامية بالسويدية أيضاً (3.3.8): المقابل السويدي التقريبي يجد بطاقة المصطلح
+    const sv = (t: DialectTerm) => normalizeSwedish(t.swedishApprox);
+    const qs = normalizeSwedish(query);
+    const svExact = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t) && qs.length >= 2 && sv(t) === qs);
+    const svPartial = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t) && !svExact.includes(t)
+        && qs.length >= 3 && (sv(t).includes(qs) || qs.includes(sv(t))));
+    return [...exact, ...partial, ...svExact, ...svPartial].slice(0, limit);
 }

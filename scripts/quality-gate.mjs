@@ -337,7 +337,7 @@ const checkUnblockTouch = async theme => {
 for (const theme of ['light', 'dark']) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await sleep(9000);
-  await ev("localStorage.setItem('theme','" + theme + "'); location.reload(); 1"); await sleep(9000);
+  await ev("localStorage.setItem('theme','" + theme + "');localStorage.setItem('favorites',JSON.stringify(['Lexin011818','Lexin024441','Lexin001297','Lexin003836'])); location.reload(); 1"); await sleep(9000);
   const noModal = await ev("!document.getElementById('iosAudioPrompt') && !document.body.textContent.includes('تفعيل الصوت')");
   if (!noModal) failures.push(theme + ': blocking audio prompt present');
   await checkTouchScroll(theme);
@@ -536,6 +536,21 @@ for (const theme of ['light', 'dark']) {
   // 3.3.5: كلمة اليوم تُنطق عند فتحها من بطاقتها، وقائمتا الجسم/الصحة والأكل/الشرب وبطاقة صورة القائمة
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
+  // 3.3.8: قائمتا المكتب والاجتماعات والرياضة واللياقة 12 كلمة لكل واحدة
+  for (const sitId of ['office-meetings','sport-fitness']) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(600);
+    const words338 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words338));
+    if (!words338 || words338.length !== 12 || words338.some(w=>!w.includes('·') || w.trim().endsWith('·'))) failures.push(theme + ': situation ' + sitId + ' words ' + JSON.stringify(words338));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
+  // 3.3.8: بطاقتا صورة مفضلة الأسبوع وعبارة إسلامية مختارة
+  const shareCards338 = await ev(`(async()=>{const out={};for(const [key,tid] of [['fav','fav-weekly-share-image'],['islamic','islamic-phrase-share-image']]){window.__shared338=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared338=o;}});const b=document.querySelector('[data-testid="'+tid+'"]');if(!b){out[key]=null;continue;}b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2000));const f=window.__shared338&&window.__shared338.files&&window.__shared338.files[0];out[key]=f?{name:f.name,type:f.type,size:f.size,lines:String(window.__shared338.text||'').split(String.fromCharCode(10)).length}:null;}return out;})()`);
+  console.log(theme + ' share-cards-338:', JSON.stringify(shareCards338));
+  if (!shareCards338 || !shareCards338.islamic || shareCards338.islamic.type !== 'image/png' || shareCards338.islamic.size < 1000) failures.push(theme + ': islamic share card bad ' + JSON.stringify(shareCards338));
+  if (!shareCards338 || !shareCards338.fav || shareCards338.fav.type !== 'image/png' || shareCards338.fav.size < 1000 || shareCards338.fav.lines < 3) failures.push(theme + ': fav weekly share card bad ' + JSON.stringify(shareCards338));
+  await checkShot(`share-cards-338-${theme}`);
   const dailySpoken = await ev(`(async()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(u)=>{window.__spoken.push(u&&u.text);if(u&&u.onend)setTimeout(()=>u.onend(),10);},cancel:()=>{},getVoices:()=>[],speaking:false,pending:false,paused:false,resume:()=>{},pause:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}});const b=document.querySelector('[data-testid="daily-word"]');if(!b)return null;const label=b.getAttribute('aria-label');b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,4200));const inp=document.getElementById('searchInput');return {label,spoken:window.__spoken,search:inp?inp.value:null,example:b.getAttribute('data-example-sv')||''};})()`);
   console.log(theme + ' daily-word-spoken:', JSON.stringify(dailySpoken));
   if (!dailySpoken || !dailySpoken.search || !dailySpoken.spoken.some(x=>String(x).replace(/[.\s]+$/,'')===dailySpoken.search)) failures.push(theme + ': daily word not spoken on open ' + JSON.stringify(dailySpoken));
@@ -546,13 +561,13 @@ for (const theme of ['light', 'dark']) {
   await sleep(900);
   // 3.3.6: بطاقة صورة لكلمة اليوم تُشارك من بطاقتها
   const dailyImg = await ev(`(async()=>{window.__dailyImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__dailyImg=o;}});const b=document.querySelector('[data-testid="daily-word-share-image"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__dailyImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__dailyImg&&window.__dailyImg.files&&window.__dailyImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__dailyImg.text}:null;})()`);
-  console.log(theme + ' daily-word-share-image:', JSON.stringify(dailyImg && {name:dailyImg.name,type:dailyImg.type,size:dailyImg.size,head:dailyImg.text.split('\n').slice(0,2)}));
+  console.log(theme + ' daily-word-share-image:', JSON.stringify(dailyImg && {name:dailyImg.name,type:dailyImg.type,size:dailyImg.size,head:dailyImg.text.split(String.fromCharCode(10)).slice(0,2)}));
   if (!dailyImg || dailyImg.type !== 'image/png' || dailyImg.size < 1000 || !dailyImg.text.includes('كلمة اليوم')) failures.push(theme + ': daily word share image bad ' + JSON.stringify(dailyImg));
   await checkShot(`daily-word-share-image-${theme}`);
   // 3.3.7: بطاقة صورة أسبوعية بكلمات الأسبوع السبع تُشارك مرة واحدة
   const weeklyImg = await ev(`(async()=>{window.__weeklyImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__weeklyImg=o;}});const b=document.querySelector('[data-testid="weekly-words-share-image"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__weeklyImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__weeklyImg&&window.__weeklyImg.files&&window.__weeklyImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__weeklyImg.text}:null;})()`);
-  console.log(theme + ' weekly-words-share-image:', JSON.stringify(weeklyImg && {name:weeklyImg.name,type:weeklyImg.type,size:weeklyImg.size,lines:weeklyImg.text.split('\n')}));
-  if (!weeklyImg || weeklyImg.type !== 'image/png' || weeklyImg.size < 1000 || !weeklyImg.text.includes('كلمات الأسبوع') || weeklyImg.text.split('\n').length !== 9) failures.push(theme + ': weekly words share image bad ' + JSON.stringify(weeklyImg));
+  console.log(theme + ' weekly-words-share-image:', JSON.stringify(weeklyImg && {name:weeklyImg.name,type:weeklyImg.type,size:weeklyImg.size,lines:weeklyImg.text.split(String.fromCharCode(10))}));
+  if (!weeklyImg || weeklyImg.type !== 'image/png' || weeklyImg.size < 1000 || !weeklyImg.text.includes('كلمات الأسبوع') || weeklyImg.text.split(String.fromCharCode(10)).length !== 9) failures.push(theme + ': weekly words share image bad ' + JSON.stringify(weeklyImg));
   await checkShot(`weekly-words-share-image-${theme}`);
   for (const [sitId, firstWord] of [['garden-play-children', 'lekplats'], ['barber-care', 'frisör']]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
@@ -571,14 +586,14 @@ for (const theme of ['light', 'dark']) {
     await checkShot(`situation-${sitId}-${theme}`);
   }
   const sharedListImg = await ev(`(async()=>{window.__sharedListImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedListImg=o;}});const b=document.querySelector('[data-testid="situation-share-image-daily-transport"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__sharedListImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__sharedListImg&&window.__sharedListImg.files&&window.__sharedListImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__sharedListImg.text}:null;})()`);
-  console.log(theme + ' situation-share-image:', JSON.stringify(sharedListImg && {name:sharedListImg.name,type:sharedListImg.type,size:sharedListImg.size,head:sharedListImg.text.split('\n').slice(0,2)}));
-  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Vardagstransport') || sharedListImg.text.split('\n').length !== 14) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
+  console.log(theme + ' situation-share-image:', JSON.stringify(sharedListImg && {name:sharedListImg.name,type:sharedListImg.type,size:sharedListImg.size,head:sharedListImg.text.split(String.fromCharCode(10)).slice(0,2)}));
+  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Vardagstransport') || sharedListImg.text.split(String.fromCharCode(10)).length !== 14) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
   await checkShot(`situation-share-image-${theme}`);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-time-numbers"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const sharedText = await ev(`(async()=>{window.__shared=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared=o;}});const b=document.querySelector('[data-testid="situation-share-time-numbers"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__shared?window.__shared.text:null;})()`);
-  console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split('\n').slice(0,3)));
-  if (!sharedText || !sharedText.includes('Tid, datum och nummer') || !sharedText.includes('tid ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
+  console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split(String.fromCharCode(10)).slice(0,3)));
+  if (!sharedText || !sharedText.includes('Tid, datum och nummer') || !sharedText.includes('tid ·') || sharedText.split(String.fromCharCode(10)).length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
   await checkShot(`situation-share-${theme}`);
   // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
   await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus',confidence:0.87},{transcript:'husbil',confidence:0.4}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
@@ -653,6 +668,25 @@ for (const theme of ['light', 'dark']) {
     if (!dia || !dia.card || !dia.badge || !dia.listen || !(String(dia.text||'').includes('مصطلح عامي') || String(dia.text||'').includes('عبارة إسلامية')) || !String(dia.text||'').includes('تقريبي') || !String(dia.text||'').includes('ليست من Lexin')) failures.push(theme + ': dialect ' + q + ' bad ' + JSON.stringify(dia));
     await checkShot(`dialect-${name}-${theme}`);
   }
+  // 3.3.8: بحث العامية بالسويدية أيضاً من المقابل التقريبي
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'torr i munnen');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2200);
+  const diaSv = await ev(`(()=>{const card=document.querySelector('[data-testid="dialect-card"]');return {card:!!card,text:card?card.textContent.trim().slice(0,200):null};})()`);
+  console.log(theme + ' dialect-swedish-search:', JSON.stringify(diaSv));
+  if (!diaSv || !diaSv.card || !String(diaSv.text||'').includes('نشف ريقي')) failures.push(theme + ': dialect Swedish search bad ' + JSON.stringify(diaSv));
+  await checkShot(`dialect-swedish-search-${theme}`);
+  // 3.3.8: حارس تباين بطاقة العامية وشارات العبارة والمفضلة بالوضعين
+  const diaContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return +(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))).toFixed(2)};const card=document.querySelector('[data-testid="dialect-card"]');const badge=document.querySelector('[data-testid="dialect-badge"]');const listen=document.querySelector('[data-testid="dialect-listen"]');const out={};if(card)out.card=ratio(getComputedStyle(card).color,getComputedStyle(card).backgroundColor);if(badge)out.badge=ratio(getComputedStyle(badge).color,getComputedStyle(badge).backgroundColor);if(listen)out.listen=ratio(getComputedStyle(listen).color,getComputedStyle(listen).backgroundColor);const probe=document.createElement('span');probe.className='phrase-badge';probe.textContent='عبارة كاملة';document.body.appendChild(probe);out.phraseBadge=ratio(getComputedStyle(probe).color,getComputedStyle(probe).backgroundColor);probe.className='favorite-badge';out.favoriteBadge=ratio(getComputedStyle(probe).color,getComputedStyle(probe).backgroundColor);probe.remove();return out;})()`);
+  console.log(theme + ' dialect-badge-contrast:', JSON.stringify(diaContrast));
+  if (!diaContrast || ['card','badge','listen','phraseBadge','favoriteBadge'].some(k=>!diaContrast[k]||diaContrast[k]<4.5)) failures.push(theme + ': dialect/badge contrast below 4.5 ' + JSON.stringify(diaContrast));
+  await checkShot(`dialect-badge-contrast-${theme}`);
+  // 3.3.8: العبارة الإسلامية تُنطق بالعربية عند ضغط بطاقتها وبجانبها زر السويدية
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'لا حول ولا قوة الا بالله');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2200);
+  const islamicSpoken = await ev(`(async()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(u)=>{window.__spoken.push(u&&u.text);if(u&&u.onend)setTimeout(()=>u.onend(),10);},cancel:()=>{},getVoices:()=>[],speaking:false,pending:false,paused:false,resume:()=>{},pause:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}});const card=document.querySelector('[data-testid="dialect-card"]');const ar=document.querySelector('[data-testid="dialect-listen-ar"]');const sv=document.querySelector('[data-testid="dialect-listen"]');if(!card)return null;card.click();await new Promise(r=>setTimeout(r,900));return {spoken:window.__spoken,arBtn:!!ar,svBtn:!!sv};})()`);
+  console.log(theme + ' islamic-card-spoken-ar:', JSON.stringify(islamicSpoken));
+  if (!islamicSpoken || !islamicSpoken.arBtn || !islamicSpoken.svBtn || !islamicSpoken.spoken.some(x=>String(x).includes('لا حول'))) failures.push(theme + ': islamic phrase Arabic speech bad ' + JSON.stringify(islamicSpoken));
+  await checkShot(`islamic-card-spoken-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(1500);
   await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=600;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}return sc?sc.scrollTop:null})()`);
@@ -717,7 +751,7 @@ for (const theme of ['light', 'dark']) {
   await checkShot(`word-example-table-${theme}`);
   // 3.3.3: مشاركة كلمة واحدة كنص من صفحتها، وضغط التنبيه يفتح أقدم كلمة
   const sharedWord = await ev(`(async()=>{window.__sharedWord=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedWord=o;}});const b=document.querySelector('[data-testid="share-word"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,600));return window.__sharedWord?window.__sharedWord.text:null;})()`);
-  console.log(theme + ' share-word:', JSON.stringify(sharedWord && sharedWord.split('\n').slice(0,2)));
+  console.log(theme + ' share-word:', JSON.stringify(sharedWord && sharedWord.split(String.fromCharCode(10)).slice(0,2)));
   if (!sharedWord || !sharedWord.toLowerCase().includes('kandidat') || !sharedWord.includes('SnabbaLexin')) failures.push(theme + ': share word text bad ' + JSON.stringify(sharedWord));
   await checkShot(`share-word-${theme}`);
   await ev(`window.dispatchEvent(new CustomEvent('snabba-open-word',{detail:{word:'hus'}})); 1`);

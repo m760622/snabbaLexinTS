@@ -5,6 +5,8 @@ import { dueCount } from '../services/srs.service';
 import { SituationLists } from './SituationLists';
 import { TTSManager } from '../services/tts.service';
 import { buildWordCardImage } from '../DetailsView';
+import { FavoritesManager } from '../services/favorites.service';
+import { DIALECT_TERMS } from '../data/dialectData';
 
 /** رئيسية حية: كلمة اليوم (حتمية بالتاريخ) وأكمل درسك، دون ازدحام. */
 /** كلمة يوم محدد حتمياً بالتاريخ من القاموس نفسه، مع جملة مثالها إن وُجدت. */
@@ -54,9 +56,71 @@ export async function buildWeeklyCardImage(words: Array<{ swedish: string; arabi
     return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/png'));
 }
 
+/** مفضلة الأسبوع: حتى سبع كلمات من المفضلة بتناوب أسبوعي حتمي من القاموس نفسه (3.3.8). */
+export const weeklyFavorites = (data: any[][], favIds: string[], today: number = Math.floor(Date.now() / 86400000)) => {
+    const byId = new Map(data.map(r => [String(r[0]), r]));
+    const words = [...new Set(favIds)].map(id => byId.get(String(id))).filter(Boolean)
+        .map(r => ({ swedish: String(r![2]).trim(), arabic: String(r![3]).trim() }));
+    if (!words.length) return words;
+    const week = Math.floor(today / 7);
+    const start = (week * 7) % words.length;
+    return Array.from({ length: Math.min(7, words.length) }, (_, i) => words[(start + i) % words.length]);
+};
+export const favWeeklyCardLines = (words: Array<{ swedish: string; arabic: string }>): string[] =>
+    ['Veckans favoriter · مفضلة الأسبوع', ...words.map(w => `${w.swedish} · ${w.arabic}`), 'SnabbaLexin · قاموس سويدي عربي'];
+/** عبارة إسلامية مختارة حتمياً بالتاريخ من الطبقة المنسّقة (3.3.8). */
+export const islamicPhraseForDay = (today: number = Math.floor(Date.now() / 86400000)) => {
+    const list = DIALECT_TERMS.filter(t => t.kind === 'islamic');
+    return list.length ? list[Math.abs(today * 31) % list.length] : null;
+};
+export const islamicCardLines = (p: { term: string; meaningAr: string; swedishApprox: string }): string[] =>
+    ['عبارة إسلامية', p.term, p.meaningAr, p.swedishApprox, 'المقابل السويدي تقريبي · SnabbaLexin'];
+/** رسم سطور بطاقة صورة عامة تُشارك مرة واحدة، بلا بنفسجي (3.3.8). */
+export async function buildLinesCardImage(titleSv: string, titleAr: string, lines: string[]): Promise<Blob | null> {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, '#0b6b4f'); grad.addColorStop(1, '#0d9488');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(60, 110, 960, 1130, 48); ctx.fill();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#0b6b4f'; ctx.font = '800 58px system-ui, sans-serif';
+    ctx.fillText(titleSv, 540, 225, 880);
+    ctx.direction = 'rtl'; ctx.fillStyle = '#134e4a'; ctx.font = '700 54px system-ui, sans-serif';
+    ctx.fillText(titleAr, 540, 305, 880);
+    const step = Math.min(110, Math.floor(760 / Math.max(1, lines.length)));
+    lines.forEach((line, i) => {
+        const y = 430 + i * step;
+        const ar = /[\u0600-\u06FF]/.test(line);
+        ctx.direction = ar ? 'rtl' : 'ltr'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#134e4a'; ctx.font = `700 ${lines.length > 5 ? 46 : 42}px system-ui, sans-serif`;
+        ctx.fillText(line, 540, y, 880);
+    });
+    ctx.direction = 'ltr'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '800 42px system-ui, sans-serif';
+    ctx.fillText('SnabbaLexin · قاموس سويدي عربي', 540, 1305, 940);
+    return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/png'));
+}
+const shareCardFile = async (blob: Blob | null, name: string, title: string, text: string) => {
+    if (!blob) return;
+    const file = new File([blob], name, { type: 'image/png' });
+    try {
+        if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) {
+            await (navigator as any).share({ title, text, files: [file] });
+        } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+    } catch { /* ألغى المستخدم المشاركة */ }
+};
+
 export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
     const word = useMemo(() => dailyWordForDay((window as any).dictionaryData || [], Math.floor(Date.now() / 86400000)), []);
     const week = useMemo(() => weeklyWords((window as any).dictionaryData || []), []);
+    const favWeek = useMemo(() => weeklyFavorites((window as any).dictionaryData || [], FavoritesManager.getAll()), []);
+    const islamicPhrase = useMemo(() => islamicPhraseForDay(), []);
 
     const due = useMemo(() => { try { return dueCount(); } catch { return 0; } }, []);
 
@@ -125,6 +189,20 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                     style={{ display: 'block', margin: '0 0 14px', minHeight: '40px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
                     🖼️ <span dir="rtl">شاركها بصورة</span>
                 </button>
+                {favWeek.length > 0 && (
+                <button data-testid="fav-weekly-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('⭐ Veckans favoriter', 'مفضلة الأسبوع', favWeek.map(w => `${w.swedish} · ${w.arabic}`)), 'snabbalexin-veckans-favoriter.png', 'Veckans favoriter · مفضلة الأسبوع', favWeeklyCardLines(favWeek).join('\n'))}
+                    aria-label="Dela veckans favoriter som bildkort · شارك مفضلة الأسبوع بصورة بطاقة"
+                    style={{ display: 'block', margin: '0 0 14px', minHeight: '40px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                    ⭐ <span dir="rtl">مفضلة الأسبوع بصورة</span>
+                </button>
+                )}
+                {islamicPhrase && (
+                <button data-testid="islamic-phrase-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('Islamiskt uttryck', 'عبارة إسلامية', islamicCardLines(islamicPhrase).slice(1, 4)), 'snabbalexin-islamiskt-uttryck.png', 'عبارة إسلامية', islamicCardLines(islamicPhrase).join('\n'))}
+                    aria-label="Dela dagens islamiska uttryck som bildkort · شارك عبارة إسلامية مختارة بصورة بطاقة"
+                    style={{ display: 'block', margin: '0 0 14px', minHeight: '40px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                    🕌 <span dir="rtl">عبارة إسلامية بصورة</span>
+                </button>
+                )}
                 {week.length === 7 && (
                 <button data-testid="weekly-words-share-image" onClick={shareWeeklyWordsImage}
                     aria-label={`Dela veckans sju ord som bildkort · شارك كلمات الأسبوع السبع بصورة بطاقة`}

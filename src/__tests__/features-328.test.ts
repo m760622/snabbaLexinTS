@@ -24,7 +24,7 @@ describe('3.2.8 features', () => {
         expect(sit!.words.length).toBe(12);
         expect(sit!.words).toContain('bank');
         expect(sit!.words).toContain('frimärke');
-        expect(SITUATIONS.length).toBe(25);
+        expect(SITUATIONS.length).toBe(27);
     });
     it('voice language follows last typed search', () => {
         expect(detectVoiceLang('استلهام')).toBe('ar-SA');

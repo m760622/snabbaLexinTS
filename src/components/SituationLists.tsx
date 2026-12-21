@@ -52,6 +52,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['lekplats', 'gunga', 'rutschkana', 'sandlåda', 'boll', 'leksak', 'park', 'picknick', 'skugga', 'gräsmatta', 'filt', 'barn'] },
     { id: 'barber-care', sv: 'Hos frisören och vård', ar: 'عند الحلاق والعناية', icon: '💈',
       words: ['frisör', 'rakning', 'skägg', 'nagel', 'hud', 'tvål', 'schampo', 'handduk', 'spegel', 'kam', 'parfym', 'kräm'] },
+    { id: 'office-meetings', sv: 'På kontoret och möten', ar: 'في المكتب والاجتماعات', icon: '🗂️',
+      words: ['kontor', 'presentation', 'projekt', 'rapport', 'e-post', 'dator', 'kalender', 'deadline', 'dokument', 'skärm', 'tangentbord', 'paus'] },
+    { id: 'sport-fitness', sv: 'Sport och träning', ar: 'الرياضة واللياقة', icon: '🏃',
+      words: ['sport', 'träning', 'löpning', 'simning', 'fotboll', 'styrka', 'kondition', 'yoga', 'muskel', 'puls', 'andning', 'tävling'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */

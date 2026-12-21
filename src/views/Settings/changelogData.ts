@@ -16,6 +16,19 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.8',
+        date: '21 Dec 2026',
+        titleSv: 'Kontor och sport, favoritkort, dialekt på svenska',
+        titleAr: 'المكتب والرياضة وبطاقة المفضلة والعامية بالسويدية',
+        changes: [
+            { type: 'feature', sv: 'Kontor, möten, sport och träning:', ar: 'المكتب والاجتماعات والرياضة واللياقة:', detailSv: 'Två nya situationslistor, nu tjugosju, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم سبعاً وعشرين، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Veckans favoriter och islamiskt uttryck som bildkort:', ar: 'مفضلة الأسبوع وعبارة إسلامية بصورة بطاقة:', detailSv: 'Upp till sju favoritord eller ett valt islamiskt uttryck delas som ett bildkort', detailAr: 'حتى سبع كلمات من مفضلتك بتناوب أسبوعي أو عبارة إسلامية مختارة تُشارك بصورة بطاقة واحدة' },
+            { type: 'improvement', sv: 'Dialekt hittas även på svenska:', ar: 'العامية تُوجد بالسويدية أيضاً:', detailSv: 'Sök den ungefärliga svenska motsvarigheten så visas dialekt- eller islamkortet, och islamiska uttryck läses på arabiska vid tryck', detailAr: 'ابحث بالمقابل السويدي التقريبي فتظهر بطاقة المصطلح العامي أو العبارة الإسلامية، والعبارة الإسلامية تُنطق بالعربية عند ضغط بطاقتها وبجانبها زر السويدية' },
+            { type: 'feature', sv: 'Favoritord varje dag:', ar: 'تذكير بكلمة من المفضلة:', detailSv: 'En valfri daglig påminnelse vid vald tid med ett ord ur dina favoriter, av som standard', detailAr: 'تذكير يومي اختياري في وقت تختاره بكلمة من مفضلتك بجانب تنبيه المستحق، مطفأ افتراضياً ولا إذن إلا بتفعيله' },
+            { type: 'improvement', sv: 'Kontrast i dialektkort och märken:', ar: 'تباين بطاقة العامية والشارات:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge för dialektkortet samt fras- och favoritmarkena', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين الفاتح والداكن لبطاقة العامية وشارة العبارة وشارة المفضلة وكلها فوق الحد' }
+        ]
+    },
+    {
         version: 'v3.3.7',
         date: '21 Dec 2026',
         titleSv: 'Parklek och frisörvård, veckans ord som bildkort',

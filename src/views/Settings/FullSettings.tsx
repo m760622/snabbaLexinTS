@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
-import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS, scheduleSnoozeAt } from '../../services/reminder.service';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS, scheduleSnoozeAt, favReminderEnabled, enableFavReminder, disableFavReminder, favReminderTime, setFavReminderTime } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -41,6 +41,25 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [reminderDayList, setReminderDayList] = useState<number[]>(() => reminderDays());
   const [reminderOnlyDue, setReminderOnlyDueState] = useState(() => reminderOnlyDueEnabled());
   const handleReminderOnlyDue = (on: boolean) => { setReminderOnlyDueState(setReminderOnlyDue(on)); };
+  // تذكير بكلمة من المفضلة بوقت يختاره المستخدم (3.3.8): مطفأ افتراضياً
+  const [favReminder, setFavReminder] = useState(() => favReminderEnabled());
+  const [favAt, setFavAt] = useState(() => favReminderTime());
+  const handleFavReminder = async (on: boolean) => {
+    if (on) {
+      const ok = await enableFavReminder();
+      setFavReminder(ok);
+      showToast(ok ? 'Favoritordspåminnelse på · فُعّل تذكير كلمة المفضلة ⭐' : 'Notiser nekades · رُفض إذن الإشعارات 🔕');
+    } else {
+      await disableFavReminder();
+      setFavReminder(false);
+      showToast('Favoritordspåminnelse av · أُطفئ تذكير كلمة المفضلة');
+    }
+  };
+  const handleFavTime = (value: string) => {
+    const saved = setFavReminderTime(value);
+    setFavAt(saved);
+    showToast(`Favoritordstid ${saved} · وقت تذكير المفضلة ${saved} ⭐`);
+  };
   // تأجيل التنبيه بوقت مختار من منتقي وقت بجانب المدد الثلاث (3.3.7)
   const [snoozeAt, setSnoozeAt] = useState('18:30');
   const [snoozeMsg, setSnoozeMsg] = useState('');
@@ -390,6 +409,21 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="reminder-evening-time" value={eveningAt}
                     aria-label="Kvällspåminnelse · وقت التنبيه المسائي"
                     onChange={(e) => handleEveningTime(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                </label>
+              </div>
+              <div data-testid="fav-reminder">
+                <ToggleItem icon="⭐" nameSv="Favoritord varje dag" nameAr="تذكير بكلمة من المفضلة" checked={favReminder} onChange={handleFavReminder} />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
+                  Av som standard, och notistillstånd begärs först när du slår på den. I appen: en lokal notis varje dag vid vald tid med ett ord ur dina favoriter. På webben visas den när sidan öppnas efter vald tid, inte när sidan är stängd.
+                  <br />
+                  <span dir="rtl">مطفأ افتراضياً، ولا يُطلب إذن الإشعارات إلا عند تفعيله. في التطبيق: إشعار محلي كل يوم في الوقت الذي تختاره بكلمة من مفضلتك. على الويب يظهر عند فتح الصفحة بعد الوقت المختار، لا وهي مغلقة.</span>
+                </p>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
+                  <span>⭐ Favorittid · <span dir="rtl">وقت تذكير المفضلة</span></span>
+                  <input type="time" data-testid="fav-reminder-time" value={favAt}
+                    aria-label="Tid för favoritordspåminnelse · وقت تذكير كلمة المفضلة"
+                    onChange={(e) => handleFavTime(e.target.value)}
                     style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                 </label>
               </div>

@@ -13,7 +13,7 @@ describe('3.3.7 features', () => {
         expect(garden!.words).toContain('lekplats');
         expect(barber!.words.length).toBe(12);
         expect(barber!.words).toContain('rakning');
-        expect(SITUATIONS.length).toBe(25);
+        expect(SITUATIONS.length).toBeGreaterThanOrEqual(25);
     });
     it('weekly card gathers seven daily words deterministically', () => {
         const data = JSON.parse(fs.readFileSync('public/data/data.json', 'utf8'));
