@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { lessonsData } from '../learn/lessonsData';
 import { levelLabel } from '../utils/bilingual';
 import { dueCount } from '../services/srs.service';
-import { SituationLists } from './SituationLists';
 import { TTSManager } from '../services/tts.service';
 import { buildWordCardImage } from '../DetailsView';
 import { FavoritesManager } from '../services/favorites.service';
@@ -116,7 +115,7 @@ const shareCardFile = async (blob: Blob | null, name: string, title: string, tex
     } catch { /* ألغى المستخدم المشاركة */ }
 };
 
-export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onSearch }) => {
+export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onOpenIslamic?: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onOpenIslamic, onSearch }) => {
     const word = useMemo(() => dailyWordForDay((window as any).dictionaryData || [], Math.floor(Date.now() / 86400000)), []);
     const week = useMemo(() => weeklyWords((window as any).dictionaryData || []), []);
     const favWeek = useMemo(() => weeklyFavorites((window as any).dictionaryData || [], FavoritesManager.getAll()), []);
@@ -223,7 +222,14 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 </div>
 
             </button>
-            <SituationLists onSearch={onSearch} />
+            <button style={card} onClick={onOpenIslamic} data-testid="home-islamic-entry" aria-label="العبارات الإسلامية · Islamiska uttryck">
+                <div dir="rtl" style={{ display: 'flex', alignItems: 'baseline', gap: '8px', textAlign: 'right' }}>
+                    <span style={{ fontSize: '1rem', fontWeight: 900 }}>🕌 العبارات الإسلامية</span>
+                </div>
+                <div dir="rtl" style={{ fontSize: '1.05rem', fontWeight: 700, marginTop: '6px', textAlign: 'right' }}>
+                    أذكار ودعوات وتحيات بمعناها ومقابلها السويدي
+                </div>
+            </button>
             <button style={card} onClick={onOpenStudy} data-testid="home-study-card" aria-label="ادرس مراجعة متباعدة · Studera repetition">
                 <div dir="rtl" style={{ display: 'flex', alignItems: 'baseline', gap: '8px', textAlign: 'right' }}>
                     <span style={{ fontSize: '1rem', fontWeight: 900 }}>🎓 ادرس</span>

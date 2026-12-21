@@ -618,7 +618,7 @@ html { direction: rtl; }
   direction: rtl; bottom: 10px; background: var(--card);
   box-shadow: 0 -6px 24px rgba(0,0,0,0.14);
 }
-.app-dock-item { min-width: 72px; }
+.app-dock-item { min-width: 0; flex: 1; }
 .voice-lang-row { direction: rtl; }
 /* شاشات التعلّم الفرعية مصممة بتخطيطها الداخلي، والنص العربي داخلها RTL */
 .learn-view-container, .quran-view-container, .cognates-view-container,

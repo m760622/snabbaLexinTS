@@ -266,7 +266,9 @@ self.onmessage = (e: MessageEvent) => {
     }
 };
 
-export function calculateScore(query: string, item: SearchIndexEntry): number {
+export interface SearchFields { swedish: boolean; arabic: boolean; example: boolean; root: boolean; phrase: boolean; dialect: boolean; islamic: boolean }
+export const ALL_SEARCH_FIELDS: SearchFields = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true };
+export function calculateScore(query: string, item: SearchIndexEntry, fields: SearchFields = ALL_SEARCH_FIELDS): number {
     let score = 0;
     const q = query;
     const s = item.s;
@@ -274,23 +276,25 @@ export function calculateScore(query: string, item: SearchIndexEntry): number {
     const ps = item.ps;
     const ar = item.ar;
 
+    // حقول البحث السبعة (3.3.8): إطفاء حقل يخفي نتائجه فعلاً
+    const svOn = fields.swedish, arOn = fields.arabic;
     // 1. Exact match (highest priority)
-    if (s === q || a === q) score += 1000;
+    if ((svOn && s === q) || (arOn && a === q)) score += 1000;
     
     // 2. Starts with
-    else if (s.startsWith(q) || a.startsWith(q)) score += 500;
+    else if ((svOn && s.startsWith(q)) || (arOn && a.startsWith(q))) score += 500;
     
     // 3. Word boundary match
-    else if (s.includes(' ' + q) || a.includes(' ' + q)) score += 300;
+    else if ((svOn && s.includes(' ' + q)) || (arOn && a.includes(' ' + q))) score += 300;
     
     // 4. Arabic Root Match
-    else if (q.match(/[أ-ي]/) && q.length === 3 && ar === q) score += 200;
+    else if (fields.root && q.match(/[أ-ي]/) && q.length === 3 && ar === q) score += 200;
 
     // 5. Contains
-    else if (s.includes(q) || a.includes(q)) score += 100;
+    else if ((svOn && s.includes(q)) || (arOn && a.includes(q))) score += 100;
 
     // Phonetic match (Fallback for Swedish)
-    if (score < 300 && !q.match(/[أ-ي]/)) {
+    if (svOn && score < 300 && !q.match(/[أ-ي]/)) {
         const queryPhonetic = getSwedishPhonetic(q);
         if (ps === queryPhonetic) score = Math.max(score, 250);
         else if (ps.startsWith(queryPhonetic)) score = Math.max(score, 150);
@@ -398,6 +402,7 @@ export function swedishSuggestions(query: string, data: any[][], limit = 5): str
 
 function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
     const { query, mode, type, sort } = options;
+    const fields: SearchFields = { ...ALL_SEARCH_FIELDS, ...(options.fields || {}) };
     const normalizedQuery = normalizeArabicWorker(query.trim().toLowerCase());
     const queryRootKey = normalizedQuery.length >= 4 ? arabicRootKey(normalizedQuery) : '';
     
@@ -429,19 +434,19 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
             // بحث عبارات (3.3.7): العبارة الكاملة أولاً من البيانات نفسها
             // (عنوان أو جملة مثال بترجمتها أو تعريف)، ثم كلماتها منفردة.
             const q = normalizedQuery;
-            if (idx.s === q || idx.a === q) { matchScore = 2000; phraseMatch = true; }
-            else if (idx.ex.includes(q) || idx.exa.includes(q)) { matchScore = 1500; phraseMatch = true; }
-            else if (idx.def.includes(q) || idx.x.includes(q)) { matchScore = 1400; phraseMatch = true; }
+            if (fields.phrase && ((fields.swedish && idx.s === q) || (fields.arabic && idx.a === q))) { matchScore = 2000; phraseMatch = true; }
+            else if (fields.phrase && fields.example && (idx.ex.includes(q) || idx.exa.includes(q))) { matchScore = 1500; phraseMatch = true; }
+            else if (fields.phrase && ((fields.swedish && idx.def.includes(q)) || (fields.arabic && idx.x.includes(q)))) { matchScore = 1400; phraseMatch = true; }
             else {
                 let best = 0;
-                for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx));
+                for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx, fields));
                 if (best > 0) matchScore = 300 + Math.min(best, 600);
             }
         } else if (hasQuery) {
-            matchScore = calculateScore(normalizedQuery, idx);
+            matchScore = calculateScore(normalizedQuery, idx, fields);
             
             // Query Expansion Match (if no direct match or low score)
-            if (matchScore < 500) {
+            if (fields.swedish && matchScore < 500) {
                 for (const stem of stems) {
                     if (idx.s === stem || idx.s.startsWith(stem)) {
                         matchScore = Math.max(matchScore, 400); 
@@ -453,18 +458,18 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
             if (matchScore <= 0) {
                 // Extended/Lexin Arabic match, scaled into 0.5-9 so it
                 // ranks below every primary match (and below typo hits).
-                const secondary = secondaryArabicScore(normalizedQuery, idx);
+                const secondary = fields.arabic ? secondaryArabicScore(normalizedQuery, idx) : 0;
                 if (secondary > 0) matchScore = secondary / 10;
             }
 
-            if (matchScore <= 0 && queryRootKey && idx.roots
+            if (fields.root && matchScore <= 0 && queryRootKey && idx.roots
                 && (' ' + idx.roots + ' ').includes(' ' + queryRootKey + ' ')) {
                 // جذر عربي مشترك (3.2.2): استلهم/مستلهم يصلان إلهام،
                 // بدرجة تحت الموسع وفوق الخطأ الإملائي.
                 matchScore = 3;
             }
 
-            if (matchScore <= 0 && normalizedQuery.length > 3) {
+            if (fields.swedish && matchScore <= 0 && normalizedQuery.length > 3) {
                 // Typo tolerance
                 const dist = levenshtein(normalizedQuery, idx.s);
                 if (dist <= 1) matchScore = 50; 

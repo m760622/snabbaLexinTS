@@ -1,8 +1,12 @@
+import { readFileSync } from 'fs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import fs from 'fs';
 import { SITUATIONS } from '../components/SituationLists';
 import { weeklyFavorites, favWeeklyCardLines, islamicPhraseForDay, islamicCardLines } from '../components/HomeExtras';
 import { dialectMatches } from '../data/dialectData';
+import { calculateScore, ALL_SEARCH_FIELDS } from '../workers/search.worker';
+import { islamicCategory } from '../components/IslamicScreen';
+import { DIALECT_TERMS } from '../data/dialectData';
 import { favReminderEnabled, favReminderTime, setFavReminderTime, favWordForDay, favReminderBody, DEFAULT_FAV_REMINDER_TIME } from '../services/reminder.service';
 
 describe('3.3.8 features', () => {
@@ -78,5 +82,53 @@ describe('3.3.8 features', () => {
         expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.3.8');
         expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.3.8;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.8'");
+    });
+});
+
+describe('3.3.8 additions: favorite in place, istikhara, seven search fields', () => {
+    it('search effect does not depend on favoritesSet (no re-search on star tap)', () => {
+        const home = readFileSync('src/HomeView.tsx', 'utf8');
+        expect(home).toContain('}, [searchTerm, activeTab, isDataReady, lexinSearchReady, searchFields]);');
+        expect(home).not.toContain('favoritesSet, lexinSearchReady');
+        expect(home).toContain('favoritesRef.current');
+    });
+    it('istikhara found by the single word, unvocalized', () => {
+        const terms = dialectMatches('استخارة', 10).map(t => t.term);
+        expect(terms).toContain('صلاة الاستخارة');
+        expect(terms).toContain('دعاء الاستخارة');
+        expect(terms).toContain('اللهم إني أستخيرك بعلمك');
+        expect(dialectMatches('استخاره', 10).length).toBeGreaterThan(0);
+    });
+    it('settings info lists the seven search fields Arabic first', () => {
+        const settings = readFileSync('src/views/Settings/FullSettings.tsx', 'utf8');
+        expect(settings).toContain('search-fields-info');
+        for (const f of ['الكلمة السويدية وصيغ تصريفها','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية'])
+            expect(settings).toContain(f);
+    });
+});
+
+
+describe('3.3.8 search fields button actually restricts search', () => {
+    const item: any = { s: 'husbil', a: 'بيت متنقل', x: '', lx: '', ps: '', ar: 'بيت', roots: '', ex: '', exa: '', def: '' };
+    it('swedish off hides swedish match, arabic off hides arabic match', () => {
+        expect(calculateScore('husbil', item, ALL_SEARCH_FIELDS)).toBeGreaterThan(0);
+        expect(calculateScore('husbil', item, { ...ALL_SEARCH_FIELDS, swedish: false })).toBeLessThanOrEqual(0);
+        expect(calculateScore('بيت', item, { ...ALL_SEARCH_FIELDS, arabic: false, root: false })).toBeLessThanOrEqual(0);
+    });
+    it('button, panel, counter and persistence wired', () => {
+        const home = readFileSync('src/HomeView.tsx', 'utf8');
+        for (const t of ['search-fields-button','search-fields-count','search-fields-panel','search-fields-all','search-fields-reset','snabba_search_fields','fields: searchFields'])
+            expect(home).toContain(t);
+    });
+});
+
+describe('3.3.8 islamic screen categories partition all phrases', () => {
+    it('every islamic phrase in exactly one of five categories, istikhara in occasions', () => {
+        const phrases = DIALECT_TERMS.filter(t => t.kind === 'islamic');
+        const cats = phrases.map(p => islamicCategory(p.term));
+        expect(phrases.length).toBe(203);
+        for (const c of ['daily','greetings','dua','occasions','quranic']) expect(cats).toContain(c);
+        expect(islamicCategory('صلاة الاستخارة')).toBe('occasions');
+        expect(islamicCategory('السلام عليكم')).toBe('greetings');
     });
 });

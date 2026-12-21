@@ -14,6 +14,8 @@ import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
 import { mistakesManager } from './services/mistakes.service';
 import { HomeExtras } from './components/HomeExtras';
+import { SituationLists } from './components/SituationLists';
+import { IslamicScreen } from './components/IslamicScreen';
 import { dialectMatches } from './data/dialectData';
 import StudyView from './views/Study/StudyView';
 import { QuizStats } from './services/quiz-stats.service';
@@ -100,6 +102,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
     return (
         <div
             className={`smart-card ${isFav ? 'is-favorite' : 'not-favorite'}`}
+            data-testid="result-row-comfortable"
             data-favorite={isFav ? '1' : '0'}
             onClick={onClick}
             style={{ '--glow-color': primaryColor, background: isFav ? 'var(--fav-bg)' : undefined, borderColor: isFav ? '#f59e0b' : undefined } as React.CSSProperties}
@@ -205,6 +208,9 @@ const HomeViewInner: React.FC = () => {
     const [lexinSearchReady, setLexinSearchReady] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [favoritesSet, setFavoritesSet] = useState<Set<string>>(new Set());
+    // ضغطة النجمة تحدّث مكانها فقط (3.3.8): مرجع لأحدث مفضلة يقرأه البحث عند الحاجة
+    // دون أن تكون المفضلة تبعية لأثر البحث، فلا إعادة بحث ولا تحميل ولا وميض ولا قفزة تمرير.
+    const favoritesRef = useRef<Set<string>>(new Set());
     const [mistakesCount, setMistakesCount] = useState(0);
     const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
     const [dailyContent, setDailyContent] = useState<DailyContent | null>(null);
@@ -219,6 +225,15 @@ const HomeViewInner: React.FC = () => {
     // كثافة النتائج (3.3.6): مضغوطة افتراضياً، تُحفظ وتتغير من الإعدادات
     const [density, setDensity] = useState<'compact' | 'comfortable'>(() => { try { return localStorage.getItem('snabba_density') === 'comfortable' ? 'comfortable' : 'compact'; } catch { return 'compact'; } });
     const [headerScrolled, setHeaderScrolled] = useState(false);
+    // حقول البحث السبعة (3.3.8): مفاتيح مفعّلة افتراضياً وتُحفظ، وإطفاء حقل يخفي نتائجه فوراً
+    const [searchFields, setSearchFields] = useState<Record<string, boolean>>(() => {
+        const all = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true };
+        try { return { ...all, ...JSON.parse(localStorage.getItem('snabba_search_fields') || '{}') }; } catch { return all; }
+    });
+    const [fieldsOpen, setFieldsOpen] = useState(false);
+    const fieldsOnCount = Object.values(searchFields).filter(Boolean).length;
+    const setField = (key: string, on: boolean) => setSearchFields(prev => { const next = { ...prev, [key]: on }; try { localStorage.setItem('snabba_search_fields', JSON.stringify(next)); } catch {} return next; });
+    const resetFields = () => setSearchFields(() => { const all = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true }; try { localStorage.setItem('snabba_search_fields', JSON.stringify(all)); } catch {} return all; });
     useEffect(() => {
         const onDensity = (e: any) => setDensity(e?.detail === 'comfortable' ? 'comfortable' : 'compact');
         window.addEventListener('snabba-density', onDensity);
@@ -291,7 +306,8 @@ const HomeViewInner: React.FC = () => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        setFavoritesSet(new Set(FavoritesManager.getAll()));
+        favoritesRef.current = new Set(FavoritesManager.getAll());
+        setFavoritesSet(favoritesRef.current);
 
         // Real history only: a new user opens on a clean home screen
         setHistory(SearchHistoryManager.get());
@@ -336,7 +352,7 @@ const HomeViewInner: React.FC = () => {
         window.addEventListener('openQuiz', handleOpenQuiz);
 
         const unsubscribeFavorites = FavoritesManager.onChange((id, isFav) => {
-            setFavoritesSet(prev => { const next = new Set(prev); if (isFav) next.add(id); else next.delete(id); return next; });
+            setFavoritesSet(prev => { const next = new Set(prev); if (isFav) next.add(id); else next.delete(id); favoritesRef.current = next; return next; });
         });
 
         // Real counters only: read the user's actual stored data,
@@ -433,11 +449,12 @@ const HomeViewInner: React.FC = () => {
         const mode = activeTab === 'favorites' ? 'favorites' : 'all';
         if (!term && mode !== 'favorites') { setResults([]); return; }
         setIsLoading(true);
+        (window as any).__snabbaSearchCount = ((window as any).__snabbaSearchCount || 0) + 1;
         searchWorkerRef.current?.postMessage({
             type: 'SEARCH',
-            payload: { options: { query: term, mode: mode, type: 'all', sort: 'relevance' }, favIds: Array.from(favoritesSet) }
+            payload: { options: { query: term, mode: mode, type: 'all', sort: 'relevance', fields: searchFields }, favIds: Array.from(favoritesRef.current) }
         });
-    }, [searchTerm, activeTab, isDataReady, favoritesSet, lexinSearchReady]);
+    }, [searchTerm, activeTab, isDataReady, lexinSearchReady, searchFields]);
 
     const handleTabChange = (tab: string) => {
         HapticManager.light();
@@ -529,6 +546,14 @@ const HomeViewInner: React.FC = () => {
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow} className="app-search-row">
+                            <button data-testid="search-fields-button" aria-expanded={fieldsOpen} aria-label={`حقول البحث ${fieldsOnCount} من 7 · Sökfält ${fieldsOnCount} av 7`} onClick={() => setFieldsOpen(o => !o)}
+                                style={{ flexShrink: 0, width: '84px', minHeight: '54px', borderRadius: '16px', border: 'none', background: '#0d7a6a', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: '6px 4px', boxSizing: 'border-box' }}>
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <svg width="22" height="16" viewBox="0 0 24 18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4"/><circle cx="16" cy="4" r="3" fill="#0d7a6a"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="8" cy="14" r="3" fill="#0d7a6a"/></svg>
+                                    <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: '#0d7a6a', borderRadius: '999px', padding: '1px 8px', fontWeight: 900, fontSize: '0.82rem' }}>{fieldsOnCount}/7</span>
+                                </span>
+                                <span dir="rtl" style={{ fontWeight: 800, fontSize: '0.8rem', lineHeight: 1.1 }}>حقول البحث</span>
+                            </button>
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
                                 <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
@@ -541,6 +566,29 @@ const HomeViewInner: React.FC = () => {
                                 </button>
                                 {searchTerm && results.length > 0 && <span style={styles.resultCounterInside} role="status" aria-label={`${results.length} نتيجة`}>{results.length} نتيجة</span>}
                             </div>
+                        </div>
+                    )}
+                    {(activeTab === 'search' || activeTab === 'favorites') && fieldsOpen && (
+                        <div dir="rtl" data-testid="search-fields-panel" style={{ margin: '10px 20px 0', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '12px 14px', boxSizing: 'border-box', color: 'var(--text-main)', textAlign: 'right' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                <h3 style={{ fontSize: '1rem', fontWeight: 900, margin: 0 }}>ابحث في</h3>
+                                {fieldsOnCount === 7 && <span data-testid="search-fields-all-on" style={{ background: '#d7f0e8', color: '#0d7a6a', borderRadius: '999px', padding: '2px 10px', fontSize: '0.8rem', fontWeight: 800 }}>الكل مفعّل</span>}
+                            </div>
+                            {([['swedish','الكلمة السويدية وصيغها'],['arabic','الترجمة العربية ومعناها'],['example','جملة المثال وترجمتها'],['root','الجذر العربي'],['phrase','العبارات متعددة الكلمات'],['dialect','المصطلحات العامية'],['islamic','العبارات الإسلامية']] as const).map(([key, label]) => (
+                                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', borderTop: '1px solid var(--glass-border)', padding: '5px 0' }}>
+                                    <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{label}</span>
+                                    <button data-testid={`search-field-${key}`} role="switch" aria-checked={!!searchFields[key]} aria-label={label} onClick={() => setField(key, !searchFields[key])}
+                                        style={{ flexShrink: 0, width: '56px', height: '32px', borderRadius: '999px', border: 'none', cursor: 'pointer', background: searchFields[key] ? '#0d7a6a' : '#c9d4cf', position: 'relative', padding: 0 }}>
+                                        <span style={{ position: 'absolute', top: '3px', insetInlineStart: searchFields[key] ? '27px' : '3px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', color: '#0d7a6a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 900, transition: 'inset-inline-start .15s' }}>{searchFields[key] ? '✓' : ''}</span>
+                                    </button>
+                                </div>
+                            ))}
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
+                                <button data-testid="search-fields-all" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#084c3f', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>الكل</button>
+                                <button data-testid="search-fields-reset" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#d7f0e8', color: '#0d7a6a', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>إعادة تعيين</button>
+                                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>يُحفظ اختيارك</span>
+                            </div>
+                            <div style={{ fontSize: '0.82rem', marginTop: '8px', fontWeight: 700 }}>إطفاء حقل يخفي نتائجه فوراً من البحث</div>
                         </div>
                     )}
                     {activeTab === 'search' && searchFocused && !searchTerm && (
@@ -628,7 +676,7 @@ const HomeViewInner: React.FC = () => {
                     )}
                 </div>
                 <div style={styles.contentArea}>
-                    {['search', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
+                    {['search', 'situations', 'islamic', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
                         <div style={styles.scrollList} className="app-scroll" key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
                                 <div style={{ marginBottom: '20px' }} className="home-sections tab-content-active">
@@ -665,7 +713,7 @@ const HomeViewInner: React.FC = () => {
                                         </button>
                                     </div>
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
-                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onSearch={(w) => setSearchTerm(w)} />
+                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onOpenIslamic={() => handleTabChange('islamic')} onSearch={(w) => setSearchTerm(w)} />
 
                                 </div>
                             )}
@@ -701,7 +749,7 @@ const HomeViewInner: React.FC = () => {
                                     )}
                                     {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: 'var(--surface-hover)', opacity: 0.5 }} className="shimmer"></div>) : (
                                         <>
-                                            {activeTab === 'search' && searchTerm && dialectMatches(searchTerm).map(dt => (
+                                            {activeTab === 'search' && searchTerm && dialectMatches(searchTerm, 10).filter(dt => dt.kind === 'islamic' ? searchFields.islamic : searchFields.dialect).slice(0, 3).map(dt => (
                                                 <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '18px', padding: '14px 16px', margin: '0 4px 10px', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                                         <strong style={{ fontSize: '1.15rem' }}>{dt.term}</strong>
@@ -757,6 +805,8 @@ const HomeViewInner: React.FC = () => {
                                     )}
                                 </div>
                             )}
+                            {activeTab === 'situations' && <SituationLists onOpenIslamic={() => handleTabChange('islamic')} onSearch={(w) => { handleTabChange('search'); setTimeout(() => setSearchTerm(w), 60); }} />}
+                            {activeTab === 'islamic' && <IslamicScreen />}
                             {activeTab === 'games' && <GamesView />}
                             {activeTab === 'learn' && (<div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, width: '100%', boxSizing: 'border-box' }}>
                                 <div dir="rtl" data-testid="learn-entries" style={{ display: 'flex', gap: '10px', padding: '0 4px 12px' }}>
@@ -808,20 +858,18 @@ const HomeViewInner: React.FC = () => {
             {/* Dock - Always visible */}
             <div style={styles.dockContainer} className="app-dock-wrap">
                 <div style={styles.dock} className="app-dock">
-                    {(['search', 'learn', 'favorites', 'settings'] as const).map(tab => {
-                        const icons = { search: '🔍', learn: '📚', favorites: '⭐', settings: '⚙️' };
-                        const dockLabels = { search: 'بحث', learn: 'تعلّم', favorites: 'مفضلتي', settings: 'إعدادات' };
-                        const isActive = !selectedWordId && (activeTab === tab || (tab === 'learn' && ['games','study'].includes(activeTab)) || (tab === 'settings' && ['profile','add'].includes(activeTab)));
+                    {(['search', 'situations', 'learn', 'favorites', 'settings'] as const).map(tab => {
+                        const icons = { search: '🔍', situations: '🧭', learn: '📚', favorites: '⭐', settings: '⚙️' };
+                        const dockLabels = { search: 'بحث', situations: 'مواقف', learn: 'تعلّم', favorites: 'مفضلتي', settings: 'إعدادات' };
+                        const isActive = !selectedWordId && (activeTab === tab || (tab === 'situations' && activeTab === 'islamic') || (tab === 'learn' && ['games','study'].includes(activeTab)) || (tab === 'settings' && ['profile','add'].includes(activeTab)));
                         return (
                             <button key={tab}
                                 onClick={() => {
                                     if (selectedWordId) {
                                         // Coming from DetailsView - close it and go to the tab
+                                        // (لا history.back هنا: يعيد فتح التفاصيل من حالة التاريخ)
                                         setSelectedWordId(null);
-                                        window.history.back();
-                                        if (tab !== activeTab) {
-                                            handleTabChange(tab);
-                                        }
+                                        handleTabChange(tab);
                                     } else if (tab !== activeTab) {
                                         // Change tab if different from current
                                         handleTabChange(tab);
@@ -852,7 +900,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     brandCapsule: { background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '8px 25px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 'bold', backdropFilter: 'blur(10px)' },
     statsBadge: { background: 'var(--bg-glass)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.8rem', border: '1px solid var(--glass-border)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center' },
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
-    searchRow: { display: 'flex', padding: '0 20px', gap: '12px', alignItems: 'center' },
+    searchRow: { display: 'flex', direction: 'ltr', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
     premiumInput: { width: '100%', padding: '14px 45px 14px 120px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
@@ -869,7 +917,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     arabic: { color: 'var(--text-arabic)', textAlign: 'right' },
     dockContainer: { position: 'fixed', bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
     dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '8px 10px', borderRadius: '25px', border: '1px solid var(--glass-border)', gap: '6px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
-    dockItem: { width: '72px', height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
+    dockItem: { flex: 1, minWidth: 0, height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
 };
 
 export const HomeView: React.FC = () => (<ErrorBoundary><HomeViewInner /></ErrorBoundary>);

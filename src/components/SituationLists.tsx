@@ -95,8 +95,17 @@ export async function buildSituationCardImage(sit: { sv: string; ar: string; ico
 export const buildSituationShareText = (sit: { sv: string; ar: string; words: string[] }, tr: Map<string, string>): string =>
     [`${sit.sv} · ${sit.ar}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin'].join('\n');
 
-export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ onSearch }) => {
+export const SITUATION_CATEGORIES: Array<{ key: string; ar: string; ids: string[] }> = [
+    { key: 'all', ar: 'الكل', ids: SITUATIONS.map(s => s.id) },
+    { key: 'health', ar: 'صحة', ids: ['doctor', 'dentist-pharmacy', 'body-health', 'sport-fitness'] },
+    { key: 'work', ar: 'عمل ودراسة', ids: ['school', 'work', 'municipality', 'office-meetings', 'bank-post'] },
+    { key: 'daily', ar: 'يومي', ids: ['housing', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'home-family', 'time-numbers', 'food-drink', 'winter-clothes-body', 'daily-transport', 'garden-play-children', 'barber-care'] },
+    { key: 'travel', ar: 'سفر', ids: ['travel', 'airport-train', 'emergency'] },
+];
+export const SituationLists: React.FC<{ onSearch: (w: string) => void; onOpenIslamic?: () => void }> = ({ onSearch, onOpenIslamic }) => {
     const [open, setOpen] = useState<string | null>(null);
+    const [cat, setCat] = useState('all');
+    const visible = SITUATIONS.filter(s => (SITUATION_CATEGORIES.find(c => c.key === cat)?.ids || []).includes(s.id));
     const [shared, setShared] = useState('');
     // مشاركة القائمة كنص بضغطة (3.3.2): مشاركة النظام إن وُجدت وإلا نسخ للحافظة
     const shareList = async (sit: typeof SITUATIONS[number]) => {
@@ -150,17 +159,37 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
 
     return (
         <div style={card} data-testid="situation-lists">
-            <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>🧭 قوائم مواقف</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
-                {SITUATIONS.map(sit => (
+            <div dir="rtl" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '1.35rem', fontWeight: 900 }}>قوائم مواقف</div>
+                    <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>كلمات جاهزة لكل موقف في يومك</div>
+                </div>
+                <span data-testid="situations-count" style={{ background: '#d7f0e8', color: '#0d7a6a', borderRadius: '14px', padding: '8px 14px', fontWeight: 900, whiteSpace: 'nowrap' }}>{visible.length} قائمة</span>
+            </div>
+            <button data-testid="situations-islamic-entry" onClick={onOpenIslamic} aria-label="العبارات الإسلامية · Islamiska uttryck"
+                style={{ width: '100%', marginTop: '12px', minHeight: '52px', borderRadius: '16px', border: 'none', background: '#084c3f', color: '#fff', cursor: 'pointer', fontWeight: 900, fontSize: '1rem' }}>
+                🕌 العبارات الإسلامية · أذكار ودعوات وتحيات
+            </button>
+            <div dir="rtl" data-testid="situation-categories" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+                {SITUATION_CATEGORIES.map(c => (
+                    <button key={c.key} data-testid={`situation-cat-${c.key}`} aria-pressed={cat === c.key} onClick={() => { setCat(c.key); setOpen(null); }}
+                        style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d7a6a', background: cat === c.key ? '#084c3f' : 'var(--bg-glass)', color: cat === c.key ? '#fff' : 'var(--text-main)' }}>
+                        {c.ar} <span dir="ltr" style={{ opacity: 0.85 }}>{c.ids.length}</span>
+                    </button>
+                ))}
+            </div>
+            <div dir="rtl" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
+                {visible.map(sit => (
                     <button key={sit.id} className="situation-tile" data-testid={`situation-${sit.id}`}
                         aria-expanded={open === sit.id}
                         aria-label={`${sit.sv} · ${sit.ar}`}
                         onClick={() => setOpen(open === sit.id ? null : sit.id)}
                         style={{ background: open === sit.id ? 'rgba(13,148,136,0.15)' : 'var(--surface-secondary)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '12px', minHeight: '64px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box' }}>
-                        <div className="situation-tile-icon" style={{ fontSize: '1.2rem', lineHeight: 1.2 }}>{sit.icon}</div>
-                        <div dir="rtl" className="situation-tile-ar" style={{ textAlign: 'right', fontWeight: 800 }}>{sit.ar}</div>
-                        <div dir="ltr" className="situation-tile-sv" style={{ textAlign: 'left', fontWeight: 600, opacity: 0.7, fontSize: '0.8rem', borderTop: '1px solid var(--glass-border)', marginTop: '6px', paddingTop: '6px' }}>{sit.sv}</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span className="situation-tile-icon" style={{ fontSize: '1.25rem', lineHeight: 1.2, background: 'var(--bg-glass)', borderRadius: '50%', width: '42px', height: '42px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{sit.icon}</span>
+                            <span dir="rtl" className="situation-tile-ar" style={{ textAlign: 'right', fontWeight: 800 }}>{sit.ar}</span>
+                        </div>
+                        <div dir="rtl" style={{ textAlign: 'right', fontWeight: 600, opacity: 0.75, fontSize: '0.82rem', marginTop: '6px' }}>{sit.words.length} كلمة · <span dir="ltr">{sit.sv}</span></div>
                     </button>
                 ))}
             </div>

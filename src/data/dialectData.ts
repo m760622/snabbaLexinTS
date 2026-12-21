@@ -251,6 +251,9 @@ export const DIALECT_TERMS: DialectTerm[] = [
     { term: "في العالمين إنك حميد مجيد", meaningAr: "ثناء على الله الحميد المجيد", swedishApprox: "i världarna, Du är lovvärd och ärorik", kind: 'islamic' },
     { term: "السلام عليك أيها النبي ورحمة الله وبركاته", meaningAr: "تحية النبي في التشهد", swedishApprox: "frid vare med dig, o profet, och Guds nåd och välsignelser", kind: 'islamic' },
     { term: "السلام علينا وعلى عباد الله الصالحين", meaningAr: "سلام على النفس وعباد الله الصالحين", swedishApprox: "frid vare med oss och Guds rättfärdiga tjänare", kind: 'islamic' },
+    { term: 'صلاة الاستخارة', meaningAr: 'ركعتان يصليهما المسلم ثم يدعو بدعاء الاستخارة طالباً من الله اختيار الخير له في أمر يهمه', swedishApprox: 'istikhara-bönen, bön för att be Gud om vägledning i ett val', kind: 'islamic' },
+    { term: 'دعاء الاستخارة', meaningAr: 'الدعاء الذي يقال بعد صلاة الاستخارة: اللهم إني أستخيرك بعلمك وأستقدرك بقدرتك', swedishApprox: 'istikhara-åkallan, bönen efter istikhara', kind: 'islamic' },
+    { term: 'اللهم إني أستخيرك بعلمك', meaningAr: 'من دعاء الاستخارة: أطلب منك يا الله أن تختار لي الخير بعلمك، وأستقدرك بقدرتك وأسألك من فضلك العظيم', swedishApprox: 'Gud, jag ber Dig att välja det bästa för mig med Din kunskap', kind: 'islamic' },
     { term: "أشهد أن لا إله إلا الله وأشهد أن محمدا عبده ورسوله", meaningAr: "شهادة التوحيد والرسالة في التشهد", swedishApprox: "jag vittnar att det inte finns någon gud utom Gud och att Muhammed är Hans tjänare och sändebud", kind: 'islamic' },
 ];
 export function normalizeDialect(text: string): string {
@@ -270,11 +273,14 @@ export function dialectMatches(query: string, limit = 3): DialectTerm[] {
     const exact = DIALECT_TERMS.filter(t => normalizeDialect(t.term) === q);
     const partial = DIALECT_TERMS.filter(t => normalizeDialect(t.term) !== q
         && (normalizeDialect(t.term).includes(q) || q.includes(normalizeDialect(t.term))));
+    // المعنى أيضاً يُبحث (3.3.8): «استخارة» تجد «اللهم إني أستخيرك بعلمك» من معناها
+    const meaning = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t)
+        && normalizeDialect(t.meaningAr).includes(q));
     // بحث العامية بالسويدية أيضاً (3.3.8): المقابل السويدي التقريبي يجد بطاقة المصطلح
     const sv = (t: DialectTerm) => normalizeSwedish(t.swedishApprox);
     const qs = normalizeSwedish(query);
-    const svExact = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t) && qs.length >= 2 && sv(t) === qs);
-    const svPartial = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t) && !svExact.includes(t)
+    const svExact = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t) && !meaning.includes(t) && qs.length >= 2 && sv(t) === qs);
+    const svPartial = DIALECT_TERMS.filter(t => !exact.includes(t) && !partial.includes(t) && !meaning.includes(t) && !svExact.includes(t)
         && qs.length >= 3 && (sv(t).includes(qs) || qs.includes(sv(t))));
-    return [...exact, ...partial, ...svExact, ...svPartial].slice(0, limit);
+    return [...exact, ...partial, ...meaning, ...svExact, ...svPartial].slice(0, limit);
 }

@@ -86,7 +86,7 @@ describe('3.3.7 features', () => {
         expect(dialectMatches('نشف ريقي')[0].swedishApprox).toBe('jag är helt torr i munnen');
         expect(dialectMatches('الدنيا دوارة')[0].term).toBe('الدنيا دوّارة');
         expect(dialectMatches('نشف')[0].term).toBe('نشف ريقي');
-        expect(DIALECT_TERMS.filter(t => t.kind === 'islamic').length).toBe(200);
+        expect(DIALECT_TERMS.filter(t => t.kind === 'islamic').length).toBe(203);
         expect(dialectMatches('لا حول ولا قوة الا بالله')[0].kind).toBe('islamic');
     });
     it('quality gate measures details-button contrast', () => {

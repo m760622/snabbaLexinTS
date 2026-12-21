@@ -365,7 +365,7 @@ for (const theme of ['light', 'dark']) {
   await checkShot(`search-bayt-${theme}`);
   await checkScrollEnd(`search-bayt-${theme}`);
   // بحث Kandidat (3.2.5): بطاقاته كانت مقصوصة الطرفين في لقطة محمد
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(async()=>{document.querySelector('.app-dock-item[data-tab="search"]').click();for(let i=0;i<30&&!document.getElementById('searchInput');i++)await new Promise(r=>setTimeout(r,300));const inp=document.getElementById('searchInput');if(!inp)return 0;const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Kandidat');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2500);
   const kand = await ev(`(()=>{const c=document.querySelector('.smart-card'); if(!c) return null; const cr=c.getBoundingClientRect(); const ar=c.querySelector('.arabic-text')||c.querySelector('.compact-arabic'); const df=c.querySelector('.definition-text'); const R=e=>e?{l:Math.round(e.getBoundingClientRect().left),r:Math.round(e.getBoundingClientRect().right)}:null; return {vw:innerWidth,docSW:document.documentElement.scrollWidth,card:R(c),arabic:R(ar),def:R(df),pad:c.querySelector('.smart-inner')?getComputedStyle(c.querySelector('.smart-inner')).padding:getComputedStyle(c).padding};})()`);
   console.log(theme + ' kandidat:', JSON.stringify(kand));
@@ -420,7 +420,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`location.reload(); 1`); await sleep(9000);
   const feat = await ev(`(()=>({review:!!document.querySelector('[data-testid="review-today"]'),count:(document.querySelector('[data-testid="review-today-count"]')||{}).textContent,mic:!!document.querySelector('[data-testid="voice-search"]'),sit:document.querySelectorAll('[data-testid^="situation-"]').length}))()`);
   console.log(theme + ' features326 home:', JSON.stringify(feat));
-  if (!feat || !feat.review || !feat.mic || feat.sit < 8) failures.push(theme + ': 3.2.7 home features missing ' + JSON.stringify(feat));
+  if (!feat || !feat.review || !feat.mic || feat.sit !== 0) failures.push(theme + ': 3.2.7 home features missing ' + JSON.stringify(feat));
   // 3.3.2: قياس الفراغ أسفل الشريط السفلي فعلياً (لقطة محمد: فراغ كبير)
   const dockGap = await ev(`(()=>{const d=document.querySelector('.app-dock');if(!d)return null;const r=d.getBoundingClientRect();return {gap:Math.round(window.innerHeight-r.bottom),dockH:Math.round(r.height),innerH:window.innerHeight};})()`);
   console.log(theme + ' dock-gap:', JSON.stringify(dockGap));
@@ -438,16 +438,16 @@ for (const theme of ['light', 'dark']) {
   if (!designHome || designHome.hLines > 2.1 || designHome.hRight < designHome.vw - 28 || designHome.hWidth < designHome.vw - 64) failures.push(theme + ': greeting title wasted/clipped ' + JSON.stringify(designHome));
   if (!designHome.kicker || !designHome.kicker.startsWith('قاموس')) failures.push(theme + ': kicker direction ' + JSON.stringify(designHome.kicker));
   if (designHome.chips.some(c => c.l < 0 || c.r > designHome.vw) || designHome.rowH > 46) failures.push(theme + ': voice chips clipped/wrapped ' + JSON.stringify(designHome.chips) + ' rowH=' + designHome.rowH);
-  if (designHome.labels.length !== 4 || !designHome.labels.includes('مفضلتي') || !designHome.labels.includes('بحث')) failures.push(theme + ': dock labels missing ' + JSON.stringify(designHome.labels));
+  if (designHome.labels.length !== 5 || !designHome.labels.includes('مفضلتي') || !designHome.labels.includes('بحث')) failures.push(theme + ': dock labels missing ' + JSON.stringify(designHome.labels));
   console.log(theme + ' dock-contrasts:', JSON.stringify(designHome.dockContrasts));
-  if (!designHome.dockContrasts || designHome.dockContrasts.length !== 4 || designHome.dockContrasts.some(d => !d.labelContrast || d.labelContrast < 4.5)) failures.push(theme + ': dock contrast below 4.5 ' + JSON.stringify(designHome.dockContrasts));
+  if (!designHome.dockContrasts || designHome.dockContrasts.length !== 5 || designHome.dockContrasts.some(d => !d.labelContrast || d.labelContrast < 4.5)) failures.push(theme + ': dock contrast below 4.5 ' + JSON.stringify(designHome.dockContrasts));
   if (designHome.studyOrder !== true || designHome.lessonOrder !== true) failures.push(theme + ': study/lesson Arabic-first order ' + JSON.stringify({s:designHome.studyOrder,l:designHome.lessonOrder}));
   if (!designHome.histTitle || !designHome.histTitle.includes('آخر عمليات البحث') || designHome.histH > 34 || designHome.firstChipRight < designHome.vw - 28) failures.push(theme + ': history header/chips RTL ' + JSON.stringify({t:designHome.histTitle,h:designHome.histH,r:designHome.firstChipRight}));
   if (!designHome.placeholder || designHome.placeholder.includes('·') || !designHome.placeholder.startsWith('ابحث')) failures.push(theme + ': placeholder direction ' + JSON.stringify(designHome.placeholder));
   if (!designHome.readFirst || !designHome.readFirst.includes('🔊') || !(designHome.readFirst.includes('مطفأة') || designHome.readFirst.includes('مفعّلة')) || designHome.readFirst.includes('🔇')) failures.push(theme + ': read-first state unclear ' + JSON.stringify(designHome.readFirst));
   const simple = await ev(`(()=>({dir:document.documentElement.dir,flame:document.body.textContent.includes('🔥 0'),trophy:document.body.textContent.includes('🏆 0'),tabs:[...document.querySelectorAll('.app-dock-item')].map(b=>b.getAttribute('data-tab')),counterEmpty:![...document.querySelectorAll('span[role="status"]')].some(e=>/^\\d+ نتيجة$/.test(e.textContent.trim()))}))()`);
   console.log(theme + ' simplification:', JSON.stringify(simple));
-  if (simple.dir !== 'rtl' || simple.flame || simple.trophy || simple.tabs.join(',') !== 'search,learn,favorites,settings') failures.push(theme + ': simplification guard ' + JSON.stringify(simple));
+  if (simple.dir !== 'rtl' || simple.flame || simple.trophy || simple.tabs.join(',') !== 'search,situations,learn,favorites,settings') failures.push(theme + ': simplification guard ' + JSON.stringify(simple));
   await checkShot(`design-home-393-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'متطابق');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2800);
@@ -456,8 +456,8 @@ for (const theme of ['light', 'dark']) {
   if (!designCard || designCard.noCard || designCard.labelH > 36 || Math.abs(designCard.arTop - designCard.sweTop) > 64 || designCard.cardH > 250) failures.push(theme + ': result card wasted/broken ' + JSON.stringify(designCard));
   if (designCard.defBorderLeft !== null && designCard.defBorderLeft !== '0px') failures.push(theme + ': definition orphan bracket border ' + JSON.stringify(designCard.defBorderLeft));
   if (new Set(designCard.radii).size !== 1) failures.push(theme + ': card corners inconsistent ' + JSON.stringify(designCard.radii));
-  if (designCard.micRight > designCard.vw / 2 || designCard.counterRight > designCard.vw / 2) failures.push(theme + ': search order not RTL ' + JSON.stringify(designCard));
-  if (Math.abs(designCard.cardLeft - designCard.inputLeft) > 2 || Math.abs(designCard.cardRight - designCard.inputRight) > 2) failures.push(theme + ': card edges misaligned with search ' + JSON.stringify({cl:designCard.cardLeft,il:designCard.inputLeft,cr:designCard.cardRight,ir:designCard.inputRight}));
+  if (designCard.micRight > designCard.inputLeft + (designCard.inputRight - designCard.inputLeft) / 2 || designCard.counterRight > designCard.inputLeft + (designCard.inputRight - designCard.inputLeft) / 2) failures.push(theme + ': search order not RTL ' + JSON.stringify(designCard));
+  if (designCard.cardLeft > 24 || Math.abs(designCard.cardRight - designCard.inputRight) > 2) failures.push(theme + ': card edges misaligned with search ' + JSON.stringify({cl:designCard.cardLeft,il:designCard.inputLeft,cr:designCard.cardRight,ir:designCard.inputRight}));
   if (!designCard.arWidth || designCard.arWidth < 110 || designCard.arLines > 2.2) failures.push(theme + ': translation stacked narrow ' + JSON.stringify({w:designCard.arWidth,lines:designCard.arLines}));
   await checkShot(`design-card-393-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
@@ -469,6 +469,50 @@ for (const theme of ['light', 'dark']) {
   const vlang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); const sv=document.querySelector('[data-testid="voice-lang-sv"]'); return ar&&sv?{ar:ar.getAttribute('aria-pressed'),sv:sv.getAttribute('aria-pressed')}:null;})()`);
   console.log(theme + ' voice-lang:', JSON.stringify(vlang));
   if (!vlang || vlang.ar !== 'true') failures.push(theme + ': arabic voice toggle failed ' + JSON.stringify(vlang));
+  // 3.3.8 إضافة: تبويب مواقف خامس، رقائق تصفّي فعلاً وعدّاداتها تعكس النتيجة
+  await ev(`(()=>{const b=document.querySelector('.app-dock-item[data-tab="situations"]');b&&b.click();return !!b})()`);
+  await sleep(1200);
+  const sitTab = await ev(`(()=>{const tabs=[...document.querySelectorAll('.app-dock-item')];const act=document.querySelector('.app-dock-item[data-tab="situations"]');const tiles=[...document.querySelectorAll('.situation-tile')];return {tabs:tabs.map(b=>b.getAttribute('data-tab')),labels:tabs.map(b=>(b.querySelector('.dock-label')||{}).textContent),activeBg:act?getComputedStyle(act).backgroundColor:null,searchBg:getComputedStyle(document.querySelector('.app-dock-item[data-tab="search"]')).backgroundColor,count:(document.querySelector('[data-testid="situations-count"]')||{}).textContent,tiles:tiles.length,tileW:tiles[0]?Math.round(tiles[0].getBoundingClientRect().width):null,vw:innerWidth,searchInput:!!document.getElementById('searchInput')};})()`);
+  console.log(theme + ' situations-tab:', JSON.stringify(sitTab));
+  if (!sitTab || sitTab.tabs.join(',') !== 'search,situations,learn,favorites,settings' || !sitTab.labels.includes('مواقف') || sitTab.tiles !== 27 || !String(sitTab.count).includes('27') || sitTab.activeBg === sitTab.searchBg) failures.push(theme + ': situations tab bad ' + JSON.stringify(sitTab));
+  await checkShot(`situations-tab-${theme}`);
+  for (const [cat, n] of [['health',4],['work',5],['daily',15],['travel',3],['all',27]]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-cat-${'${cat}'}"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`.replace('${cat}', cat));
+    await sleep(700);
+    const catState = await ev(`(()=>({tiles:document.querySelectorAll('.situation-tile').length,count:(document.querySelector('[data-testid="situations-count"]')||{}).textContent,pressed:document.querySelector('[data-testid="situation-cat-${'${cat}'}"]').getAttribute('aria-pressed'),chip:document.querySelector('[data-testid="situation-cat-${'${cat}'}"]').textContent.trim()}))()`.replaceAll('${cat}', cat));
+    console.log(theme + ' situations-cat-' + cat + ':', JSON.stringify(catState));
+    if (!catState || catState.tiles !== n || !String(catState.count).includes(String(n)) || catState.pressed !== 'true' || !catState.chip.includes(String(n))) failures.push(theme + ': situations category ' + cat + ' bad ' + JSON.stringify(catState));
+  }
+  await checkShot(`situations-categories-${theme}`);
+  // 3.3.8 إضافة: شاشة العبارات الإسلامية من مواقف ومن البحث، بلا تبويب سادس
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situations-islamic-entry"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`);
+  await sleep(1400);
+  const isl = await ev(`(()=>{const scr=document.querySelector('[data-testid="islamic-screen"]');const chips=[...document.querySelectorAll('[data-testid^="islamic-cat-"]')];return {screen:!!scr,count:(document.querySelector('[data-testid="islamic-count"]')||{}).textContent,cards:document.querySelectorAll('[data-testid="islamic-phrase-card"]').length,chips:chips.map(c=>c.textContent.trim()),tabs:document.querySelectorAll('.app-dock-item').length};})()`);
+  console.log(theme + ' islamic-screen-from-situations:', JSON.stringify(isl));
+  const chipNums = (isl.chips||[]).map(c=>parseInt(c.replace(/[^0-9]/g,''),10));
+  if (!isl.screen || isl.cards !== 203 || !String(isl.count).includes('203') || isl.tabs !== 5 || chipNums.length !== 6 || chipNums[0] !== 203 || chipNums.slice(1).reduce((a,b)=>a+b,0) !== 203) failures.push(theme + ': islamic screen bad ' + JSON.stringify(isl));
+  await checkShot(`islamic-screen-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('[data-testid="islamic-search"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'استخارة');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(900);
+  const islSearch = await ev(`(()=>{const cards=[...document.querySelectorAll('[data-testid="islamic-phrase-card"]')];return {cards:cards.length,text:cards.map(c=>c.textContent).join(' | ').slice(0,1200),count:(document.querySelector('[data-testid="islamic-count"]')||{}).textContent};})()`);
+  console.log(theme + ' islamic-search-istikhara:', JSON.stringify(islSearch));
+  if (!islSearch || islSearch.cards < 3 || !islSearch.text.includes('صلاة الاستخارة') || !islSearch.text.includes('تقريبياً')) failures.push(theme + ': islamic inner search bad ' + JSON.stringify(islSearch));
+  const islFav = await ev(`(async()=>{const card=document.querySelector('[data-testid="islamic-phrase-card"]');const star=card.querySelector('[data-testid="islamic-fav-star"]');const before={fav:card.getAttribute('data-favorite'),bg:getComputedStyle(card).backgroundColor,color:getComputedStyle(star).color};star.click();await new Promise(r=>setTimeout(r,700));const after={fav:card.getAttribute('data-favorite'),bg:getComputedStyle(card).backgroundColor,color:getComputedStyle(star).color,badge:!!card.querySelector('[data-testid="islamic-favorite-badge"]')};return {before,after};})()`);
+  console.log(theme + ' islamic-favorite-star:', JSON.stringify(islFav));
+  if (!islFav || islFav.after.fav === islFav.before.fav || islFav.after.bg === islFav.before.bg || islFav.after.color === islFav.before.color) failures.push(theme + ': islamic favorite star not distinct ' + JSON.stringify(islFav));
+  await ev(`(()=>{const inp=document.querySelector('[data-testid="islamic-search"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-testid="islamic-cat-occasions"]').click();return 1})()`);
+  await sleep(900);
+  const islCat = await ev(`(()=>({cards:document.querySelectorAll('[data-testid="islamic-phrase-card"]').length,count:(document.querySelector('[data-testid="islamic-count"]')||{}).textContent,pressed:document.querySelector('[data-testid="islamic-cat-occasions"]').getAttribute('aria-pressed'),chip:document.querySelector('[data-testid="islamic-cat-occasions"]').textContent.trim(),hasIstikhara:document.body.textContent.includes('صلاة الاستخارة')}))()`);
+  console.log(theme + ' islamic-cat-occasions:', JSON.stringify(islCat));
+  if (!islCat || islCat.pressed !== 'true' || !String(islCat.count).includes(String(islCat.cards)) || !islCat.chip.includes(String(islCat.cards)) || !islCat.hasIstikhara) failures.push(theme + ': islamic category filter bad ' + JSON.stringify(islCat));
+  await checkShot(`islamic-occasions-${theme}`);
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="search"]').click();return 1})()`);
+  await sleep(1400);
+  const islEntry2 = await ev(`(async()=>{const b=document.querySelector('[data-testid="home-islamic-entry"]');if(!b)return {entry:false};b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,1200));return {entry:true,screen:!!document.querySelector('[data-testid="islamic-screen"]')};})()`);
+  console.log(theme + ' islamic-entry-from-search:', JSON.stringify(islEntry2));
+  if (!islEntry2.entry || !islEntry2.screen) failures.push(theme + ': islamic entry from search bad ' + JSON.stringify(islEntry2));
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="situations"]').click();return 1})()`);
+  await sleep(1200);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-travel"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const travelWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
@@ -534,7 +578,7 @@ for (const theme of ['light', 'dark']) {
     await checkShot(`situation-${sitId}-${theme}`);
   }
   // 3.3.5: كلمة اليوم تُنطق عند فتحها من بطاقتها، وقائمتا الجسم/الصحة والأكل/الشرب وبطاقة صورة القائمة
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await ev(`(()=>{const inp=document.getElementById('searchInput');if(!inp)return 0;const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   // 3.3.8: قائمتا المكتب والاجتماعات والرياضة واللياقة 12 كلمة لكل واحدة
   for (const sitId of ['office-meetings','sport-fitness']) {
@@ -545,6 +589,8 @@ for (const theme of ['light', 'dark']) {
     if (!words338 || words338.length !== 12 || words338.some(w=>!w.includes('·') || w.trim().endsWith('·'))) failures.push(theme + ': situation ' + sitId + ' words ' + JSON.stringify(words338));
     await checkShot(`situation-${sitId}-${theme}`);
   }
+  await ev(`(()=>{const b=document.querySelector('.app-dock-item[data-tab="search"]');b&&b.click();return !!b})()`);
+  await sleep(1500);
   // 3.3.8: بطاقتا صورة مفضلة الأسبوع وعبارة إسلامية مختارة
   const shareCards338 = await ev(`(async()=>{const out={};for(const [key,tid] of [['fav','fav-weekly-share-image'],['islamic','islamic-phrase-share-image']]){window.__shared338=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__shared338=o;}});const b=document.querySelector('[data-testid="'+tid+'"]');if(!b){out[key]=null;continue;}b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2000));const f=window.__shared338&&window.__shared338.files&&window.__shared338.files[0];out[key]=f?{name:f.name,type:f.type,size:f.size,lines:String(window.__shared338.text||'').split(String.fromCharCode(10)).length}:null;}return out;})()`);
   console.log(theme + ' share-cards-338:', JSON.stringify(shareCards338));
@@ -569,6 +615,8 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' weekly-words-share-image:', JSON.stringify(weeklyImg && {name:weeklyImg.name,type:weeklyImg.type,size:weeklyImg.size,lines:weeklyImg.text.split(String.fromCharCode(10))}));
   if (!weeklyImg || weeklyImg.type !== 'image/png' || weeklyImg.size < 1000 || !weeklyImg.text.includes('كلمات الأسبوع') || weeklyImg.text.split(String.fromCharCode(10)).length !== 9) failures.push(theme + ': weekly words share image bad ' + JSON.stringify(weeklyImg));
   await checkShot(`weekly-words-share-image-${theme}`);
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="situations"]').click();return 1})()`);
+  await sleep(1200);
   for (const [sitId, firstWord] of [['garden-play-children', 'lekplats'], ['barber-care', 'frisör']]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
     await sleep(900);
@@ -595,6 +643,8 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' situation-share:', JSON.stringify(sharedText && sharedText.split(String.fromCharCode(10)).slice(0,3)));
   if (!sharedText || !sharedText.includes('Tid, datum och nummer') || !sharedText.includes('tid ·') || sharedText.split(String.fromCharCode(10)).length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
   await checkShot(`situation-share-${theme}`);
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="search"]').click();return 1})()`);
+  await sleep(1200);
   // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
   await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus',confidence:0.87},{transcript:'husbil',confidence:0.4}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
   await sleep(1800);
@@ -687,6 +737,56 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' islamic-card-spoken-ar:', JSON.stringify(islamicSpoken));
   if (!islamicSpoken || !islamicSpoken.arBtn || !islamicSpoken.svBtn || !islamicSpoken.spoken.some(x=>String(x).includes('لا حول'))) failures.push(theme + ': islamic phrase Arabic speech bad ' + JSON.stringify(islamicSpoken));
   await checkShot(`islamic-card-spoken-${theme}`);
+  // 3.3.8 إضافة: الاستخارة تُوجد بكلمة واحدة وبلا تشكيل مع زر استماع
+  for (const q of ['استخارة', 'استخاره']) {
+    await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'${'${q}'}');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('${q}', q));
+    await sleep(2200);
+    const ist = await ev(`(()=>{const cards=[...document.querySelectorAll('[data-testid="dialect-card"]')];return {cards:cards.length,text:cards.map(c=>c.textContent).join(' | ').slice(0,400),listen:document.querySelectorAll('[data-testid="dialect-listen"]').length,listenAr:document.querySelectorAll('[data-testid="dialect-listen-ar"]').length};})()`);
+    console.log(theme + ' istikhara-' + q + ':', JSON.stringify(ist));
+    if (!ist || !String(ist.text||'').includes('صلاة الاستخارة') || !String(ist.text||'').includes('تقريبي') || ist.listen < 1) failures.push(theme + ': istikhara search bad ' + q + ' ' + JSON.stringify(ist));
+  }
+  await checkShot(`istikhara-${theme}`);
+  // 3.3.8 إضافة: ضغطة النجمة تحدّث مكانها بلا إعادة بحث/تحميل/قفزة، مضغوطة ومريحة وتفاصيل
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'استشارة');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2500);
+  for (const dens of ['compact', 'comfortable']) {
+    await ev(`(()=>{window.dispatchEvent(new CustomEvent('snabba-density',{detail:'${'${dens}'}'}));return 1})()`.replace('${dens}', dens));
+    await sleep(800);
+    const favTap = await ev(`(async()=>{const sc=document.querySelector('.app-scroll');if(sc)sc.scrollTop=250;await new Promise(r=>setTimeout(r,400));const rows=[...document.querySelectorAll('[data-testid^="result-row"]')];const star=document.querySelector('[data-testid="fav-star"]');if(!star||rows.length<3)return {rows:rows.length};const snap=()=>({searches:window.__snabbaSearchCount||0,resources:performance.getEntriesByType('resource').length,scroll:sc?Math.round(sc.scrollTop):null,order:[...document.querySelectorAll('[data-testid^="result-row"]')].map(r=>(r.textContent.trim().match(/^[A-Za-zÅÄÖåäö-]+/)||[''])[0]).join('|'),fav:rows[0].getAttribute('data-favorite'),badge:!!rows[0].querySelector('[data-testid="favorite-badge"]'),bg:getComputedStyle(rows[0]).backgroundColor});const before=snap();star.click();await new Promise(r=>setTimeout(r,900));const after=snap();return {before,after};})()`);
+    console.log(theme + ' favorite-in-place-' + dens + ':', JSON.stringify(favTap));
+    if (!favTap || !favTap.before || favTap.after.searches !== favTap.before.searches || favTap.after.resources !== favTap.before.resources || Math.abs(favTap.after.scroll - favTap.before.scroll) > 2 || favTap.after.order !== favTap.before.order || favTap.after.fav === favTap.before.fav || favTap.after.badge === favTap.before.badge) failures.push(theme + ': favorite toggle re-searched/reloaded/jumped ' + dens + ' ' + JSON.stringify(favTap));
+    await checkShot(`favorite-in-place-${dens}-${theme}`);
+  }
+  await ev(`(()=>{window.dispatchEvent(new CustomEvent('snabba-density',{detail:'compact'}));const sc=document.querySelector('.app-scroll');if(sc)sc.scrollTop=0;return 1})()`);
+  await sleep(600);
+  const favDetails = await ev(`(async()=>{const row=document.querySelector('[data-testid="result-row-compact"]');if(!row)return null;row.click();await new Promise(r=>setTimeout(r,1800));const btn=document.querySelector('[data-testid="details-favorite"]');if(!btn)return {btn:false};const before={searches:window.__snabbaSearchCount||0,resources:performance.getEntriesByType('resource').length,pressed:btn.getAttribute('aria-pressed'),text:btn.textContent.trim()};btn.click();await new Promise(r=>setTimeout(r,900));const after={searches:window.__snabbaSearchCount||0,resources:performance.getEntriesByType('resource').length,pressed:btn.getAttribute('aria-pressed'),text:btn.textContent.trim()};return {before,after};})()`);
+  console.log(theme + ' favorite-in-place-details:', JSON.stringify(favDetails));
+  if (!favDetails || !favDetails.before || favDetails.after.searches !== favDetails.before.searches || favDetails.after.resources !== favDetails.before.resources || favDetails.after.pressed === favDetails.before.pressed) failures.push(theme + ': details favorite toggle bad ' + JSON.stringify(favDetails));
+  await checkShot(`favorite-in-place-details-${theme}`);
+  // 3.3.8 إضافة: زر حقول البحث 7/7 يقيّد البحث فعلاً
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="search"]').click();return 1})()`);
+  await sleep(1200);
+  await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'استخارة');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2500);
+  const fieldsBefore = await ev(`(()=>{const btn=document.querySelector('[data-testid="search-fields-button"]');const inp=document.getElementById('searchInput');const mic=document.querySelector('[data-testid="voice-search"]');if(!btn)return null;const r=btn.getBoundingClientRect(),i=inp.getBoundingClientRect(),m=mic?mic.getBoundingClientRect():null;const overlap=(a,b)=>!!b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;btn.click();return {count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),btnW:Math.round(r.width),overlapInput:overlap(r,i),overlapMic:overlap(r,m),card:!!document.querySelector('[data-testid="dialect-card"]')};})()`);
+  await sleep(700);
+  const fieldsPanel = await ev(`(()=>{const panel=document.querySelector('[data-testid="search-fields-panel"]');const sw=[...document.querySelectorAll('[data-testid^="search-field-"]')].filter(e=>e.getAttribute('role')==='switch');if(!panel)return null;const r=panel.getBoundingClientRect();return {switches:sw.length,on:sw.filter(e=>e.getAttribute('aria-checked')==='true').length,allOn:!!document.querySelector('[data-testid="search-fields-all-on"]'),panelW:Math.round(r.width),vw:innerWidth,left:Math.round(r.left),right:Math.round(r.right)};})()`);
+  console.log(theme + ' search-fields-panel:', JSON.stringify({fieldsBefore,fieldsPanel}));
+  if (!fieldsBefore || fieldsBefore.count !== '7/7' || fieldsBefore.overlapInput || fieldsBefore.overlapMic || !fieldsBefore.card || !fieldsPanel || fieldsPanel.switches !== 7 || fieldsPanel.on !== 7 || !fieldsPanel.allOn || fieldsPanel.left < 0 || fieldsPanel.right > fieldsPanel.vw) failures.push(theme + ': search fields panel bad ' + JSON.stringify({fieldsBefore,fieldsPanel}));
+  await checkShot(`search-fields-panel-${theme}`);
+  await ev(`(()=>{document.querySelector('[data-testid="search-field-islamic"]').click();return 1})()`);
+  await sleep(2500);
+  const fieldsOff = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}').islamic,checked:document.querySelector('[data-testid="search-field-islamic"]').getAttribute('aria-checked')}))()`);
+  console.log(theme + ' search-fields-islamic-off:', JSON.stringify(fieldsOff));
+  if (!fieldsOff || fieldsOff.count !== '6/7' || fieldsOff.card || fieldsOff.saved !== false || fieldsOff.checked !== 'false') failures.push(theme + ': islamic field off did not hide istikhara ' + JSON.stringify(fieldsOff));
+  await checkShot(`search-fields-islamic-off-${theme}`);
+  await ev(`(()=>{document.querySelector('[data-testid="search-field-islamic"]').click();return 1})()`);
+  await sleep(2500);
+  const fieldsOn = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}').islamic}))()`);
+  console.log(theme + ' search-fields-islamic-on:', JSON.stringify(fieldsOn));
+  if (!fieldsOn || fieldsOn.count !== '7/7' || !fieldsOn.card || fieldsOn.saved !== true) failures.push(theme + ': islamic field on did not restore istikhara ' + JSON.stringify(fieldsOn));
+  await ev(`(()=>{document.querySelector('[data-testid="search-fields-button"]').click();return 1})()`);
+  await sleep(500);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(1500);
   await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=600;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}return sc?sc.scrollTop:null})()`);
@@ -736,12 +836,14 @@ for (const theme of ['light', 'dark']) {
   if (autoLang !== 'true') failures.push(theme + ': typing Arabic did not auto-switch voice lang ' + JSON.stringify(autoLang));
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,''); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(900);
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="situations"]').click();return 1})()`);
+  await sleep(1200);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-doctor"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
   const sitWords = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
   if (!sitWords || sitWords.length !== 12) failures.push(theme + ': situation doctor words ' + JSON.stringify(sitWords));
   await checkShot(`situation-doctor-${theme}`);
-  await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'Kandidat'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
+  await ev(`(async()=>{document.querySelector('.app-dock-item[data-tab="search"]').click();for(let i=0;i<30&&!document.getElementById('searchInput');i++)await new Promise(r=>setTimeout(r,300));const inp=document.getElementById('searchInput');if(!inp)return 0;const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Kandidat');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2500);
   await ev(`(()=>{const c=document.querySelector('.smart-card'); c&&c.click(); return !!c})()`);
   await sleep(2000);
@@ -836,6 +938,14 @@ for (const theme of ['light', 'dark']) {
     if (!presetState || presetState.pressed !== pressed || presetState.presetPressed !== 'true') failures.push(theme + ': reminder preset ' + preset + ' ' + JSON.stringify(presetState));
   }
   if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '') || reminder.eveningChecked !== false || !/^\d{2}:\d{2}$/.test(reminder.eveningTime || '')) failures.push(theme + ': daily/evening reminder missing/not off ' + JSON.stringify(reminder));
+  // 3.3.8 إضافة: حقول البحث السبعة في معلومات بالعربية أولاً
+  await ev(`(()=>{const b=[...document.querySelectorAll('button[aria-expanded]')].find(x=>x.textContent.includes('Information')||x.textContent.includes('معلومات'));if(b&&b.getAttribute('aria-expanded')==='false')b.click();return !!b})()`);
+  await sleep(700);
+  const fieldsInfo = await ev(`(()=>{const el=document.querySelector('[data-testid="search-fields-info"]');if(!el)return null;el.scrollIntoView();return {dir:el.getAttribute('dir'),text:el.textContent.replace(/\\s+/g,' ').trim()};})()`);
+  console.log(theme + ' search-fields-info:', JSON.stringify(fieldsInfo));
+  const sevenFields = ['الكلمة السويدية وصيغ تصريفها','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية'];
+  if (!fieldsInfo || fieldsInfo.dir !== 'rtl' || sevenFields.some(f=>!fieldsInfo.text.includes(f))) failures.push(theme + ': seven search fields info bad ' + JSON.stringify(fieldsInfo));
+  await checkShot(`search-fields-info-${theme}`);
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);
   // كل لعبة من الألعاب الـ19 بالوضعين
