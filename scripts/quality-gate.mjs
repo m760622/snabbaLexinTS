@@ -474,9 +474,9 @@ for (const theme of ['light', 'dark']) {
   await sleep(1200);
   const sitTab = await ev(`(()=>{const tabs=[...document.querySelectorAll('.app-dock-item')];const act=document.querySelector('.app-dock-item[data-tab="situations"]');const tiles=[...document.querySelectorAll('.situation-tile')];return {tabs:tabs.map(b=>b.getAttribute('data-tab')),labels:tabs.map(b=>(b.querySelector('.dock-label')||{}).textContent),activeBg:act?getComputedStyle(act).backgroundColor:null,searchBg:getComputedStyle(document.querySelector('.app-dock-item[data-tab="search"]')).backgroundColor,count:(document.querySelector('[data-testid="situations-count"]')||{}).textContent,tiles:tiles.length,tileW:tiles[0]?Math.round(tiles[0].getBoundingClientRect().width):null,vw:innerWidth,searchInput:!!document.getElementById('searchInput')};})()`);
   console.log(theme + ' situations-tab:', JSON.stringify(sitTab));
-  if (!sitTab || sitTab.tabs.join(',') !== 'search,situations,learn,favorites,settings' || !sitTab.labels.includes('مواقف') || sitTab.tiles !== 27 || !String(sitTab.count).includes('27') || sitTab.activeBg === sitTab.searchBg) failures.push(theme + ': situations tab bad ' + JSON.stringify(sitTab));
+  if (!sitTab || sitTab.tabs.join(',') !== 'search,situations,learn,favorites,settings' || !sitTab.labels.includes('مواقف') || sitTab.tiles !== 29 || !String(sitTab.count).includes('29') || sitTab.activeBg === sitTab.searchBg) failures.push(theme + ': situations tab bad ' + JSON.stringify(sitTab));
   await checkShot(`situations-tab-${theme}`);
-  for (const [cat, n] of [['health',4],['work',5],['daily',15],['travel',3],['all',27]]) {
+  for (const [cat, n] of [['health',5],['work',5],['daily',16],['travel',3],['all',29]]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="situation-cat-${'${cat}'}"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`.replace('${cat}', cat));
     await sleep(700);
     const catState = await ev(`(()=>({tiles:document.querySelectorAll('.situation-tile').length,count:(document.querySelector('[data-testid="situations-count"]')||{}).textContent,pressed:document.querySelector('[data-testid="situation-cat-${'${cat}'}"]').getAttribute('aria-pressed'),chip:document.querySelector('[data-testid="situation-cat-${'${cat}'}"]').textContent.trim()}))()`.replaceAll('${cat}', cat));
@@ -484,6 +484,11 @@ for (const theme of ['light', 'dark']) {
     if (!catState || catState.tiles !== n || !String(catState.count).includes(String(n)) || catState.pressed !== 'true' || !catState.chip.includes(String(n))) failures.push(theme + ': situations category ' + cat + ' bad ' + JSON.stringify(catState));
   }
   await checkShot(`situations-categories-${theme}`);
+  // 3.3.9: حارس تباين رقائق تصنيف مواقف مختارة وغير مختارة بالوضعين وعرض 393
+  const sitChipContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>+(((Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05))).toFixed(2);const chips=[...document.querySelectorAll('[data-testid^="situation-cat-"]')];return {count:chips.length,ratios:chips.map(c=>({id:c.getAttribute('data-testid'),pressed:c.getAttribute('aria-pressed'),ratio:ratio(getComputedStyle(c).color,getComputedStyle(c).backgroundColor)}))};})()`);
+  console.log(theme + ' situation-chip-contrast:', JSON.stringify(sitChipContrast));
+  if (!sitChipContrast || sitChipContrast.count !== 5 || sitChipContrast.ratios.some(r=>r.ratio<4.5)) failures.push(theme + ': situation chip contrast below 4.5 ' + JSON.stringify(sitChipContrast));
+  await checkShot(`situation-chip-contrast-${theme}`);
   // 3.3.8 إضافة: شاشة العبارات الإسلامية من مواقف ومن البحث، بلا تبويب سادس
   await ev(`(()=>{const b=document.querySelector('[data-testid="situations-islamic-entry"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`);
   await sleep(1400);
@@ -492,14 +497,30 @@ for (const theme of ['light', 'dark']) {
   const chipNums = (isl.chips||[]).map(c=>parseInt(c.replace(/[^0-9]/g,''),10));
   if (!isl.screen || isl.cards !== 203 || !String(isl.count).includes('203') || isl.tabs !== 5 || chipNums.length !== 6 || chipNums[0] !== 203 || chipNums.slice(1).reduce((a,b)=>a+b,0) !== 203) failures.push(theme + ': islamic screen bad ' + JSON.stringify(isl));
   await checkShot(`islamic-screen-${theme}`);
+  // 3.3.9: حارس تباين رقائق تصنيف العبارات الإسلامية بالوضعين
+  const islChipContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>+(((Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05))).toFixed(2);const chips=[...document.querySelectorAll('[data-testid^="islamic-cat-"]')];return {count:chips.length,ratios:chips.map(c=>({id:c.getAttribute('data-testid'),pressed:c.getAttribute('aria-pressed'),ratio:ratio(getComputedStyle(c).color,getComputedStyle(c).backgroundColor)}))};})()`);
+  console.log(theme + ' islamic-chip-contrast:', JSON.stringify(islChipContrast));
+  if (!islChipContrast || islChipContrast.count !== 6 || islChipContrast.ratios.some(r=>r.ratio<4.5)) failures.push(theme + ': islamic chip contrast below 4.5 ' + JSON.stringify(islChipContrast));
+  await checkShot(`islamic-chip-contrast-${theme}`);
+  // 3.3.9: مفضلة العبارات الإسلامية في مفضلتي وحذفها في مكانها
+  await ev(`(()=>{localStorage.setItem('snabba_islamic_favorites',JSON.stringify(['صلاة الاستخارة']));document.querySelector('.app-dock-item[data-tab="favorites"]').click();return 1})()`);
+  await sleep(1800);
+  const islFav339 = await ev(`(async()=>{const card=document.querySelector('[data-testid="favorites-islamic-card"]');const badge=document.querySelector('[data-testid="favorites-islamic-badge"]');const count=document.querySelector('[data-testid="favorites-list-count"]');if(!card)return {card:false};const before={searches:window.__snabbaSearchCount||0,count:count?count.textContent.trim():null,text:card.textContent.trim().slice(0,220),badge:badge?badge.textContent.trim():null};document.querySelector('[data-testid="favorites-islamic-remove"]').click();await new Promise(r=>setTimeout(r,900));return {before,after:{searches:window.__snabbaSearchCount||0,card:!!document.querySelector('[data-testid="favorites-islamic-card"]'),saved:JSON.parse(localStorage.getItem('snabba_islamic_favorites')||'[]')}};})()`);
+  console.log(theme + ' islamic-favorite-in-favorites:', JSON.stringify(islFav339));
+  if (!islFav339 || !islFav339.before || !String(islFav339.before.text||'').includes('صلاة الاستخارة') || !String(islFav339.before.badge||'').includes('عبارة إسلامية') || islFav339.after.card || islFav339.after.saved.length !== 0 || islFav339.after.searches !== islFav339.before.searches) failures.push(theme + ': islamic favorite in favorites bad ' + JSON.stringify(islFav339));
+  await checkShot(`islamic-favorite-in-favorites-${theme}`);
+  await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="situations"]').click();return 1})()`);
+  await sleep(1200);
+  await ev(`(()=>{const b=document.querySelector('[data-testid="situations-islamic-entry"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`);
+  await sleep(1200);
   await ev(`(()=>{const inp=document.querySelector('[data-testid="islamic-search"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'استخارة');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   const islSearch = await ev(`(()=>{const cards=[...document.querySelectorAll('[data-testid="islamic-phrase-card"]')];return {cards:cards.length,text:cards.map(c=>c.textContent).join(' | ').slice(0,1200),count:(document.querySelector('[data-testid="islamic-count"]')||{}).textContent};})()`);
   console.log(theme + ' islamic-search-istikhara:', JSON.stringify(islSearch));
   if (!islSearch || islSearch.cards < 3 || !islSearch.text.includes('صلاة الاستخارة') || !islSearch.text.includes('تقريبياً')) failures.push(theme + ': islamic inner search bad ' + JSON.stringify(islSearch));
-  const islFav = await ev(`(async()=>{const card=document.querySelector('[data-testid="islamic-phrase-card"]');const star=card.querySelector('[data-testid="islamic-fav-star"]');const before={fav:card.getAttribute('data-favorite'),bg:getComputedStyle(card).backgroundColor,color:getComputedStyle(star).color};star.click();await new Promise(r=>setTimeout(r,700));const after={fav:card.getAttribute('data-favorite'),bg:getComputedStyle(card).backgroundColor,color:getComputedStyle(star).color,badge:!!card.querySelector('[data-testid="islamic-favorite-badge"]')};return {before,after};})()`);
-  console.log(theme + ' islamic-favorite-star:', JSON.stringify(islFav));
-  if (!islFav || islFav.after.fav === islFav.before.fav || islFav.after.bg === islFav.before.bg || islFav.after.color === islFav.before.color) failures.push(theme + ': islamic favorite star not distinct ' + JSON.stringify(islFav));
+  const islFavOrig = await ev(`(async()=>{const card=document.querySelector('[data-testid="islamic-phrase-card"]');const star=card.querySelector('[data-testid="islamic-fav-star"]');const before={fav:card.getAttribute('data-favorite'),bg:getComputedStyle(card).backgroundColor,color:getComputedStyle(star).color};star.click();await new Promise(r=>setTimeout(r,700));const after={fav:card.getAttribute('data-favorite'),bg:getComputedStyle(card).backgroundColor,color:getComputedStyle(star).color,badge:!!card.querySelector('[data-testid="islamic-favorite-badge"]')};return {before,after};})()`);
+  console.log(theme + ' islamic-favorite-star:', JSON.stringify(islFavOrig));
+  if (!islFavOrig || islFavOrig.after.fav === islFavOrig.before.fav || islFavOrig.after.bg === islFavOrig.before.bg || islFavOrig.after.color === islFavOrig.before.color) failures.push(theme + ': islamic favorite star not distinct ' + JSON.stringify(islFavOrig));
   await ev(`(()=>{const inp=document.querySelector('[data-testid="islamic-search"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-testid="islamic-cat-occasions"]').click();return 1})()`);
   await sleep(900);
   const islCat = await ev(`(()=>({cards:document.querySelectorAll('[data-testid="islamic-phrase-card"]').length,count:(document.querySelector('[data-testid="islamic-count"]')||{}).textContent,pressed:document.querySelector('[data-testid="islamic-cat-occasions"]').getAttribute('aria-pressed'),chip:document.querySelector('[data-testid="islamic-cat-occasions"]').textContent.trim(),hasIstikhara:document.body.textContent.includes('صلاة الاستخارة')}))()`);
@@ -581,7 +602,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`(()=>{const inp=document.getElementById('searchInput');if(!inp)return 0;const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
   // 3.3.8: قائمتا المكتب والاجتماعات والرياضة واللياقة 12 كلمة لكل واحدة
-  for (const sitId of ['office-meetings','sport-fitness']) {
+  for (const sitId of ['office-meetings','sport-fitness','vet-animals','public-park-trips']) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
     await sleep(600);
     const words338 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
@@ -635,7 +656,7 @@ for (const theme of ['light', 'dark']) {
   }
   const sharedListImg = await ev(`(async()=>{window.__sharedListImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__sharedListImg=o;}});const b=document.querySelector('[data-testid="situation-share-image-daily-transport"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__sharedListImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__sharedListImg&&window.__sharedListImg.files&&window.__sharedListImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__sharedListImg.text}:null;})()`);
   console.log(theme + ' situation-share-image:', JSON.stringify(sharedListImg && {name:sharedListImg.name,type:sharedListImg.type,size:sharedListImg.size,head:sharedListImg.text.split(String.fromCharCode(10)).slice(0,2)}));
-  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Vardagstransport') || sharedListImg.text.split(String.fromCharCode(10)).length !== 14) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
+  if (!sharedListImg || sharedListImg.type !== 'image/png' || sharedListImg.size < 1000 || !sharedListImg.text.includes('Vardagstransport') || !sharedListImg.text.includes('التصنيف: يومي') || sharedListImg.text.split(String.fromCharCode(10)).length !== 15) failures.push(theme + ': situation share image bad ' + JSON.stringify(sharedListImg));
   await checkShot(`situation-share-image-${theme}`);
   await ev(`(()=>{const b=document.querySelector('[data-testid="situation-time-numbers"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
   await sleep(900);
@@ -785,8 +806,34 @@ for (const theme of ['light', 'dark']) {
   const fieldsOn = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}').islamic}))()`);
   console.log(theme + ' search-fields-islamic-on:', JSON.stringify(fieldsOn));
   if (!fieldsOn || fieldsOn.count !== '7/7' || !fieldsOn.card || fieldsOn.saved !== true) failures.push(theme + ': islamic field on did not restore istikhara ' + JSON.stringify(fieldsOn));
+  // 3.3.9: تركيبتا قاموس فقط وعبارات فقط بضغطة تقيّدان البحث وتُحفظان
+  await ev(`(()=>{document.querySelector('[data-testid="search-fields-preset-dictionary"]').click();return 1})()`);
+  await sleep(2500);
+  const presetDict = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),pressed:document.querySelector('[data-testid="search-fields-preset-dictionary"]').getAttribute('aria-pressed'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}')}))()`);
+  console.log(theme + ' search-fields-preset-dictionary:', JSON.stringify(presetDict));
+  if (!presetDict || presetDict.count !== '5/7' || presetDict.card || presetDict.pressed !== 'true' || presetDict.saved.islamic !== false || presetDict.saved.dialect !== false || presetDict.saved.arabic !== true) failures.push(theme + ': dictionary-only preset bad ' + JSON.stringify(presetDict));
+  await checkShot(`search-fields-preset-dictionary-${theme}`);
+  await ev(`(()=>{document.querySelector('[data-testid="search-fields-preset-phrases"]').click();return 1})()`);
+  await sleep(2500);
+  const presetPhrases = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),pressed:document.querySelector('[data-testid="search-fields-preset-phrases"]').getAttribute('aria-pressed'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}')}))()`);
+  console.log(theme + ' search-fields-preset-phrases:', JSON.stringify(presetPhrases));
+  if (!presetPhrases || presetPhrases.count !== '3/7' || !presetPhrases.card || presetPhrases.pressed !== 'true' || presetPhrases.saved.islamic !== true || presetPhrases.saved.arabic !== false) failures.push(theme + ': phrases-only preset bad ' + JSON.stringify(presetPhrases));
+  await checkShot(`search-fields-preset-phrases-${theme}`);
+  await ev(`(()=>{document.querySelector('[data-testid="search-fields-all"]').click();return 1})()`);
+  await sleep(2500);
+  const presetAll = await ev(`(()=>document.querySelector('[data-testid="search-fields-count"]').textContent.trim())()`);
+  if (presetAll !== '7/7') failures.push(theme + ': fields all after presets not 7/7 ' + presetAll);
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-button"]').click();return 1})()`);
   await sleep(500);
+  // 3.3.9: بحث الجمع وضمائر الملكية يجد الأصل أولاً بالوضعين
+  for (const [q, stem] of [['متضامنون','متضامن'],['متضامنين','متضامن'],['كتابها','كتاب'],['كتابهم','كتاب'],['كاتبه','كاتب'],['كاتبهم','كاتب'],['كاتبها','كاتب'],['كاتبهما','كاتب']]) {
+    await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
+    await sleep(2200);
+    const pl = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows[0]?rows[0].textContent.trim().slice(0,110):null,noResults:!!document.querySelector('[data-testid="search-no-results"]')};})()`);
+    console.log(theme + ' plural-possessive-' + q + ':', JSON.stringify(pl));
+    if (!pl || pl.rows < 1 || pl.noResults || !String(pl.first||'').includes(stem)) failures.push(theme + ': plural/possessive search ' + q + ' bad ' + JSON.stringify(pl));
+  }
+  await checkShot(`plural-possessive-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(1500);
   await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=600;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}return sc?sc.scrollTop:null})()`);
@@ -945,6 +992,13 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' search-fields-info:', JSON.stringify(fieldsInfo));
   const sevenFields = ['الكلمة السويدية وصيغ تصريفها','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية'];
   if (!fieldsInfo || fieldsInfo.dir !== 'rtl' || sevenFields.some(f=>!fieldsInfo.text.includes(f))) failures.push(theme + ': seven search fields info bad ' + JSON.stringify(fieldsInfo));
+  // 3.3.9: تذكير بعبارة إسلامية من المفضلة مطفأ افتراضياً بوقت مختار وحد الويب مكتوب
+  await ev(`(()=>{const b=[...document.querySelectorAll('button[aria-expanded]')].find(x=>x.textContent.includes('Inlärning'));if(b&&b.getAttribute('aria-expanded')==='false')b.click();return !!b})()`);
+  await sleep(700);
+  const islReminder = await ev(`(()=>{const d=document.querySelector('[data-testid="islamic-fav-reminder"]');const c=d&&d.querySelector('input[type="checkbox"]');const t=document.querySelector('[data-testid="islamic-fav-reminder-time"]');if(d)d.scrollIntoView();return d?{found:true,checked:c?c.checked:null,time:t?t.value:null,note:d.textContent.includes('مطفأ افتراضياً'),web:d.textContent.includes('على الويب يظهر عند فتح الصفحة')}:null;})()`);
+  console.log(theme + ' islamic-fav-reminder:', JSON.stringify(islReminder));
+  if (!islReminder || !islReminder.found || islReminder.checked !== false || !/^\d{2}:\d{2}$/.test(islReminder.time||'') || !islReminder.note || !islReminder.web) failures.push(theme + ': islamic fav reminder missing/not off ' + JSON.stringify(islReminder));
+  await checkShot(`islamic-fav-reminder-${theme}`);
   await checkShot(`search-fields-info-${theme}`);
   await checkShot(`settings-open-${theme}`);
   await checkScrollEnd(`settings-open-${theme}`);

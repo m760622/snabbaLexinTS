@@ -56,15 +56,22 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['kontor', 'presentation', 'projekt', 'rapport', 'e-post', 'dator', 'kalender', 'deadline', 'dokument', 'skärm', 'tangentbord', 'paus'] },
     { id: 'sport-fitness', sv: 'Sport och träning', ar: 'الرياضة واللياقة', icon: '🏃',
       words: ['sport', 'träning', 'löpning', 'simning', 'fotboll', 'styrka', 'kondition', 'yoga', 'muskel', 'puls', 'andning', 'tävling'] },
+    { id: 'vet-animals', sv: 'Hos veterinären och djur', ar: 'عند الطبيب البيطري والحيوانات', icon: '🐾',
+      words: ['veterinär', 'djur', 'hund', 'katt', 'häst', 'ko', 'fågel', 'kanin', 'vaccination', 'koppel', 'bur', 'tass'] },
+    { id: 'public-park-trips', sv: 'I parken och på utflykt', ar: 'في الحديقة العامة والرحلات', icon: '🌳',
+      words: ['park', 'bänk', 'stig', 'promenad', 'utflykt', 'tält', 'grill', 'solnedgång', 'utsikt', 'skog', 'sjö', 'cykel'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
 /** سطور بطاقة صورة قائمة موقف كاملة (3.3.5). */
-export const situationCardLines = (sit: { sv: string; ar: string; words: string[] }, tr: Map<string, string>): string[] =>
-    [`${sit.sv} · ${sit.ar}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin · قاموس سويدي عربي'];
+/** تصنيف قائمة موقف برقاقته (3.3.9): أول تصنيف غير «الكل» تنتمي إليه. */
+export const situationCategoryOf = (id: string): string =>
+    SITUATION_CATEGORIES.find(c => c.key !== 'all' && c.ids.includes(id))?.ar || 'يومي';
+export const situationCardLines = (sit: { id?: string; sv: string; ar: string; words: string[] }, tr: Map<string, string>): string[] =>
+    [`${sit.sv} · ${sit.ar}`, `التصنيف: ${situationCategoryOf(sit.id || '')}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin · قاموس سويدي عربي'];
 
 /** رسم قائمة موقف كاملة بطاقة صورة PNG على الجهاز نفسه، بلا بنفسجي. */
-export async function buildSituationCardImage(sit: { sv: string; ar: string; icon: string; words: string[] }, tr: Map<string, string>): Promise<Blob | null> {
+export async function buildSituationCardImage(sit: { id?: string; sv: string; ar: string; icon: string; words: string[] }, tr: Map<string, string>): Promise<Blob | null> {
     const canvas = document.createElement('canvas');
     canvas.width = 1080; canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -78,9 +85,13 @@ export async function buildSituationCardImage(sit: { sv: string; ar: string; ico
     ctx.fillText(`${sit.icon} ${sit.sv}`, 540, 225, 880);
     ctx.direction = 'rtl'; ctx.fillStyle = '#134e4a'; ctx.font = '700 56px system-ui, sans-serif';
     ctx.fillText(sit.ar, 540, 305, 880);
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#d7f0e8';
+    ctx.beginPath(); ctx.roundRect(390, 322, 300, 46, 23); ctx.fill();
+    ctx.fillStyle = '#084c3f'; ctx.font = '800 34px system-ui, sans-serif';
+    ctx.fillText(`التصنيف: ${situationCategoryOf(sit.id || '')}`, 540, 356, 280);
     ctx.direction = 'ltr';
     sit.words.forEach((w, i) => {
-        const y = 395 + i * 68;
+        const y = 425 + i * 64;
         ctx.textAlign = 'left'; ctx.fillStyle = '#0b6b4f'; ctx.font = '800 44px system-ui, sans-serif';
         ctx.fillText(w, 130, y, 420);
         ctx.textAlign = 'right'; ctx.direction = 'rtl'; ctx.fillStyle = '#334155'; ctx.font = '600 42px system-ui, sans-serif';
@@ -97,9 +108,9 @@ export const buildSituationShareText = (sit: { sv: string; ar: string; words: st
 
 export const SITUATION_CATEGORIES: Array<{ key: string; ar: string; ids: string[] }> = [
     { key: 'all', ar: 'الكل', ids: SITUATIONS.map(s => s.id) },
-    { key: 'health', ar: 'صحة', ids: ['doctor', 'dentist-pharmacy', 'body-health', 'sport-fitness'] },
+    { key: 'health', ar: 'صحة', ids: ['doctor', 'dentist-pharmacy', 'body-health', 'sport-fitness', 'vet-animals'] },
     { key: 'work', ar: 'عمل ودراسة', ids: ['school', 'work', 'municipality', 'office-meetings', 'bank-post'] },
-    { key: 'daily', ar: 'يومي', ids: ['housing', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'home-family', 'time-numbers', 'food-drink', 'winter-clothes-body', 'daily-transport', 'garden-play-children', 'barber-care'] },
+    { key: 'daily', ar: 'يومي', ids: ['housing', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'home-family', 'time-numbers', 'food-drink', 'winter-clothes-body', 'daily-transport', 'garden-play-children', 'barber-care', 'public-park-trips'] },
     { key: 'travel', ar: 'سفر', ids: ['travel', 'airport-train', 'emergency'] },
 ];
 export const SituationLists: React.FC<{ onSearch: (w: string) => void; onOpenIslamic?: () => void }> = ({ onSearch, onOpenIslamic }) => {
@@ -121,7 +132,7 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void; onOpenIsl
         const blob = await buildSituationCardImage(sit, translations);
         if (!blob) return;
         const file = new File([blob], `snabbalexin-${sit.id}.png`, { type: 'image/png' });
-        const text = buildSituationShareText(sit, translations);
+        const text = situationCardLines(sit, translations).join('\n');
         try {
             if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) {
                 await (navigator as any).share({ title: `${sit.sv} · ${sit.ar}`, text, files: [file] });

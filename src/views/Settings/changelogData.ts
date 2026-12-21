@@ -16,6 +16,21 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.9',
+        date: '21 Dec 2026',
+        titleSv: 'Veterinär och park, islamiska favoriter, plural på arabiska',
+        titleAr: 'البيطري والحديقة ومفضلة العبارات وبحث الجمع والملكية',
+        changes: [
+            { type: 'feature', sv: 'Veterinär, djur, park och utflykt:', ar: 'الطبيب البيطري والحيوانات والحديقة العامة والرحلات:', detailSv: 'Två nya situationslistor, nu tjugonio, kategoriserade under hälsa och vardag', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم تسعاً وعشرين، مصنّفتين في صحة ويومي وعدّادات الرقائق تعكس النتيجة' },
+            { type: 'feature', sv: 'Islamiska favoriter i Mina favoriter:', ar: 'مفضلة العبارات الإسلامية في مفضلتي:', detailSv: 'Stjärnmärkta islamiska uttryck visas i favoritfliken med sitt märke och tas bort på plats', detailAr: 'العبارات الإسلامية المنجّمة تظهر في تبويب مفضلتي مع كلمات القاموس بشارتها، وحذفها من هناك يحدّث في مكانها بلا إعادة تحميل' },
+            { type: 'improvement', sv: 'Snabbval för sökfält:', ar: 'تركيبات حقول بحث جاهزة:', detailSv: 'Bara ordbok eller bara uttryck med ett tryck i sökfältspanelen, valet sparas', detailAr: 'قاموس فقط أو عبارات فقط بضغطة في لوحة حقول البحث، تعدّل المفاتيح والعدّاد وتقيّد البحث فعلاً وتُحفظ' },
+            { type: 'feature', sv: 'Kategoriserat situationskort:', ar: 'بطاقة قائمة موقف مصنّفة:', detailSv: 'Situationslistans bildkort bär nu sin kategorietikett', detailAr: 'بطاقة صورة قائمة المواقف كاملة تحمل رقاقة تصنيفها في الصورة ونص المشاركة' },
+            { type: 'feature', sv: 'Islamiskt favorituttryck varje dag:', ar: 'تذكير بعبارة إسلامية من المفضلة:', detailSv: 'En valfri daglig påminnelse vid vald tid med ett islamiskt uttryck ur dina favoriter, av som standard', detailAr: 'تذكير يومي اختياري في وقت تختاره بعبارة إسلامية من مفضلتك بجانب تذكير الكلمة، مطفأ افتراضياً ولا إذن إلا بتفعيله' },
+            { type: 'fix', sv: 'Arabisk plural och ägande hittas:', ar: 'بحث الجمع وضمائر الملكية يجد الأصل:', detailSv: 'Mutadaminun och mutadaminin hittar mutadamin, och kitabha, kitabhum, katibuhu och katibuhuma hittar kitab och katib', detailAr: 'متضامنون ومتضامنين يجدان متضامن، وكتابها وكتابهم يجدان كتاب، وكاتبه وكاتبهم وكاتبها وكاتبهما يجدان كاتب، بدرجة تحت المطابقة الكاملة' },
+            { type: 'improvement', sv: 'Kontrast i kategorichips:', ar: 'تباين رقائق التصنيف:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge för kategorichipsen i situationer och islamiska uttryck', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين لرقائق تصنيف مواقف والعبارات الإسلامية وكلها فوق الحد' }
+        ]
+    },
+    {
         version: 'v3.3.8',
         date: '21 Dec 2026',
         titleSv: 'Kontor och sport, favoritkort, dialekt på svenska',

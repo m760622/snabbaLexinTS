@@ -23,12 +23,24 @@ export function islamicCategory(term: string): string {
     return 'daily';
 }
 
+/** مفضلة العبارات الإسلامية المحفوظة (3.3.9): تقرأها شاشة العبارات وتبويب مفضلتي معاً. */
+export const ISLAMIC_FAVORITES_KEY = 'snabba_islamic_favorites';
+export function getIslamicFavorites(): string[] {
+    try { const v = JSON.parse(localStorage.getItem(ISLAMIC_FAVORITES_KEY) || '[]'); return Array.isArray(v) ? v.map(String) : []; } catch { return []; }
+}
+export function toggleIslamicFavorite(term: string): string[] {
+    const cur = getIslamicFavorites();
+    const next = cur.includes(term) ? cur.filter(t => t !== term) : [...cur, term];
+    try { localStorage.setItem(ISLAMIC_FAVORITES_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+    return next;
+}
+
 export const IslamicScreen: React.FC = () => {
     const phrases = useMemo(() => DIALECT_TERMS.filter(t => t.kind === 'islamic'), []);
     const [cat, setCat] = useState('all');
     const [query, setQuery] = useState('');
     const [favs, setFavs] = useState<Set<string>>(() => {
-        try { return new Set(JSON.parse(localStorage.getItem('snabba_islamic_favorites') || '[]')); } catch { return new Set(); }
+        return new Set(getIslamicFavorites());
     });
     const counts = useMemo(() => {
         const c: Record<string, number> = { all: phrases.length };
@@ -39,12 +51,7 @@ export const IslamicScreen: React.FC = () => {
     const qs = normalizeSwedish(query);
     const visible = phrases.filter(p => (cat === 'all' || islamicCategory(p.term) === cat)
         && (!q || normalizeDialect(p.term).includes(q) || normalizeDialect(p.meaningAr).includes(q) || (qs.length >= 3 && normalizeSwedish(p.swedishApprox).includes(qs))));
-    const toggleFav = (term: string) => setFavs(prev => {
-        const next = new Set(prev);
-        if (next.has(term)) next.delete(term); else next.add(term);
-        try { localStorage.setItem('snabba_islamic_favorites', JSON.stringify([...next])); } catch { /* ignore */ }
-        return next;
-    });
+    const toggleFav = (term: string) => setFavs(new Set(toggleIslamicFavorite(term)));
     const catAr = (k: string) => ISLAMIC_CATEGORIES.find(c => c.key === k)?.ar || k;
     return (
         <div dir="rtl" data-testid="islamic-screen" style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '16px 18px', margin: '0 0 14px', color: 'var(--text-main)', textAlign: 'right', boxSizing: 'border-box' }}>

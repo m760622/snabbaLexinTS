@@ -12,14 +12,15 @@ describe('3.3.5 features', () => {
         expect(body!.words).toContain('hjärta');
         expect(food!.words.length).toBe(12);
         expect(food!.words).toContain('vatten');
-        expect(SITUATIONS.length).toBe(27);
+        expect(SITUATIONS.length).toBe(29);
     });
     it('situation list shares as a full image card', () => {
         const sit = SITUATIONS.find(s => s.id === 'food-drink')!;
         const lines = situationCardLines(sit, new Map([['mat', 'طعام']]));
-        expect(lines.length).toBe(14);
+        expect(lines.length).toBe(15);
         expect(lines[0]).toContain('Mat och dryck');
-        expect(lines[1]).toBe('mat · طعام');
+        expect(lines[1]).toContain('التصنيف:');
+        expect(lines[2]).toBe('mat · طعام');
         const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
         expect(lists).toContain('situation-share-image-');
         expect(lists).toContain('buildSituationCardImage');

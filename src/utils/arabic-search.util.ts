@@ -86,3 +86,19 @@ export function arabicRootLettersOf(row: any[]): string {
     const keys = arabicRootKeysOf([row[3] || "", row[4] || ""]).split(" ").filter(Boolean);
     return keys.length ? keys[0].split("").join("-") : "";
 }
+
+// تجريد لواحق الجمع والتثنية وضمائر الملكية المتصلة (3.3.9): متضامنون/متضامنين وكتابها/كاتبهما
+// تُرجعان إلى متضامن قبل المطابقة، بدرجة تحت المطابقة الكاملة في العامل.
+// الأطول أولاً حتى لا يبتلع «ان» نهاية «تان»، ولا تجريد إن بقي أقل من 3 حروف.
+export function stripArabicSuffix(word: string): string {
+    let w = normalizeArabic((word || "").trim().toLowerCase());
+    if (!/^[\u0621-\u064A]+$/.test(w) || w.length < 5) return w;
+    for (const suf of ["هما", "كما", "تان", "ون", "ين", "ات", "ان", "ها", "هم", "هن", "كم", "كن", "نا", "ه", "ك", "ي"]) {
+        if (w.endsWith(suf) && w.length - suf.length >= 3) {
+            let stem = w.slice(0, -suf.length);
+            if (stem.startsWith("ال") && stem.length - 2 >= 3) stem = stem.slice(2);
+            return stem;
+        }
+    }
+    return w;
+}

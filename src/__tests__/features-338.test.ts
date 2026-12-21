@@ -9,7 +9,7 @@ import { islamicCategory } from '../components/IslamicScreen';
 import { DIALECT_TERMS } from '../data/dialectData';
 import { favReminderEnabled, favReminderTime, setFavReminderTime, favWordForDay, favReminderBody, DEFAULT_FAV_REMINDER_TIME } from '../services/reminder.service';
 
-describe('3.3.8 features', () => {
+describe('3.3.9 features', () => {
     beforeEach(() => localStorage.clear());
     it('office and sport lists have twelve dictionary words, 27 lists', () => {
         const data = JSON.parse(fs.readFileSync('public/data/data.json', 'utf8'));
@@ -19,9 +19,9 @@ describe('3.3.8 features', () => {
             expect(sit.words.length).toBe(12);
             for (const w of sit.words) expect(words.has(w)).toBe(true);
         }
-        expect(SITUATIONS.length).toBe(27);
+        expect(SITUATIONS.length).toBe(29);
         const ids = SITUATIONS.map(s => s.id);
-        expect(new Set(ids).size).toBe(27);
+        expect(new Set(ids).size).toBe(29);
     });
     it('weekly favorites card gathers up to seven favorites deterministically', () => {
         const data = JSON.parse(fs.readFileSync('public/data/data.json', 'utf8'));
@@ -77,15 +77,15 @@ describe('3.3.8 features', () => {
         expect(css).toContain('.favorite-badge { display: inline-block; margin-inline-start: 8px; background: #92400e;');
         expect(css).toContain('.phrase-badge { display: inline-block; margin-inline-start: 8px; background: #0b6b4f;');
     });
-    it('version 3.3.8 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.3.8'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.3.8');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.3.8;');
-        expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.8'");
+    it('version 3.3.9 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.3.9'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.3.9');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.3.9;');
+        expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
     });
 });
 
-describe('3.3.8 additions: favorite in place, istikhara, seven search fields', () => {
+describe('3.3.9 additions: favorite in place, istikhara, seven search fields', () => {
     it('search effect does not depend on favoritesSet (no re-search on star tap)', () => {
         const home = readFileSync('src/HomeView.tsx', 'utf8');
         expect(home).toContain('}, [searchTerm, activeTab, isDataReady, lexinSearchReady, searchFields]);');
@@ -108,7 +108,7 @@ describe('3.3.8 additions: favorite in place, istikhara, seven search fields', (
 });
 
 
-describe('3.3.8 search fields button actually restricts search', () => {
+describe('3.3.9 search fields button actually restricts search', () => {
     const item: any = { s: 'husbil', a: 'بيت متنقل', x: '', lx: '', ps: '', ar: 'بيت', roots: '', ex: '', exa: '', def: '' };
     it('swedish off hides swedish match, arabic off hides arabic match', () => {
         expect(calculateScore('husbil', item, ALL_SEARCH_FIELDS)).toBeGreaterThan(0);
@@ -122,7 +122,7 @@ describe('3.3.8 search fields button actually restricts search', () => {
     });
 });
 
-describe('3.3.8 islamic screen categories partition all phrases', () => {
+describe('3.3.9 islamic screen categories partition all phrases', () => {
     it('every islamic phrase in exactly one of five categories, istikhara in occasions', () => {
         const phrases = DIALECT_TERMS.filter(t => t.kind === 'islamic');
         const cats = phrases.map(p => islamicCategory(p.term));

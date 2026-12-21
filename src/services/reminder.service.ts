@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { dueCount, dueInfo } from './srs.service';
+import { DIALECT_TERMS } from '../data/dialectData';
 
 /**
  * تنبيه يومي اختياري بعدد الكلمات المستحقة (3.2.7).
@@ -23,6 +24,12 @@ const FAV_KEY = 'snabba_fav_reminder';
 const FAV_TIME_KEY = 'snabba_fav_reminder_time';
 const FAV_SHOWN_KEY = 'snabba_fav_reminder_shown';
 export const FAV_NOTIF_ID = 33801;
+const ISLAMIC_FAV_KEY = 'snabba_islamic_fav_reminder';
+const ISLAMIC_FAV_TIME_KEY = 'snabba_islamic_fav_reminder_time';
+const ISLAMIC_FAV_SHOWN_KEY = 'snabba_islamic_fav_reminder_shown';
+export const ISLAMIC_FAV_NOTIF_ID = 33901;
+export const DEFAULT_ISLAMIC_FAV_REMINDER_TIME = '08:30';
+export const REMINDER_OPEN_ISLAMIC_EVENT = 'snabba-open-islamic';
 export const DEFAULT_FAV_REMINDER_TIME = '08:00';
 export const WORKDAY_REMINDER_DAYS = [1, 2, 3, 4, 5]; // Mon-Fri (JS getDay)
 export const WEEKEND_REMINDER_DAYS = [0, 6]; // Sun + Sat
@@ -92,7 +99,7 @@ export function nextReminderAt(time: string, days: number[], from: Date = new Da
     }
     const d = new Date(from); d.setDate(d.getDate() + 1); d.setHours(hour, minute, 0, 0); return d;
 }
-const allNotifIds = (): number[] => [NOTIF_ID, EVENING_NOTIF_ID, FAV_NOTIF_ID,
+const allNotifIds = (): number[] => [NOTIF_ID, EVENING_NOTIF_ID, FAV_NOTIF_ID, ISLAMIC_FAV_NOTIF_ID,
     ...ALL_REMINDER_DAYS.map(d => DAY_NOTIF_BASE + d),
     ...ALL_REMINDER_DAYS.map(d => DAY_NOTIF_BASE + 10 + d)];
 
@@ -204,7 +211,7 @@ export function parseReminderOpenWord(extra: any): string {
     return String(extra.openWord || '').trim();
 }
 /** مستمع ضغط الإشعار الأصلي؛ يعيد دالة إلغاء. على الويب لا شيء (onclick في armWeb). */
-export function initReminderOpenListener(onOpen: (word: string) => void, onStudy?: () => void): () => void {
+export function initReminderOpenListener(onOpen: (word: string) => void, onStudy?: () => void, onIslamic?: () => void): () => void {
     if (!Capacitor.isNativePlatform()) return () => undefined;
     let handle: { remove: () => Promise<void> } | null = null;
     LocalNotifications.registerActionTypes({ types: reminderActionTypes() }).catch(() => undefined);
@@ -213,6 +220,7 @@ export function initReminderOpenListener(onOpen: (word: string) => void, onStudy
         if (e?.actionId === REMINDER_SNOOZE_15M_ACTION_ID) { scheduleSnoozeReminder(new Date(), '15m'); return; }
         if (e?.actionId === REMINDER_SNOOZE_TOMORROW_ACTION_ID) { scheduleSnoozeReminder(new Date(), 'tomorrow'); return; }
         if (e?.actionId === REMINDER_SNOOZE_ACTION_ID) { scheduleSnoozeReminder(); return; }
+        if (e?.notification?.extra?.openIslamic) { onIslamic && onIslamic(); return; }
         const word = parseReminderOpenWord(e?.notification?.extra);
         if (word) onOpen(word);
     }).then(h => { handle = h as any; }).catch(() => undefined);
@@ -290,6 +298,61 @@ export async function disableFavReminder(): Promise<void> {
     if (dailyReminderEnabled()) refreshDailyReminder();
 }
 
+/** تذكير بعبارة إسلامية من المفضلة بوقت يختاره المستخدم (3.3.9): مطفأ افتراضياً ولا إذن إلا بتفعيله. */
+export const islamicFavReminderEnabled = (): boolean => {
+    try { return localStorage.getItem(ISLAMIC_FAV_KEY) === '1'; } catch { return false; }
+};
+export function islamicFavReminderTime(): string {
+    try {
+        const raw = localStorage.getItem(ISLAMIC_FAV_TIME_KEY);
+        if (!raw) return DEFAULT_ISLAMIC_FAV_REMINDER_TIME;
+        const { hour, minute } = parseReminderTime(raw);
+        return formatReminderTime(hour, minute);
+    } catch { return DEFAULT_ISLAMIC_FAV_REMINDER_TIME; }
+}
+export function setIslamicFavReminderTime(time: string): string {
+    const { hour, minute } = parseReminderTime(time);
+    const saved = formatReminderTime(hour, minute);
+    try { localStorage.setItem(ISLAMIC_FAV_TIME_KEY, saved); } catch { /* ignore */ }
+    if (islamicFavReminderEnabled()) refreshDailyReminder();
+    return saved;
+}
+/** عبارة المفضلة لليوم بتناوب حتمي بالتاريخ من مفضلة العبارات نفسها. */
+export function islamicFavPhraseForDay(today: number = Math.floor(Date.now() / 86400000)): { term: string; meaningAr: string; swedishApprox: string } | null {
+    try {
+        const favs: string[] = JSON.parse(localStorage.getItem('snabba_islamic_favorites') || '[]');
+        const phrases = DIALECT_TERMS.filter(t => t.kind === 'islamic' && favs.includes(t.term));
+        if (!phrases.length) return null;
+        const p = phrases[Math.abs(today) % phrases.length];
+        return { term: p.term, meaningAr: p.meaningAr, swedishApprox: p.swedishApprox };
+    } catch { return null; }
+}
+export const islamicFavReminderBody = (p: { term: string; meaningAr: string } | null): string => p
+    ? `Dagens islamiska uttryck: ${p.term} · عبارة مفضلتك اليوم: ${p.term} (${p.meaningAr})`
+    : 'Lägg till islamiska uttryck i favoriter · أضف عبارات إسلامية لمفضلتك ليصلك تذكير بها';
+export async function enableIslamicFavReminder(): Promise<boolean> {
+    if (Capacitor.isNativePlatform()) {
+        const perm = await LocalNotifications.requestPermissions();
+        if (perm.display !== 'granted') return false;
+        localStorage.setItem(ISLAMIC_FAV_KEY, '1');
+        await scheduleNative();
+        return true;
+    }
+    if (!('Notification' in window)) return false;
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return false;
+    localStorage.setItem(ISLAMIC_FAV_KEY, '1');
+    armWeb();
+    return true;
+}
+export async function disableIslamicFavReminder(): Promise<void> {
+    try { localStorage.removeItem(ISLAMIC_FAV_KEY); } catch { /* ignore */ }
+    if (Capacitor.isNativePlatform()) {
+        await LocalNotifications.cancel({ notifications: [{ id: ISLAMIC_FAV_NOTIF_ID }] }).catch(() => undefined);
+    }
+    if (dailyReminderEnabled() || favReminderEnabled()) refreshDailyReminder();
+}
+
 async function scheduleNative(): Promise<void> {
     await LocalNotifications.cancel({ notifications: allNotifIds().map(id => ({ id })) }).catch(() => undefined);
     const days = reminderDays();
@@ -299,13 +362,20 @@ async function scheduleNative(): Promise<void> {
         extra: reminderOpenExtra(favWord), actionTypeId: REMINDER_ACTION_TYPE_ID,
         schedule: { on: { hour: parseReminderTime(favReminderTime()).hour, minute: parseReminderTime(favReminderTime()).minute }, repeats: true, allowWhileIdle: true },
     }] : [];
+    const islamicPhrase = islamicFavReminderEnabled() ? islamicFavPhraseForDay() : null;
+    const islamicNotif = islamicFavReminderEnabled() ? [{
+        id: ISLAMIC_FAV_NOTIF_ID, title: 'SnabbaLexin · عبارة من مفضلتي', body: islamicFavReminderBody(islamicPhrase),
+        extra: { openIslamic: '1' }, actionTypeId: REMINDER_ACTION_TYPE_ID,
+        schedule: { on: { hour: parseReminderTime(islamicFavReminderTime()).hour, minute: parseReminderTime(islamicFavReminderTime()).minute }, repeats: true, allowWhileIdle: true },
+    }] : [];
     // «فقط إن وُجد مستحق»: صفر كلمات عند آخر فتح للتطبيق يعني لا إشعار مستحق مجدولاً
     if (!dailyReminderEnabled() || !shouldRemind(dueCount(), reminderOnlyDueEnabled())) {
-        if (favNotif.length) await LocalNotifications.schedule({ notifications: favNotif as any });
+        const extra = [...favNotif, ...islamicNotif];
+        if (extra.length) await LocalNotifications.schedule({ notifications: extra as any });
         return;
     }
     await LocalNotifications.schedule({
-        notifications: [...favNotif, ...reminderSlots().flatMap((s, slotIdx) => days.map(day => {
+        notifications: [...favNotif, ...islamicNotif, ...reminderSlots().flatMap((s, slotIdx) => days.map(day => {
             const { hour, minute } = parseReminderTime(s.time);
             return {
                 id: DAY_NOTIF_BASE + slotIdx * 10 + day,
@@ -352,6 +422,17 @@ function armWeb(): void {
             localStorage.setItem(FAV_SHOWN_KEY, today);
         }
     }
+    // تذكير عبارة المفضلة على الويب عند فتح الصفحة بعد وقته (3.3.9)، مرة في اليوم
+    if (islamicFavReminderEnabled()) {
+        const { hour, minute } = parseReminderTime(islamicFavReminderTime());
+        const today = now.toDateString();
+        if (nowMin >= hour * 60 + minute && localStorage.getItem(ISLAMIC_FAV_SHOWN_KEY) !== today && 'Notification' in window && Notification.permission === 'granted') {
+            const phrase = islamicFavPhraseForDay();
+            const notif = new Notification('SnabbaLexin · عبارة من مفضلتي', { body: islamicFavReminderBody(phrase), data: { openIslamic: '1' } } as NotificationOptions);
+            notif.onclick = () => { window.focus(); window.dispatchEvent(new CustomEvent(REMINDER_OPEN_ISLAMIC_EVENT)); notif.close(); };
+            localStorage.setItem(ISLAMIC_FAV_SHOWN_KEY, today);
+        }
+    }
     if (dailyReminderEnabled() && reminderDays().includes(now.getDay())) {
         for (const s of reminderSlots()) {
             const { hour, minute } = parseReminderTime(s.time);
@@ -359,14 +440,15 @@ function armWeb(): void {
         }
     }
     const nextCandidates = [...(dailyReminderEnabled() ? reminderSlots().map(s => nextReminderAt(s.time, reminderDays(), now).getTime()) : []),
-        ...(favReminderEnabled() ? [nextReminderAt(favReminderTime(), ALL_REMINDER_DAYS, now).getTime()] : [])];
+        ...(favReminderEnabled() ? [nextReminderAt(favReminderTime(), ALL_REMINDER_DAYS, now).getTime()] : []),
+        ...(islamicFavReminderEnabled() ? [nextReminderAt(islamicFavReminderTime(), ALL_REMINDER_DAYS, now).getTime()] : [])];
     const nextMs = nextCandidates.length ? Math.min(...nextCandidates) : now.getTime() + 3600000;
     webTimer = setTimeout(() => { armWeb(); }, Math.max(1000, nextMs - Date.now()));
 }
 
 /** يُستدعى عند فتح التطبيق: يحدّث عدد التنبيه إن كان مفعّلاً، ويسكت إن كان مطفأ. */
 export function refreshDailyReminder(): void {
-    if (!dailyReminderEnabled() && !favReminderEnabled()) return;
+    if (!dailyReminderEnabled() && !favReminderEnabled() && !islamicFavReminderEnabled()) return;
     if (Capacitor.isNativePlatform()) { scheduleNative().catch(() => undefined); }
     else armWeb();
 }
@@ -395,7 +477,7 @@ export async function disableDailyReminder(): Promise<void> {
     }
     if (snoozeTimer) { clearTimeout(snoozeTimer); snoozeTimer = null; }
     try { localStorage.removeItem(SNOOZE_KEY); } catch { /* ignore */ }
-    if (favReminderEnabled()) refreshDailyReminder();
+    if (favReminderEnabled() || islamicFavReminderEnabled()) refreshDailyReminder();
 }
 
 /** حفظ وقت التنبيه وإعادة جدولته فوراً إن كان مفعّلاً؛ لا يطلب إذناً بنفسه. */

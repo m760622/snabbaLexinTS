@@ -16,7 +16,7 @@ describe('3.3.3 features', () => {
         expect(airport!.words.length).toBe(12);
         expect(airport!.words).toContain('flygplats');
         expect(airport!.words).toContain('tåg');
-        expect(SITUATIONS.length).toBe(27);
+        expect(SITUATIONS.length).toBe(29);
         const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
         expect(lists).toContain("vår: 'الربيع'");
         expect(lists).toContain("pass: 'جواز سفر'");

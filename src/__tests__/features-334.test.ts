@@ -13,7 +13,7 @@ describe('3.3.4 features', () => {
         expect(home!.words).toContain('familj');
         expect(time!.words.length).toBe(12);
         expect(time!.words).toContain('datum');
-        expect(SITUATIONS.length).toBe(27);
+        expect(SITUATIONS.length).toBe(29);
         const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
         expect(lists).toContain("dag: 'يوم'");
         expect(lists).toContain("tid: 'وقت'");

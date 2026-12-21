@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
-import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS, scheduleSnoozeAt, favReminderEnabled, enableFavReminder, disableFavReminder, favReminderTime, setFavReminderTime } from '../../services/reminder.service';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS, scheduleSnoozeAt, favReminderEnabled, enableFavReminder, disableFavReminder, favReminderTime, setFavReminderTime, islamicFavReminderEnabled, enableIslamicFavReminder, disableIslamicFavReminder, islamicFavReminderTime, setIslamicFavReminderTime } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -54,6 +54,25 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
       setFavReminder(false);
       showToast('Favoritordspåminnelse av · أُطفئ تذكير كلمة المفضلة');
     }
+  };
+  // تذكير بعبارة إسلامية من المفضلة بوقت يختاره المستخدم (3.3.9): مطفأ افتراضياً
+  const [islamicFavReminder, setIslamicFavReminder] = useState(() => islamicFavReminderEnabled());
+  const [islamicFavAt, setIslamicFavAt] = useState(() => islamicFavReminderTime());
+  const handleIslamicFavReminder = async (on: boolean) => {
+    if (on) {
+      const ok = await enableIslamicFavReminder();
+      setIslamicFavReminder(ok);
+      showToast(ok ? 'Islamisk favoritpåminnelse på · فُعّل تذكير عبارة المفضلة 🕌' : 'Notiser nekades · رُفض إذن الإشعارات 🔕');
+    } else {
+      await disableIslamicFavReminder();
+      setIslamicFavReminder(false);
+      showToast('Islamisk favoritpåminnelse av · أُطفئ تذكير عبارة المفضلة');
+    }
+  };
+  const handleIslamicFavTime = (value: string) => {
+    const saved = setIslamicFavReminderTime(value);
+    setIslamicFavAt(saved);
+    showToast(`Islamisk favorittid ${saved} · وقت تذكير عبارة المفضلة ${saved} 🕌`);
   };
   const handleFavTime = (value: string) => {
     const saved = setFavReminderTime(value);
@@ -424,6 +443,21 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="fav-reminder-time" value={favAt}
                     aria-label="Tid för favoritordspåminnelse · وقت تذكير كلمة المفضلة"
                     onChange={(e) => handleFavTime(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                </label>
+              </div>
+              <div data-testid="islamic-fav-reminder">
+                <ToggleItem icon="🕌" nameSv="Islamiskt favorituttryck varje dag" nameAr="تذكير بعبارة إسلامية من المفضلة" checked={islamicFavReminder} onChange={handleIslamicFavReminder} />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
+                  Av som standard, och notistillstånd begärs först när du slår på den. I appen: en lokal notis varje dag vid vald tid med ett islamiskt uttryck ur dina favoriter. På webben visas den när sidan öppnas efter vald tid, inte när sidan är stängd.
+                  <br />
+                  <span dir="rtl">مطفأ افتراضياً، ولا يُطلب إذن الإشعارات إلا عند تفعيله. في التطبيق: إشعار محلي كل يوم في الوقت الذي تختاره بعبارة إسلامية من مفضلتك. على الويب يظهر عند فتح الصفحة بعد الوقت المختار، لا وهي مغلقة.</span>
+                </p>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
+                  <span>🕌 Islamisk favorittid · <span dir="rtl">وقت تذكير عبارة المفضلة</span></span>
+                  <input type="time" data-testid="islamic-fav-reminder-time" value={islamicFavAt}
+                    aria-label="Tid för islamisk favoritpåminnelse · وقت تذكير عبارة المفضلة الإسلامية"
+                    onChange={(e) => handleIslamicFavTime(e.target.value)}
                     style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                 </label>
               </div>

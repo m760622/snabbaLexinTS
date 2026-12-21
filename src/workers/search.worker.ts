@@ -1,6 +1,6 @@
 // src/workers/search.worker.ts
-import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey } from "../utils/arabic-search.util";
-export { normalizeArabicWorker, arabicRootKey };
+import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey, stripArabicSuffix } from "../utils/arabic-search.util";
+export { normalizeArabicWorker, arabicRootKey, stripArabicSuffix };
 
 
 /**
@@ -453,6 +453,18 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
                         break;
                     }
                 }
+            }
+
+            // بحث الجمع (3.3.9): متضامنون/متضامنين تُجرَّد لاحقتهما إلى
+            // متضامن وتُطابَق بدرجة تحت المطابقة الكاملة وفوق الموسع.
+            const stripped = stripArabicSuffix(normalizedQuery);
+            // الأصل يجب أن يكون كلمة كاملة في الترجمة حتى لا يكسر
+            // التجريد بحثاً قائماً (استلهان/مستلهم لا يُجرَّدان لنتائج زائفة).
+            const stemIsWord = stripped !== normalizedQuery && stripped.length >= 3
+                && (idx.a || '').split(/[^\u0621-\u064A]+/).some(tok => tok === stripped || tok === 'ال' + stripped);
+            if (fields.arabic && stemIsWord) {
+                const sScore = calculateScore(stripped, idx, fields);
+                if (sScore > 0) matchScore = Math.max(matchScore, Math.min(450, sScore * 0.45));
             }
 
             if (matchScore <= 0) {
