@@ -670,3 +670,23 @@ body.lang-both .details-quick-actions { display: flex !important; }
   overflow-wrap: normal; word-break: keep-all; line-height: 1.35;
   font-size: 0.72rem; max-width: 100%;
 }
+
+/* 3.3.7 تفاصيل معتمدة: رقائق إجراءات صغيرة وسط الشاشة لا أزرار بعرضها */
+.details-action-bar { width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; justify-content: center; border-radius: 999px; padding: 6px; }
+.details-action-bar button { flex: none; min-height: 40px; padding: 6px 16px; border-radius: 999px; font-size: 0.85rem; }
+.details-quick-actions { flex-wrap: nowrap; }
+
+/* 3.3.7 تمييز المفضلة بثلاث علامات: نجمة ذهبية ممتلئة وخلفية صفراء فاتحة وشارة */
+.smart-card.is-favorite { background: #fff7d6 !important; border-color: #f59e0b !important; }
+.smart-card.not-favorite { background: var(--card) !important; }
+html[data-theme="dark"] .smart-card.is-favorite { background: #4a3a08 !important; }
+.favorite-badge { display: inline-block; margin-inline-start: 8px; background: #f59e0b; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
+.phrase-badge { display: inline-block; margin-inline-start: 8px; background: #0d9488; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
+.fav-star.is-favorite { background: #fef3c7 !important; border-color: #f59e0b !important; }
+.fav-star.not-favorite { background: transparent !important; }
+
+:root { --fav-bg: #fff7d6; }
+html[data-theme="dark"] { --fav-bg: #4a3a08; }
+
+/* رقائق إجراءات التفاصيل ثابتة بعد المحتوى لا تغطي المثال */
+.details-action-bar { position: static; margin: 14px auto 4px; }

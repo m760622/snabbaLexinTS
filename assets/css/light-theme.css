@@ -350,3 +350,6 @@ html[data-theme="light"] .quick-btn { background: #ffffff !important; color: #16
 .lesson-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
 .lesson-text-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .lesson-subtitle-arb { margin: 0; }
+
+/* 3.3.7 تمييز المفضلة: صف أصفر فاتح يغلب بياض البطاقة */
+html[data-theme="light"] .smart-card.is-favorite { background: #fff7d6 !important; border-color: #f59e0b !important; }

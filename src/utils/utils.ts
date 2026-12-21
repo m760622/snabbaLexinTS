@@ -13,13 +13,13 @@ export { memoize } from './memoization.util';
 export const VoiceSearchManager = {
     recognition: null as any,
     isListening: false,
-    onResult: null as ((transcript: string, isFinal: boolean, alternatives?: string[]) => void) | null,
+    onResult: null as ((transcript: string, isFinal: boolean, alternatives?: string[], confidence?: number) => void) | null,
 
     isSupported() {
         return 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
     },
 
-    init(onResultCallback: (transcript: string, isFinal: boolean, alternatives?: string[]) => void) {
+    init(onResultCallback: (transcript: string, isFinal: boolean, alternatives?: string[], confidence?: number) => void) {
         if (!this.isSupported()) {
             console.warn('Voice search not supported in this browser');
             return false;
@@ -40,7 +40,10 @@ export const VoiceSearchManager = {
             const transcript = event.results[last][0].transcript;
             const isFinal = event.results[last].isFinal;
             const alternatives = [...new Set(Array.from(event.results[last] as any, (a: any) => String(a.transcript || '').trim().replace(/[.!?]+$/, '')).filter(Boolean))];
-            if (this.onResult) this.onResult(transcript, isFinal, alternatives);
+            // نسبة ثقة التعرف (3.3.7): تُمرَّر فقط إن أعطاها النظام فعلاً بين 0 و1، ولا تُخترع
+            const rawConf = Number(event.results[last][0].confidence);
+            const confidence = Number.isFinite(rawConf) && rawConf > 0 && rawConf <= 1 ? rawConf : undefined;
+            if (this.onResult) this.onResult(transcript, isFinal, alternatives, confidence);
         };
 
         this.recognition.onend = () => {

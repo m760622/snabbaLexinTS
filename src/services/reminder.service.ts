@@ -137,6 +137,13 @@ export const reminderActionTypes = () => [{ id: REMINDER_ACTION_TYPE_ID, actions
 /** موعد التأجيل بمدة مختارة (3.3.6): 15 دقيقة أو ساعة أو للغد (يوم كامل). */
 export const snoozeUntil = (from: Date = new Date(), option: SnoozeOption = '1h'): Date =>
     new Date(from.getTime() + (option === '15m' ? 15 : option === 'tomorrow' ? 24 * 60 : 60) * 60 * 1000);
+/** موعد تأجيل بوقت يختاره المستخدم (3.3.7): اليوم إن لم يمرّ وإلا غداً في الوقت نفسه. */
+export function snoozeAtTime(time: string, from: Date = new Date()): Date {
+    const { hour, minute } = parseReminderTime(time);
+    const at = new Date(from); at.setHours(hour, minute, 0, 0);
+    if (at.getTime() <= from.getTime()) at.setDate(at.getDate() + 1);
+    return at;
+}
 let snoozeTimer: ReturnType<typeof setTimeout> | null = null;
 /** جدولة تنبيه مؤجل ساعة: أصلياً إشعار لمرة واحدة، وعلى الويب مؤقّت ما دامت الصفحة مفتوحة. */
 export function scheduleSnoozeReminder(from: Date = new Date(), option: SnoozeOption = '1h'): Date {
@@ -149,6 +156,28 @@ export function scheduleSnoozeReminder(from: Date = new Date(), option: SnoozeOp
             body: bodyFor(dueCount()),
             extra: reminderOpenExtra(dueInfo().oldest),
             actionTypeId: REMINDER_ACTION_TYPE_ID,
+            schedule: { at, allowWhileIdle: true },
+        }] }).catch(() => undefined);
+    } else if (typeof window !== 'undefined') {
+        if (snoozeTimer) clearTimeout(snoozeTimer);
+        snoozeTimer = setTimeout(() => {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const oldest = dueInfo().oldest;
+                const notif = new Notification('SnabbaLexin · راجع اليوم', { body: bodyFor(dueCount()), data: reminderOpenExtra(oldest) } as NotificationOptions);
+                notif.onclick = () => { window.focus(); const w = parseReminderOpenWord((notif as any).data); if (w) window.dispatchEvent(new CustomEvent(REMINDER_OPEN_EVENT, { detail: { word: w } })); notif.close(); };
+            }
+        }, Math.max(1000, at.getTime() - Date.now()));
+    }
+    return at;
+}
+/** جدولة تأجيل التنبيه لوقت مختار من منتقي الوقت (3.3.7). */
+export function scheduleSnoozeAt(time: string, from: Date = new Date()): Date {
+    const at = snoozeAtTime(time, from);
+    try { localStorage.setItem(SNOOZE_KEY, at.toISOString()); } catch { /* ignore */ }
+    if (Capacitor.isNativePlatform()) {
+        LocalNotifications.schedule({ notifications: [{
+            id: SNOOZE_NOTIF_ID, title: 'SnabbaLexin · راجع اليوم', body: bodyFor(dueCount()),
+            extra: reminderOpenExtra(dueInfo().oldest), actionTypeId: REMINDER_ACTION_TYPE_ID,
             schedule: { at, allowWhileIdle: true },
         }] }).catch(() => undefined);
     } else if (typeof window !== 'undefined') {

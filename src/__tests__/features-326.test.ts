@@ -17,7 +17,7 @@ describe('3.2.6 features', () => {
         expect(bet.map(r => r.labelAr)).toEqual(['المضارع', 'اسم فاعل', 'الماضي', 'اسم المفعول', 'المصدر / الأمر']);
     });
     it('situation lists: twenty-three situations, twelve dictionary words each', () => {
-        expect(SITUATIONS.map(s => s.id)).toEqual(['doctor', 'school', 'work', 'municipality', 'travel', 'housing', 'emergency', 'bank-post', 'dentist-pharmacy', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'airport-train', 'home-family', 'time-numbers', 'body-health', 'food-drink', 'winter-clothes-body', 'daily-transport']);
+        expect(SITUATIONS.map(s => s.id)).toEqual(['doctor', 'school', 'work', 'municipality', 'travel', 'housing', 'emergency', 'bank-post', 'dentist-pharmacy', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'airport-train', 'home-family', 'time-numbers', 'body-health', 'food-drink', 'winter-clothes-body', 'daily-transport', 'garden-play-children', 'barber-care']);
         for (const s of SITUATIONS) expect(s.words.length).toBe(12);
     });
     it('review today card and voice search wired in source', () => {

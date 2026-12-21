@@ -16,6 +16,20 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.3.7',
+        date: '21 Dec 2026',
+        titleSv: 'Parklek och frisörvård, veckans ord som bildkort',
+        titleAr: 'الحديقة واللعب والحلاق والعناية وكلمات الأسبوع بصورة',
+        changes: [
+            { type: 'feature', sv: 'Parklek och frisörvård:', ar: 'الحديقة واللعب والحلاق والعناية:', detailSv: 'Två nya situationslistor, nu tjugofem, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم خمساً وعشرين، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Veckans ord som bildkort:', ar: 'كلمات الأسبوع بصورة بطاقة:', detailSv: 'Veckans sju ord delas som ett bildkort, och dagens ords exempelmening läses högt efter översättningen', detailAr: 'كلمات الأسبوع السبع تُشارك بصورة بطاقة واحدة، وجملة مثال كلمة اليوم تُنطق بعد ترجمتها عند فتحها' },
+            { type: 'improvement', sv: 'Skjut upp till vald tid, hörsäkerhet:', ar: 'تأجيل لوقت مختار وثقة التعرف:', detailSv: 'Påminnelsen skjuts upp till en tid du väljer i tidväljaren, och röstsöket visar igenkänningssäkerheten när systemet ger den', detailAr: 'التنبيه يُؤجَّل إلى وقت تختاره من منتقي الوقت، والبحث الصوتي يعرض نسبة ثقة التعرف حين يعطيها النظام فعلاً' },
+            { type: 'improvement', sv: 'Senaste sökningar och frassökning:', ar: 'آخر عمليات البحث وبحث العبارات:', detailSv: 'Senaste sökningar visas direkt under sökfältet, och flerrordiga fraser som Hysa agg hittas med hela frasen först', detailAr: 'آخر عمليات البحث تظهر فوراً تحت شريط البحث، والعبارات متعددة الكلمات مثل Hysa agg تُوجد بالعبارة الكاملة أولاً ثم كلماتها' },
+            { type: 'improvement', sv: 'Favoriter syns tydligt, lugnare detaljer:', ar: 'المفضلة واضحة وتفاصيل أهدأ:', detailSv: 'Favoriter har fylld guldstjärna, ljusgul rad och märket I mina favoriter; detaljsidan har ren topplist och små åtgärdschips', detailAr: 'المفضلة نجمة ذهبية ممتلئة وصف أصفر فاتح وشارة في مفضلتي، وصفحة التفاصيل بشريط علوي نظيف ورقائق إجراءات صغيرة وسط الشاشة' },
+            { type: 'feature', sv: 'Dialekt och islamiska uttryck:', ar: 'عامية وعبارات إسلامية:', detailSv: 'Ett kurerat lager med femtio dialektuttryck och tvåhundra islamiska uttryck med ungefärlig svensk motsvarighet, inte från Lexin', detailAr: 'طبقة منسّقة فيها خمسون مصطلحاً عامياً ومئتا عبارة إسلامية بمقابل سويدي تقريبي معلن، ليست من Lexin' }
+        ]
+    },
+    {
         version: 'v3.3.6',
         date: '20 Dec 2026',
         titleSv: 'Vinter och transport, dagens ord som bildkort',

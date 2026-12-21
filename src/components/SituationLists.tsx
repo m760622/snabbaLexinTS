@@ -48,6 +48,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['vinter', 'snö', 'jacka', 'mössa', 'halsduk', 'vante', 'handske', 'stövel', 'ylle', 'filt', 'frusen', 'is'] },
     { id: 'daily-transport', sv: 'Vardagstransport', ar: 'المواصلات اليومية', icon: '🚌',
       words: ['buss', 'tåg', 'spårvagn', 'tunnelbana', 'cykel', 'bil', 'taxi', 'hållplats', 'biljett', 'färja', 'försening', 'chaufför'] },
+    { id: 'garden-play-children', sv: 'I parken och leka med barnen', ar: 'في الحديقة واللعب مع الأطفال', icon: '🛝',
+      words: ['lekplats', 'gunga', 'rutschkana', 'sandlåda', 'boll', 'leksak', 'park', 'picknick', 'skugga', 'gräsmatta', 'filt', 'barn'] },
+    { id: 'barber-care', sv: 'Hos frisören och vård', ar: 'عند الحلاق والعناية', icon: '💈',
+      words: ['frisör', 'rakning', 'skägg', 'nagel', 'hud', 'tvål', 'schampo', 'handduk', 'spegel', 'kam', 'parfym', 'kräm'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
@@ -125,7 +129,7 @@ export const SituationLists: React.FC<{ onSearch: (w: string) => void }> = ({ on
                 const noun = rows.find(r => String(r[1] || '').toLowerCase().includes('substantiv'));
                 const row = noun || rows[0];
                 // معنى مقصود من صفوف القاموس نفسها حين يسبقه معنى آخر (bank: بنك لا جُرُف)
-                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون', vår: 'الربيع', pass: 'جواز سفر', avgång: 'انطلاق', spår: 'مَسار', dag: 'يوم' };
+                const preferred: Record<string, string> = { bank: 'بنك', medicin: 'دواء, علاج', salva: 'مرهم', middag: 'عَشاء', affär: 'دكان', pris: 'سعر', marknad: 'سوق تجاري', däck: 'إطار', broms: 'فرملة', batteri: 'بطارية', berg: 'جبل', sol: 'شَمس', färg: 'لون', vår: 'الربيع', pass: 'جواز سفر', avgång: 'انطلاق', spår: 'مَسار', dag: 'يوم', kräm: 'مرهم - كريم', park: 'مُنْتَزه', kam: 'مشط' };
                 const prefRow = preferred[w] ? rows.find(r => String(r[3] || '').trim() === preferred[w]) : undefined;
                 const chosen = prefRow || row;
                 if (chosen) map.set(w, ({ vind: 'ريح', tid: 'وقت', hem: 'بيت، منزل' } as Record<string,string>)[w] || String(chosen[3] || '')); // vind: ريح لا علية، tid: وقت مختصر، hem: بيت

@@ -150,6 +150,7 @@ export interface SearchResult {
     forms?: string;
     gender?: string;
     score?: number; // Added for relevance
+    phraseMatch?: boolean;
 }
 
 export interface SearchStats {
@@ -167,7 +168,7 @@ export interface SearchResultWithStats {
 // s = Swedish headword, a = short Arabic (field 3), x = extended Arabic
 // (field 4), lx = Lexin extra translations (tr + senses.tr, filled in
 // lazily from the compact data/lexin-search.json; empty until it loads).
-export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string }
+export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string, ex: string, exa: string, def: string }
 let optimizedIndex: SearchIndexEntry[] = [];
 
 export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
@@ -182,7 +183,10 @@ export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
             lx: '',
             ps: getSwedishPhonetic(swe),
             ar: extractArabicRoot(arb),
-            roots: arabicRootKeysOf([data[i][3] || '', data[i][4] || ''])
+            roots: arabicRootKeysOf([data[i][3] || '', data[i][4] || '']),
+            ex: (data[i][7] || '').toLowerCase(),
+            exa: normalizeArabicWorker(data[i][8] || '').toLowerCase(),
+            def: (data[i][5] || '').toLowerCase()
         };
     }
     return index;
@@ -409,7 +413,8 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
     const hasQuery = !!normalizedQuery;
     const favSet = mode === 'favorites' ? new Set(favIdsList) : null;
 
-    let allMatches: { row: any[], score: number }[] = [];
+    const phraseTokens = normalizedQuery.includes(' ') ? normalizedQuery.split(/\s+/).filter(t => t.length >= 2) : [];
+    let allMatches: { row: any[], score: number, phrase?: boolean }[] = [];
 
     const len = data.length;
     for (let i = 0; i < len; i++) {
@@ -419,7 +424,20 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         if (favSet && !favSet.has(row[0].toString())) continue;
 
         let matchScore = 0;
-        if (hasQuery) {
+        let phraseMatch = false;
+        if (hasQuery && phraseTokens.length >= 2) {
+            // بحث عبارات (3.3.7): العبارة الكاملة أولاً من البيانات نفسها
+            // (عنوان أو جملة مثال بترجمتها أو تعريف)، ثم كلماتها منفردة.
+            const q = normalizedQuery;
+            if (idx.s === q || idx.a === q) { matchScore = 2000; phraseMatch = true; }
+            else if (idx.ex.includes(q) || idx.exa.includes(q)) { matchScore = 1500; phraseMatch = true; }
+            else if (idx.def.includes(q) || idx.x.includes(q)) { matchScore = 1400; phraseMatch = true; }
+            else {
+                let best = 0;
+                for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx));
+                if (best > 0) matchScore = 300 + Math.min(best, 600);
+            }
+        } else if (hasQuery) {
             matchScore = calculateScore(normalizedQuery, idx);
             
             // Query Expansion Match (if no direct match or low score)
@@ -488,7 +506,7 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
              if (!matchesType) continue;
         }
 
-        allMatches.push({ row, score: matchScore });
+        allMatches.push({ row, score: matchScore, phrase: phraseMatch });
     }
     
     // Sort by Score (Relevance)
@@ -513,10 +531,18 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         definition: m.row[5],
         example: m.row[7],
         gender: m.row[13],
-        score: m.score
+        score: m.score,
+        phraseMatch: !!m.phrase
     }));
 
-    const suggestions = slicedResults.length === 0 && hasQuery && mode !== 'favorites'
+    const phraseSuggestions = (phraseTokens.length >= 2 && mode !== 'favorites' && !slicedResults.some(r => r.phraseMatch))
+        ? (() => { const out: string[] = []; const seen = new Set<string>();
+            for (let i = 0; i < len && out.length < 5; i++) { const ex = optimizedIndex[i].ex;
+                if (ex && phraseTokens.some(t => ex.includes(t))) { const seg = ex.split(/\s+/).slice(0, 3).join(' ');
+                    if (seg && !seen.has(seg)) { seen.add(seg); out.push(seg); } } }
+            return out; })() : [];
+    const suggestions = phraseSuggestions.length > 0 ? phraseSuggestions
+        : slicedResults.length === 0 && hasQuery && mode !== 'favorites'
         ? (/[\u0621-\u064A]/.test(normalizedQuery)
             ? arabicSuggestions(normalizedQuery, data, optimizedIndex)
             : swedishSuggestions(normalizedQuery, data)) : [];

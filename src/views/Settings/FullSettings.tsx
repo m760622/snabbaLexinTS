@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
-import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS } from '../../services/reminder.service';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS, scheduleSnoozeAt } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -41,6 +41,16 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [reminderDayList, setReminderDayList] = useState<number[]>(() => reminderDays());
   const [reminderOnlyDue, setReminderOnlyDueState] = useState(() => reminderOnlyDueEnabled());
   const handleReminderOnlyDue = (on: boolean) => { setReminderOnlyDueState(setReminderOnlyDue(on)); };
+  // تأجيل التنبيه بوقت مختار من منتقي وقت بجانب المدد الثلاث (3.3.7)
+  const [snoozeAt, setSnoozeAt] = useState('18:30');
+  const [snoozeMsg, setSnoozeMsg] = useState('');
+  const handleSnoozeAt = () => {
+    const at = scheduleSnoozeAt(snoozeAt);
+    const hh = String(at.getHours()).padStart(2, '0'), mm = String(at.getMinutes()).padStart(2, '0');
+    const dayAr = at.toDateString() === new Date().toDateString() ? 'اليوم' : 'غداً';
+    setSnoozeMsg(`Påminnelse ${hh}:${mm} · سيذكّرك ${dayAr} الساعة ${hh}:${mm}`);
+    showToast(`Påminnelse ${hh}:${mm} · سيذكّرك ${dayAr} الساعة ${hh}:${mm} ⏰`);
+  };
   const applyReminderDayPreset = (days: number[]) => { setReminderDayList(setReminderDays(days)); };
   const toggleReminderDay = (day: number) => {
     const next = reminderDayList.includes(day) ? reminderDayList.filter(d => d !== day) : [...reminderDayList, day];
@@ -357,6 +367,21 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <br />
                   <span dir="rtl">مطفأ افتراضياً. عند تفعيله يسكت التنبيه إن لم توجد كلمات مستحقة للمراجعة.</span>
                 </p>
+              </div>
+              <div data-testid="reminder-snooze-at" style={{ marginTop: '12px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9rem', flexWrap: 'wrap' }}>
+                  <span>⏰ Skjut upp till vald tid · <span dir="rtl">أجّل التنبيه إلى وقت أختاره</span></span>
+                  <input type="time" data-testid="snooze-time" value={snoozeAt}
+                    aria-label="Vald tid för uppskjuten påminnelse · وقت تأجيل التنبيه المختار"
+                    onChange={(e) => setSnoozeAt(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                  <button data-testid="snooze-at-button" onClick={handleSnoozeAt}
+                    aria-label="Skjut upp påminnelsen till vald tid · أجّل التنبيه إلى الوقت المختار"
+                    style={{ padding: '8px 14px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'rgba(13,148,136,0.18)', color: 'var(--text-main)' }}>
+                    <span dir="rtl">أجّل إلى هذا الوقت</span>
+                  </button>
+                </label>
+                {snoozeMsg && <p data-testid="snooze-at-msg" role="status" style={{ fontSize: '0.85rem', margin: '6px 2px 0', fontWeight: 700 }}>{snoozeMsg}</p>}
               </div>
               <div data-testid="evening-reminder">
                 <ToggleItem icon="🌙" nameSv="Kvällspåminnelse" nameAr="تنبيه مسائي ثانٍ" checked={eveningReminder} onChange={handleEveningReminder} />

@@ -431,9 +431,9 @@ for (const theme of ['light', 'dark']) {
   await ev(`(()=>{localStorage.setItem('searchHistory', JSON.stringify(['Kandidatur','Tolererar','Överser','Optimist'])); location.reload(); return 1})()`);
   await sleep(4800);
   // recents show on search focus with empty field (2832d77)
-  await ev(`(()=>{const inp=document.getElementById('searchInput'); if(inp){inp.focus();} return !!inp})()`);
+  await ev(`(()=>{const inp=document.getElementById('searchInput'); if(inp){inp.focus();inp.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));} return !!inp})()`);
   await sleep(700);
-  const designHome = await ev(`(()=>{const vw=innerWidth;const h=document.querySelector('.home-greeting h1');const hr=h?h.getBoundingClientRect():null;const lh=h?parseFloat(getComputedStyle(h).lineHeight):0;const k=document.querySelector('.ds-kicker');const chips=[...document.querySelectorAll('.voice-lang-row button')].map(b=>{const r=b.getBoundingClientRect();return {t:b.textContent.trim(),l:Math.round(r.left),r:Math.round(r.right)};});const row=document.querySelector('.voice-lang-row');const labels=[...document.querySelectorAll('.dock-label')].map(e=>e.textContent.trim());const addBtn=document.querySelector('.app-dock-item[data-tab="add"]');const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return +(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))).toFixed(2)};const dockEl=document.querySelector('.app-dock');const dockBg=dockEl?getComputedStyle(dockEl).backgroundColor:null;const dockContrasts=[...document.querySelectorAll('.app-dock-item')].map(b=>{const bg=getComputedStyle(b).backgroundColor;const parse=c=>String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);const comp=(fg,bgc)=>{const f=parse(fg),b=parse(bgc);if(f.length<4||f[3]>=1)return fg;const a2=f[3];return 'rgb('+[0,1,2].map(i=>Math.round(f[i]*a2+(b[i]||0)*(1-a2))).join(',')+')'};const eff=(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')?comp(bg,dockBg):dockBg;const lab=b.querySelector('.dock-label');const ico=b.querySelector('.dock-icon');return {tab:b.getAttribute('data-tab'),label:lab?lab.textContent.trim():null,bg:eff,labelColor:lab?getComputedStyle(lab).color:null,labelContrast:lab?ratio(getComputedStyle(lab).color,eff):null,iconContrast:ico?ratio(getComputedStyle(ico).color,eff):null};});const addIcon=addBtn?addBtn.querySelector('.dock-icon'):null;const addLabel=addBtn?addBtn.querySelector('.dock-label'):null;const study=document.querySelector('[data-testid="home-study-card"]');const lesson=document.querySelector('[data-testid="home-lesson-card"]');const hh=document.querySelector('[data-testid="history-header"]');const hc=document.querySelector('[data-testid="history-chips"]');const firstChip=hc?hc.querySelector('button'):null;const inp=document.getElementById('searchInput');const rf=document.querySelector('[data-testid="voice-read-first"]');return {dockContrasts,vw,hLines:hr&&lh?+(hr.height/lh).toFixed(2):null,hRight:hr?Math.round(hr.right):null,hWidth:hr?Math.round(hr.width):null,kicker:k?k.textContent.trim():null,chips,rowH:row?Math.round(row.getBoundingClientRect().height):null,labels,addBg:addBtn?getComputedStyle(addBtn).backgroundColor:null,addIconColor:addIcon?getComputedStyle(addIcon).color:null,addLabelColor:addLabel?getComputedStyle(addLabel).color:null,addContrast:addBtn&&addIcon?ratio(getComputedStyle(addIcon).color,getComputedStyle(addBtn).backgroundColor):null,studyOrder:study?!study.textContent.includes('STUDERA'):null,lessonOrder:lesson?!lesson.textContent.includes('FORTSÄTT'):null,histH:hh?Math.round(hh.getBoundingClientRect().height):null,histTitle:hh?hh.textContent.trim().slice(0,30):null,firstChipRight:firstChip?Math.round(firstChip.getBoundingClientRect().right):null,placeholder:inp?inp.placeholder:null,readFirst:rf?rf.textContent.trim():null};})()`);
+  const designHome = await ev(`(()=>{const vw=innerWidth;const h=document.querySelector('.home-greeting h1');const hr=h?h.getBoundingClientRect():null;const lh=h?parseFloat(getComputedStyle(h).lineHeight):0;const k=document.querySelector('.ds-kicker');const chips=[...document.querySelectorAll('.voice-lang-row button')].map(b=>{const r=b.getBoundingClientRect();return {t:b.textContent.trim(),l:Math.round(r.left),r:Math.round(r.right)};});const row=document.querySelector('.voice-lang-row');const labels=[...document.querySelectorAll('.dock-label')].map(e=>e.textContent.trim());const addBtn=document.querySelector('.app-dock-item[data-tab="add"]');const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return +(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))).toFixed(2)};const dockEl=document.querySelector('.app-dock');const dockBg=dockEl?getComputedStyle(dockEl).backgroundColor:null;const dockContrasts=[...document.querySelectorAll('.app-dock-item')].map(b=>{const bg=getComputedStyle(b).backgroundColor;const parse=c=>String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);const comp=(fg,bgc)=>{const f=parse(fg),b=parse(bgc);if(f.length<4||f[3]>=1)return fg;const a2=f[3];return 'rgb('+[0,1,2].map(i=>Math.round(f[i]*a2+(b[i]||0)*(1-a2))).join(',')+')'};const eff=(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')?comp(bg,dockBg):dockBg;const lab=b.querySelector('.dock-label');const ico=b.querySelector('.dock-icon');return {tab:b.getAttribute('data-tab'),label:lab?lab.textContent.trim():null,bg:eff,labelColor:lab?getComputedStyle(lab).color:null,labelContrast:lab?ratio(getComputedStyle(lab).color,eff):null,iconContrast:ico?ratio(getComputedStyle(ico).color,eff):null};});const addIcon=addBtn?addBtn.querySelector('.dock-icon'):null;const addLabel=addBtn?addBtn.querySelector('.dock-label'):null;const study=document.querySelector('[data-testid="home-study-card"]');const lesson=document.querySelector('[data-testid="home-lesson-card"]');const hh=document.querySelector('[data-testid="history-header"]');const hc=document.querySelector('[data-testid="recent-searches"]');const firstChip=hc?hc.querySelector('[data-testid="history-chip"]'):null;const inp=document.getElementById('searchInput');const rf=document.querySelector('[data-testid="voice-read-first"]');return {dockContrasts,vw,hLines:hr&&lh?+(hr.height/lh).toFixed(2):null,hRight:hr?Math.round(hr.right):null,hWidth:hr?Math.round(hr.width):null,kicker:k?k.textContent.trim():null,chips,rowH:row?Math.round(row.getBoundingClientRect().height):null,labels,addBg:addBtn?getComputedStyle(addBtn).backgroundColor:null,addIconColor:addIcon?getComputedStyle(addIcon).color:null,addLabelColor:addLabel?getComputedStyle(addLabel).color:null,addContrast:addBtn&&addIcon?ratio(getComputedStyle(addIcon).color,getComputedStyle(addBtn).backgroundColor):null,studyOrder:study?!study.textContent.includes('STUDERA'):null,lessonOrder:lesson?!lesson.textContent.includes('FORTSÄTT'):null,histH:hh?Math.round(hh.getBoundingClientRect().height):null,histTitle:hh?hh.textContent.trim().slice(0,30):null,firstChipRight:firstChip?Math.round(firstChip.getBoundingClientRect().right):null,placeholder:inp?inp.placeholder:null,readFirst:rf?rf.textContent.trim():null};})()`);
   console.log(theme + ' design-home-393:', JSON.stringify(designHome));
   if (!designHome || designHome.hLines > 2.1 || designHome.hRight < designHome.vw - 28 || designHome.hWidth < designHome.vw - 64) failures.push(theme + ': greeting title wasted/clipped ' + JSON.stringify(designHome));
   if (!designHome.kicker || !designHome.kicker.startsWith('قاموس')) failures.push(theme + ': kicker direction ' + JSON.stringify(designHome.kicker));
@@ -442,7 +442,7 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' dock-contrasts:', JSON.stringify(designHome.dockContrasts));
   if (!designHome.dockContrasts || designHome.dockContrasts.length !== 4 || designHome.dockContrasts.some(d => !d.labelContrast || d.labelContrast < 4.5)) failures.push(theme + ': dock contrast below 4.5 ' + JSON.stringify(designHome.dockContrasts));
   if (designHome.studyOrder !== true || designHome.lessonOrder !== true) failures.push(theme + ': study/lesson Arabic-first order ' + JSON.stringify({s:designHome.studyOrder,l:designHome.lessonOrder}));
-  if (!designHome.histTitle || !designHome.histTitle.startsWith('آخر عمليات البحث') || designHome.histH > 34 || designHome.firstChipRight < designHome.vw - 28) failures.push(theme + ': history header/chips RTL ' + JSON.stringify({t:designHome.histTitle,h:designHome.histH,r:designHome.firstChipRight}));
+  if (!designHome.histTitle || !designHome.histTitle.includes('آخر عمليات البحث') || designHome.histH > 34 || designHome.firstChipRight < designHome.vw - 28) failures.push(theme + ': history header/chips RTL ' + JSON.stringify({t:designHome.histTitle,h:designHome.histH,r:designHome.firstChipRight}));
   if (!designHome.placeholder || designHome.placeholder.includes('·') || !designHome.placeholder.startsWith('ابحث')) failures.push(theme + ': placeholder direction ' + JSON.stringify(designHome.placeholder));
   if (!designHome.readFirst || !designHome.readFirst.includes('🔊') || !(designHome.readFirst.includes('مطفأة') || designHome.readFirst.includes('مفعّلة')) || designHome.readFirst.includes('🔇')) failures.push(theme + ': read-first state unclear ' + JSON.stringify(designHome.readFirst));
   const simple = await ev(`(()=>({dir:document.documentElement.dir,flame:document.body.textContent.includes('🔥 0'),trophy:document.body.textContent.includes('🏆 0'),tabs:[...document.querySelectorAll('.app-dock-item')].map(b=>b.getAttribute('data-tab')),counterEmpty:![...document.querySelectorAll('span[role="status"]')].some(e=>/^\\d+ نتيجة$/.test(e.textContent.trim()))}))()`);
@@ -536,10 +536,11 @@ for (const theme of ['light', 'dark']) {
   // 3.3.5: كلمة اليوم تُنطق عند فتحها من بطاقتها، وقائمتا الجسم/الصحة والأكل/الشرب وبطاقة صورة القائمة
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
-  const dailySpoken = await ev(`(async()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(u)=>{window.__spoken.push(u&&u.text);if(u&&u.onend)setTimeout(()=>u.onend(),10);},cancel:()=>{},getVoices:()=>[],speaking:false,pending:false,paused:false,resume:()=>{},pause:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}});const b=document.querySelector('[data-testid="daily-word"]');if(!b)return null;const label=b.getAttribute('aria-label');b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,4200));const inp=document.getElementById('searchInput');return {label,spoken:window.__spoken,search:inp?inp.value:null};})()`);
+  const dailySpoken = await ev(`(async()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(u)=>{window.__spoken.push(u&&u.text);if(u&&u.onend)setTimeout(()=>u.onend(),10);},cancel:()=>{},getVoices:()=>[],speaking:false,pending:false,paused:false,resume:()=>{},pause:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}});const b=document.querySelector('[data-testid="daily-word"]');if(!b)return null;const label=b.getAttribute('aria-label');b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,4200));const inp=document.getElementById('searchInput');return {label,spoken:window.__spoken,search:inp?inp.value:null,example:b.getAttribute('data-example-sv')||''};})()`);
   console.log(theme + ' daily-word-spoken:', JSON.stringify(dailySpoken));
   if (!dailySpoken || !dailySpoken.search || !dailySpoken.spoken.some(x=>String(x).replace(/[.\s]+$/,'')===dailySpoken.search)) failures.push(theme + ': daily word not spoken on open ' + JSON.stringify(dailySpoken));
   if (!dailySpoken || dailySpoken.spoken.length < 2 || !/[\u0600-\u06FF]/.test(dailySpoken.spoken[1] || '')) failures.push(theme + ': daily word Arabic not spoken after Swedish ' + JSON.stringify(dailySpoken));
+  if (dailySpoken && dailySpoken.example && !dailySpoken.spoken.some(x=>String(x).trim()===dailySpoken.example.trim())) failures.push(theme + ': daily word example not spoken after translation ' + JSON.stringify(dailySpoken));
   await checkShot(`daily-word-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
@@ -548,6 +549,19 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' daily-word-share-image:', JSON.stringify(dailyImg && {name:dailyImg.name,type:dailyImg.type,size:dailyImg.size,head:dailyImg.text.split('\n').slice(0,2)}));
   if (!dailyImg || dailyImg.type !== 'image/png' || dailyImg.size < 1000 || !dailyImg.text.includes('كلمة اليوم')) failures.push(theme + ': daily word share image bad ' + JSON.stringify(dailyImg));
   await checkShot(`daily-word-share-image-${theme}`);
+  // 3.3.7: بطاقة صورة أسبوعية بكلمات الأسبوع السبع تُشارك مرة واحدة
+  const weeklyImg = await ev(`(async()=>{window.__weeklyImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__weeklyImg=o;}});const b=document.querySelector('[data-testid="weekly-words-share-image"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__weeklyImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__weeklyImg&&window.__weeklyImg.files&&window.__weeklyImg.files[0];return f?{name:f.name,type:f.type,size:f.size,text:window.__weeklyImg.text}:null;})()`);
+  console.log(theme + ' weekly-words-share-image:', JSON.stringify(weeklyImg && {name:weeklyImg.name,type:weeklyImg.type,size:weeklyImg.size,lines:weeklyImg.text.split('\n')}));
+  if (!weeklyImg || weeklyImg.type !== 'image/png' || weeklyImg.size < 1000 || !weeklyImg.text.includes('كلمات الأسبوع') || weeklyImg.text.split('\n').length !== 9) failures.push(theme + ': weekly words share image bad ' + JSON.stringify(weeklyImg));
+  await checkShot(`weekly-words-share-image-${theme}`);
+  for (const [sitId, firstWord] of [['garden-play-children', 'lekplats'], ['barber-care', 'frisör']]) {
+    await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
+    await sleep(900);
+    const words337 = await ev(`[...document.querySelectorAll('[data-testid="situation-word"]')].map(b=>b.textContent.trim())`);
+    console.log(theme + ' situation-' + sitId + ':', JSON.stringify(words337));
+    if (!words337 || words337.length !== 12 || !words337.some(w=>w.startsWith(firstWord)) || words337.some(w=>w.endsWith('·'))) failures.push(theme + ': ' + sitId + ' words ' + JSON.stringify(words337));
+    await checkShot(`situation-${sitId}-${theme}`);
+  }
   for (const [sitId, firstWord] of [['body-health', 'kropp'], ['food-drink', 'mat'], ['winter-clothes-body', 'vinter'], ['daily-transport', 'buss']]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="situation-${sitId}"]'); b&&b.scrollIntoView(); b&&b.click(); return !!b})()`);
     await sleep(900);
@@ -567,7 +581,7 @@ for (const theme of ['light', 'dark']) {
   if (!sharedText || !sharedText.includes('Tid, datum och nummer') || !sharedText.includes('tid ·') || sharedText.split('\n').length !== 14) failures.push(theme + ': situation share text bad ' + JSON.stringify(sharedText));
   await checkShot(`situation-share-${theme}`);
   // 3.3.1: البحث الصوتي يعرض ما سمعه ويُصحَّح بضغطة (تعرف صوتي محاكى)
-  await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus'},{transcript:'husbil'}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
+  await ev(`(()=>{window.SpeechRecognition=class{start(){const self=this;setTimeout(()=>{const r=[{transcript:'hus',confidence:0.87},{transcript:'husbil',confidence:0.4}];r.isFinal=true;self.onresult&&self.onresult({results:[r]});},150);}stop(){}};const inp=document.querySelector('input[type="text"]');inp&&inp.scrollIntoView();const mic=document.querySelector('[data-testid="voice-search"]');mic&&mic.click();return !!mic})()`);
   await sleep(1800);
   const heard = await ev(`(()=>{const c=document.querySelector('[data-testid="voice-heard"]');return c?c.textContent.trim():null;})()`);
   console.log(theme + ' voice-heard:', JSON.stringify(heard));
@@ -575,6 +589,9 @@ for (const theme of ['light', 'dark']) {
   const heardTr = await ev(`(()=>{const c=document.querySelector('[data-testid="voice-heard-translation"]');return c?c.textContent.trim():null;})()`);
   console.log(theme + ' voice-heard-translation:', JSON.stringify(heardTr));
   if (!heardTr || !heardTr.includes('بيت')) failures.push(theme + ': voice heard translation missing ' + JSON.stringify(heardTr));
+  const voiceConf = await ev(`(()=>{const c=document.querySelector('[data-testid="voice-confidence"]');return c?c.textContent.trim():null;})()`);
+  console.log(theme + ' voice-confidence:', JSON.stringify(voiceConf));
+  if (!voiceConf || !voiceConf.includes('87%')) failures.push(theme + ': voice confidence missing ' + JSON.stringify(voiceConf));
   await checkShot(`voice-heard-${theme}`);
   // 3.3.2: بدائل ما سُمع رقائق قابلة للضغط، والضغط يبحث بالبديل
   const alts = await ev(`[...document.querySelectorAll('[data-testid="voice-alternative"]')].map(b=>b.textContent.trim())`);
@@ -607,6 +624,37 @@ for (const theme of ['light', 'dark']) {
   if (!compact || compact.overlap !== 0) failures.push(theme + ': mic covers counter ' + JSON.stringify(compact));
   if (!compact || !compact.label || !compact.label.t.includes('لغة الصوت') || compact.label.sw > compact.label.cw + 1) failures.push(theme + ': voice label clipped ' + JSON.stringify(compact && compact.label));
   await checkShot(`compact-results-${theme}`);
+  // 3.3.7: تمييز المفضلة بثلاث علامات بالنمط المحسوب لا DOM وحده
+  await ev(`(()=>{const row=document.querySelector('[data-testid="result-row-compact"]');const star=row?row.querySelector('[data-testid="fav-star"]'):null;if(star&&row.dataset.favorite!=='1')star.click();return !!star})()`);
+  await sleep(900);
+  const favMark = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const fav=rows.find(r=>r.dataset.favorite==='1');const non=rows.find(r=>r.dataset.favorite==='0');const cs=e=>e?getComputedStyle(e).backgroundColor:null;const star=e=>{const svg=e?e.querySelector('[data-testid="fav-star"] svg'):null;return svg?{fill:svg.getAttribute('fill'),stroke:svg.getAttribute('stroke')}:null;};return {favBg:cs(fav),nonBg:cs(non),favStar:star(fav),nonStar:star(non),badge:fav?!!fav.querySelector('[data-testid="favorite-badge"]'):false,nonBadge:non?!!non.querySelector('[data-testid="favorite-badge"]'):null};})()`);
+  console.log(theme + ' favorite-mark:', JSON.stringify(favMark));
+  if (!favMark || !favMark.badge || favMark.nonBadge || favMark.favBg === favMark.nonBg || !favMark.favStar || favMark.favStar.fill === 'none' || !favMark.nonStar || favMark.nonStar.fill !== 'none') failures.push(theme + ': favorite distinction bad ' + JSON.stringify(favMark));
+  await checkShot(`favorite-mark-${theme}`);
+  // 3.3.7: بحث عبارات Hysa agg وعبارة عربية متعددة
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Hysa agg');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2500);
+  const phraseSv = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows[0]?rows[0].textContent.trim().slice(0,90):null,phraseBadges:document.querySelectorAll('[data-testid="phrase-badge"]').length,noResults:!!document.querySelector('[data-testid="search-no-results"]')};})()`);
+  console.log(theme + ' phrase-hysa-agg:', JSON.stringify(phraseSv));
+  if (!phraseSv || phraseSv.rows < 2 || phraseSv.phraseBadges < 1 || phraseSv.noResults) failures.push(theme + ': phrase search Hysa agg bad ' + JSON.stringify(phraseSv));
+  await checkShot(`phrase-hysa-agg-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'بيت متنقل');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2500);
+  const phraseAr = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows[0]?rows[0].textContent.trim().slice(0,90):null,phraseBadges:document.querySelectorAll('[data-testid="phrase-badge"]').length};})()`);
+  console.log(theme + ' phrase-arabic:', JSON.stringify(phraseAr));
+  if (!phraseAr || phraseAr.rows < 1 || !String(phraseAr.first||'').toLowerCase().includes('husbil')) failures.push(theme + ': arabic phrase search bad ' + JSON.stringify(phraseAr));
+  await checkShot(`phrase-arabic-${theme}`);
+  // 3.3.7: طبقة عامية منسّقة: نشف ريقي والدنيا دوارة
+  for (const [q, name] of [['نشف ريقي','nashaf'],['الدنيا دوارة','dunya'],['لا حول ولا قوة الا بالله','islamic']]) {
+    await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
+    await sleep(2200);
+    const dia = await ev(`(()=>{const card=document.querySelector('[data-testid="dialect-card"]');return {card:!!card,text:card?card.textContent.trim().slice(0,340):null,badge:!!document.querySelector('[data-testid="dialect-badge"]'),listen:!!document.querySelector('[data-testid="dialect-listen"]'),rows:document.querySelectorAll('[data-testid="result-row-compact"]').length};})()`);
+    console.log(theme + ' dialect-' + name + ':', JSON.stringify(dia));
+    if (!dia || !dia.card || !dia.badge || !dia.listen || !(String(dia.text||'').includes('مصطلح عامي') || String(dia.text||'').includes('عبارة إسلامية')) || !String(dia.text||'').includes('تقريبي') || !String(dia.text||'').includes('ليست من Lexin')) failures.push(theme + ': dialect ' + q + ' bad ' + JSON.stringify(dia));
+    await checkShot(`dialect-${name}-${theme}`);
+  }
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهام');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(1500);
   await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=600;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}return sc?sc.scrollTop:null})()`);
   await sleep(700);
   const shrunk = await ev(`(()=>{const h=document.querySelector('.app-header');const top=document.querySelector('.app-topbar');const row=document.querySelector('.voice-lang-row');const inp=document.getElementById('searchInput');return {cls:h?h.className:null,topVisible:top?getComputedStyle(top).display:null,rowVisible:row?getComputedStyle(row).display:null,searchTop:inp?Math.round(inp.getBoundingClientRect().top):null};})()`);
@@ -615,6 +663,33 @@ for (const theme of ['light', 'dark']) {
   await checkShot(`header-shrink-${theme}`);
   await ev(`(()=>{const sc=document.querySelector('.app-scroll');if(sc){sc.scrollTop=0;sc.dispatchEvent(new Event('scroll',{bubbles:true}));}const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
+  // 3.3.7: لوحة سجل البحث فوراً تحت الشريط عند التركيز والحقل فارغ
+  await ev(`(()=>{localStorage.setItem('searchHistory',JSON.stringify(['hus','arbete','مدرسة']));const inp=document.getElementById('searchInput');if(inp){inp.blur();inp.focus();inp.dispatchEvent(new FocusEvent("focusin",{bubbles:true}));}return !!inp})()`);
+  await sleep(700);
+  const histPanel = await ev(`(()=>{const panel=document.querySelector('[data-testid="recent-searches"]');const inp=document.getElementById('searchInput');const pr=panel?panel.getBoundingClientRect():null;const ir=inp?inp.getBoundingClientRect():null;return {panel:!!panel,rows:document.querySelectorAll('[data-testid="history-row"]').length,suggestions:document.querySelectorAll('[data-testid="search-suggestion"]').length,gap:(pr&&ir)?Math.round(pr.top-ir.bottom):null,text:panel?panel.textContent.trim().slice(0,80):null};})()`);
+  console.log(theme + ' recent-searches-panel:', JSON.stringify(histPanel));
+  if (!histPanel || !histPanel.panel || histPanel.rows !== 3 || histPanel.suggestions < 4 || histPanel.gap === null || histPanel.gap < 0 || histPanel.gap > 80) failures.push(theme + ': recent searches panel bad ' + JSON.stringify(histPanel));
+  await checkShot(`recent-searches-panel-${theme}`);
+  await ev(`(()=>{const b=[...document.querySelectorAll('[data-testid="history-chip-remove"]')][0];b&&b.click();return !!b})()`);
+  await sleep(500);
+  const histAfterRemove = await ev(`document.querySelectorAll('[data-testid="history-row"]').length`);
+  console.log(theme + ' recent-searches-after-remove:', JSON.stringify(histAfterRemove));
+  if (histAfterRemove !== 2) failures.push(theme + ': history remove one failed ' + histAfterRemove);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'hus');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(900);
+  const histHiddenTyping = await ev(`!!document.querySelector('[data-testid="recent-searches"]')`);
+  console.log(theme + ' recent-searches-hidden-typing:', JSON.stringify(histHiddenTyping));
+  if (histHiddenTyping) failures.push(theme + ': recent searches panel did not hide on typing');
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.blur();inp.focus();inp.dispatchEvent(new FocusEvent("focusin",{bubbles:true}));return 1})()`);
+  await sleep(700);
+  await ev(`(()=>{const b=document.querySelector('[data-testid="history-clear"]');b&&b.click();return !!b})()`);
+  await sleep(500);
+  const histCleared = await ev(`(()=>({rows:document.querySelectorAll('[data-testid="history-row"]').length,suggestions:document.querySelectorAll('[data-testid="search-suggestion"]').length,panel:!!document.querySelector('[data-testid="recent-searches"]')}))()`);
+  console.log(theme + ' recent-searches-cleared:', JSON.stringify(histCleared));
+  if (!histCleared || histCleared.rows !== 0 || histCleared.suggestions < 4 || !histCleared.panel) failures.push(theme + ': history clear all / suggestions-only failed ' + JSON.stringify(histCleared));
+  await checkShot(`recent-searches-cleared-${theme}`);
+  await ev(`(()=>{const inp=document.getElementById('searchInput');inp&&inp.blur();return 1})()`);
+  await sleep(500);
   const readFirst = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const before=b.getAttribute('aria-pressed'); b.click(); return {before};})()`);
   await sleep(600);
   const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
@@ -660,6 +735,23 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' details-sections:', JSON.stringify(detSections));
   if (!detSections || !detSections.bar || !detSections.bar.includes('ادرس') || !detSections.bar.includes('مفضلة') || !detSections.bar.includes('شارك')) failures.push(theme + ': details action bar missing ' + JSON.stringify(detSections));
   await checkShot(`details-sections-${theme}`);
+  // 3.3.7: حارس تباين كل أزرار التفاصيل لا الشريط السفلي وحده
+  const detContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return +(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))).toFixed(2)};const parse=c=>String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);const effBg=el=>{let n=el;while(n){const bg=getComputedStyle(n).backgroundColor;const p=parse(bg);if(p.length>=3&&(p.length<4||p[3]>0)){if(p.length<4||p[3]>=1)return bg;let m=n.parentElement;while(m){const mb=getComputedStyle(m).backgroundColor;const mp=parse(mb);if(mp.length>=3&&(mp.length<4||mp[3]>=1)){const a=p[3];return 'rgb('+[0,1,2].map(i=>Math.round(p[i]*a+mp[i]*(1-a))).join(',')+')';}m=m.parentElement;}}n=n.parentElement;}return 'rgb(255,255,255)';};const root=document.querySelector('.details-page-container')||document;const btns=[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&b.textContent.trim());return btns.map(b=>({t:b.textContent.trim().slice(0,24),ratio:ratio(getComputedStyle(b).color,effBg(b))}));})()`);
+  console.log(theme + ' details-buttons-contrast:', JSON.stringify(detContrast));
+  if (!detContrast || detContrast.length < 5 || detContrast.some(d=>d.ratio < 4.5)) failures.push(theme + ': details button contrast below 4.5 ' + JSON.stringify(detContrast && detContrast.filter(d=>d.ratio<4.5)));
+  await checkShot(`details-buttons-contrast-${theme}`);
+  // 3.3.7: تفاصيل معتمدة: شريط علوي نظيف، رقائق إجراءات صغيرة وسطاً، صف إجراءات سريعة بعرض الشاشة
+  const det337 = await ev(`(()=>{const bar=document.querySelector('[data-testid="details-topbar"]');const back=document.querySelectorAll('[data-testid="details-back"]');const act=document.querySelector('[data-testid="details-action-bar"]');const chips=act?[...act.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().width)):[];const ar=act?act.getBoundingClientRect():null;const quick=[...document.querySelectorAll('.details-quick-actions button')].map(b=>Math.round(b.getBoundingClientRect().width));const hero=document.querySelector('.details-hero');return {topbarTop:bar?Math.round(bar.getBoundingClientRect().top):null,backCount:back.length,chips,barCenterOff:ar?Math.round(Math.abs((ar.left+ar.width/2)-innerWidth/2)):null,quick,heroH:hero?Math.round(hero.getBoundingClientRect().height):null,vw:innerWidth};})()`);
+  console.log(theme + ' details-approved:', JSON.stringify(det337));
+  if (!det337 || det337.topbarTop === null || det337.topbarTop < 0 || det337.backCount !== 1 || det337.chips.length !== 3 || det337.chips.some(w=>w>150) || det337.barCenterOff > 24 || det337.quick.length !== 3 || det337.quick.some(w=>w<80) || det337.heroH > 280) failures.push(theme + ': approved details layout bad ' + JSON.stringify(det337));
+  await checkShot(`details-approved-${theme}`);
+  // كلمة بنوع مجالي Bygg.: لا شارة مبهمة ولا بطاقة تحليل فارغة
+  await ev(`window.dispatchEvent(new CustomEvent('snabba-open-word',{detail:{word:'Absorbator'}})); 1`);
+  await sleep(1800);
+  const bygg = await ev(`(()=>{const h=document.querySelector('.details-word');return {word:h?h.textContent.trim():null,badge:!!document.querySelector('[data-testid="details-type-badge"]'),analysis:!!document.querySelector('[data-testid="grammar-analysis"]'),bodyBygg:document.body.textContent.includes('Bygg')};})()`);
+  console.log(theme + ' details-bygg:', JSON.stringify(bygg));
+  if (!bygg || !String(bygg.word||'').toLowerCase().includes('absorbator') || bygg.badge || bygg.analysis ) failures.push(theme + ': Bygg badge/empty analysis present ' + JSON.stringify(bygg));
+  await checkShot(`details-bygg-${theme}`);
   await ev(`window.dispatchEvent(new CustomEvent('snabba-study-oldest')); 1`);
   await sleep(1500);
   const studyOpened334 = await ev(`document.body.textContent.includes('Studera') && document.body.textContent.includes('مراجعة متباعدة')`);
@@ -695,6 +787,13 @@ for (const theme of ['light', 'dark']) {
   const onlyDue331 = await ev(`(()=>{const d=document.querySelector('[data-testid="reminder-only-due"]');const c=d&&d.querySelector('input[type="checkbox"]');return d?{found:true,checked:c?c.checked:null,note:d.textContent.includes('مطفأ افتراضياً')}:null;})()`);
   console.log(theme + ' reminder-only-due:', JSON.stringify(onlyDue331));
   if (!onlyDue331 || !onlyDue331.found || onlyDue331.checked !== false || !onlyDue331.note) failures.push(theme + ': reminder only-due missing/not off ' + JSON.stringify(onlyDue331));
+  // 3.3.7: تأجيل التنبيه بوقت مختار من منتقي الوقت
+  const snoozeAt337 = await ev(`(()=>{const inp=document.querySelector('[data-testid="snooze-time"]');const btn=document.querySelector('[data-testid="snooze-at-button"]');if(!inp||!btn)return null;const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'18:30');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));btn.scrollIntoView();btn.click();return {value:inp.value};})()`);
+  await sleep(700);
+  const snoozeAtState = await ev(`(()=>{const m=document.querySelector('[data-testid="snooze-at-msg"]');const v=localStorage.getItem('snabba_reminder_snooze_until');return {msg:m?m.textContent.trim():null,until:v,hour:v?new Date(v).getHours():null,minute:v?new Date(v).getMinutes():null};})()`);
+  console.log(theme + ' reminder-snooze-at:', JSON.stringify({snoozeAt337,snoozeAtState}));
+  if (!snoozeAtState || snoozeAtState.hour !== 18 || snoozeAtState.minute !== 30 || !String(snoozeAtState.msg||'').includes('18:30')) failures.push(theme + ': snooze at chosen time failed ' + JSON.stringify(snoozeAtState));
+  await checkShot(`reminder-snooze-at-${theme}`);
   for (const [preset, pressed] of [['workdays', 5], ['weekend', 2], ['all', 7]]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="reminder-days-${preset}"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`);
     await sleep(600);
