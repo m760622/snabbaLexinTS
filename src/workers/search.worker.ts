@@ -400,6 +400,49 @@ export function swedishSuggestions(query: string, data: any[][], limit = 5): str
     return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(e => e[0]);
 }
 
+// محرك تفكيك المركّبات السويدية (3.4.1): عند غياب الكلمة كاملة يُقسَّم
+// الاستعلام لأجزاء موجودة فعلاً في القاموس، مع حرف الربط s وحذف الحرف
+// الأخير أحياناً (skola→skol, arbete→arbets)، جزأين أو ثلاثة، مرتبة
+// بالأقل أجزاءً ثم الأطول أقصر جزء، بلا اختراع معنى للمركبة كلها.
+export function decomposeSwedishCompound(query: string, headwords: Map<string, any[]>): any[][] | null {
+    const q = (query || '').trim().toLowerCase();
+    if (!/^[a-zåäöé-]+$/.test(q) || q.length < 7 || headwords.has(q)) return null;
+    const partRow = (seg: string): any[] | null => {
+        if (seg.length < 3) return null;
+        const direct = headwords.get(seg);
+        if (direct) return direct;
+        if (seg.endsWith('s') && seg.length > 3) {
+            const base = headwords.get(seg.slice(0, -1));
+            if (base) return base;
+            // حذف الحرف الأخير + s: arbets ← arbete
+            for (const v of ['e', 'a']) {
+                const r = headwords.get(seg.slice(0, -1) + v);
+                if (r) return r;
+            }
+        }
+        // حذف الحرف الأخير: skol ← skola، förskol ← förskola
+        for (const v of ['a', 'e']) {
+            const r = headwords.get(seg + v);
+            if (r) return r;
+        }
+        return null;
+    };
+    const splits: Array<{ rows: any[][]; minLen: number }> = [];
+    for (let i = 3; i <= q.length - 3; i++) {
+        const a = partRow(q.slice(0, i)), b = partRow(q.slice(i));
+        if (a && b) splits.push({ rows: [a, b], minLen: Math.min(i, q.length - i) });
+    }
+    if (!splits.length) {
+        for (let i = 3; i <= q.length - 6; i++) for (let j = i + 3; j <= q.length - 3; j++) {
+            const a = partRow(q.slice(0, i)), b = partRow(q.slice(i, j)), c = partRow(q.slice(j));
+            if (a && b && c) splits.push({ rows: [a, b, c], minLen: Math.min(i, j - i, q.length - j) });
+        }
+    }
+    if (!splits.length) return null;
+    splits.sort((x, y) => x.rows.length - y.rows.length || y.minLen - x.minLen);
+    return splits[0].rows;
+}
+
 function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
     const { query, mode, type, sort } = options;
     const fields: SearchFields = { ...ALL_SEARCH_FIELDS, ...(options.fields || {}) };
@@ -462,12 +505,12 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
             // ومعلمتان/معلمات تُجرَّبان بصيغة معلمة أيضاً (3.4.0).
             if (fields.arabic) {
                 const toks = (idx.a || '').split(/[^\u0621-\u064A]+/);
-                for (const stripped of stripArabicSuffixVariants(normalizedQuery)) {
-                    if (stripped === normalizedQuery || stripped.length < 3) continue;
-                    if (!toks.some(tok => tok === stripped || tok === 'ال' + stripped)) continue;
+                stripArabicSuffixVariants(normalizedQuery).forEach((stripped, vi) => {
+                    if (stripped === normalizedQuery || stripped.length < 3) return;
+                    if (!toks.some(tok => tok === stripped || tok === 'ال' + stripped)) return;
                     const sScore = calculateScore(stripped, idx, fields);
-                    if (sScore > 0) matchScore = Math.max(matchScore, Math.min(450, sScore * 0.45));
-                }
+                    if (sScore > 0) matchScore = Math.max(matchScore, Math.min(900, sScore * (0.9 - vi * 0.05))); // 3.4.1: الأصل كلمة كاملة فوق البادئة وتحت المطابقة الكاملة، والأولى أعلى من بدائلها
+                });
             }
 
             if (matchScore <= 0) {
@@ -539,6 +582,21 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         if (seenCards.has(key)) { allMatches.splice(i, 1); i--; }
         else seenCards.add(key);
     }
+    // تفكيك مركّبة سويدية غائبة كاملة (3.4.1): أجزاؤها أولاً بشارة،
+    // ولا يغيّر نتائج كلمة موجودة لأن المحرك يرفض الموجودة أصلاً.
+    if (fields.swedish && hasQuery && phraseTokens.length < 2) {
+        const headwords = new Map<string, any[]>();
+        for (const r of data) {
+            const k = String(r[2] || '').trim().toLowerCase();
+            if (k && !k.includes(' ') && r[3] && !headwords.has(k)) headwords.set(k, r);
+        }
+        const parts = decomposeSwedishCompound(normalizedQuery, headwords);
+        if (parts) {
+            const partIds = new Set(parts.map(r => String(r[0])));
+            allMatches = allMatches.filter(m => !partIds.has(String(m.row[0])));
+            allMatches.unshift(...parts.map(row => ({ row, score: 950, phrase: false, compound: true } as any)));
+        }
+    }
     stats.total = allMatches.length;
 
     const MAX_RESULTS = 500;
@@ -552,7 +610,8 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         example: m.row[7],
         gender: m.row[13],
         score: m.score,
-        phraseMatch: !!m.phrase
+        phraseMatch: !!m.phrase,
+        compoundPart: !!(m as any).compound
     }));
 
     const phraseSuggestions = (phraseTokens.length >= 2 && mode !== 'favorites' && !slicedResults.some(r => r.phraseMatch))

@@ -474,9 +474,9 @@ for (const theme of ['light', 'dark']) {
   await sleep(1200);
   const sitTab = await ev(`(()=>{const tabs=[...document.querySelectorAll('.app-dock-item')];const act=document.querySelector('.app-dock-item[data-tab="situations"]');const tiles=[...document.querySelectorAll('.situation-tile')];return {tabs:tabs.map(b=>b.getAttribute('data-tab')),labels:tabs.map(b=>(b.querySelector('.dock-label')||{}).textContent),activeBg:act?getComputedStyle(act).backgroundColor:null,searchBg:getComputedStyle(document.querySelector('.app-dock-item[data-tab="search"]')).backgroundColor,count:(document.querySelector('[data-testid="situations-count"]')||{}).textContent,tiles:tiles.length,tileW:tiles[0]?Math.round(tiles[0].getBoundingClientRect().width):null,vw:innerWidth,searchInput:!!document.getElementById('searchInput')};})()`);
   console.log(theme + ' situations-tab:', JSON.stringify(sitTab));
-  if (!sitTab || sitTab.tabs.join(',') !== 'search,situations,learn,favorites,settings' || !sitTab.labels.includes('مواقف') || sitTab.tiles !== 31 || !String(sitTab.count).includes('31') || sitTab.activeBg === sitTab.searchBg) failures.push(theme + ': situations tab bad ' + JSON.stringify(sitTab));
+  if (!sitTab || sitTab.tabs.join(',') !== 'search,situations,learn,favorites,settings' || !sitTab.labels.includes('مواقف') || sitTab.tiles !== 33 || !String(sitTab.count).includes('33') || sitTab.activeBg === sitTab.searchBg) failures.push(theme + ': situations tab bad ' + JSON.stringify(sitTab));
   await checkShot(`situations-tab-${theme}`);
-  for (const [cat, n] of [['health',5],['work',7],['daily',16],['travel',3],['all',31]]) {
+  for (const [cat, n] of [['health',5],['work',9],['daily',16],['travel',3],['all',33]]) {
     await ev(`(()=>{const b=document.querySelector('[data-testid="situation-cat-${'${cat}'}"]');b&&b.scrollIntoView();b&&b.click();return !!b})()`.replace('${cat}', cat));
     await sleep(700);
     const catState = await ev(`(()=>({tiles:document.querySelectorAll('.situation-tile').length,count:(document.querySelector('[data-testid="situations-count"]')||{}).textContent,pressed:document.querySelector('[data-testid="situation-cat-${'${cat}'}"]').getAttribute('aria-pressed'),chip:document.querySelector('[data-testid="situation-cat-${'${cat}'}"]').textContent.trim()}))()`.replaceAll('${cat}', cat));
@@ -836,7 +836,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-button"]').click();return 1})()`);
   await sleep(500);
   // 3.3.9: بحث الجمع وضمائر الملكية يجد الأصل أولاً بالوضعين
-  for (const [q, stem] of [['متضامنون','متضامن'],['متضامنين','متضامن'],['كتابها','كتاب'],['كتابهم','كتاب'],['كاتبه','كاتب'],['كاتبهم','كاتب'],['كاتبها','كاتب'],['كاتبهما','كاتب'],['معلمتان','Lärare'],['معلمات','Lärare']]) {
+  for (const [q, stem] of [['متضامنون','متضامن'],['متضامنين','متضامن'],['كتابها','كتاب'],['كتابهم','كتاب'],['كاتبه','كاتب'],['كاتبهم','كاتب'],['كاتبها','كاتب'],['كاتبهما','كاتب'],['معلمتان','Lärare'],['معلمات','Lärare'],['معلمان','Lärare'],['أطفال','طفل'],['مدارس','مدرسة'],['طلاب','طالِب']]) {
     await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
     await sleep(2200);
     const pl = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows[0]?rows[0].textContent.trim().slice(0,110):null,noResults:!!document.querySelector('[data-testid="search-no-results"]')};})()`);
@@ -844,6 +844,21 @@ for (const theme of ['light', 'dark']) {
     if (!pl || pl.rows < 1 || pl.noResults || !String(pl.first||'').includes(stem)) failures.push(theme + ': plural/possessive search ' + q + ' bad ' + JSON.stringify(pl));
   }
   await checkShot(`plural-possessive-${theme}`);
+  // 3.4.1: رقم النسخة بجانب اسم التطبيق في الترويسة بلا قص، ومطابق لنسخة الواجهة
+  const appVer = await ev(`(()=>{const v=document.querySelector('[data-testid="app-version"]');const brand=v?v.parentElement:null;return {text:v?v.textContent.trim():null,brand:brand?brand.textContent.trim():null,w:v?Math.round(v.getBoundingClientRect().width):null,sw:v?v.scrollWidth:null};})()`);
+  console.log(theme + ' app-version:', JSON.stringify(appVer));
+  if (!appVer || appVer.text !== 'v3.4.1' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
+  // 3.4.1: تفكيك المركّبات السويدية: جزآن وثلاثة، وموجودة لا تتغير
+  for (const [q, parts] of [['Bolagsengagemang',['Bolag','Engagemang']],['arbetsrumsdörr',['Arbete','Rum','Dörr']],['sjukhus',['Sjukhus']]]) {
+    await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
+    await sleep(2400);
+    const comp = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows.slice(0,3).map(r=>r.textContent.trim().slice(0,70)),badges:document.querySelectorAll('[data-testid="compound-badge"]').length,noResults:!!document.querySelector('[data-testid="search-no-results"]')};})()`);
+    console.log(theme + ' compound-' + q + ':', JSON.stringify(comp));
+    const okParts = parts.every((p, i) => String(comp.first[i]||'').includes(p));
+    const okBadges = q === 'sjukhus' ? comp.badges === 0 : comp.badges >= parts.length;
+    if (!comp || comp.noResults || !okParts || !okBadges) failures.push(theme + ': compound search ' + q + ' bad ' + JSON.stringify(comp));
+  }
+  await checkShot(`compound-${theme}`);
   // 3.4.0: زر ترتيب النتائج يبدّل أول نتيجة ويُحفظ، والمكرر مدمج بشارة معانٍ
   await ev(`(()=>{localStorage.removeItem('snabba_sort_mode');const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'متض');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(2500);
@@ -867,6 +882,25 @@ for (const theme of ['light', 'dark']) {
   const sortReset = await ev(`localStorage.getItem('snabba_sort_mode')`);
   if (sortReset !== 'relevance') failures.push(theme + ': sort reset to relevance bad ' + sortReset);
   await checkShot(`sort-results-${theme}`);
+  // 3.4.1: تباين زر الترتيب ولوحته، شارة عدّاد المفضلة، بطاقة صورة النتائج المرتبة
+  await ev(`(()=>{document.querySelector('[data-testid="sort-button"]').click();return 1})()`);
+  await sleep(600);
+  const sortContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>+(((Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05))).toFixed(2);const btn=document.querySelector('[data-testid="sort-button"]');const panel=document.querySelector('[data-testid="sort-panel"]');const opts=[...document.querySelectorAll('[data-testid^="sort-option-"]')];const panelBg=panel?getComputedStyle(panel).backgroundColor:null;const eff=el=>{const bg=getComputedStyle(el).backgroundColor;return (bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')?bg:panelBg;};return {button:btn?ratio(getComputedStyle(btn).color,getComputedStyle(btn).backgroundColor):null,options:opts.map(o=>({id:o.getAttribute('data-testid'),pressed:o.getAttribute('aria-pressed'),ratio:ratio(getComputedStyle(o).color,eff(o))}))};})()`);
+  console.log(theme + ' sort-contrast:', JSON.stringify(sortContrast));
+  if (!sortContrast || !sortContrast.button || sortContrast.button < 4.5 || sortContrast.options.length !== 6 || sortContrast.options.some(o=>o.ratio<4.5)) failures.push(theme + ': sort contrast below 4.5 ' + JSON.stringify(sortContrast));
+  await ev(`(()=>{document.querySelector('[data-testid="sort-option-favorites"]').click();return 1})()`);
+  await sleep(900);
+  const favBadge = await ev(`(()=>{const b=document.querySelector('[data-testid="sort-favorites-count"]');const btn=document.querySelector('[data-testid="sort-button"]');return {badge:b?b.textContent.trim():null,btn:btn?btn.textContent.trim():null,saved:localStorage.getItem('snabba_sort_mode')};})()`);
+  console.log(theme + ' sort-favorites-badge:', JSON.stringify(favBadge));
+  if (!favBadge || !favBadge.badge || !/⭐\s*\d+/.test(favBadge.badge) || favBadge.saved !== 'favorites') failures.push(theme + ': favorites count badge bad ' + JSON.stringify(favBadge));
+  const resultsImg = await ev(`(async()=>{window.__resultsImg=null;Object.defineProperty(navigator,'canShare',{configurable:true,value:(o)=>!!(o&&o.files&&o.files.length)});Object.defineProperty(navigator,'share',{configurable:true,value:async(o)=>{window.__resultsImg=o;}});const b=document.querySelector('[data-testid="results-share-image"]');if(!b)return null;b.scrollIntoView();b.click();await new Promise(r=>setTimeout(r,2500));if(!window.__resultsImg){b.click();await new Promise(r=>setTimeout(r,2500));}const f=window.__resultsImg&&window.__resultsImg.files&&window.__resultsImg.files[0];return f?{name:f.name,type:f.type,size:f.size,lines:String(window.__resultsImg.text||'').split(String.fromCharCode(10)).length,text:String(window.__resultsImg.text||'')}:null;})()`);
+  console.log(theme + ' results-share-image:', JSON.stringify(resultsImg && {name:resultsImg.name,type:resultsImg.type,size:resultsImg.size,lines:resultsImg.lines,head:resultsImg.text.split(String.fromCharCode(10)).slice(0,2)}));
+  if (!resultsImg || resultsImg.type !== 'image/png' || resultsImg.size < 10000 || resultsImg.lines < 3 || !resultsImg.text.includes('ترتيب:')) failures.push(theme + ': sorted results image card bad ' + JSON.stringify(resultsImg));
+  await checkShot(`results-share-image-${theme}`);
+  await ev(`(()=>{document.querySelector('[data-testid="sort-button"]').click();return 1})()`);
+  await sleep(500);
+  await ev(`(()=>{document.querySelector('[data-testid="sort-option-relevance"]').click();return 1})()`);
+  await sleep(700);
   // 3.4.0: تذكير عبارة المفضلة يفتح بطاقتها نفسها مميزة
   await ev(`(()=>{window.dispatchEvent(new CustomEvent('snabba-open-islamic',{detail:{term:'صلاة الاستخارة'}}));return 1})()`);
   await sleep(1600);
@@ -903,6 +937,10 @@ for (const theme of ['light', 'dark']) {
   const hist340 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="history-row"]')];const panel=document.querySelector('[data-testid="recent-searches"]');return {rows:rows.length,heights:rows.map(r=>Math.round(r.getBoundingClientRect().height)),clock:panel?panel.textContent.includes('🕘'):null,translations:document.querySelectorAll('[data-testid="history-translation"]').length,text:rows.map(r=>r.textContent.trim())};})()`);
   console.log(theme + ' history-compact-340:', JSON.stringify(hist340));
   if (!hist340 || hist340.rows !== 3 || hist340.heights.some(h=>h>56) || hist340.clock || hist340.translations < 1 || hist340.text.filter(t=>/betving/i.test(t)).length !== 1) failures.push(theme + ': history compact bad ' + JSON.stringify(hist340));
+  // 3.4.1: تباين بطاقة حافظة البحث بالوضعين
+  const histContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>+(((Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05))).toFixed(2);const panel=document.querySelector('[data-testid="recent-searches"]');if(!panel)return null;const bg=getComputedStyle(panel).backgroundColor;const chip=document.querySelector('[data-testid="history-chip"]');const clear=document.querySelector('[data-testid="history-clear"]');const sugg=document.querySelector('[data-testid="search-suggestion"]');const eff=el=>{if(!el)return bg;const b=getComputedStyle(el).backgroundColor;return (b&&b!=='rgba(0, 0, 0, 0)'&&b!=='transparent')?b:bg;};return {panel:ratio(getComputedStyle(panel).color,bg),chip:chip?ratio(getComputedStyle(chip).color,eff(chip)):null,clear:clear?ratio(getComputedStyle(clear).color,eff(clear)):null,suggestion:sugg?ratio(getComputedStyle(sugg).color,eff(sugg)):null};})()`);
+  console.log(theme + ' history-contrast:', JSON.stringify(histContrast));
+  if (!histContrast || ['panel','chip','clear','suggestion'].some(k=>!histContrast[k]||histContrast[k]<4.5)) failures.push(theme + ': history contrast below 4.5 ' + JSON.stringify(histContrast));
   await checkShot(`recent-searches-panel-${theme}`);
   await ev(`(()=>{const b=[...document.querySelectorAll('[data-testid="history-chip-remove"]')][0];b&&b.click();return !!b})()`);
   await sleep(500);

@@ -12,9 +12,9 @@ describe('3.4.0 features', () => {
             expect(sit.words.length).toBe(12);
             expect(new Set(sit.words).size).toBe(12);
         }
-        expect(SITUATIONS.length).toBe(31);
+        expect(SITUATIONS.length).toBe(33);
         const counts = Object.fromEntries(SITUATION_CATEGORIES.map(c => [c.key, c.ids.length]));
-        expect(counts).toEqual({ all: 31, health: 5, work: 7, daily: 16, travel: 3 });
+        expect(counts).toEqual({ all: 33, health: 5, work: 9, daily: 16, travel: 3 });
         expect(situationCategoryOf('library-study')).toBe('عمل ودراسة');
         expect(situationCategoryOf('university-exams')).toBe('عمل ودراسة');
         // لا قائمة حلاق مكررة: barber-care واحدة فقط
@@ -63,10 +63,10 @@ describe('3.4.0 features', () => {
         expect(bySv('Yrkesförberedande')[0][3]).toBe('مؤهل مهني');
         expect(bySv('Gymnasiekompetens').some((r: any[]) => r[3] === 'مؤهل ثانوي')).toBe(true);
     });
-    it('version 3.4.0 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.0'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.0');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.0;');
+    it('version 3.4.1 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.1'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.1');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.1;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.4.0'");
         expect(fs.existsSync('store/whats-new-3.4.0.md')).toBe(true);
     });

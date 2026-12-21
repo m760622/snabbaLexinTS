@@ -12,7 +12,7 @@ describe('3.3.6 features', () => {
         expect(winter!.words).toContain('halsduk');
         expect(transport!.words.length).toBe(12);
         expect(transport!.words).toContain('spårvagn');
-        expect(SITUATIONS.length).toBe(31);
+        expect(SITUATIONS.length).toBe(33);
     });
     it('daily word shares as image card and speaks Arabic after Swedish', () => {
         const extras = fs.readFileSync('src/components/HomeExtras.tsx', 'utf8');

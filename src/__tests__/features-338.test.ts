@@ -19,9 +19,9 @@ describe('3.3.9 features', () => {
             expect(sit.words.length).toBe(12);
             for (const w of sit.words) expect(words.has(w)).toBe(true);
         }
-        expect(SITUATIONS.length).toBe(31);
+        expect(SITUATIONS.length).toBe(33);
         const ids = SITUATIONS.map(s => s.id);
-        expect(new Set(ids).size).toBe(31);
+        expect(new Set(ids).size).toBe(33);
     });
     it('weekly favorites card gathers up to seven favorites deterministically', () => {
         const data = JSON.parse(fs.readFileSync('public/data/data.json', 'utf8'));
@@ -77,10 +77,10 @@ describe('3.3.9 features', () => {
         expect(css).toContain('.favorite-badge { display: inline-block; margin-inline-start: 8px; background: #92400e;');
         expect(css).toContain('.phrase-badge { display: inline-block; margin-inline-start: 8px; background: #0b6b4f;');
     });
-    it('version 3.4.0 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.0'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.0');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.0;');
+    it('version 3.4.1 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.1'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.1');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.1;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
     });
 });

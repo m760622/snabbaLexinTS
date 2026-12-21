@@ -64,6 +64,10 @@ export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: strin
       words: ['bibliotek', 'bokhylla', 'lånekort', 'utlåning', 'tidning', 'tidskrift', 'författare', 'roman', 'novell', 'dikt', 'litteratur', 'ordbok'] },
     { id: 'university-exams', sv: 'På universitetet och tentor', ar: 'في الجامعة والامتحانات', icon: '🎓',
       words: ['universitet', 'student', 'professor', 'föreläsning', 'seminarium', 'tentamen', 'examen', 'kurs', 'forskning', 'uppsats', 'handledare', 'stipendium'] },
+    { id: 'bank-tax', sv: 'På banken och skatter', ar: 'عند المصرف والضرائب', icon: '🧾',
+      words: ['skatt', 'skatteverket', 'deklaration', 'inkomst', 'moms', 'avdrag', 'bidrag', 'pension', 'försäkring', 'ränta', 'konto', 'lån'] },
+    { id: 'court-rights', sv: 'I domstolen och rättigheter', ar: 'في المحكمة والحقوق', icon: '⚖️',
+      words: ['domstol', 'advokat', 'domare', 'vittne', 'brott', 'straff', 'lag', 'rättighet', 'avtal', 'klagan', 'fängelse', 'åklagare'] },
 ];
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
@@ -113,7 +117,7 @@ export const buildSituationShareText = (sit: { sv: string; ar: string; words: st
 export const SITUATION_CATEGORIES: Array<{ key: string; ar: string; ids: string[] }> = [
     { key: 'all', ar: 'الكل', ids: SITUATIONS.map(s => s.id) },
     { key: 'health', ar: 'صحة', ids: ['doctor', 'dentist-pharmacy', 'body-health', 'sport-fitness', 'vet-animals'] },
-    { key: 'work', ar: 'عمل ودراسة', ids: ['school', 'work', 'municipality', 'office-meetings', 'bank-post', 'library-study', 'university-exams'] },
+    { key: 'work', ar: 'عمل ودراسة', ids: ['school', 'work', 'municipality', 'office-meetings', 'bank-post', 'library-study', 'university-exams', 'bank-tax', 'court-rights'] },
     { key: 'daily', ar: 'يومي', ids: ['housing', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'home-family', 'time-numbers', 'food-drink', 'winter-clothes-body', 'daily-transport', 'garden-play-children', 'barber-care', 'public-park-trips'] },
     { key: 'travel', ar: 'سفر', ids: ['travel', 'airport-train', 'emergency'] },
 ];

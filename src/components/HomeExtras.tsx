@@ -110,6 +110,9 @@ export async function buildLinesCardImage(titleSv: string, titleAr: string, line
     ctx.fillText('SnabbaLexin · قاموس سويدي عربي', 540, 1305, 940);
     return new Promise(resolve => canvas.toBlob(b => resolve(b), 'image/png'));
 }
+/** سطور بطاقة صورة نتائج بحث مرتبة (3.4.1): أول سبع نتائج بترتيبها الحالي. */
+export const resultsCardLines = (query: string, sortLabel: string, results: Array<{ swedish?: string; arabic?: string }>): string[] =>
+    [`نتائج «${query}» · ترتيب: ${sortLabel}`, ...results.slice(0, 7).map(r => `${r.swedish || ''} · ${r.arabic || ''}`), 'SnabbaLexin · قاموس سويدي عربي'];
 const shareCardFile = async (blob: Blob | null, name: string, title: string, text: string) => {
     if (!blob) return;
     const file = new File([blob], name, { type: 'image/png' });

@@ -16,6 +16,22 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.1',
+        date: '21 Dec 2026',
+        titleSv: 'Bank, skatt, domstol och rättigheter',
+        titleAr: 'المصرف والضرائب والمحكمة والحقوق',
+        changes: [
+            { type: 'feature', sv: 'Bank, skatter, domstol och rättigheter:', ar: 'المصرف والضرائب والمحكمة والحقوق:', detailSv: 'Två nya situationslistor, nu trettiotre, kategoriserade under arbete och studier', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم ثلاثاً وثلاثين، مصنّفتين في عمل ودراسة وعدّادات الرقائق تعكس النتيجة' },
+            { type: 'improvement', sv: 'Dubbletter granskade:', ar: 'حسم مكرر فحص الكلمات:', detailSv: '609 rader med samma svenska och arabiska granskades; bara 3 exakt likadana togs bort, resten är olika betydelser och behölls', detailAr: 'فُحصت 609 صفوف بنفس السويدية والعربية؛ حُذفت 3 مطابقة حرفياً فقط وبقيت البقية لأنها معانٍ مختلفة، وhapp وvitögat بقيت ترجمتهما في تعبيرهما لأن المصدر لا يثبت ترجمة قصيرة لهما وحدهما' },
+            { type: 'improvement', sv: 'Favoritantal vid sortering:', ar: 'شارة عدّاد المفضلة عند الترتيب:', detailSv: 'Sortera favoriter först så visar sorteringsknappen hur många favoriter som finns i resultaten', detailAr: 'عند ترتيب المفضلة أولاً يعرض زر الترتيب شارة بعدد المفضلة في النتائج الحالية' },
+            { type: 'fix', sv: 'Maskulin dual och brutna plural hittas:', ar: 'المثنى المذكر وجمع التكسير يجدان الأصل:', detailSv: 'Mualiman, atfal, madaris, tullab och kutub hittar stammen, utan att ord som awqat bryts', detailAr: 'معلمان وأطفال ومدارس وطلاب وكتب تجد أصلها، بدرجة تحت المطابقة الكاملة ودون كسر كلمات تنتهي أصلاً بهذه الحروف' },
+            { type: 'feature', sv: 'Sorterade resultat som bildkort:', ar: 'بطاقة صورة لنتائج مرتبة:', detailSv: 'Dela de sju första sorterade sökresultaten som ett bildkort med ett tryck', detailAr: 'شارك أول سبع نتائج مرتبة بترتيبها الحالي بصورة بطاقة واحدة بضغطة' },
+            { type: 'improvement', sv: 'Versionen i sidhuvudet:', ar: 'رقم النسخة في الترويسة:', detailSv: 'Appens versionsnummer visas alltid bredvid namnet Snabba Lexin', detailAr: 'رقم نسخة التطبيق يظهر دائماً بجانب اسم Snabba Lexin في الترويسة بلا قص' },
+            { type: 'feature', sv: 'Sammansatta ord delas upp:', ar: 'تفكيك الكلمات المركبة:', detailSv: 'Ett sammansatt ord som saknas helt, som Bolagsengagemang, delas i delar som finns i ordboken med varje dels översättning', detailAr: 'الكلمة المركبة الغائبة كاملة مثل Bolagsengagemang تُفكك لأجزاء موجودة في القاموس بترجمة كل جزء وبشارة كلمة مركبة، جزأين أو ثلاثة، دون اختراع معنى للكل' },
+            { type: 'improvement', sv: 'Kontrast i sortering och historik:', ar: 'تباين زر الترتيب ولوحته وبطاقة الحافظة:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge och är över gränsen', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين لزر الترتيب ولوحته وبطاقة حافظة البحث وكلها فوق الحد' }
+        ]
+    },
+    {
         version: 'v3.4.0',
         date: '21 Dec 2026',
         titleSv: 'Bibliotek och universitet, sortering och sökhistorik',

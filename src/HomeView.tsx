@@ -13,12 +13,13 @@ import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
 import { mistakesManager } from './services/mistakes.service';
-import { HomeExtras } from './components/HomeExtras';
+import { HomeExtras, buildLinesCardImage, resultsCardLines } from './components/HomeExtras';
 import { SituationLists } from './components/SituationLists';
 import { IslamicScreen, getIslamicFavorites, toggleIslamicFavorite } from './components/IslamicScreen';
 import { dialectMatches, DIALECT_TERMS } from './data/dialectData';
 import StudyView from './views/Study/StudyView';
 import { QuizStats } from './services/quiz-stats.service';
+import { SHELL_VERSION } from './version';
 import { Achievements } from './services/achievements.service';
 // @ts-ignore
 import FullSettings from './views/Settings/FullSettings';
@@ -86,7 +87,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                 <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
                 <div className="compact-text">
                     <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
-                    <div className="compact-arabic" dir="rtl"><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}</div>
+                    <div className="compact-arabic" dir="rtl"><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
                 <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
                     aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
@@ -163,7 +164,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                         )}
                     </div>
                     <div className="arabic-text smart-translation" dir="rtl">
-                        {word.arabic || 'لا توجد ترجمة'}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}
+                        {word.arabic || 'لا توجد ترجمة'}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}
                     </div>
                 </div>
 
@@ -176,7 +177,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
             </div>
         </div>
     );
-}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.meaningsCount === n.word.meaningsCount);
+}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.compoundPart === n.word.compoundPart && p.word.meaningsCount === n.word.meaningsCount);
 
 // --- Sub Views ---
 
@@ -252,7 +253,7 @@ const HomeViewInner: React.FC = () => {
         for (const r of results as any[]) {
             const k = String(r.swedish || '').trim().toLowerCase();
             const ex = k ? byKey.get(k) : null;
-            if (ex) { ex.meaningsCount = (ex.meaningsCount || 1) + 1; if (!ex.phraseMatch && r.phraseMatch) ex.phraseMatch = true; }
+            if (ex) { ex.meaningsCount = (ex.meaningsCount || 1) + 1; if (!ex.phraseMatch && r.phraseMatch) ex.phraseMatch = true; if (!ex.compoundPart && r.compoundPart) ex.compoundPart = true; }
             else { const c = { ...r, meaningsCount: 1 }; if (k) byKey.set(k, c); merged.push(c); }
         }
         const bySv = (a: any, b: any) => String(a.swedish || '').localeCompare(String(b.swedish || ''), 'sv');
@@ -583,7 +584,7 @@ const HomeViewInner: React.FC = () => {
                 <div style={styles.header} className={`app-header${headerScrolled ? ' app-header--scrolled' : ''}`}>
                     <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
-                        <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
+                        <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26`, whiteSpace: 'nowrap' }}>Snabba Lexin <span data-testid="app-version" dir="ltr" style={{ opacity: 0.85, fontSize: '0.82em', fontWeight: 800 }}>v{SHELL_VERSION}</span></div>
 
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
@@ -643,7 +644,7 @@ const HomeViewInner: React.FC = () => {
                             {history.length > 0 && (<>
                             <div data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
                                 <h3 style={{ fontSize: '0.9rem', fontWeight: 800, margin: 0 }}>آخر عمليات البحث</h3>
-                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: '#0d9488', fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer', minHeight: '36px', padding: '4px 8px' }}>مسح الكل</button>
+                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', textDecoration: 'underline', fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer', minHeight: '36px', padding: '4px 8px' }}>مسح الكل</button>
                             </div>
                             <div data-testid="history-chips">
                                 {history.slice(0, 8).map((h) => (
@@ -774,13 +775,17 @@ const HomeViewInner: React.FC = () => {
                                         <div dir="rtl" style={{ padding: '0 4px 10px' }}>
                                             <button data-testid="sort-button" aria-expanded={sortOpen} aria-label={`ترتيب نتائج البحث: ${sortLabel}`} onClick={() => setSortOpen(o => !o)}
                                                 style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: '#084c3f', color: '#fff', fontSize: '0.95rem' }}>
-                                                ⇅ ترتيب: {sortLabel}
+                                                ⇅ ترتيب: {sortLabel}{sortMode === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: '#084c3f', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
+                                            </button>
+                                            <button data-testid="results-share-image" aria-label="شارك النتائج المرتبة بصورة · Dela sorterade resultat som bild" onClick={async () => { const lines = resultsCardLines(searchTerm, sortLabel, displayResults); const blob = await buildLinesCardImage('Sökresultat', 'نتائج البحث', lines.slice(1)); if (!blob) return; const file = new File([blob], 'snabbalexin-sokresultat.png', { type: 'image/png' }); try { if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) await (navigator as any).share({ title: 'نتائج البحث · Sökresultat', text: lines.join('\n'), files: [file] }); else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } } catch { /* ألغى المستخدم المشاركة */ } }}
+                                                style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.95rem', marginInlineStart: '8px' }}>
+                                                🖼️ شاركها بصورة
                                             </button>
                                             {sortOpen && (
                                                 <div data-testid="sort-panel" style={{ marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '8px', boxSizing: 'border-box' }}>
                                                     {SORT_OPTIONS.map(([mode, label]) => (
                                                         <button key={mode} data-testid={`sort-option-${mode}`} aria-pressed={sortMode === mode} onClick={() => chooseSort(mode)}
-                                                            style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', minHeight: '44px', padding: '6px 12px', borderRadius: '12px', cursor: 'pointer', fontWeight: 800, border: 'none', background: sortMode === mode ? 'rgba(13,148,136,0.18)' : 'transparent', color: 'var(--text-main)', fontSize: '0.98rem', textAlign: 'right' }}>
+                                                            style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', minHeight: '44px', padding: '6px 12px', borderRadius: '12px', cursor: 'pointer', fontWeight: 800, border: 'none', background: sortMode === mode ? '#084c3f' : 'transparent', color: sortMode === mode ? '#fff' : 'var(--text-main)', fontSize: '0.98rem', textAlign: 'right' }}>
                                                             <span>{label}</span>{sortMode === mode && <span aria-hidden="true">✓</span>}
                                                         </button>
                                                     ))}

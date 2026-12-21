@@ -107,11 +107,38 @@ export function stripArabicSuffix(word: string): string {
 // معلمتان/معلمات أصلها معلمة بالتاء المربوطة، فتُجرَّب الصيغة بـ«ه»
 // (تطبيع ة) بجانب الجذع وحده، ولا تُقبل أي صيغة إلا كلمة كاملة في
 // الترجمة، فلا تُكسر كلمات تنتهي أصلاً بات/تان مثل أوقات وبنات.
+// وتوسيع 3.4.1: المثنى المذكر معلمان أصلها معلم بتجريد «ان»، وجمع
+// التكسير الشائع بأنماطه: أطفال←طفل ومدارس←مدرسه وطلاب←طالب
+// وكتب←كتاب وبيوت←بيت وقلوب←قلب ورجال←رجل، وكل صيغة لا تُقبل
+// إلا كلمة كاملة في الترجمة في العامل، فلا تُكسر كلمة تنتهي أصلاً
+// بهذه الحروف ولا يُخترع أصل غير موجود في القاموس.
+export function brokenPluralVariants(word: string): string[] {
+    const w = normalizeArabic((word || "").trim().toLowerCase());
+    if (!/^[\u0621-\u064A]+$/.test(w) || w.length < 3) return [];
+    const out = new Set<string>();
+    // أفعال ← فعل: أطفال/أقلام/أبواب
+    if (/^ا..ا.$/.test(w)) out.add(w[1] + w[2] + w[4]);
+    // مفاعل ← مفعله: مدارس/مكاتب
+    if (/^م.ا..$/.test(w)) out.add(w[0] + w[1] + w.slice(3) + "ه");
+    // فعال ← فاعل: طلاب/كتاب(جمع كاتب)
+    if (/^..ا.$/.test(w)) out.add(w[0] + "ا" + w[1] + w[3]);
+    // فعل ← فعال: كتب/مدن(مدينه لا) فتُجرَّب ولا تُقبل إلا كاملة
+    if (/^...$/.test(w)) { out.add(w[0] + w[1] + "ا" + w[2]); out.add(w + "ه"); }
+    // فعول ← فعل: بيوت/قلوب/علوم
+    if (/^..و.$/.test(w)) out.add(w[0] + w[1] + w[3]);
+    // فعال ← فعل: رجال/جبال
+    if (/^..ا.$/.test(w)) out.add(w[0] + w[1] + w[3]);
+    out.delete(w);
+    return [...out].filter(v => v.length >= 3);
+}
 export function stripArabicSuffixVariants(word: string): string[] {
     const w = normalizeArabic((word || "").trim().toLowerCase());
     const stem = stripArabicSuffix(w);
-    if (stem === w) return [w];
-    const out = [stem];
-    if (/(تان|ات)$/.test(w) && !stem.endsWith("ه")) out.push(stem + "ه");
-    return out;
+    const out: string[] = [];
+    if (stem !== w) {
+        out.push(stem);
+        if (/(تان|ات)$/.test(w) && !stem.endsWith("ه")) out.push(stem + "ه");
+    }
+    for (const v of brokenPluralVariants(w)) if (!out.includes(v)) out.push(v);
+    return out.length ? out : [w];
 }
