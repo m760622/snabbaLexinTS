@@ -59,14 +59,23 @@ export async function buildWeeklyCardImage(words: Array<{ swedish: string; arabi
 export const weeklyFavorites = (data: any[][], favIds: string[], today: number = Math.floor(Date.now() / 86400000)) => {
     const byId = new Map(data.map(r => [String(r[0]), r]));
     const words = [...new Set(favIds)].map(id => byId.get(String(id))).filter(Boolean)
-        .map(r => ({ swedish: String(r![2]).trim(), arabic: String(r![3]).trim() }));
+        .map(r => ({ swedish: String(r![2]).trim(), arabic: String(r![3]).trim(), type: String(r![1] || '') }));
     if (!words.length) return words;
     const week = Math.floor(today / 7);
     const start = (week * 7) % words.length;
     return Array.from({ length: Math.min(7, words.length) }, (_, i) => words[(start + i) % words.length]);
 };
-export const favWeeklyCardLines = (words: Array<{ swedish: string; arabic: string }>): string[] =>
-    ['Veckans favoriter · مفضلة الأسبوع', ...words.map(w => `${w.swedish} · ${w.arabic}`), 'SnabbaLexin · قاموس سويدي عربي'];
+export const favWeeklyCategory = (words: Array<{ type?: string }>): string => {
+    const counts = new Map<string, number>();
+    for (const w of words) {
+        const t = String(w.type || '').toLowerCase();
+        const ar = t.includes('verb') ? 'أفعال' : t.includes('adj') ? 'صفات' : t.includes('subst') || t.includes('noun') ? 'أسماء' : 'كلمات';
+        counts.set(ar, (counts.get(ar) || 0) + 1);
+    }
+    return [...counts.entries()].map(([k, n]) => `${k} ${n}`).join(' · ') || 'كلمات';
+};
+export const favWeeklyCardLines = (words: Array<{ swedish: string; arabic: string; type?: string }>): string[] =>
+    ['Veckans favoriter · مفضلة الأسبوع', `التصنيف: ${favWeeklyCategory(words)}`, ...words.map(w => `${w.swedish} · ${w.arabic}`), 'SnabbaLexin · قاموس سويدي عربي'];
 /** عبارة إسلامية مختارة حتمياً بالتاريخ من الطبقة المنسّقة (3.3.8). */
 export const islamicPhraseForDay = (today: number = Math.floor(Date.now() / 86400000)) => {
     const list = DIALECT_TERMS.filter(t => t.kind === 'islamic');
@@ -189,7 +198,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                     🖼️ <span dir="rtl">شاركها بصورة</span>
                 </button>
                 {favWeek.length > 0 && (
-                <button data-testid="fav-weekly-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('⭐ Veckans favoriter', 'مفضلة الأسبوع', favWeek.map(w => `${w.swedish} · ${w.arabic}`)), 'snabbalexin-veckans-favoriter.png', 'Veckans favoriter · مفضلة الأسبوع', favWeeklyCardLines(favWeek).join('\n'))}
+                <button data-testid="fav-weekly-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('⭐ Veckans favoriter', 'مفضلة الأسبوع', [`التصنيف: ${favWeeklyCategory(favWeek)}`, ...favWeek.map(w => `${w.swedish} · ${w.arabic}`)]), 'snabbalexin-veckans-favoriter.png', 'Veckans favoriter · مفضلة الأسبوع', favWeeklyCardLines(favWeek).join('\n'))}
                     aria-label="Dela veckans favoriter som bildkort · شارك مفضلة الأسبوع بصورة بطاقة"
                     style={{ display: 'block', margin: '0 0 14px', minHeight: '40px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
                     ⭐ <span dir="rtl">مفضلة الأسبوع بصورة</span>

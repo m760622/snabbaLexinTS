@@ -15,7 +15,7 @@ describe('3.3.2 features', () => {
         expect(garden!.words.length).toBe(12);
         expect(garden!.words).toContain('trädgård');
         expect(garden!.words).toContain('natur');
-        expect(SITUATIONS.length).toBe(29);
+        expect(SITUATIONS.length).toBe(31);
         const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
         expect(lists).toContain("berg: 'جبل'");
         expect(lists).toContain("sol: 'شَمس'");

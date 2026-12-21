@@ -1,6 +1,6 @@
 // src/workers/search.worker.ts
-import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey, stripArabicSuffix } from "../utils/arabic-search.util";
-export { normalizeArabicWorker, arabicRootKey, stripArabicSuffix };
+import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey, stripArabicSuffix, stripArabicSuffixVariants } from "../utils/arabic-search.util";
+export { normalizeArabicWorker, arabicRootKey, stripArabicSuffix, stripArabicSuffixVariants };
 
 
 /**
@@ -457,14 +457,17 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
 
             // بحث الجمع (3.3.9): متضامنون/متضامنين تُجرَّد لاحقتهما إلى
             // متضامن وتُطابَق بدرجة تحت المطابقة الكاملة وفوق الموسع.
-            const stripped = stripArabicSuffix(normalizedQuery);
             // الأصل يجب أن يكون كلمة كاملة في الترجمة حتى لا يكسر
-            // التجريد بحثاً قائماً (استلهان/مستلهم لا يُجرَّدان لنتائج زائفة).
-            const stemIsWord = stripped !== normalizedQuery && stripped.length >= 3
-                && (idx.a || '').split(/[^\u0621-\u064A]+/).some(tok => tok === stripped || tok === 'ال' + stripped);
-            if (fields.arabic && stemIsWord) {
-                const sScore = calculateScore(stripped, idx, fields);
-                if (sScore > 0) matchScore = Math.max(matchScore, Math.min(450, sScore * 0.45));
+            // التجريد بحثاً قائماً (استلهان/مستلهم لا يُجرَّدان لنتائج زائفة)،
+            // ومعلمتان/معلمات تُجرَّبان بصيغة معلمة أيضاً (3.4.0).
+            if (fields.arabic) {
+                const toks = (idx.a || '').split(/[^\u0621-\u064A]+/);
+                for (const stripped of stripArabicSuffixVariants(normalizedQuery)) {
+                    if (stripped === normalizedQuery || stripped.length < 3) continue;
+                    if (!toks.some(tok => tok === stripped || tok === 'ال' + stripped)) continue;
+                    const sScore = calculateScore(stripped, idx, fields);
+                    if (sScore > 0) matchScore = Math.max(matchScore, Math.min(450, sScore * 0.45));
+                }
             }
 
             if (matchScore <= 0) {

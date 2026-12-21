@@ -36,7 +36,14 @@ export class SearchHistoryManager {
             const raw: string[] = json ? JSON.parse(json) : [];
             // حذف تكرار قديم بلا حساسية لحالة الأحرف (betvingare/Betvingar واحدة)
             const seen = new Set<string>();
-            return raw.filter(q => { const k = String(q).trim().toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, this.MAX_ITEMS);
+            // دمج المكرر باختلاف حالة الأحرف وصيغة التصريف (3.4.0):
+            // Betvingar وbetvingare عملية واحدة، وأحدثهما يبقى.
+            const keyOf = (q: string) => {
+                let k = String(q).trim().toLowerCase();
+                if (k.length > 6) k = k.replace(/(are|ar|er|or|en|et|a|e|r)$/, '');
+                return k;
+            };
+            return raw.filter(q => { const k = keyOf(String(q)); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, this.MAX_ITEMS);
         } catch (e) {
             console.error('Failed to load search history', e);
             return [];

@@ -35,10 +35,10 @@ export function toggleIslamicFavorite(term: string): string[] {
     return next;
 }
 
-export const IslamicScreen: React.FC = () => {
+export const IslamicScreen: React.FC<{ focusTerm?: string }> = ({ focusTerm = '' }) => {
     const phrases = useMemo(() => DIALECT_TERMS.filter(t => t.kind === 'islamic'), []);
     const [cat, setCat] = useState('all');
-    const [query, setQuery] = useState('');
+    const [query, setQuery] = useState(focusTerm);
     const [favs, setFavs] = useState<Set<string>>(() => {
         return new Set(getIslamicFavorites());
     });
@@ -52,6 +52,13 @@ export const IslamicScreen: React.FC = () => {
     const visible = phrases.filter(p => (cat === 'all' || islamicCategory(p.term) === cat)
         && (!q || normalizeDialect(p.term).includes(q) || normalizeDialect(p.meaningAr).includes(q) || (qs.length >= 3 && normalizeSwedish(p.swedishApprox).includes(qs))));
     const toggleFav = (term: string) => setFavs(new Set(toggleIslamicFavorite(term)));
+    // تذكير عبارة المفضلة يفتح بطاقتها نفسها (3.4.0): بحثها مكتوب وبطاقتها مميزة ومُمرَّرة إليها
+    React.useEffect(() => {
+        if (!focusTerm) return;
+        setQuery(focusTerm);
+        const t = setTimeout(() => document.querySelector('[data-testid="islamic-phrase-card"][data-focused="1"]')?.scrollIntoView({ block: 'center' }), 350);
+        return () => clearTimeout(t);
+    }, [focusTerm]);
     const catAr = (k: string) => ISLAMIC_CATEGORIES.find(c => c.key === k)?.ar || k;
     return (
         <div dir="rtl" data-testid="islamic-screen" style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '16px 18px', margin: '0 0 14px', color: 'var(--text-main)', textAlign: 'right', boxSizing: 'border-box' }}>
@@ -77,8 +84,8 @@ export const IslamicScreen: React.FC = () => {
                 {visible.map(p => {
                     const isFav = favs.has(p.term);
                     return (
-                        <div key={p.term} data-testid="islamic-phrase-card" data-favorite={isFav ? '1' : '0'}
-                            style={{ background: isFav ? 'rgba(245,158,11,0.16)' : 'var(--surface-secondary)', border: `1px solid ${isFav ? '#f59e0b' : 'var(--glass-border)'}`, borderRadius: '16px', padding: '12px 14px', boxSizing: 'border-box' }}>
+                        <div key={p.term} data-testid="islamic-phrase-card" data-favorite={isFav ? '1' : '0'} data-focused={focusTerm && p.term === focusTerm ? '1' : '0'}
+                            style={{ background: focusTerm && p.term === focusTerm ? 'rgba(13,148,136,0.18)' : isFav ? 'rgba(245,158,11,0.16)' : 'var(--surface-secondary)', border: `2px solid ${focusTerm && p.term === focusTerm ? '#0d9488' : isFav ? '#f59e0b' : 'var(--glass-border)'}`, borderRadius: '16px', padding: '12px 14px', boxSizing: 'border-box' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                                 <span style={{ background: '#fef3c7', color: '#92400e', borderRadius: '999px', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 800 }}>{catAr(islamicCategory(p.term))}</span>
                                 {isFav && <span data-testid="islamic-favorite-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 800 }}>⭐ في مفضلتي</span>}

@@ -12,7 +12,7 @@ describe('3.3.5 features', () => {
         expect(body!.words).toContain('hjärta');
         expect(food!.words.length).toBe(12);
         expect(food!.words).toContain('vatten');
-        expect(SITUATIONS.length).toBe(29);
+        expect(SITUATIONS.length).toBe(31);
     });
     it('situation list shares as a full image card', () => {
         const sit = SITUATIONS.find(s => s.id === 'food-drink')!;

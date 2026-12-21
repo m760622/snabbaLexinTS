@@ -211,7 +211,7 @@ export function parseReminderOpenWord(extra: any): string {
     return String(extra.openWord || '').trim();
 }
 /** مستمع ضغط الإشعار الأصلي؛ يعيد دالة إلغاء. على الويب لا شيء (onclick في armWeb). */
-export function initReminderOpenListener(onOpen: (word: string) => void, onStudy?: () => void, onIslamic?: () => void): () => void {
+export function initReminderOpenListener(onOpen: (word: string) => void, onStudy?: () => void, onIslamic?: (term?: string) => void): () => void {
     if (!Capacitor.isNativePlatform()) return () => undefined;
     let handle: { remove: () => Promise<void> } | null = null;
     LocalNotifications.registerActionTypes({ types: reminderActionTypes() }).catch(() => undefined);
@@ -220,7 +220,7 @@ export function initReminderOpenListener(onOpen: (word: string) => void, onStudy
         if (e?.actionId === REMINDER_SNOOZE_15M_ACTION_ID) { scheduleSnoozeReminder(new Date(), '15m'); return; }
         if (e?.actionId === REMINDER_SNOOZE_TOMORROW_ACTION_ID) { scheduleSnoozeReminder(new Date(), 'tomorrow'); return; }
         if (e?.actionId === REMINDER_SNOOZE_ACTION_ID) { scheduleSnoozeReminder(); return; }
-        if (e?.notification?.extra?.openIslamic) { onIslamic && onIslamic(); return; }
+        if (e?.notification?.extra?.openIslamic) { onIslamic && onIslamic(String(e.notification.extra.islamicTerm || '')); return; }
         const word = parseReminderOpenWord(e?.notification?.extra);
         if (word) onOpen(word);
     }).then(h => { handle = h as any; }).catch(() => undefined);
@@ -365,7 +365,7 @@ async function scheduleNative(): Promise<void> {
     const islamicPhrase = islamicFavReminderEnabled() ? islamicFavPhraseForDay() : null;
     const islamicNotif = islamicFavReminderEnabled() ? [{
         id: ISLAMIC_FAV_NOTIF_ID, title: 'SnabbaLexin · عبارة من مفضلتي', body: islamicFavReminderBody(islamicPhrase),
-        extra: { openIslamic: '1' }, actionTypeId: REMINDER_ACTION_TYPE_ID,
+        extra: { openIslamic: '1', islamicTerm: islamicPhrase ? islamicPhrase.term : '' }, actionTypeId: REMINDER_ACTION_TYPE_ID,
         schedule: { on: { hour: parseReminderTime(islamicFavReminderTime()).hour, minute: parseReminderTime(islamicFavReminderTime()).minute }, repeats: true, allowWhileIdle: true },
     }] : [];
     // «فقط إن وُجد مستحق»: صفر كلمات عند آخر فتح للتطبيق يعني لا إشعار مستحق مجدولاً
@@ -428,8 +428,8 @@ function armWeb(): void {
         const today = now.toDateString();
         if (nowMin >= hour * 60 + minute && localStorage.getItem(ISLAMIC_FAV_SHOWN_KEY) !== today && 'Notification' in window && Notification.permission === 'granted') {
             const phrase = islamicFavPhraseForDay();
-            const notif = new Notification('SnabbaLexin · عبارة من مفضلتي', { body: islamicFavReminderBody(phrase), data: { openIslamic: '1' } } as NotificationOptions);
-            notif.onclick = () => { window.focus(); window.dispatchEvent(new CustomEvent(REMINDER_OPEN_ISLAMIC_EVENT)); notif.close(); };
+            const notif = new Notification('SnabbaLexin · عبارة من مفضلتي', { body: islamicFavReminderBody(phrase), data: { openIslamic: '1', islamicTerm: phrase ? phrase.term : '' } } as NotificationOptions);
+            notif.onclick = () => { window.focus(); window.dispatchEvent(new CustomEvent(REMINDER_OPEN_ISLAMIC_EVENT, { detail: { term: phrase ? phrase.term : '' } })); notif.close(); };
             localStorage.setItem(ISLAMIC_FAV_SHOWN_KEY, today);
         }
     }

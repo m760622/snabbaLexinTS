@@ -694,3 +694,9 @@ html[data-theme="dark"] { --fav-bg: #4a3a08; }
 
 /* رقائق إجراءات التفاصيل ثابتة بعد المحتوى لا تغطي المثال */
 .details-action-bar { position: static; margin: 14px auto 4px; }
+
+/* ═══ 3.4.0: شارة المفضلة كاملة ودمج المكرر ═══ */
+.smart-card-compact .compact-arabic { display: flex; align-items: center; gap: 6px; }
+.smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-badge, .phrase-badge, .meanings-badge { flex: 0 0 auto; white-space: nowrap; }
+.meanings-badge { display: inline-block; background: #0d7a6a; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }

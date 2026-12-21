@@ -16,10 +16,10 @@ describe('3.3.9 features', () => {
             expect(sit.words.length).toBe(12);
             for (const w of sit.words) expect(words.has(w)).toBe(true);
         }
-        expect(SITUATIONS.length).toBe(29);
-        expect(new Set(SITUATIONS.map(s => s.id)).size).toBe(29);
+        expect(SITUATIONS.length).toBe(31);
+        expect(new Set(SITUATIONS.map(s => s.id)).size).toBe(31);
         const counts = Object.fromEntries(SITUATION_CATEGORIES.map(c => [c.key, c.ids.length]));
-        expect(counts).toEqual({ all: 29, health: 5, work: 5, daily: 16, travel: 3 });
+        expect(counts).toEqual({ all: 31, health: 5, work: 7, daily: 16, travel: 3 });
         expect(situationCategoryOf('vet-animals')).toBe('صحة');
         expect(situationCategoryOf('public-park-trips')).toBe('يومي');
     });
@@ -76,13 +76,13 @@ describe('3.3.9 features', () => {
         expect(stripArabicSuffix('الله')).toBe('الله');
         expect(stripArabicSuffix('كتاب')).toBe('كتاب');
         const worker = fs.readFileSync('src/workers/search.worker.ts', 'utf8');
-        expect(worker).toContain('stripArabicSuffix(normalizedQuery)');
+        expect(worker).toContain('stripArabicSuffixVariants(normalizedQuery)');
         expect(worker).toContain('Math.min(450');
     });
-    it('version 3.3.9 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.3.9'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.3.9');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.3.9;');
+    it('version 3.4.0 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.0'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.0');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.0;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
         expect(fs.existsSync('store/whats-new-3.3.9.md')).toBe(true);
     });

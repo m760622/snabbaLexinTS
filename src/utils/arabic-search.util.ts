@@ -102,3 +102,16 @@ export function stripArabicSuffix(word: string): string {
     }
     return w;
 }
+
+// صيغ بديلة للتجريد (3.4.0): المثنى المؤنث والجمع المؤنث السالم
+// معلمتان/معلمات أصلها معلمة بالتاء المربوطة، فتُجرَّب الصيغة بـ«ه»
+// (تطبيع ة) بجانب الجذع وحده، ولا تُقبل أي صيغة إلا كلمة كاملة في
+// الترجمة، فلا تُكسر كلمات تنتهي أصلاً بات/تان مثل أوقات وبنات.
+export function stripArabicSuffixVariants(word: string): string[] {
+    const w = normalizeArabic((word || "").trim().toLowerCase());
+    const stem = stripArabicSuffix(w);
+    if (stem === w) return [w];
+    const out = [stem];
+    if (/(تان|ات)$/.test(w) && !stem.endsWith("ه")) out.push(stem + "ه");
+    return out;
+}

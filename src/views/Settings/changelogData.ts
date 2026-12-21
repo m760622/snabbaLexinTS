@@ -16,6 +16,22 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.0',
+        date: '21 Dec 2026',
+        titleSv: 'Bibliotek och universitet, sortering och sökhistorik',
+        titleAr: 'المكتبة والجامعة وترتيب النتائج وحافظة البحث',
+        changes: [
+            { type: 'feature', sv: 'Bibliotek, studier, universitet och tentor:', ar: 'المكتبة والدراسة والجامعة والامتحانات:', detailSv: 'Två nya situationslistor, nu trettioen, kategoriserade under arbete och studier', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم إحدى وثلاثين، مصنّفتين في عمل ودراسة وعدّادات الرقائق تعكس النتيجة' },
+            { type: 'fix', sv: 'Feminin dual och plural hittas:', ar: 'المثنى والجمع المؤنث يجدان الأصل:', detailSv: 'Mualimatan och mualimat hittar mualima, utan att ord som awqat bryts', detailAr: 'معلمتان ومعلمات تجدان معلمة، بدرجة تحت المطابقة الكاملة ودون كسر كلمات تنتهي أصلاً بات أو تان' },
+            { type: 'feature', sv: 'Kategoriserat veckofavoritkort:', ar: 'بطاقة مفضلة الأسبوع مصنّفة:', detailSv: 'Veckans favoriter som bildkort bär nu sin kategori med ordtyper', detailAr: 'بطاقة صورة مفضلة الأسبوع تحمل تصنيفها بأنواع كلماتها في الصورة ونص المشاركة' },
+            { type: 'improvement', sv: 'Snabbval dialekt och islamiskt:', ar: 'تركيبة عامية وإسلامية فقط:', detailSv: 'Ett tredje snabbval för sökfälten bredvid bara ordbok och bara uttryck, valet sparas', detailAr: 'تركيبة حقول ثالثة بجانب قاموس فقط وعبارات فقط، تعدّل المفاتيح والعدّاد وتقيّد البحث فعلاً وتُحفظ' },
+            { type: 'improvement', sv: 'Påminnelsen öppnar sitt uttryck:', ar: 'تذكير العبارة يفتح بطاقتها:', detailSv: 'Tryck på påminnelsen om ett islamiskt favorituttryck så öppnas just det uttryckets kort', detailAr: 'ضغط تذكير عبارة المفضلة يفتح بطاقة العبارة نفسها مميزة في شاشة العبارات لا الشاشة العامة' },
+            { type: 'feature', sv: 'Sortera sökresultat:', ar: 'ترتيب نتائج البحث:', detailSv: 'Sortera efter närmast, svenska, arabiska, ordtyp, favoriter först eller kortast; valet sparas och dubbletter slås ihop med antal betydelser', detailAr: 'رتّب بالأقرب أو السويدية أو العربية أو نوع الكلمة أو المفضلة أولاً أو الأقصر أولاً، يُحفظ اختيارك ويُطبق فوراً، والمكرر مدمج في صف واحد بشارة عدد معانيه وشارة المفضلة كاملة بلا قص' },
+            { type: 'improvement', sv: 'Kompakt sökhistorik:', ar: 'حافظة بحث مضغوطة:', detailSv: 'Senaste sökningar i korta rader med översättning och radera bredvid ordet, utan klocka och utan dubbletter', detailAr: 'آخر عمليات البحث صفوف قصيرة بترجمة كل كلمة وحذف قريب منها، بلا أيقونة ساعة مكررة وبلا تكرار باختلاف حالة الأحرف' },
+            { type: 'improvement', sv: 'Kontrast i snabbval och favoritkort:', ar: 'تباين أزرار التركيبات وبطاقة المفضلة الإسلامية:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge och är över gränsen', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين لأزرار تركيبات الحقول وبطاقة المفضلة الإسلامية في مفضلتي وكلها فوق الحد' }
+        ]
+    },
+    {
         version: 'v3.3.9',
         date: '21 Dec 2026',
         titleSv: 'Veterinär och park, islamiska favoriter, plural på arabiska',
