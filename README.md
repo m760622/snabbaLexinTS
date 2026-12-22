@@ -163,3 +163,7 @@ To ensure a native-app feel on mobile devices, specific rules are applied:
 بمجلد الموقع وحده (rrsync)، ثم تحقق حي من الرابط نفسه.
 فشل أي فحص يوقف النشر قبل لمس الموقع. الأسرار في المستودع:
 `SNABBA_DEPLOY_KEY` و`SNABBA_DEPLOY_HOST_KEY`.
+
+
+## قاعدة إيقاف GitHub Actions مؤقتاً والعمل من الماك (22 ديسمبر 2026)
+بأمر محمد أُوقفت workflows هذا المشروع (ASC store page وBuild iOS وDeploy web وReview watch) يدوياً مؤقتاً، والبديل: البناء والرفع إلى TestFlight من الماك، ونشر الويب من الماك إلى الخادم، ومراقبة مراجعة Apple بفحص يدوي أو سكريبت خفيف من الماك بدل workflow المجدول. لا إعادة تفعيل ولا تشغيل لأي workflow حتى يخبر محمد صراحة بإعادتها. التفاصيل في `قاعدة-إيقاف-GitHub-Actions-20261222.md` في جذر المشروع.

@@ -14,3 +14,5 @@ sources/lexin/arabiska.zip
 sources/lexin/arabiska/
 sources/lexin/svenska.zip
 sources/lexin/svenska/
+
+*.bak-*
