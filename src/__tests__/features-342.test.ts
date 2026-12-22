@@ -85,7 +85,7 @@ describe('3.4.2 twelve search fields and home fix', () => {
         const extras = fs.readFileSync('src/components/HomeExtras.tsx', 'utf8');
         expect(extras).toContain('daily-word-type-ar');
         expect(extras).toContain('home-share-grid');
-        expect(extras).toContain("gridTemplateColumns: '1fr 1fr'");
+        expect(extras).toContain("width: 'calc(50% - 5px)'");
     });
     it('version 3.4.2 in shell, package and iOS', () => {
         expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.2'");
