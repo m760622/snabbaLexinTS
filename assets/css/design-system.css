@@ -22,10 +22,14 @@
   --ds-space-4: 16px; --ds-space-5: 20px; --ds-space-6: 24px;
   --ds-radius-sm: 12px; --ds-radius-md: 18px; --ds-radius-lg: 24px; --ds-radius-xl: 28px;
   --ds-touch: 44px;
+  --dialect-card-bg: #3a2c07;
+  --dialect-card-text: #fde68a;
 }
 
 /* ─── الوضع النهاري ─── */
 html[data-theme="light"] {
+  --dialect-card-bg: #fff7d6;
+  --dialect-card-text: #5b2c04;
   --primary: #0b5c46;
   --primary-hover: #0b3d2e;
   --accent: #0b6b4f;
@@ -614,7 +618,7 @@ html { direction: rtl; }
   direction: rtl; bottom: 10px; background: var(--card);
   box-shadow: 0 -6px 24px rgba(0,0,0,0.14);
 }
-.app-dock-item { min-width: 72px; }
+.app-dock-item { min-width: 0; flex: 1; }
 .voice-lang-row { direction: rtl; }
 /* شاشات التعلّم الفرعية مصممة بتخطيطها الداخلي، والنص العربي داخلها RTL */
 .learn-view-container, .quran-view-container, .cognates-view-container,
@@ -670,3 +674,29 @@ body.lang-both .details-quick-actions { display: flex !important; }
   overflow-wrap: normal; word-break: keep-all; line-height: 1.35;
   font-size: 0.72rem; max-width: 100%;
 }
+
+/* 3.3.7 تفاصيل معتمدة: رقائق إجراءات صغيرة وسط الشاشة لا أزرار بعرضها */
+.details-action-bar { width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; justify-content: center; border-radius: 999px; padding: 6px; }
+.details-action-bar button { flex: none; min-height: 40px; padding: 6px 16px; border-radius: 999px; font-size: 0.85rem; }
+.details-quick-actions { flex-wrap: nowrap; }
+
+/* 3.3.7 تمييز المفضلة بثلاث علامات: نجمة ذهبية ممتلئة وخلفية صفراء فاتحة وشارة */
+.smart-card.is-favorite { background: #fff7d6 !important; border-color: #f59e0b !important; }
+.smart-card.not-favorite { background: var(--card) !important; }
+html[data-theme="dark"] .smart-card.is-favorite { background: #4a3a08 !important; }
+.favorite-badge { display: inline-block; margin-inline-start: 8px; background: #92400e; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
+.phrase-badge { display: inline-block; margin-inline-start: 8px; background: #0b6b4f; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
+.fav-star.is-favorite { background: #fef3c7 !important; border-color: #f59e0b !important; }
+.fav-star.not-favorite { background: transparent !important; }
+
+:root { --fav-bg: #fff7d6; }
+html[data-theme="dark"] { --fav-bg: #4a3a08; }
+
+/* رقائق إجراءات التفاصيل ثابتة بعد المحتوى لا تغطي المثال */
+.details-action-bar { position: static; margin: 14px auto 4px; }
+
+/* ═══ 3.4.0: شارة المفضلة كاملة ودمج المكرر ═══ */
+.smart-card-compact .compact-arabic { display: flex; align-items: center; gap: 6px; }
+.smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-badge, .phrase-badge, .meanings-badge { flex: 0 0 auto; white-space: nowrap; }
+.meanings-badge { display: inline-block; background: #0d7a6a; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }

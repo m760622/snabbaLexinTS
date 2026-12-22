@@ -1,6 +1,6 @@
 // src/workers/search.worker.ts
-import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey } from "../utils/arabic-search.util";
-export { normalizeArabicWorker, arabicRootKey };
+import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey, stripArabicSuffix, stripArabicSuffixVariants } from "../utils/arabic-search.util";
+export { normalizeArabicWorker, arabicRootKey, stripArabicSuffix, stripArabicSuffixVariants };
 
 
 /**
@@ -150,6 +150,7 @@ export interface SearchResult {
     forms?: string;
     gender?: string;
     score?: number; // Added for relevance
+    phraseMatch?: boolean;
 }
 
 export interface SearchStats {
@@ -167,7 +168,7 @@ export interface SearchResultWithStats {
 // s = Swedish headword, a = short Arabic (field 3), x = extended Arabic
 // (field 4), lx = Lexin extra translations (tr + senses.tr, filled in
 // lazily from the compact data/lexin-search.json; empty until it loads).
-export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string }
+export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string, ex: string, exa: string, def: string }
 let optimizedIndex: SearchIndexEntry[] = [];
 
 export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
@@ -182,7 +183,10 @@ export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
             lx: '',
             ps: getSwedishPhonetic(swe),
             ar: extractArabicRoot(arb),
-            roots: arabicRootKeysOf([data[i][3] || '', data[i][4] || ''])
+            roots: arabicRootKeysOf([data[i][3] || '', data[i][4] || '']),
+            ex: (data[i][7] || '').toLowerCase(),
+            exa: normalizeArabicWorker(data[i][8] || '').toLowerCase(),
+            def: (data[i][5] || '').toLowerCase()
         };
     }
     return index;
@@ -262,7 +266,9 @@ self.onmessage = (e: MessageEvent) => {
     }
 };
 
-export function calculateScore(query: string, item: SearchIndexEntry): number {
+export interface SearchFields { swedish: boolean; arabic: boolean; example: boolean; root: boolean; phrase: boolean; dialect: boolean; islamic: boolean }
+export const ALL_SEARCH_FIELDS: SearchFields = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true };
+export function calculateScore(query: string, item: SearchIndexEntry, fields: SearchFields = ALL_SEARCH_FIELDS): number {
     let score = 0;
     const q = query;
     const s = item.s;
@@ -270,23 +276,25 @@ export function calculateScore(query: string, item: SearchIndexEntry): number {
     const ps = item.ps;
     const ar = item.ar;
 
+    // حقول البحث السبعة (3.3.8): إطفاء حقل يخفي نتائجه فعلاً
+    const svOn = fields.swedish, arOn = fields.arabic;
     // 1. Exact match (highest priority)
-    if (s === q || a === q) score += 1000;
+    if ((svOn && s === q) || (arOn && a === q)) score += 1000;
     
     // 2. Starts with
-    else if (s.startsWith(q) || a.startsWith(q)) score += 500;
+    else if ((svOn && s.startsWith(q)) || (arOn && a.startsWith(q))) score += 500;
     
     // 3. Word boundary match
-    else if (s.includes(' ' + q) || a.includes(' ' + q)) score += 300;
+    else if ((svOn && s.includes(' ' + q)) || (arOn && a.includes(' ' + q))) score += 300;
     
     // 4. Arabic Root Match
-    else if (q.match(/[أ-ي]/) && q.length === 3 && ar === q) score += 200;
+    else if (fields.root && q.match(/[أ-ي]/) && q.length === 3 && ar === q) score += 200;
 
     // 5. Contains
-    else if (s.includes(q) || a.includes(q)) score += 100;
+    else if ((svOn && s.includes(q)) || (arOn && a.includes(q))) score += 100;
 
     // Phonetic match (Fallback for Swedish)
-    if (score < 300 && !q.match(/[أ-ي]/)) {
+    if (svOn && score < 300 && !q.match(/[أ-ي]/)) {
         const queryPhonetic = getSwedishPhonetic(q);
         if (ps === queryPhonetic) score = Math.max(score, 250);
         else if (ps.startsWith(queryPhonetic)) score = Math.max(score, 150);
@@ -392,8 +400,52 @@ export function swedishSuggestions(query: string, data: any[][], limit = 5): str
     return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(e => e[0]);
 }
 
+// محرك تفكيك المركّبات السويدية (3.4.1): عند غياب الكلمة كاملة يُقسَّم
+// الاستعلام لأجزاء موجودة فعلاً في القاموس، مع حرف الربط s وحذف الحرف
+// الأخير أحياناً (skola→skol, arbete→arbets)، جزأين أو ثلاثة، مرتبة
+// بالأقل أجزاءً ثم الأطول أقصر جزء، بلا اختراع معنى للمركبة كلها.
+export function decomposeSwedishCompound(query: string, headwords: Map<string, any[]>): any[][] | null {
+    const q = (query || '').trim().toLowerCase();
+    if (!/^[a-zåäöé-]+$/.test(q) || q.length < 7 || headwords.has(q)) return null;
+    const partRow = (seg: string): any[] | null => {
+        if (seg.length < 3) return null;
+        const direct = headwords.get(seg);
+        if (direct) return direct;
+        if (seg.endsWith('s') && seg.length > 3) {
+            const base = headwords.get(seg.slice(0, -1));
+            if (base) return base;
+            // حذف الحرف الأخير + s: arbets ← arbete
+            for (const v of ['e', 'a']) {
+                const r = headwords.get(seg.slice(0, -1) + v);
+                if (r) return r;
+            }
+        }
+        // حذف الحرف الأخير: skol ← skola، förskol ← förskola
+        for (const v of ['a', 'e']) {
+            const r = headwords.get(seg + v);
+            if (r) return r;
+        }
+        return null;
+    };
+    const splits: Array<{ rows: any[][]; minLen: number }> = [];
+    for (let i = 3; i <= q.length - 3; i++) {
+        const a = partRow(q.slice(0, i)), b = partRow(q.slice(i));
+        if (a && b) splits.push({ rows: [a, b], minLen: Math.min(i, q.length - i) });
+    }
+    if (!splits.length) {
+        for (let i = 3; i <= q.length - 6; i++) for (let j = i + 3; j <= q.length - 3; j++) {
+            const a = partRow(q.slice(0, i)), b = partRow(q.slice(i, j)), c = partRow(q.slice(j));
+            if (a && b && c) splits.push({ rows: [a, b, c], minLen: Math.min(i, j - i, q.length - j) });
+        }
+    }
+    if (!splits.length) return null;
+    splits.sort((x, y) => x.rows.length - y.rows.length || y.minLen - x.minLen);
+    return splits[0].rows;
+}
+
 function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
     const { query, mode, type, sort } = options;
+    const fields: SearchFields = { ...ALL_SEARCH_FIELDS, ...(options.fields || {}) };
     const normalizedQuery = normalizeArabicWorker(query.trim().toLowerCase());
     const queryRootKey = normalizedQuery.length >= 4 ? arabicRootKey(normalizedQuery) : '';
     
@@ -409,7 +461,8 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
     const hasQuery = !!normalizedQuery;
     const favSet = mode === 'favorites' ? new Set(favIdsList) : null;
 
-    let allMatches: { row: any[], score: number }[] = [];
+    const phraseTokens = normalizedQuery.includes(' ') ? normalizedQuery.split(/\s+/).filter(t => t.length >= 2) : [];
+    let allMatches: { row: any[], score: number, phrase?: boolean }[] = [];
 
     const len = data.length;
     for (let i = 0; i < len; i++) {
@@ -419,11 +472,24 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         if (favSet && !favSet.has(row[0].toString())) continue;
 
         let matchScore = 0;
-        if (hasQuery) {
-            matchScore = calculateScore(normalizedQuery, idx);
+        let phraseMatch = false;
+        if (hasQuery && phraseTokens.length >= 2) {
+            // بحث عبارات (3.3.7): العبارة الكاملة أولاً من البيانات نفسها
+            // (عنوان أو جملة مثال بترجمتها أو تعريف)، ثم كلماتها منفردة.
+            const q = normalizedQuery;
+            if (fields.phrase && ((fields.swedish && idx.s === q) || (fields.arabic && idx.a === q))) { matchScore = 2000; phraseMatch = true; }
+            else if (fields.phrase && fields.example && (idx.ex.includes(q) || idx.exa.includes(q))) { matchScore = 1500; phraseMatch = true; }
+            else if (fields.phrase && ((fields.swedish && idx.def.includes(q)) || (fields.arabic && idx.x.includes(q)))) { matchScore = 1400; phraseMatch = true; }
+            else {
+                let best = 0;
+                for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx, fields));
+                if (best > 0) matchScore = 300 + Math.min(best, 600);
+            }
+        } else if (hasQuery) {
+            matchScore = calculateScore(normalizedQuery, idx, fields);
             
             // Query Expansion Match (if no direct match or low score)
-            if (matchScore < 500) {
+            if (fields.swedish && matchScore < 500) {
                 for (const stem of stems) {
                     if (idx.s === stem || idx.s.startsWith(stem)) {
                         matchScore = Math.max(matchScore, 400); 
@@ -432,21 +498,36 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
                 }
             }
 
+            // بحث الجمع (3.3.9): متضامنون/متضامنين تُجرَّد لاحقتهما إلى
+            // متضامن وتُطابَق بدرجة تحت المطابقة الكاملة وفوق الموسع.
+            // الأصل يجب أن يكون كلمة كاملة في الترجمة حتى لا يكسر
+            // التجريد بحثاً قائماً (استلهان/مستلهم لا يُجرَّدان لنتائج زائفة)،
+            // ومعلمتان/معلمات تُجرَّبان بصيغة معلمة أيضاً (3.4.0).
+            if (fields.arabic) {
+                const toks = (idx.a || '').split(/[^\u0621-\u064A]+/);
+                stripArabicSuffixVariants(normalizedQuery).forEach((stripped, vi) => {
+                    if (stripped === normalizedQuery || stripped.length < 3) return;
+                    if (!toks.some(tok => tok === stripped || tok === 'ال' + stripped)) return;
+                    const sScore = calculateScore(stripped, idx, fields);
+                    if (sScore > 0) matchScore = Math.max(matchScore, Math.min(900, sScore * (0.9 - vi * 0.05))); // 3.4.1: الأصل كلمة كاملة فوق البادئة وتحت المطابقة الكاملة، والأولى أعلى من بدائلها
+                });
+            }
+
             if (matchScore <= 0) {
                 // Extended/Lexin Arabic match, scaled into 0.5-9 so it
                 // ranks below every primary match (and below typo hits).
-                const secondary = secondaryArabicScore(normalizedQuery, idx);
+                const secondary = fields.arabic ? secondaryArabicScore(normalizedQuery, idx) : 0;
                 if (secondary > 0) matchScore = secondary / 10;
             }
 
-            if (matchScore <= 0 && queryRootKey && idx.roots
+            if (fields.root && matchScore <= 0 && queryRootKey && idx.roots
                 && (' ' + idx.roots + ' ').includes(' ' + queryRootKey + ' ')) {
                 // جذر عربي مشترك (3.2.2): استلهم/مستلهم يصلان إلهام،
                 // بدرجة تحت الموسع وفوق الخطأ الإملائي.
                 matchScore = 3;
             }
 
-            if (matchScore <= 0 && normalizedQuery.length > 3) {
+            if (fields.swedish && matchScore <= 0 && normalizedQuery.length > 3) {
                 // Typo tolerance
                 const dist = levenshtein(normalizedQuery, idx.s);
                 if (dist <= 1) matchScore = 50; 
@@ -488,7 +569,7 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
              if (!matchesType) continue;
         }
 
-        allMatches.push({ row, score: matchScore });
+        allMatches.push({ row, score: matchScore, phrase: phraseMatch });
     }
     
     // Sort by Score (Relevance)
@@ -500,6 +581,21 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         const key = `${(allMatches[i].row[2] || '').trim().toLowerCase()}|${(allMatches[i].row[3] || '').trim()}`;
         if (seenCards.has(key)) { allMatches.splice(i, 1); i--; }
         else seenCards.add(key);
+    }
+    // تفكيك مركّبة سويدية غائبة كاملة (3.4.1): أجزاؤها أولاً بشارة،
+    // ولا يغيّر نتائج كلمة موجودة لأن المحرك يرفض الموجودة أصلاً.
+    if (fields.swedish && hasQuery && phraseTokens.length < 2) {
+        const headwords = new Map<string, any[]>();
+        for (const r of data) {
+            const k = String(r[2] || '').trim().toLowerCase();
+            if (k && !k.includes(' ') && r[3] && !headwords.has(k)) headwords.set(k, r);
+        }
+        const parts = decomposeSwedishCompound(normalizedQuery, headwords);
+        if (parts) {
+            const partIds = new Set(parts.map(r => String(r[0])));
+            allMatches = allMatches.filter(m => !partIds.has(String(m.row[0])));
+            allMatches.unshift(...parts.map(row => ({ row, score: 950, phrase: false, compound: true } as any)));
+        }
     }
     stats.total = allMatches.length;
 
@@ -513,10 +609,19 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
         definition: m.row[5],
         example: m.row[7],
         gender: m.row[13],
-        score: m.score
+        score: m.score,
+        phraseMatch: !!m.phrase,
+        compoundPart: !!(m as any).compound
     }));
 
-    const suggestions = slicedResults.length === 0 && hasQuery && mode !== 'favorites'
+    const phraseSuggestions = (phraseTokens.length >= 2 && mode !== 'favorites' && !slicedResults.some(r => r.phraseMatch))
+        ? (() => { const out: string[] = []; const seen = new Set<string>();
+            for (let i = 0; i < len && out.length < 5; i++) { const ex = optimizedIndex[i].ex;
+                if (ex && phraseTokens.some(t => ex.includes(t))) { const seg = ex.split(/\s+/).slice(0, 3).join(' ');
+                    if (seg && !seen.has(seg)) { seen.add(seg); out.push(seg); } } }
+            return out; })() : [];
+    const suggestions = phraseSuggestions.length > 0 ? phraseSuggestions
+        : slicedResults.length === 0 && hasQuery && mode !== 'favorites'
         ? (/[\u0621-\u064A]/.test(normalizedQuery)
             ? arabicSuggestions(normalizedQuery, data, optimizedIndex)
             : swedishSuggestions(normalizedQuery, data)) : [];

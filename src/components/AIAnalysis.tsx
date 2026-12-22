@@ -71,9 +71,10 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
     };
 
     const tips = analyze();
+    if (tips.length === 0) return null; // لا بطاقة تحليل فارغة (3.3.7)
 
     return (
-        <div style={{
+        <div data-testid="grammar-analysis" style={{
             background: 'var(--card)',
             borderRadius: '16px',
             padding: '15px',
@@ -82,7 +83,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                 <span style={{ fontSize: '1.2rem' }}>🧠</span>
-                <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--ink-2)' }}>GRAMMATIK-ANALYS / تحليل القواعد</span>
+                <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--ink-2)' }}>تحليل القواعد</span>
                 <div dangerouslySetInnerHTML={{ __html: badgeHtml }} />
             </div>
 

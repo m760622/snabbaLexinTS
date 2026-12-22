@@ -12,7 +12,7 @@ describe('3.3.6 features', () => {
         expect(winter!.words).toContain('halsduk');
         expect(transport!.words.length).toBe(12);
         expect(transport!.words).toContain('spårvagn');
-        expect(SITUATIONS.length).toBe(23);
+        expect(SITUATIONS.length).toBe(33);
     });
     it('daily word shares as image card and speaks Arabic after Swedish', () => {
         const extras = fs.readFileSync('src/components/HomeExtras.tsx', 'utf8');
@@ -71,7 +71,7 @@ describe('3.3.6 features', () => {
 describe('3.3.6 professional simplification (Mohammed screenshots)', () => {
     it('four dock tabs, Arabic-first, no zero flame/trophy, no random percent', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
-        expect(home).toContain("['search', 'learn', 'favorites', 'settings']");
+        expect(home).toContain("['search', 'situations', 'learn', 'favorites', 'settings']");
         expect(home).toContain('learn-games-entry');
         expect(home).toContain('settings-profile-entry');
         expect(home).toContain('settings-add-entry');

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { showToast } from '../../utils/utils';
 import '../../../assets/css/settings.css';
 import { SHELL_VERSION } from '../../version';
-import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS } from '../../services/reminder.service';
+import { dailyReminderEnabled, enableDailyReminder, disableDailyReminder, reminderTime, setReminderTime, eveningReminderEnabled, setEveningReminderEnabled, eveningReminderTime, setEveningReminderTime, reminderDays, setReminderDays, reminderOnlyDueEnabled, setReminderOnlyDue, WORKDAY_REMINDER_DAYS, WEEKEND_REMINDER_DAYS, ALL_REMINDER_DAYS, scheduleSnoozeAt, favReminderEnabled, enableFavReminder, disableFavReminder, favReminderTime, setFavReminderTime, islamicFavReminderEnabled, enableIslamicFavReminder, disableIslamicFavReminder, islamicFavReminderTime, setIslamicFavReminderTime } from '../../services/reminder.service';
 
 /**
  * FullSettings Component
@@ -41,6 +41,54 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [reminderDayList, setReminderDayList] = useState<number[]>(() => reminderDays());
   const [reminderOnlyDue, setReminderOnlyDueState] = useState(() => reminderOnlyDueEnabled());
   const handleReminderOnlyDue = (on: boolean) => { setReminderOnlyDueState(setReminderOnlyDue(on)); };
+  // تذكير بكلمة من المفضلة بوقت يختاره المستخدم (3.3.8): مطفأ افتراضياً
+  const [favReminder, setFavReminder] = useState(() => favReminderEnabled());
+  const [favAt, setFavAt] = useState(() => favReminderTime());
+  const handleFavReminder = async (on: boolean) => {
+    if (on) {
+      const ok = await enableFavReminder();
+      setFavReminder(ok);
+      showToast(ok ? 'Favoritordspåminnelse på · فُعّل تذكير كلمة المفضلة ⭐' : 'Notiser nekades · رُفض إذن الإشعارات 🔕');
+    } else {
+      await disableFavReminder();
+      setFavReminder(false);
+      showToast('Favoritordspåminnelse av · أُطفئ تذكير كلمة المفضلة');
+    }
+  };
+  // تذكير بعبارة إسلامية من المفضلة بوقت يختاره المستخدم (3.3.9): مطفأ افتراضياً
+  const [islamicFavReminder, setIslamicFavReminder] = useState(() => islamicFavReminderEnabled());
+  const [islamicFavAt, setIslamicFavAt] = useState(() => islamicFavReminderTime());
+  const handleIslamicFavReminder = async (on: boolean) => {
+    if (on) {
+      const ok = await enableIslamicFavReminder();
+      setIslamicFavReminder(ok);
+      showToast(ok ? 'Islamisk favoritpåminnelse på · فُعّل تذكير عبارة المفضلة 🕌' : 'Notiser nekades · رُفض إذن الإشعارات 🔕');
+    } else {
+      await disableIslamicFavReminder();
+      setIslamicFavReminder(false);
+      showToast('Islamisk favoritpåminnelse av · أُطفئ تذكير عبارة المفضلة');
+    }
+  };
+  const handleIslamicFavTime = (value: string) => {
+    const saved = setIslamicFavReminderTime(value);
+    setIslamicFavAt(saved);
+    showToast(`Islamisk favorittid ${saved} · وقت تذكير عبارة المفضلة ${saved} 🕌`);
+  };
+  const handleFavTime = (value: string) => {
+    const saved = setFavReminderTime(value);
+    setFavAt(saved);
+    showToast(`Favoritordstid ${saved} · وقت تذكير المفضلة ${saved} ⭐`);
+  };
+  // تأجيل التنبيه بوقت مختار من منتقي وقت بجانب المدد الثلاث (3.3.7)
+  const [snoozeAt, setSnoozeAt] = useState('18:30');
+  const [snoozeMsg, setSnoozeMsg] = useState('');
+  const handleSnoozeAt = () => {
+    const at = scheduleSnoozeAt(snoozeAt);
+    const hh = String(at.getHours()).padStart(2, '0'), mm = String(at.getMinutes()).padStart(2, '0');
+    const dayAr = at.toDateString() === new Date().toDateString() ? 'اليوم' : 'غداً';
+    setSnoozeMsg(`Påminnelse ${hh}:${mm} · سيذكّرك ${dayAr} الساعة ${hh}:${mm}`);
+    showToast(`Påminnelse ${hh}:${mm} · سيذكّرك ${dayAr} الساعة ${hh}:${mm} ⏰`);
+  };
   const applyReminderDayPreset = (days: number[]) => { setReminderDayList(setReminderDays(days)); };
   const toggleReminderDay = (day: number) => {
     const next = reminderDayList.includes(day) ? reminderDayList.filter(d => d !== day) : [...reminderDayList, day];
@@ -358,6 +406,21 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <span dir="rtl">مطفأ افتراضياً. عند تفعيله يسكت التنبيه إن لم توجد كلمات مستحقة للمراجعة.</span>
                 </p>
               </div>
+              <div data-testid="reminder-snooze-at" style={{ marginTop: '12px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9rem', flexWrap: 'wrap' }}>
+                  <span>⏰ Skjut upp till vald tid · <span dir="rtl">أجّل التنبيه إلى وقت أختاره</span></span>
+                  <input type="time" data-testid="snooze-time" value={snoozeAt}
+                    aria-label="Vald tid för uppskjuten påminnelse · وقت تأجيل التنبيه المختار"
+                    onChange={(e) => setSnoozeAt(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                  <button data-testid="snooze-at-button" onClick={handleSnoozeAt}
+                    aria-label="Skjut upp påminnelsen till vald tid · أجّل التنبيه إلى الوقت المختار"
+                    style={{ padding: '8px 14px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'rgba(13,148,136,0.18)', color: 'var(--text-main)' }}>
+                    <span dir="rtl">أجّل إلى هذا الوقت</span>
+                  </button>
+                </label>
+                {snoozeMsg && <p data-testid="snooze-at-msg" role="status" style={{ fontSize: '0.85rem', margin: '6px 2px 0', fontWeight: 700 }}>{snoozeMsg}</p>}
+              </div>
               <div data-testid="evening-reminder">
                 <ToggleItem icon="🌙" nameSv="Kvällspåminnelse" nameAr="تنبيه مسائي ثانٍ" checked={eveningReminder} onChange={handleEveningReminder} />
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
@@ -365,6 +428,36 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="reminder-evening-time" value={eveningAt}
                     aria-label="Kvällspåminnelse · وقت التنبيه المسائي"
                     onChange={(e) => handleEveningTime(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                </label>
+              </div>
+              <div data-testid="fav-reminder">
+                <ToggleItem icon="⭐" nameSv="Favoritord varje dag" nameAr="تذكير بكلمة من المفضلة" checked={favReminder} onChange={handleFavReminder} />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
+                  Av som standard, och notistillstånd begärs först när du slår på den. I appen: en lokal notis varje dag vid vald tid med ett ord ur dina favoriter. På webben visas den när sidan öppnas efter vald tid, inte när sidan är stängd.
+                  <br />
+                  <span dir="rtl">مطفأ افتراضياً، ولا يُطلب إذن الإشعارات إلا عند تفعيله. في التطبيق: إشعار محلي كل يوم في الوقت الذي تختاره بكلمة من مفضلتك. على الويب يظهر عند فتح الصفحة بعد الوقت المختار، لا وهي مغلقة.</span>
+                </p>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
+                  <span>⭐ Favorittid · <span dir="rtl">وقت تذكير المفضلة</span></span>
+                  <input type="time" data-testid="fav-reminder-time" value={favAt}
+                    aria-label="Tid för favoritordspåminnelse · وقت تذكير كلمة المفضلة"
+                    onChange={(e) => handleFavTime(e.target.value)}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                </label>
+              </div>
+              <div data-testid="islamic-fav-reminder">
+                <ToggleItem icon="🕌" nameSv="Islamiskt favorituttryck varje dag" nameAr="تذكير بعبارة إسلامية من المفضلة" checked={islamicFavReminder} onChange={handleIslamicFavReminder} />
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '4px 2px 0' }}>
+                  Av som standard, och notistillstånd begärs först när du slår på den. I appen: en lokal notis varje dag vid vald tid med ett islamiskt uttryck ur dina favoriter. På webben visas den när sidan öppnas efter vald tid, inte när sidan är stängd.
+                  <br />
+                  <span dir="rtl">مطفأ افتراضياً، ولا يُطلب إذن الإشعارات إلا عند تفعيله. في التطبيق: إشعار محلي كل يوم في الوقت الذي تختاره بعبارة إسلامية من مفضلتك. على الويب يظهر عند فتح الصفحة بعد الوقت المختار، لا وهي مغلقة.</span>
+                </p>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', fontSize: '0.9rem' }}>
+                  <span>🕌 Islamisk favorittid · <span dir="rtl">وقت تذكير عبارة المفضلة</span></span>
+                  <input type="time" data-testid="islamic-fav-reminder-time" value={islamicFavAt}
+                    aria-label="Tid för islamisk favoritpåminnelse · وقت تذكير عبارة المفضلة الإسلامية"
+                    onChange={(e) => handleIslamicFavTime(e.target.value)}
                     style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                 </label>
               </div>
@@ -397,6 +490,10 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
           <Section id="info" icon="ℹ️" titleSv="Information" titleAr="معلومات">
             <button onClick={onOpenChangelog} style={{ ...styles.button, width: '100%', marginBottom: '8px', textAlign: 'left' }}>📋 Changelog / سجل التحديثات</button>
             <button onClick={onOpenDeviceInfo} style={{ ...styles.button, width: '100%', textAlign: 'left' }}>🖥️ Enhetsinfo / معلومات الجهاز</button>
+            <div data-testid="search-fields-info" dir="rtl" style={{ textAlign: 'right', fontSize: '0.85rem', color: 'var(--text-main)', lineHeight: 1.7, margin: '10px 2px 2px' }}>
+              <strong>حقول البحث السبعة:</strong> الكلمة السويدية وصيغ تصريفها · الترجمة العربية ومعناها الموسع · جملة المثال السويدية وترجمتها العربية · الجذر العربي الثلاثي · العبارات متعددة الكلمات · المصطلحات العامية · العبارات الإسلامية
+              <br /><span dir="ltr" style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>Sju sökfält: svenskt ord och böjningar · arabisk översättning · exempelmening · arabisk rot · fraser · dialektuttryck · islamiska uttryck</span>
+            </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '12px 2px 2px' }}>
               Ordbas: Lexin (svensk–arabiskt lexikon) från Institutet för språk och folkminnen (Isof), CC BY 4.0.
               <br />

@@ -16,6 +16,86 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.1',
+        date: '21 Dec 2026',
+        titleSv: 'Bank, skatt, domstol och rättigheter',
+        titleAr: 'المصرف والضرائب والمحكمة والحقوق',
+        changes: [
+            { type: 'feature', sv: 'Bank, skatter, domstol och rättigheter:', ar: 'المصرف والضرائب والمحكمة والحقوق:', detailSv: 'Två nya situationslistor, nu trettiotre, kategoriserade under arbete och studier', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم ثلاثاً وثلاثين، مصنّفتين في عمل ودراسة وعدّادات الرقائق تعكس النتيجة' },
+            { type: 'improvement', sv: 'Dubbletter granskade:', ar: 'حسم مكرر فحص الكلمات:', detailSv: '609 rader med samma svenska och arabiska granskades; bara 3 exakt likadana togs bort, resten är olika betydelser och behölls', detailAr: 'فُحصت 609 صفوف بنفس السويدية والعربية؛ حُذفت 3 مطابقة حرفياً فقط وبقيت البقية لأنها معانٍ مختلفة، وhapp وvitögat بقيت ترجمتهما في تعبيرهما لأن المصدر لا يثبت ترجمة قصيرة لهما وحدهما' },
+            { type: 'improvement', sv: 'Favoritantal vid sortering:', ar: 'شارة عدّاد المفضلة عند الترتيب:', detailSv: 'Sortera favoriter först så visar sorteringsknappen hur många favoriter som finns i resultaten', detailAr: 'عند ترتيب المفضلة أولاً يعرض زر الترتيب شارة بعدد المفضلة في النتائج الحالية' },
+            { type: 'fix', sv: 'Maskulin dual och brutna plural hittas:', ar: 'المثنى المذكر وجمع التكسير يجدان الأصل:', detailSv: 'Mualiman, atfal, madaris, tullab och kutub hittar stammen, utan att ord som awqat bryts', detailAr: 'معلمان وأطفال ومدارس وطلاب وكتب تجد أصلها، بدرجة تحت المطابقة الكاملة ودون كسر كلمات تنتهي أصلاً بهذه الحروف' },
+            { type: 'feature', sv: 'Sorterade resultat som bildkort:', ar: 'بطاقة صورة لنتائج مرتبة:', detailSv: 'Dela de sju första sorterade sökresultaten som ett bildkort med ett tryck', detailAr: 'شارك أول سبع نتائج مرتبة بترتيبها الحالي بصورة بطاقة واحدة بضغطة' },
+            { type: 'improvement', sv: 'Versionen i sidhuvudet:', ar: 'رقم النسخة في الترويسة:', detailSv: 'Appens versionsnummer visas alltid bredvid namnet Snabba Lexin', detailAr: 'رقم نسخة التطبيق يظهر دائماً بجانب اسم Snabba Lexin في الترويسة بلا قص' },
+            { type: 'feature', sv: 'Sammansatta ord delas upp:', ar: 'تفكيك الكلمات المركبة:', detailSv: 'Ett sammansatt ord som saknas helt, som Bolagsengagemang, delas i delar som finns i ordboken med varje dels översättning', detailAr: 'الكلمة المركبة الغائبة كاملة مثل Bolagsengagemang تُفكك لأجزاء موجودة في القاموس بترجمة كل جزء وبشارة كلمة مركبة، جزأين أو ثلاثة، دون اختراع معنى للكل' },
+            { type: 'improvement', sv: 'Kontrast i sortering och historik:', ar: 'تباين زر الترتيب ولوحته وبطاقة الحافظة:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge och är över gränsen', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين لزر الترتيب ولوحته وبطاقة حافظة البحث وكلها فوق الحد' }
+        ]
+    },
+    {
+        version: 'v3.4.0',
+        date: '21 Dec 2026',
+        titleSv: 'Bibliotek och universitet, sortering och sökhistorik',
+        titleAr: 'المكتبة والجامعة وترتيب النتائج وحافظة البحث',
+        changes: [
+            { type: 'feature', sv: 'Bibliotek, studier, universitet och tentor:', ar: 'المكتبة والدراسة والجامعة والامتحانات:', detailSv: 'Två nya situationslistor, nu trettioen, kategoriserade under arbete och studier', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم إحدى وثلاثين، مصنّفتين في عمل ودراسة وعدّادات الرقائق تعكس النتيجة' },
+            { type: 'fix', sv: 'Feminin dual och plural hittas:', ar: 'المثنى والجمع المؤنث يجدان الأصل:', detailSv: 'Mualimatan och mualimat hittar mualima, utan att ord som awqat bryts', detailAr: 'معلمتان ومعلمات تجدان معلمة، بدرجة تحت المطابقة الكاملة ودون كسر كلمات تنتهي أصلاً بات أو تان' },
+            { type: 'feature', sv: 'Kategoriserat veckofavoritkort:', ar: 'بطاقة مفضلة الأسبوع مصنّفة:', detailSv: 'Veckans favoriter som bildkort bär nu sin kategori med ordtyper', detailAr: 'بطاقة صورة مفضلة الأسبوع تحمل تصنيفها بأنواع كلماتها في الصورة ونص المشاركة' },
+            { type: 'improvement', sv: 'Snabbval dialekt och islamiskt:', ar: 'تركيبة عامية وإسلامية فقط:', detailSv: 'Ett tredje snabbval för sökfälten bredvid bara ordbok och bara uttryck, valet sparas', detailAr: 'تركيبة حقول ثالثة بجانب قاموس فقط وعبارات فقط، تعدّل المفاتيح والعدّاد وتقيّد البحث فعلاً وتُحفظ' },
+            { type: 'improvement', sv: 'Påminnelsen öppnar sitt uttryck:', ar: 'تذكير العبارة يفتح بطاقتها:', detailSv: 'Tryck på påminnelsen om ett islamiskt favorituttryck så öppnas just det uttryckets kort', detailAr: 'ضغط تذكير عبارة المفضلة يفتح بطاقة العبارة نفسها مميزة في شاشة العبارات لا الشاشة العامة' },
+            { type: 'feature', sv: 'Sortera sökresultat:', ar: 'ترتيب نتائج البحث:', detailSv: 'Sortera efter närmast, svenska, arabiska, ordtyp, favoriter först eller kortast; valet sparas och dubbletter slås ihop med antal betydelser', detailAr: 'رتّب بالأقرب أو السويدية أو العربية أو نوع الكلمة أو المفضلة أولاً أو الأقصر أولاً، يُحفظ اختيارك ويُطبق فوراً، والمكرر مدمج في صف واحد بشارة عدد معانيه وشارة المفضلة كاملة بلا قص' },
+            { type: 'improvement', sv: 'Kompakt sökhistorik:', ar: 'حافظة بحث مضغوطة:', detailSv: 'Senaste sökningar i korta rader med översättning och radera bredvid ordet, utan klocka och utan dubbletter', detailAr: 'آخر عمليات البحث صفوف قصيرة بترجمة كل كلمة وحذف قريب منها، بلا أيقونة ساعة مكررة وبلا تكرار باختلاف حالة الأحرف' },
+            { type: 'improvement', sv: 'Kontrast i snabbval och favoritkort:', ar: 'تباين أزرار التركيبات وبطاقة المفضلة الإسلامية:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge och är över gränsen', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين لأزرار تركيبات الحقول وبطاقة المفضلة الإسلامية في مفضلتي وكلها فوق الحد' }
+        ]
+    },
+    {
+        version: 'v3.3.9',
+        date: '21 Dec 2026',
+        titleSv: 'Veterinär och park, islamiska favoriter, plural på arabiska',
+        titleAr: 'البيطري والحديقة ومفضلة العبارات وبحث الجمع والملكية',
+        changes: [
+            { type: 'feature', sv: 'Veterinär, djur, park och utflykt:', ar: 'الطبيب البيطري والحيوانات والحديقة العامة والرحلات:', detailSv: 'Två nya situationslistor, nu tjugonio, kategoriserade under hälsa och vardag', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم تسعاً وعشرين، مصنّفتين في صحة ويومي وعدّادات الرقائق تعكس النتيجة' },
+            { type: 'feature', sv: 'Islamiska favoriter i Mina favoriter:', ar: 'مفضلة العبارات الإسلامية في مفضلتي:', detailSv: 'Stjärnmärkta islamiska uttryck visas i favoritfliken med sitt märke och tas bort på plats', detailAr: 'العبارات الإسلامية المنجّمة تظهر في تبويب مفضلتي مع كلمات القاموس بشارتها، وحذفها من هناك يحدّث في مكانها بلا إعادة تحميل' },
+            { type: 'improvement', sv: 'Snabbval för sökfält:', ar: 'تركيبات حقول بحث جاهزة:', detailSv: 'Bara ordbok eller bara uttryck med ett tryck i sökfältspanelen, valet sparas', detailAr: 'قاموس فقط أو عبارات فقط بضغطة في لوحة حقول البحث، تعدّل المفاتيح والعدّاد وتقيّد البحث فعلاً وتُحفظ' },
+            { type: 'feature', sv: 'Kategoriserat situationskort:', ar: 'بطاقة قائمة موقف مصنّفة:', detailSv: 'Situationslistans bildkort bär nu sin kategorietikett', detailAr: 'بطاقة صورة قائمة المواقف كاملة تحمل رقاقة تصنيفها في الصورة ونص المشاركة' },
+            { type: 'feature', sv: 'Islamiskt favorituttryck varje dag:', ar: 'تذكير بعبارة إسلامية من المفضلة:', detailSv: 'En valfri daglig påminnelse vid vald tid med ett islamiskt uttryck ur dina favoriter, av som standard', detailAr: 'تذكير يومي اختياري في وقت تختاره بعبارة إسلامية من مفضلتك بجانب تذكير الكلمة، مطفأ افتراضياً ولا إذن إلا بتفعيله' },
+            { type: 'fix', sv: 'Arabisk plural och ägande hittas:', ar: 'بحث الجمع وضمائر الملكية يجد الأصل:', detailSv: 'Mutadaminun och mutadaminin hittar mutadamin, och kitabha, kitabhum, katibuhu och katibuhuma hittar kitab och katib', detailAr: 'متضامنون ومتضامنين يجدان متضامن، وكتابها وكتابهم يجدان كتاب، وكاتبه وكاتبهم وكاتبها وكاتبهما يجدان كاتب، بدرجة تحت المطابقة الكاملة' },
+            { type: 'improvement', sv: 'Kontrast i kategorichips:', ar: 'تباين رقائق التصنيف:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge för kategorichipsen i situationer och islamiska uttryck', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين لرقائق تصنيف مواقف والعبارات الإسلامية وكلها فوق الحد' }
+        ]
+    },
+    {
+        version: 'v3.3.8',
+        date: '21 Dec 2026',
+        titleSv: 'Kontor och sport, favoritkort, dialekt på svenska',
+        titleAr: 'المكتب والرياضة وبطاقة المفضلة والعامية بالسويدية',
+        changes: [
+            { type: 'feature', sv: 'Kontor, möten, sport och träning:', ar: 'المكتب والاجتماعات والرياضة واللياقة:', detailSv: 'Två nya situationslistor, nu tjugosju, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم سبعاً وعشرين، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Veckans favoriter och islamiskt uttryck som bildkort:', ar: 'مفضلة الأسبوع وعبارة إسلامية بصورة بطاقة:', detailSv: 'Upp till sju favoritord eller ett valt islamiskt uttryck delas som ett bildkort', detailAr: 'حتى سبع كلمات من مفضلتك بتناوب أسبوعي أو عبارة إسلامية مختارة تُشارك بصورة بطاقة واحدة' },
+            { type: 'improvement', sv: 'Dialekt hittas även på svenska:', ar: 'العامية تُوجد بالسويدية أيضاً:', detailSv: 'Sök den ungefärliga svenska motsvarigheten så visas dialekt- eller islamkortet, och islamiska uttryck läses på arabiska vid tryck', detailAr: 'ابحث بالمقابل السويدي التقريبي فتظهر بطاقة المصطلح العامي أو العبارة الإسلامية، والعبارة الإسلامية تُنطق بالعربية عند ضغط بطاقتها وبجانبها زر السويدية' },
+            { type: 'feature', sv: 'Favoritord varje dag:', ar: 'تذكير بكلمة من المفضلة:', detailSv: 'En valfri daglig påminnelse vid vald tid med ett ord ur dina favoriter, av som standard', detailAr: 'تذكير يومي اختياري في وقت تختاره بكلمة من مفضلتك بجانب تنبيه المستحق، مطفأ افتراضياً ولا إذن إلا بتفعيله' },
+            { type: 'fix', sv: 'Favoritstjärnan uppdateras på plats:', ar: 'نجمة المفضلة تتحدث في مكانها:', detailSv: 'Tryck på stjärnan så uppdateras stjärna, radfärg och märke direkt utan ny sökning, omladdning eller hopp i listan', detailAr: 'ضغطة النجمة تحدّث النجمة وخلفية الصف وشارة في مفضلتي فوراً في مكانها بلا إعادة بحث ولا تحميل ولا قفزة تمرير' },
+            { type: 'feature', sv: 'Istikhara:', ar: 'الاستخارة:', detailSv: 'Salat al-istikhara, dess åkallan och Allahumma inni astakhiruka bi-ilmik finns nu bland de islamiska uttrycken', detailAr: 'صلاة الاستخارة ودعاء الاستخارة واللهم إني أستخيرك بعلمك صارت في العبارات الإسلامية ويجدها البحث بكلمة استخارة وحدها' },
+            { type: 'improvement', sv: 'Sju sökfält i Information:', ar: 'حقول البحث السبعة في معلومات:', detailSv: 'Inställningar, Information visar de sju sökfälten på arabiska först', detailAr: 'الإعدادات ثم معلومات تعرض حقول البحث السبعة بالعربية أولاً: الكلمة وتصريفها والترجمة والمثال والجذر والعبارات والعامية والإسلامية' },
+            { type: 'feature', sv: 'Sökfält-knapp 7/7:', ar: 'زر حقول البحث 7/7:', detailSv: 'Knappen bredvid sökfältet öppnar sju omkopplare; stäng av ett fält så försvinner dess träffar direkt och valet sparas', detailAr: 'الزر بجانب شريط البحث يفتح سبعة مفاتيح؛ إطفاء حقل يخفي نتائجه فوراً من البحث ويُحفظ اختيارك والعدّاد يعكس المفعّل' },
+            { type: 'feature', sv: 'Egen flik för situationer:', ar: 'تبويب مواقف مستقل:', detailSv: 'Situationslistorna flyttade till en egen flik med kategorier: hälsa, arbete och studier, vardag och resa', detailAr: 'قوائم المواقف انتقلت إلى شاشة مستقلة بتبويب خامس ورقائق تصنيف: صحة وعمل ودراسة ويومي وسفر، وشاشة البحث بلا شبكة القوائم' },
+            { type: 'feature', sv: 'Egen skärm för islamiska uttryck:', ar: 'شاشة خاصة للعبارات الإسلامية:', detailSv: 'Alla islamiska uttryck med sökning och kategorier: dagliga åkallan, hälsningar, böner, tillfällen och koraniska', detailAr: 'كل العبارات الإسلامية ببحث داخلها ورقائق تصنيف: أذكار يومية وتحيات ودعوات ومناسبات وقرآنية، تُفتح من مواقف ومن البحث بلا تبويب سادس' },
+            { type: 'improvement', sv: 'Kontrast i dialektkort och märken:', ar: 'تباين بطاقة العامية والشارات:', detailSv: 'Kontrasten mäts i kvalitetsgrinden i ljust och mörkt läge för dialektkortet samt fras- och favoritmarkena', detailAr: 'التباين يُقاس في بوابة الجودة بالوضعين الفاتح والداكن لبطاقة العامية وشارة العبارة وشارة المفضلة وكلها فوق الحد' }
+        ]
+    },
+    {
+        version: 'v3.3.7',
+        date: '21 Dec 2026',
+        titleSv: 'Parklek och frisörvård, veckans ord som bildkort',
+        titleAr: 'الحديقة واللعب والحلاق والعناية وكلمات الأسبوع بصورة',
+        changes: [
+            { type: 'feature', sv: 'Parklek och frisörvård:', ar: 'الحديقة واللعب والحلاق والعناية:', detailSv: 'Två nya situationslistor, nu tjugofem, med ord ur ordboken', detailAr: 'قائمتا مواقف جديدتان فصارت القوائم خمساً وعشرين، بكلمات من القاموس نفسه' },
+            { type: 'feature', sv: 'Veckans ord som bildkort:', ar: 'كلمات الأسبوع بصورة بطاقة:', detailSv: 'Veckans sju ord delas som ett bildkort, och dagens ords exempelmening läses högt efter översättningen', detailAr: 'كلمات الأسبوع السبع تُشارك بصورة بطاقة واحدة، وجملة مثال كلمة اليوم تُنطق بعد ترجمتها عند فتحها' },
+            { type: 'improvement', sv: 'Skjut upp till vald tid, hörsäkerhet:', ar: 'تأجيل لوقت مختار وثقة التعرف:', detailSv: 'Påminnelsen skjuts upp till en tid du väljer i tidväljaren, och röstsöket visar igenkänningssäkerheten när systemet ger den', detailAr: 'التنبيه يُؤجَّل إلى وقت تختاره من منتقي الوقت، والبحث الصوتي يعرض نسبة ثقة التعرف حين يعطيها النظام فعلاً' },
+            { type: 'improvement', sv: 'Senaste sökningar och frassökning:', ar: 'آخر عمليات البحث وبحث العبارات:', detailSv: 'Senaste sökningar visas direkt under sökfältet, och flerrordiga fraser som Hysa agg hittas med hela frasen först', detailAr: 'آخر عمليات البحث تظهر فوراً تحت شريط البحث، والعبارات متعددة الكلمات مثل Hysa agg تُوجد بالعبارة الكاملة أولاً ثم كلماتها' },
+            { type: 'improvement', sv: 'Favoriter syns tydligt, lugnare detaljer:', ar: 'المفضلة واضحة وتفاصيل أهدأ:', detailSv: 'Favoriter har fylld guldstjärna, ljusgul rad och märket I mina favoriter; detaljsidan har ren topplist och små åtgärdschips', detailAr: 'المفضلة نجمة ذهبية ممتلئة وصف أصفر فاتح وشارة في مفضلتي، وصفحة التفاصيل بشريط علوي نظيف ورقائق إجراءات صغيرة وسط الشاشة' },
+            { type: 'feature', sv: 'Dialekt och islamiska uttryck:', ar: 'عامية وعبارات إسلامية:', detailSv: 'Ett kurerat lager med femtio dialektuttryck och tvåhundra islamiska uttryck med ungefärlig svensk motsvarighet, inte från Lexin', detailAr: 'طبقة منسّقة فيها خمسون مصطلحاً عامياً ومئتا عبارة إسلامية بمقابل سويدي تقريبي معلن، ليست من Lexin' }
+        ]
+    },
+    {
         version: 'v3.3.6',
         date: '20 Dec 2026',
         titleSv: 'Vinter och transport, dagens ord som bildkort',

@@ -17,7 +17,7 @@ describe('recent searches on search focus', () => {
     });
     it('shows only when search focused and empty, with clear and per-chip remove', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
-        expect(home).toContain("activeTab === 'search' && searchFocused && !searchTerm && history.length > 0");
+        expect(home).toContain("activeTab === 'search' && searchFocused && !searchTerm && (");
         expect(home).toContain('data-testid="recent-searches"');
         expect(home).toContain('data-testid="history-chip-remove"');
         expect(home).toContain('history.slice(0, 8)');

@@ -14,7 +14,7 @@ describe('3.3.1 features', () => {
         expect(mechanic!.words.length).toBe(12);
         expect(mechanic!.words).toContain('mekaniker');
         expect(mechanic!.words).toContain('bil');
-        expect(SITUATIONS.length).toBe(23);
+        expect(SITUATIONS.length).toBe(33);
         const lists = fs.readFileSync('src/components/SituationLists.tsx', 'utf8');
         expect(lists).toContain("affär: 'دكان'");
         expect(lists).toContain("däck: 'إطار'");

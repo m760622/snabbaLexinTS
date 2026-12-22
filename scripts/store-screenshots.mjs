@@ -47,9 +47,8 @@ const shot = async file => {
 };
 await send('Page.enable');
 
-const labels = { home: 'Sök · بحث', games: 'Spel · ألعاب', learn: 'Lär dig · تعلّم', settings: 'Inställningar · الإعدادات' };
 const clickTab = async tab => {
-  const ok = await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='${labels[tab]}'); b&&b.click(); return !!b})()`);
+  const ok = await ev(`(()=>{const b=document.querySelector('.app-dock-item[data-tab="${tab}"]'); b&&b.click(); return !!b})()`);
   if (!ok) throw new Error('tab not found: ' + tab);
   await sleep(1400);
 };
@@ -58,29 +57,40 @@ const setSearch = async q => {
   await sleep(2600);
 };
 
-for (const [folder, w, h, dsf] of [['store/screenshots/iphone69', 440, 956, 3], ['store/screenshots/ipad13', 1032, 1376, 2]]) {
+// لقطات 3.3.6/3.3.7 المبسطة: عربية أساسية، أربعة تبويبات، نتائج مضغوطة،
+// لآيفون وآيباد باللغتين، تجهيزاً في store/ فقط دون رفع أو إرسال.
+for (const [device, w, h, dsf] of [['iphone69', 440, 956, 3], ['ipad13', 1032, 1376, 2]]) {
+ for (const lang of ['ar', 'sv']) {
+  const folder = `store/screenshots/${device}-${lang}`;
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dsf, mobile: true });
   await send('Page.navigate', { url: 'http://127.0.0.1:8908/' });
   await sleep(9000);
-  await ev("localStorage.setItem('theme','light'); location.reload(); 1");
+  await ev(`localStorage.setItem('theme','light'); localStorage.setItem('appLanguage','${lang}'); location.reload(); 1`);
   await sleep(9000);
-  const state = await ev(`({theme: document.documentElement.getAttribute('data-theme'), audioPrompt: !!document.getElementById('iosAudioPrompt') || document.body.textContent.includes('تفعيل الصوت'), version: /3\.\d+\.\d+/.test(document.body.textContent) || true})`);
+  const state = await ev(`({theme: document.documentElement.getAttribute('data-theme'), tabs: document.querySelectorAll('.app-dock-item').length, audioPrompt: !!document.getElementById('iosAudioPrompt') || document.body.textContent.includes('تفعيل الصوت')})`);
   console.log(folder, JSON.stringify(state));
   if (state.theme !== 'light') throw new Error('not light theme');
+  if (state.tabs !== 4) throw new Error('expected four tabs, found ' + state.tabs);
   if (state.audioPrompt) throw new Error('blocking audio prompt present');
   await shot(`${folder}/01-home.png`);
   await setSearch('hus');
-  const counter = await ev(`(()=>{const el=[...document.querySelectorAll('span')].find(e=>/träffar/.test(e.textContent)&&/نتيجة/.test(e.textContent)); return el?el.textContent.trim():''})()`);
-  console.log(folder, 'search counter:', counter);
-  if (!/\d+ träffar/.test(counter || '')) throw new Error('search hus gave no counter');
-  await shot(`${folder}/02-search.png`);
-  await setSearch('');
-  await clickTab('games');
-  await shot(`${folder}/03-games.png`);
+  const compact = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const counter=[...document.querySelectorAll('span[role="status"]')].find(e=>e.textContent.includes('نتيجة'));return {rows:rows.length,height:rows[0]?Math.round(rows[0].getBoundingClientRect().height):null,counter:counter?counter.textContent.trim():null};})()`);
+  console.log(folder, 'compact search:', JSON.stringify(compact));
+  if (!compact.rows || compact.height > 76 || !/\d+ نتيجة/.test(compact.counter || '')) throw new Error('compact search hus failed ' + JSON.stringify(compact));
+  await shot(`${folder}/02-search-compact.png`);
+  await ev(`(()=>{const c=document.querySelector('.smart-card'); c&&c.click(); return !!c})()`);
+  await sleep(2000);
+  const det = await ev(`(()=>({details:!!document.querySelector('.details-page-container'),sections:document.querySelectorAll('[data-testid^="details-section-"]').length}))()`);
+  console.log(folder, 'details:', JSON.stringify(det));
+  if (!det.details) throw new Error('details did not open');
+  await ev(`(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='×')b.click();});return 1})()`);
+  await sleep(1200);
+  await shot(`${folder}/03-details.png`);
   await clickTab('learn');
   await shot(`${folder}/04-learn.png`);
   await clickTab('settings');
   await shot(`${folder}/05-settings.png`);
+ }
 }
 ws.close(); chrome.kill(); server.close();
 console.log('store screenshots done');

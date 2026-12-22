@@ -73,7 +73,7 @@ describe('accessible names', () => {
 
   it('bottom navigation is four Arabic tabs (3.3.6)', () => {
     const home = read('src/HomeView.tsx');
-    for (const t of ["'search', 'learn', 'favorites', 'settings'", 'learn-games-entry', 'settings-add-entry', 'settings-profile-entry'])
+    for (const t of ["'search', 'situations', 'learn', 'favorites', 'settings'", 'learn-games-entry', 'settings-add-entry', 'settings-profile-entry'])
       expect(home).toContain(t);
   });
 

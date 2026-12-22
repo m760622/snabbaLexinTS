@@ -8,14 +8,18 @@ import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearch
 import { detectVoiceLang } from './utils/voiceLang';
 import { DailyContentService, DailyContent } from './services/daily-content.service';
 import { DetailsView } from './DetailsView';
-import { REMINDER_OPEN_EVENT, REMINDER_STUDY_EVENT, REMINDER_SNOOZE_EVENT, initReminderOpenListener, scheduleSnoozeReminder } from './services/reminder.service';
+import { REMINDER_OPEN_EVENT, REMINDER_STUDY_EVENT, REMINDER_SNOOZE_EVENT, REMINDER_OPEN_ISLAMIC_EVENT, initReminderOpenListener, scheduleSnoozeReminder } from './services/reminder.service';
 import { QuizComponent } from './components/QuizComponent';
 import { DailyCard } from './components/DailyCard';
 import { MistakesView } from './MistakesView';
 import { mistakesManager } from './services/mistakes.service';
-import { HomeExtras } from './components/HomeExtras';
+import { HomeExtras, buildLinesCardImage, resultsCardLines } from './components/HomeExtras';
+import { SituationLists } from './components/SituationLists';
+import { IslamicScreen, getIslamicFavorites, toggleIslamicFavorite } from './components/IslamicScreen';
+import { dialectMatches, DIALECT_TERMS } from './data/dialectData';
 import StudyView from './views/Study/StudyView';
 import { QuizStats } from './services/quiz-stats.service';
+import { SHELL_VERSION } from './version';
 import { Achievements } from './services/achievements.service';
 // @ts-ignore
 import FullSettings from './views/Settings/FullSettings';
@@ -78,28 +82,31 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
     // والتعريف والصيغ والمثال في التفاصيل لا في النتيجة.
     if (density === 'compact') {
         return (
-            <div className="smart-card smart-card-compact" data-testid="result-row-compact" onClick={onClick}
-                style={{ '--glow-color': primaryColor } as React.CSSProperties}>
+            <div className={`smart-card smart-card-compact ${isFav ? 'is-favorite' : 'not-favorite'}`} data-testid="result-row-compact" data-favorite={isFav ? '1' : '0'} onClick={onClick}
+                style={{ '--glow-color': primaryColor, background: isFav ? 'var(--fav-bg)' : undefined, borderColor: isFav ? '#f59e0b' : undefined } as React.CSSProperties}>
                 <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
                 <div className="compact-text">
                     <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
-                    <div className="compact-arabic" dir="rtl">{word.arabic || 'لا توجد ترجمة'}</div>
+                    <div className="compact-arabic" dir="rtl"><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
                 <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
                     aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
-                <button className={`smart-btn icon-only compact-btn ${isFav ? 'active' : ''}`} onClick={(e) => handleFav(e as any)}
+                <button className={`smart-btn icon-only compact-btn fav-star ${isFav ? 'active is-favorite' : 'not-favorite'}`} data-testid="fav-star" onClick={(e) => handleFav(e as any)}
                     aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
-                    title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}
-                    style={isFav ? { background: '#f59e0b', borderColor: '#f59e0b', color: '#fff' } : {}}>⭐</button>
+                    title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill={isFav ? '#f59e0b' : 'none'} stroke={isFav ? '#d97706' : '#9ca3af'} strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                </button>
             </div>
         );
     }
 
     return (
         <div
-            className="smart-card"
+            className={`smart-card ${isFav ? 'is-favorite' : 'not-favorite'}`}
+            data-testid="result-row-comfortable"
+            data-favorite={isFav ? '1' : '0'}
             onClick={onClick}
-            style={{ '--glow-color': primaryColor } as React.CSSProperties}
+            style={{ '--glow-color': primaryColor, background: isFav ? 'var(--fav-bg)' : undefined, borderColor: isFav ? '#f59e0b' : undefined } as React.CSSProperties}
         >
             {/* Progress Bar */}
             <div className="progress-bar">
@@ -134,12 +141,12 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                             </svg>
                         </button>
-                        <button className={`smart-btn icon-only ${isFav ? 'active' : ''}`}
+                        <button className={`smart-btn icon-only fav-star ${isFav ? 'active is-favorite' : 'not-favorite'}`} data-testid="fav-star"
                             onClick={(e) => handleFav(e as any)}
                             aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
                             title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}
-                            style={isFav ? { background: '#f59e0b', borderColor: '#f59e0b', color: '#fff' } : {}}>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                            >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill={isFav ? '#f59e0b' : 'none'} stroke={isFav ? '#d97706' : '#9ca3af'} strokeWidth="2">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                             </svg>
                         </button>
@@ -157,7 +164,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                         )}
                     </div>
                     <div className="arabic-text smart-translation" dir="rtl">
-                        {word.arabic || 'لا توجد ترجمة'}
+                        {word.arabic || 'لا توجد ترجمة'}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}
                     </div>
                 </div>
 
@@ -170,7 +177,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
             </div>
         </div>
     );
-}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density);
+}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.compoundPart === n.word.compoundPart && p.word.meaningsCount === n.word.meaningsCount);
 
 // --- Sub Views ---
 
@@ -202,6 +209,9 @@ const HomeViewInner: React.FC = () => {
     const [lexinSearchReady, setLexinSearchReady] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [favoritesSet, setFavoritesSet] = useState<Set<string>>(new Set());
+    // ضغطة النجمة تحدّث مكانها فقط (3.3.8): مرجع لأحدث مفضلة يقرأه البحث عند الحاجة
+    // دون أن تكون المفضلة تبعية لأثر البحث، فلا إعادة بحث ولا تحميل ولا وميض ولا قفزة تمرير.
+    const favoritesRef = useRef<Set<string>>(new Set());
     const [mistakesCount, setMistakesCount] = useState(0);
     const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
     const [dailyContent, setDailyContent] = useState<DailyContent | null>(null);
@@ -211,9 +221,59 @@ const HomeViewInner: React.FC = () => {
     const [isListening, setIsListening] = useState(false);
     // ما سمعه البحث الصوتي (3.3.1): يظهر رقاقة قابلة للتصحيح بضغطة
     const [voiceHeard, setVoiceHeard] = useState('');
+    // نسبة ثقة التعرف الصوتي (3.3.7): تظهر فقط إن أعطاها النظام فعلاً
+    const [voiceConfidence, setVoiceConfidence] = useState<number | null>(null);
     // كثافة النتائج (3.3.6): مضغوطة افتراضياً، تُحفظ وتتغير من الإعدادات
     const [density, setDensity] = useState<'compact' | 'comfortable'>(() => { try { return localStorage.getItem('snabba_density') === 'comfortable' ? 'comfortable' : 'compact'; } catch { return 'compact'; } });
     const [headerScrolled, setHeaderScrolled] = useState(false);
+    // حقول البحث السبعة (3.3.8): مفاتيح مفعّلة افتراضياً وتُحفظ، وإطفاء حقل يخفي نتائجه فوراً
+    const [searchFields, setSearchFields] = useState<Record<string, boolean>>(() => {
+        const all = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true };
+        try { return { ...all, ...JSON.parse(localStorage.getItem('snabba_search_fields') || '{}') }; } catch { return all; }
+    });
+    const [fieldsOpen, setFieldsOpen] = useState(false);
+    const fieldsOnCount = Object.values(searchFields).filter(Boolean).length;
+    const setField = (key: string, on: boolean) => setSearchFields(prev => { const next = { ...prev, [key]: on }; try { localStorage.setItem('snabba_search_fields', JSON.stringify(next)); } catch {} return next; });
+    const resetFields = () => setSearchFields(() => { const all = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true }; try { localStorage.setItem('snabba_search_fields', JSON.stringify(all)); } catch {} return all; });
+    // تركيبات حقول جاهزة (3.3.9): قاموس فقط أو عبارات فقط بضغطة، تُحفظ وتقيّد البحث فعلاً
+    const applyFieldsPreset = (preset: Record<string, boolean>) => setSearchFields(() => { try { localStorage.setItem('snabba_search_fields', JSON.stringify(preset)); } catch {} return preset; });
+    const DICTIONARY_ONLY_FIELDS = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: false, islamic: false };
+    const PHRASES_ONLY_FIELDS = { swedish: false, arabic: false, example: false, root: false, phrase: true, dialect: true, islamic: true };
+    // تركيبة ثالثة (3.4.0): عامية وإسلامية فقط
+    const DIALECT_ISLAMIC_FIELDS = { swedish: false, arabic: false, example: false, root: false, phrase: false, dialect: true, islamic: true };
+    // ترتيب نتائج البحث (3.4.0): يُحفظ ويُطبق فوراً، والأقرب افتراضياً
+    const [sortMode, setSortMode] = useState<string>(() => { try { return localStorage.getItem('snabba_sort_mode') || 'relevance'; } catch { return 'relevance'; } });
+    const [sortOpen, setSortOpen] = useState(false);
+    const chooseSort = (m: string) => { setSortMode(m); setSortOpen(false); try { localStorage.setItem('snabba_sort_mode', m); } catch {} };
+    const SORT_OPTIONS: Array<[string, string]> = [['relevance', 'الأقرب'], ['swedish', 'السويدية أ-ي'], ['arabic', 'العربية أ-ي'], ['type', 'نوع الكلمة'], ['favorites', 'المفضلة أولاً'], ['shortest', 'الأقصر أولاً']];
+    const sortLabel = (SORT_OPTIONS.find(o => o[0] === sortMode) || SORT_OPTIONS[0])[1];
+    // دمج المكرر (3.4.0): نفس الكلمة السويدية بمعانٍ عدة صف واحد بشارة عدد معانيه، ثم الترتيب المختار
+    const displayResults = useMemo(() => {
+        const merged: any[] = []; const byKey = new Map<string, any>();
+        for (const r of results as any[]) {
+            const k = String(r.swedish || '').trim().toLowerCase();
+            const ex = k ? byKey.get(k) : null;
+            if (ex) { ex.meaningsCount = (ex.meaningsCount || 1) + 1; if (!ex.phraseMatch && r.phraseMatch) ex.phraseMatch = true; if (!ex.compoundPart && r.compoundPart) ex.compoundPart = true; }
+            else { const c = { ...r, meaningsCount: 1 }; if (k) byKey.set(k, c); merged.push(c); }
+        }
+        const bySv = (a: any, b: any) => String(a.swedish || '').localeCompare(String(b.swedish || ''), 'sv');
+        switch (sortMode) {
+            case 'swedish': merged.sort(bySv); break;
+            case 'arabic': merged.sort((a, b) => String(a.arabic || '').localeCompare(String(b.arabic || ''), 'ar') || bySv(a, b)); break;
+            case 'type': merged.sort((a, b) => String(a.type || '').localeCompare(String(b.type || '')) || bySv(a, b)); break;
+            case 'favorites': merged.sort((a, b) => (favoritesSet.has(String(b.id)) ? 1 : 0) - (favoritesSet.has(String(a.id)) ? 1 : 0)); break;
+            case 'shortest': merged.sort((a, b) => String(a.swedish || '').length - String(b.swedish || '').length || bySv(a, b)); break;
+        }
+        return merged;
+    }, [results, sortMode, favoritesSet]);
+    // عبارة التذكير المفتوحة بطاقتها نفسها (3.4.0)
+    const [islamicFocusTerm, setIslamicFocusTerm] = useState('');
+    const fieldsPresetActive = (preset: Record<string, boolean>) => Object.keys(preset).every(k => !!searchFields[k] === preset[k]);
+    // مفضلة العبارات الإسلامية في تبويب مفضلتي (3.3.9): تُقرأ عند فتح التبويب، وحذفها يحدّث في مكانها
+    const [islamicFavs, setIslamicFavs] = useState<string[]>(() => getIslamicFavorites());
+    useEffect(() => { if (activeTab === 'favorites') setIslamicFavs(getIslamicFavorites()); }, [activeTab]);
+    const islamicFavTerms = DIALECT_TERMS.filter(t => t.kind === 'islamic' && islamicFavs.includes(t.term)
+        && (!searchTerm.trim() || t.term.includes(searchTerm.trim()) || t.meaningAr.includes(searchTerm.trim())));
     useEffect(() => {
         const onDensity = (e: any) => setDensity(e?.detail === 'comfortable' ? 'comfortable' : 'compact');
         window.addEventListener('snabba-density', onDensity);
@@ -266,10 +326,11 @@ const HomeViewInner: React.FC = () => {
         }
         if (isListening) { VoiceSearchManager.stop(); setIsListening(false); voiceRetryRef.current = 0; return; }
         voiceRetryRef.current = 0;
-        const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean, alternatives?: string[]) => {
+        const ok = VoiceSearchManager.init((transcript: string, isFinal: boolean, alternatives?: string[], confidence?: number) => {
             const clean = transcript.trim().replace(/[.!?]+$/, '');
             if (clean) { setSearchTerm(clean); setVoiceHeard(clean); }
             if (alternatives && alternatives.length > 1) setVoiceAlternatives(alternatives);
+            setVoiceConfidence(typeof confidence === 'number' ? confidence : null);
             if (isFinal) { setIsListening(false); if (clean && voiceReadFirstRef.current) pendingVoiceReadRef.current = true; }
         });
         if (!ok) {
@@ -285,7 +346,8 @@ const HomeViewInner: React.FC = () => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        setFavoritesSet(new Set(FavoritesManager.getAll()));
+        favoritesRef.current = new Set(FavoritesManager.getAll());
+        setFavoritesSet(favoritesRef.current);
 
         // Real history only: a new user opens on a clean home screen
         setHistory(SearchHistoryManager.get());
@@ -330,7 +392,7 @@ const HomeViewInner: React.FC = () => {
         window.addEventListener('openQuiz', handleOpenQuiz);
 
         const unsubscribeFavorites = FavoritesManager.onChange((id, isFav) => {
-            setFavoritesSet(prev => { const next = new Set(prev); if (isFav) next.add(id); else next.delete(id); return next; });
+            setFavoritesSet(prev => { const next = new Set(prev); if (isFav) next.add(id); else next.delete(id); favoritesRef.current = next; return next; });
         });
 
         // Real counters only: read the user's actual stored data,
@@ -409,8 +471,11 @@ const HomeViewInner: React.FC = () => {
         window.addEventListener(REMINDER_STUDY_EVENT, onStudy);
         const onSnooze = (e: any) => { scheduleSnoozeReminder(new Date(), e?.detail?.option || '1h'); };
         window.addEventListener(REMINDER_SNOOZE_EVENT, onSnooze);
-        const stopNative = initReminderOpenListener(openWord, openStudy);
-        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); window.removeEventListener(REMINDER_STUDY_EVENT, onStudy); window.removeEventListener(REMINDER_SNOOZE_EVENT, onSnooze); stopNative(); };
+        const openIslamic = (term?: string) => { setSelectedWordId(null); setIslamicFocusTerm(term || ''); setActiveTab('islamic'); };
+        const onIslamic = (e: Event) => openIslamic(String((e as CustomEvent).detail?.term || ''));
+        window.addEventListener(REMINDER_OPEN_ISLAMIC_EVENT, onIslamic);
+        const stopNative = initReminderOpenListener(openWord, openStudy, openIslamic);
+        return () => { window.removeEventListener(REMINDER_OPEN_EVENT, onEvent); window.removeEventListener(REMINDER_STUDY_EVENT, onStudy); window.removeEventListener(REMINDER_SNOOZE_EVENT, onSnooze); window.removeEventListener(REMINDER_OPEN_ISLAMIC_EVENT, onIslamic); stopNative(); };
     }, []);
 
     useEffect(() => {
@@ -427,11 +492,12 @@ const HomeViewInner: React.FC = () => {
         const mode = activeTab === 'favorites' ? 'favorites' : 'all';
         if (!term && mode !== 'favorites') { setResults([]); return; }
         setIsLoading(true);
+        (window as any).__snabbaSearchCount = ((window as any).__snabbaSearchCount || 0) + 1;
         searchWorkerRef.current?.postMessage({
             type: 'SEARCH',
-            payload: { options: { query: term, mode: mode, type: 'all', sort: 'relevance' }, favIds: Array.from(favoritesSet) }
+            payload: { options: { query: term, mode: mode, type: 'all', sort: 'relevance', fields: searchFields }, favIds: Array.from(favoritesRef.current) }
         });
-    }, [searchTerm, activeTab, isDataReady, favoritesSet, lexinSearchReady]);
+    }, [searchTerm, activeTab, isDataReady, lexinSearchReady, searchFields]);
 
     const handleTabChange = (tab: string) => {
         HapticManager.light();
@@ -518,11 +584,19 @@ const HomeViewInner: React.FC = () => {
                 <div style={styles.header} className={`app-header${headerScrolled ? ' app-header--scrolled' : ''}`}>
                     <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
-                        <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26` }}>Snabba Lexin</div>
+                        <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26`, whiteSpace: 'nowrap' }}>Snabba Lexin <span data-testid="app-version" dir="ltr" style={{ opacity: 0.85, fontSize: '0.82em', fontWeight: 800 }}>v{SHELL_VERSION}</span></div>
 
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow} className="app-search-row">
+                            <button data-testid="search-fields-button" aria-expanded={fieldsOpen} aria-label={`حقول البحث ${fieldsOnCount} من 7 · Sökfält ${fieldsOnCount} av 7`} onClick={() => setFieldsOpen(o => !o)}
+                                style={{ flexShrink: 0, width: '84px', minHeight: '54px', borderRadius: '16px', border: 'none', background: '#0d7a6a', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: '6px 4px', boxSizing: 'border-box' }}>
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <svg width="22" height="16" viewBox="0 0 24 18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4"/><circle cx="16" cy="4" r="3" fill="#0d7a6a"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="8" cy="14" r="3" fill="#0d7a6a"/></svg>
+                                    <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: '#0d7a6a', borderRadius: '999px', padding: '1px 8px', fontWeight: 900, fontSize: '0.82rem' }}>{fieldsOnCount}/7</span>
+                                </span>
+                                <span dir="rtl" style={{ fontWeight: 800, fontSize: '0.8rem', lineHeight: 1.1 }}>حقول البحث</span>
+                            </button>
                             <div style={styles.searchBox} className="app-search-box">
                                 <span style={styles.searchIconInside}>🔍</span>
                                 <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={styles.premiumInput} />
@@ -537,9 +611,64 @@ const HomeViewInner: React.FC = () => {
                             </div>
                         </div>
                     )}
+                    {(activeTab === 'search' || activeTab === 'favorites') && fieldsOpen && (
+                        <div dir="rtl" data-testid="search-fields-panel" style={{ margin: '10px 20px 0', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '12px 14px', boxSizing: 'border-box', color: 'var(--text-main)', textAlign: 'right' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                <h3 style={{ fontSize: '1rem', fontWeight: 900, margin: 0 }}>ابحث في</h3>
+                                {fieldsOnCount === 7 && <span data-testid="search-fields-all-on" style={{ background: '#d7f0e8', color: '#0d7a6a', borderRadius: '999px', padding: '2px 10px', fontSize: '0.8rem', fontWeight: 800 }}>الكل مفعّل</span>}
+                            </div>
+                            {([['swedish','الكلمة السويدية وصيغها'],['arabic','الترجمة العربية ومعناها'],['example','جملة المثال وترجمتها'],['root','الجذر العربي'],['phrase','العبارات متعددة الكلمات'],['dialect','المصطلحات العامية'],['islamic','العبارات الإسلامية']] as const).map(([key, label]) => (
+                                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', borderTop: '1px solid var(--glass-border)', padding: '5px 0' }}>
+                                    <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{label}</span>
+                                    <button data-testid={`search-field-${key}`} role="switch" aria-checked={!!searchFields[key]} aria-label={label} onClick={() => setField(key, !searchFields[key])}
+                                        style={{ flexShrink: 0, width: '56px', height: '32px', borderRadius: '999px', border: 'none', cursor: 'pointer', background: searchFields[key] ? '#0d7a6a' : '#c9d4cf', position: 'relative', padding: 0 }}>
+                                        <span style={{ position: 'absolute', top: '3px', insetInlineStart: searchFields[key] ? '27px' : '3px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', color: '#0d7a6a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 900, transition: 'inset-inline-start .15s' }}>{searchFields[key] ? '✓' : ''}</span>
+                                    </button>
+                                </div>
+                            ))}
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
+                                <button data-testid="search-fields-preset-dictionary" aria-pressed={fieldsPresetActive(DICTIONARY_ONLY_FIELDS)} onClick={() => applyFieldsPreset(DICTIONARY_ONLY_FIELDS)} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: '1px solid #0d7a6a', background: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.95rem', cursor: 'pointer' }}>قاموس فقط</button>
+                                <button data-testid="search-fields-preset-phrases" aria-pressed={fieldsPresetActive(PHRASES_ONLY_FIELDS)} onClick={() => applyFieldsPreset(PHRASES_ONLY_FIELDS)} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: '1px solid #0d7a6a', background: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.95rem', cursor: 'pointer' }}>عبارات فقط</button>
+                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: '1px solid #0d7a6a', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.95rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
+                                <button data-testid="search-fields-all" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#084c3f', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>الكل</button>
+                                <button data-testid="search-fields-reset" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#d7f0e8', color: '#0d7a6a', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>إعادة تعيين</button>
+                                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>يُحفظ اختيارك</span>
+                            </div>
+                            <div style={{ fontSize: '0.82rem', marginTop: '8px', fontWeight: 700 }}>إطفاء حقل يخفي نتائجه فوراً من البحث</div>
+                        </div>
+                    )}
+                    {activeTab === 'search' && searchFocused && !searchTerm && (
+                        <div dir="rtl" data-testid="recent-searches" style={{ marginTop: '10px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '12px 14px', boxSizing: 'border-box', color: 'var(--text-main)' }}>
+                            {history.length > 0 && (<>
+                            <div data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                                <h3 style={{ fontSize: '0.9rem', fontWeight: 800, margin: 0 }}>آخر عمليات البحث</h3>
+                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', textDecoration: 'underline', fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer', minHeight: '36px', padding: '4px 8px' }}>مسح الكل</button>
+                            </div>
+                            <div data-testid="history-chips">
+                                {history.slice(0, 8).map((h) => (
+                                    <div key={h.toLowerCase()} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: '2px', borderTop: '1px solid var(--glass-border)', minHeight: '48px', boxSizing: 'border-box' }}>
+                                        <button data-testid="history-chip" dir="auto" onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchTerm(h)} style={{ textAlign: 'right', background: 'transparent', border: 'none', color: 'var(--text-main)', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer', minHeight: '48px', padding: '4px 2px', maxWidth: '78%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h}{voiceAltTranslation(h) && <span dir="rtl" data-testid="history-translation" style={{ opacity: 0.75, fontWeight: 600 }}> · {voiceAltTranslation(h)}</span>}</button>
+                                        <button data-testid="history-chip-remove" aria-label={`Ta bort ${h} · احذف ${h}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.remove(h); setHistory(SearchHistoryManager.get()); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #5c6f66)', fontSize: '0.85rem', cursor: 'pointer', minWidth: '36px', minHeight: '48px', padding: '4px' }}>✕</button>
+                                    </div>
+                                ))}
+                            </div>
+                            </>)}
+                            <div data-testid="search-suggestions" style={{ marginTop: history.length > 0 ? '10px' : 0 }}>
+                                <div style={{ fontSize: '0.85rem', fontWeight: 800, marginBottom: '8px' }}>اقتراحات سريعة</div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                    {['بيت', 'عمل', 'شكراً', 'مدرسة', 'طبيب', 'استخارة', 'hus', 'arbete'].map(q => (
+                                        <button key={q} data-testid="search-suggestion" dir="auto" onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchTerm(q)} style={{ background: 'var(--surface-secondary)', border: '1px solid var(--glass-border)', color: 'var(--text-main)', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 700 }}>{q}</button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div dir="rtl" style={{ fontSize: '0.78rem', opacity: 0.75, marginTop: '8px', fontWeight: 600 }}>يظهر عند الضغط على البحث ويختفي عند الكتابة</div>
+                        </div>
+                    )}
                     {(activeTab === 'search' || activeTab === 'favorites') && voiceHeard && (
                         <div data-testid="voice-heard" role="status" style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap' }}>
-                            <span dir="rtl" style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 سمعت: «{voiceHeard}»{voiceAltTranslation(voiceHeard) && <span data-testid="voice-heard-translation" dir="rtl"> · {voiceAltTranslation(voiceHeard)}</span>}</span>
+                            <span dir="rtl" style={{ fontSize: '0.85rem', fontWeight: 700 }}>🎤 سمعت: «{voiceHeard}»{voiceAltTranslation(voiceHeard) && <span data-testid="voice-heard-translation" dir="rtl"> · {voiceAltTranslation(voiceHeard)}</span>}{voiceConfidence !== null && <span data-testid="voice-confidence" dir="rtl"> · ثقة التعرف {Math.round(voiceConfidence * 100)}%</span>}</span>
                             <button data-testid="voice-heard-correct"
                                 aria-label="Rätta det hörda · صحّح ما سمعته"
                                 onClick={() => { const inp = document.getElementById('searchInput') as HTMLInputElement | null; if (inp) { inp.focus(); inp.select(); } }}
@@ -548,7 +677,7 @@ const HomeViewInner: React.FC = () => {
                             </button>
                             <button data-testid="voice-heard-dismiss"
                                 aria-label="Dölj · إخفاء"
-                                onClick={() => { setVoiceHeard(''); setVoiceAlternatives([]); }}
+                                onClick={() => { setVoiceHeard(''); setVoiceAlternatives([]); setVoiceConfidence(null); }}
                                 style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
                                 ✕
                             </button>
@@ -594,25 +723,9 @@ const HomeViewInner: React.FC = () => {
                             ))}
                         </div>
                     )}
-                    {activeTab === 'search' && searchFocused && !searchTerm && history.length > 0 && (
-                        <div dir="rtl" data-testid="recent-searches" style={{ marginTop: '12px', padding: '0 16px', boxSizing: 'border-box' }}>
-                            <div data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                                <h3 style={{ fontSize: '0.85rem', color: 'var(--text-muted, #5c6f66)', fontWeight: 800, margin: 0 }}>آخر عمليات البحث</h3>
-                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: '#2e9e7b', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', minHeight: '36px', padding: '4px 8px' }}>مسح</button>
-                            </div>
-                            <div data-testid="history-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                {history.slice(0, 8).map((h) => (
-                                    <span key={h.toLowerCase()} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', background: '#f3ecdb', border: '1px solid #e7dcc4', borderRadius: '999px', padding: '2px 6px 2px 12px' }}>
-                                        <button data-testid="history-chip" dir="auto" onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchTerm(h)} style={{ background: 'transparent', border: 'none', color: '#0b3d2e', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', minHeight: '36px', padding: '4px 2px' }}>{h}</button>
-                                        <button data-testid="history-chip-remove" aria-label={`Ta bort ${h} · احذف ${h}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.remove(h); setHistory(SearchHistoryManager.get()); }} style={{ background: 'transparent', border: 'none', color: '#9aa79f', fontSize: '0.75rem', cursor: 'pointer', minWidth: '32px', minHeight: '36px', padding: '4px' }}>✕</button>
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    )}
                 </div>
                 <div style={styles.contentArea}>
-                    {['search', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
+                    {['search', 'situations', 'islamic', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
                         <div style={styles.scrollList} className="app-scroll" key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
                                 <div style={{ marginBottom: '20px' }} className="home-sections tab-content-active">
@@ -649,7 +762,7 @@ const HomeViewInner: React.FC = () => {
                                         </button>
                                     </div>
                                     {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
-                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onSearch={(w) => setSearchTerm(w)} />
+                                    <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onOpenIslamic={() => { setIslamicFocusTerm(''); handleTabChange('islamic'); }} onSearch={(w) => setSearchTerm(w)} />
 
                                 </div>
                             )}
@@ -658,6 +771,29 @@ const HomeViewInner: React.FC = () => {
                             )}
                             {(activeTab === 'search' || activeTab === 'favorites') && (
                                 <div className="results-grid tab-content-active">
+                                    {searchTerm && results.length > 0 && (
+                                        <div dir="rtl" style={{ padding: '0 4px 10px' }}>
+                                            <button data-testid="sort-button" aria-expanded={sortOpen} aria-label={`ترتيب نتائج البحث: ${sortLabel}`} onClick={() => setSortOpen(o => !o)}
+                                                style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: '#084c3f', color: '#fff', fontSize: '0.95rem' }}>
+                                                ⇅ ترتيب: {sortLabel}{sortMode === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: '#084c3f', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
+                                            </button>
+                                            <button data-testid="results-share-image" aria-label="شارك النتائج المرتبة بصورة · Dela sorterade resultat som bild" onClick={async () => { const lines = resultsCardLines(searchTerm, sortLabel, displayResults); const blob = await buildLinesCardImage('Sökresultat', 'نتائج البحث', lines.slice(1)); if (!blob) return; const file = new File([blob], 'snabbalexin-sokresultat.png', { type: 'image/png' }); try { if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) await (navigator as any).share({ title: 'نتائج البحث · Sökresultat', text: lines.join('\n'), files: [file] }); else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } } catch { /* ألغى المستخدم المشاركة */ } }}
+                                                style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.95rem', marginInlineStart: '8px' }}>
+                                                🖼️ شاركها بصورة
+                                            </button>
+                                            {sortOpen && (
+                                                <div data-testid="sort-panel" style={{ marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '8px', boxSizing: 'border-box' }}>
+                                                    {SORT_OPTIONS.map(([mode, label]) => (
+                                                        <button key={mode} data-testid={`sort-option-${mode}`} aria-pressed={sortMode === mode} onClick={() => chooseSort(mode)}
+                                                            style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', minHeight: '44px', padding: '6px 12px', borderRadius: '12px', cursor: 'pointer', fontWeight: 800, border: 'none', background: sortMode === mode ? '#084c3f' : 'transparent', color: sortMode === mode ? '#fff' : 'var(--text-main)', fontSize: '0.98rem', textAlign: 'right' }}>
+                                                            <span>{label}</span>{sortMode === mode && <span aria-hidden="true">✓</span>}
+                                                        </button>
+                                                    ))}
+                                                    <div style={{ fontSize: '0.8rem', opacity: 0.75, padding: '4px 12px', fontWeight: 600 }}>يُحفظ اختيارك ويُطبق فوراً على النتائج</div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                     {searchTerm && results.length > 0 && (
                                         <div dir="rtl" data-testid="type-dot-legend" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', padding: '0 4px 10px', fontSize: '0.78rem', opacity: 0.85 }}>
                                             <span>نقطة اللون = نوع الكلمة:</span>
@@ -680,15 +816,55 @@ const HomeViewInner: React.FC = () => {
                                                 <span dir="rtl" style={{ display: 'block' }}>مفضلتي</span>
 
                                             </h2>
-                                            <span data-testid="favorites-list-count" style={{ background: '#0d9488', color: '#fff', fontSize: '0.8rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{favoritesSet.size}</span>
+                                            <span data-testid="favorites-list-count" style={{ background: '#0d9488', color: '#fff', fontSize: '0.8rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{favoritesSet.size + islamicFavs.length}</span>
                                         </div>
                                     )}
                                     {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: 'var(--surface-hover)', opacity: 0.5 }} className="shimmer"></div>) : (
                                         <>
-                                            {results.slice(0, visibleCount).map((word) => (
+                                            {activeTab === 'search' && searchTerm && dialectMatches(searchTerm, 10).filter(dt => dt.kind === 'islamic' ? searchFields.islamic : searchFields.dialect).slice(0, 3).map(dt => (
+                                                <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '18px', padding: '14px 16px', margin: '0 4px 10px', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <strong style={{ fontSize: '1.15rem' }}>{dt.term}</strong>
+                                                        <span data-testid="dialect-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '2px 10px', fontSize: '0.72rem', fontWeight: 800 }}>{dt.kind === 'islamic' ? 'عبارة إسلامية' : 'مصطلح عامي'}</span>
+                                                    </div>
+                                                    <div style={{ marginTop: '6px', lineHeight: 1.7 }}>{dt.meaningAr}</div>
+                                                    <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <span>المقابل السويدي التقريبي:</span>
+                                                        <span dir="ltr" data-testid="dialect-swedish" style={{ fontWeight: 800 }}>{dt.swedishApprox}</span>
+                                                        <button data-testid="dialect-listen" aria-label={'استمع إلى ' + dt.swedishApprox} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.swedishApprox, 'sv'); }} style={{ background: '#ffffff', color: '#5b2c04', border: '1px solid #b45309', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 800 }}>🔊 استمع</button>
+                                                        {dt.kind === 'islamic' && <button data-testid="dialect-listen-ar" aria-label={'استمع بالعربية إلى ' + dt.term} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.term, 'ar'); }} style={{ background: '#0b6b4f', color: '#ffffff', border: '1px solid #0b6b4f', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 800 }}>🔊 بالعربية</button>}
+                                                    </div>
+                                                    <div style={{ marginTop: '6px', fontSize: '0.78rem', opacity: 0.85 }}>{dt.kind === 'islamic' ? 'عبارة إسلامية في طبقة مصطلحات منسّقة فوق القاموس، ليست من Lexin، والمقابل السويدي تقريبي.' : 'طبقة عامية منسّقة فوق القاموس، ليست من Lexin، والمقابل السويدي تقريبي.'}</div>
+                                                </div>
+                                            ))}
+                                            {suggestions.length > 0 && searchTerm.includes(' ') && results.length > 0 && (
+                                                <div dir="rtl" data-testid="phrase-suggestions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', padding: '4px 4px 10px' }}>
+                                                    <span style={{ fontWeight: 700 }}>هل تقصد؟</span>
+                                                    {suggestions.map(sg => (
+                                                        <button key={sg} data-testid="phrase-suggestion" onClick={() => setSearchTerm(sg)} style={{ background: 'var(--bg-glass)', border: '1px solid #0d9488', color: 'var(--text-main)', borderRadius: '999px', padding: '8px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 700 }}>{sg}</button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            {activeTab === 'favorites' && islamicFavTerms.map(dt => (
+                                                <div key={dt.term} dir="rtl" data-testid="favorites-islamic-card" style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '18px', padding: '14px 16px', margin: '0 4px 10px', color: 'var(--dialect-card-text, #5b2c04)', textAlign: 'right' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <strong style={{ fontSize: '1.15rem' }}>{dt.term}</strong>
+                                                        <span data-testid="favorites-islamic-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '2px 10px', fontSize: '0.72rem', fontWeight: 800 }}>عبارة إسلامية</span>
+                                                        <span style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '2px 10px', fontSize: '0.72rem', fontWeight: 800 }}>⭐ في مفضلتي</span>
+                                                    </div>
+                                                    <div style={{ marginTop: '6px', lineHeight: 1.7 }}>{dt.meaningAr}</div>
+                                                    <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <span>المقابل السويدي التقريبي:</span>
+                                                        <span dir="ltr" style={{ fontWeight: 800 }}>{dt.swedishApprox}</span>
+                                                        <button data-testid="favorites-islamic-listen" aria-label={'استمع بالعربية إلى ' + dt.term} onClick={() => TTSManager.speak(dt.term, 'ar')} style={{ background: '#0b6b4f', color: '#ffffff', border: '1px solid #0b6b4f', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 800 }}>🔊 بالعربية</button>
+                                                        <button data-testid="favorites-islamic-remove" aria-label={'أزل من مفضلتي: ' + dt.term} onClick={() => setIslamicFavs(toggleIslamicFavorite(dt.term))} style={{ background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 800, fontSize: '1.05rem' }}>★ إزالة</button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            {displayResults.slice(0, visibleCount).map((word) => (
                                                 <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
                                             ))}
-                                            {activeTab === 'favorites' && favoritesSet.size === 0 && (
+                                            {activeTab === 'favorites' && favoritesSet.size === 0 && islamicFavs.length === 0 && (
                                                 <div data-testid="favorites-empty" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-main)', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '20px', margin: '0 4px' }}>
                                                     <div style={{ fontSize: '2.2rem', marginBottom: '10px' }}>⭐</div>
                                                     <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.1rem' }}>لا مفضلة بعد</div>
@@ -717,6 +893,8 @@ const HomeViewInner: React.FC = () => {
                                     )}
                                 </div>
                             )}
+                            {activeTab === 'situations' && <SituationLists onOpenIslamic={() => handleTabChange('islamic')} onSearch={(w) => { handleTabChange('search'); setTimeout(() => setSearchTerm(w), 60); }} />}
+                            {activeTab === 'islamic' && <IslamicScreen focusTerm={islamicFocusTerm} />}
                             {activeTab === 'games' && <GamesView />}
                             {activeTab === 'learn' && (<div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, width: '100%', boxSizing: 'border-box' }}>
                                 <div dir="rtl" data-testid="learn-entries" style={{ display: 'flex', gap: '10px', padding: '0 4px 12px' }}>
@@ -768,20 +946,18 @@ const HomeViewInner: React.FC = () => {
             {/* Dock - Always visible */}
             <div style={styles.dockContainer} className="app-dock-wrap">
                 <div style={styles.dock} className="app-dock">
-                    {(['search', 'learn', 'favorites', 'settings'] as const).map(tab => {
-                        const icons = { search: '🔍', learn: '📚', favorites: '⭐', settings: '⚙️' };
-                        const dockLabels = { search: 'بحث', learn: 'تعلّم', favorites: 'مفضلتي', settings: 'إعدادات' };
-                        const isActive = !selectedWordId && (activeTab === tab || (tab === 'learn' && ['games','study'].includes(activeTab)) || (tab === 'settings' && ['profile','add'].includes(activeTab)));
+                    {(['search', 'situations', 'learn', 'favorites', 'settings'] as const).map(tab => {
+                        const icons = { search: '🔍', situations: '🧭', learn: '📚', favorites: '⭐', settings: '⚙️' };
+                        const dockLabels = { search: 'بحث', situations: 'مواقف', learn: 'تعلّم', favorites: 'مفضلتي', settings: 'إعدادات' };
+                        const isActive = !selectedWordId && (activeTab === tab || (tab === 'situations' && activeTab === 'islamic') || (tab === 'learn' && ['games','study'].includes(activeTab)) || (tab === 'settings' && ['profile','add'].includes(activeTab)));
                         return (
                             <button key={tab}
                                 onClick={() => {
                                     if (selectedWordId) {
                                         // Coming from DetailsView - close it and go to the tab
+                                        // (لا history.back هنا: يعيد فتح التفاصيل من حالة التاريخ)
                                         setSelectedWordId(null);
-                                        window.history.back();
-                                        if (tab !== activeTab) {
-                                            handleTabChange(tab);
-                                        }
+                                        handleTabChange(tab);
                                     } else if (tab !== activeTab) {
                                         // Change tab if different from current
                                         handleTabChange(tab);
@@ -812,7 +988,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     brandCapsule: { background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '8px 25px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 'bold', backdropFilter: 'blur(10px)' },
     statsBadge: { background: 'var(--bg-glass)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.8rem', border: '1px solid var(--glass-border)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center' },
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
-    searchRow: { display: 'flex', padding: '0 20px', gap: '12px', alignItems: 'center' },
+    searchRow: { display: 'flex', direction: 'ltr', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
     premiumInput: { width: '100%', padding: '14px 45px 14px 120px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
@@ -829,7 +1005,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     arabic: { color: 'var(--text-arabic)', textAlign: 'right' },
     dockContainer: { position: 'fixed', bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
     dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '8px 10px', borderRadius: '25px', border: '1px solid var(--glass-border)', gap: '6px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
-    dockItem: { width: '72px', height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
+    dockItem: { flex: 1, minWidth: 0, height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
 };
 
 export const HomeView: React.FC = () => (<ErrorBoundary><HomeViewInner /></ErrorBoundary>);

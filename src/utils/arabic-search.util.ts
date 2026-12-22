@@ -86,3 +86,59 @@ export function arabicRootLettersOf(row: any[]): string {
     const keys = arabicRootKeysOf([row[3] || "", row[4] || ""]).split(" ").filter(Boolean);
     return keys.length ? keys[0].split("").join("-") : "";
 }
+
+// تجريد لواحق الجمع والتثنية وضمائر الملكية المتصلة (3.3.9): متضامنون/متضامنين وكتابها/كاتبهما
+// تُرجعان إلى متضامن قبل المطابقة، بدرجة تحت المطابقة الكاملة في العامل.
+// الأطول أولاً حتى لا يبتلع «ان» نهاية «تان»، ولا تجريد إن بقي أقل من 3 حروف.
+export function stripArabicSuffix(word: string): string {
+    let w = normalizeArabic((word || "").trim().toLowerCase());
+    if (!/^[\u0621-\u064A]+$/.test(w) || w.length < 5) return w;
+    for (const suf of ["هما", "كما", "تان", "ون", "ين", "ات", "ان", "ها", "هم", "هن", "كم", "كن", "نا", "ه", "ك", "ي"]) {
+        if (w.endsWith(suf) && w.length - suf.length >= 3) {
+            let stem = w.slice(0, -suf.length);
+            if (stem.startsWith("ال") && stem.length - 2 >= 3) stem = stem.slice(2);
+            return stem;
+        }
+    }
+    return w;
+}
+
+// صيغ بديلة للتجريد (3.4.0): المثنى المؤنث والجمع المؤنث السالم
+// معلمتان/معلمات أصلها معلمة بالتاء المربوطة، فتُجرَّب الصيغة بـ«ه»
+// (تطبيع ة) بجانب الجذع وحده، ولا تُقبل أي صيغة إلا كلمة كاملة في
+// الترجمة، فلا تُكسر كلمات تنتهي أصلاً بات/تان مثل أوقات وبنات.
+// وتوسيع 3.4.1: المثنى المذكر معلمان أصلها معلم بتجريد «ان»، وجمع
+// التكسير الشائع بأنماطه: أطفال←طفل ومدارس←مدرسه وطلاب←طالب
+// وكتب←كتاب وبيوت←بيت وقلوب←قلب ورجال←رجل، وكل صيغة لا تُقبل
+// إلا كلمة كاملة في الترجمة في العامل، فلا تُكسر كلمة تنتهي أصلاً
+// بهذه الحروف ولا يُخترع أصل غير موجود في القاموس.
+export function brokenPluralVariants(word: string): string[] {
+    const w = normalizeArabic((word || "").trim().toLowerCase());
+    if (!/^[\u0621-\u064A]+$/.test(w) || w.length < 3) return [];
+    const out = new Set<string>();
+    // أفعال ← فعل: أطفال/أقلام/أبواب
+    if (/^ا..ا.$/.test(w)) out.add(w[1] + w[2] + w[4]);
+    // مفاعل ← مفعله: مدارس/مكاتب
+    if (/^م.ا..$/.test(w)) out.add(w[0] + w[1] + w.slice(3) + "ه");
+    // فعال ← فاعل: طلاب/كتاب(جمع كاتب)
+    if (/^..ا.$/.test(w)) out.add(w[0] + "ا" + w[1] + w[3]);
+    // فعل ← فعال: كتب/مدن(مدينه لا) فتُجرَّب ولا تُقبل إلا كاملة
+    if (/^...$/.test(w)) { out.add(w[0] + w[1] + "ا" + w[2]); out.add(w + "ه"); }
+    // فعول ← فعل: بيوت/قلوب/علوم
+    if (/^..و.$/.test(w)) out.add(w[0] + w[1] + w[3]);
+    // فعال ← فعل: رجال/جبال
+    if (/^..ا.$/.test(w)) out.add(w[0] + w[1] + w[3]);
+    out.delete(w);
+    return [...out].filter(v => v.length >= 3);
+}
+export function stripArabicSuffixVariants(word: string): string[] {
+    const w = normalizeArabic((word || "").trim().toLowerCase());
+    const stem = stripArabicSuffix(w);
+    const out: string[] = [];
+    if (stem !== w) {
+        out.push(stem);
+        if (/(تان|ات)$/.test(w) && !stem.endsWith("ه")) out.push(stem + "ه");
+    }
+    for (const v of brokenPluralVariants(w)) if (!out.includes(v)) out.push(v);
+    return out.length ? out : [w];
+}

@@ -29,7 +29,7 @@ describe('3.2.9 features', () => {
         expect(sit!.words.length).toBe(12);
         expect(sit!.words).toContain('tandläkare');
         expect(sit!.words).toContain('apotek');
-        expect(SITUATIONS.length).toBe(23);
+        expect(SITUATIONS.length).toBe(33);
     });
     it('voice search reads first result aloud with an off switch', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
