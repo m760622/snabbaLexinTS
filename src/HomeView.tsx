@@ -585,7 +585,7 @@ const HomeViewInner: React.FC = () => {
                 <div style={styles.header} className={`app-header${headerScrolled ? ' app-header--scrolled' : ''}`}>
                     <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
-                        <div style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26`, whiteSpace: 'nowrap' }}>Snabba Lexin <span data-testid="app-version" dir="ltr" style={{ opacity: 0.85, fontSize: '0.82em', fontWeight: 800 }}>v{SHELL_VERSION}</span></div>
+                        <div dir="ltr" style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26`, whiteSpace: 'nowrap' }}>Snabba Lexin <span data-testid="app-version" dir="ltr" style={{ opacity: 0.85, fontSize: '0.82em', fontWeight: 800 }}>v{SHELL_VERSION}</span></div>
 
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (

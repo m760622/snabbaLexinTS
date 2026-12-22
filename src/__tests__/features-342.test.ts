@@ -72,6 +72,7 @@ describe('3.4.2 twelve search fields and home fix', () => {
         expect(home).toContain("width: '44px', height: '24px'");
         expect(home).not.toContain('search-fields-reset');
         expect(home).toContain('placeholder="ابحث بالعربية أو السويدية"');
+        expect(home).toContain('<div dir="ltr" style={{ ...styles.brandCapsule');
         expect(Object.keys(ALL_SEARCH_FIELDS)).toHaveLength(12);
     });
     it('home fix: joke two lines, arabic type chip, equal share grid', () => {
