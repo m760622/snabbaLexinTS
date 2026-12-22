@@ -16,6 +16,19 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.2',
+        date: '22 Dec 2026',
+        titleSv: 'Tolv sökfält och lugnare startsida',
+        titleAr: 'اثنا عشر حقل بحث ورئيسية أهدأ',
+        changes: [
+            { type: 'feature', sv: 'Tolv sökfält:', ar: 'اثنا عشر حقل بحث:', detailSv: 'Svensk definition, böjningar för sig, synonymer och motsatser, sammansatta ord och situationslistor tillkom; varje fält hittar sina träffar ensamt och stängs av för sig, räknaren visar 12/12', detailAr: 'أُضيف التعريف السويدي والصيغ والتصريف مستقلاً والمرادفات والأضداد والكلمات المركبة المفككة وقوائم المواقف؛ كل حقل يجد نتائجه وحده وإطفاؤه يخفيها، والعدّاد 12/12 والمفاتيح صغيرة والصفوف مضغوطة وزر الكل وحده' },
+            { type: 'improvement', sv: 'Snabbvalen räknar på tolv:', ar: 'التركيبات تعدّ على اثني عشر:', detailSv: 'Bara ordbok 10/12, bara uttryck 3/12 och dialekt och islamiskt 2/12, alla på en rad', detailAr: 'قاموس فقط 10/12 وعبارات فقط 3/12 وعامية وإسلامية فقط 2/12، بسطر واحد متساوية، والنص الإرشادي كامل ابحث بالعربية أو السويدية' },
+            { type: 'fix', sv: 'Skämtkortet på två rader:', ar: 'بطاقة النكتة بسطرين:', detailSv: 'Svenska och arabiska på var sin rad utan klipp eller blandad riktning, med SKÄMT-märke', detailAr: 'السويدية والعربية كل واحدة بسطرها كاملة بلا قص ولا اختلاط اتجاه، مع شارة SKÄMT' },
+            { type: 'fix', sv: 'Dagens ord på arabiska:', ar: 'كلمة اليوم نوعها عربي:', detailSv: 'Ordtypen visas som arabisk etikett bredvid översättningen, och delaknapparna står i lika par', detailAr: 'نوع كلمة اليوم رقاقة عربية بجانب الترجمة مثل صفة بدل Adjektiv وحيداً يساراً، وأزرار المشاركة صفوف متساوية بلا فراغ مهدور' },
+            { type: 'fix', sv: 'Ordboken först i träffarna:', ar: 'القاموس أولاً في النتائج:', detailSv: 'Vid sökningen Led står ordboksorden först, dialekt- och islamkort kompakta på två rader efter dem, och sortering och delning i en rad', detailAr: 'في بحث Led كلمات القاموس أولاً وبطاقتا العامية والإسلامية مضغوطتان بسطرين بعدها، وزرا الترتيب والمشاركة صف واحد بلا فراغ وشرح ألوان نوع الكلمة مضغوط' }
+        ]
+    },
+    {
         version: 'v3.4.1',
         date: '21 Dec 2026',
         titleSv: 'Bank, skatt, domstol och rättigheter',

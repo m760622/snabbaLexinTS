@@ -77,10 +77,10 @@ describe('3.3.9 features', () => {
         expect(css).toContain('.favorite-badge { display: inline-block; margin-inline-start: 8px; background: #92400e;');
         expect(css).toContain('.phrase-badge { display: inline-block; margin-inline-start: 8px; background: #0b6b4f;');
     });
-    it('version 3.4.1 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.1'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.1');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.1;');
+    it('version 3.4.2 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.2'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.2');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.2;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
     });
 });
@@ -99,10 +99,10 @@ describe('3.3.9 additions: favorite in place, istikhara, seven search fields', (
         expect(terms).toContain('اللهم إني أستخيرك بعلمك');
         expect(dialectMatches('استخاره', 10).length).toBeGreaterThan(0);
     });
-    it('settings info lists the seven search fields Arabic first', () => {
+    it('settings info lists the twelve search fields Arabic first', () => {
         const settings = readFileSync('src/views/Settings/FullSettings.tsx', 'utf8');
         expect(settings).toContain('search-fields-info');
-        for (const f of ['الكلمة السويدية وصيغ تصريفها','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية'])
+        for (const f of ['الكلمة السويدية','التعريف السويدي','الصيغ والتصريف','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','المرادفات والأضداد','الكلمات المركبة المفككة','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية','قوائم المواقف'])
             expect(settings).toContain(f);
     });
 });
@@ -117,7 +117,7 @@ describe('3.3.9 search fields button actually restricts search', () => {
     });
     it('button, panel, counter and persistence wired', () => {
         const home = readFileSync('src/HomeView.tsx', 'utf8');
-        for (const t of ['search-fields-button','search-fields-count','search-fields-panel','search-fields-all','search-fields-reset','snabba_search_fields','fields: searchFields'])
+        for (const t of ['search-fields-button','search-fields-count','search-fields-panel','search-fields-all','snabba_search_fields','fields: searchFields'])
             expect(home).toContain(t);
     });
 });

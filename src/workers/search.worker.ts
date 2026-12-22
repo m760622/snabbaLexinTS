@@ -1,5 +1,6 @@
 // src/workers/search.worker.ts
 import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey, stripArabicSuffix, stripArabicSuffixVariants } from "../utils/arabic-search.util";
+import { SITUATIONS } from "../data/situationsData";
 export { normalizeArabicWorker, arabicRootKey, stripArabicSuffix, stripArabicSuffixVariants };
 
 
@@ -151,6 +152,9 @@ export interface SearchResult {
     gender?: string;
     score?: number; // Added for relevance
     phraseMatch?: boolean;
+    compoundPart?: boolean;
+    definition?: string;
+    example?: string;
 }
 
 export interface SearchStats {
@@ -168,8 +172,20 @@ export interface SearchResultWithStats {
 // s = Swedish headword, a = short Arabic (field 3), x = extended Arabic
 // (field 4), lx = Lexin extra translations (tr + senses.tr, filled in
 // lazily from the compact data/lexin-search.json; empty until it loads).
-export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string, ex: string, exa: string, def: string }
+export interface SearchIndexEntry { s: string, a: string, x: string, lx: string, ps: string, ar: string, roots: string, ex: string, exa: string, def: string, forms: string, syn: string, sit: string, sitWords: string }
 let optimizedIndex: SearchIndexEntry[] = [];
+
+const SITUATION_BY_WORD = (() => {
+    const map = new Map<string, string[]>();
+    for (const sit of SITUATIONS) {
+        const title = (sit.sv + ' ' + normalizeArabicWorker(sit.ar)).toLowerCase();
+        for (const w of sit.words) {
+            const k = w.toLowerCase();
+            map.set(k, [...(map.get(k) || []), title]);
+        }
+    }
+    return map;
+})();
 
 export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
     const index = new Array(data.length);
@@ -186,7 +202,11 @@ export function buildSearchIndex(data: any[][]): SearchIndexEntry[] {
             roots: arabicRootKeysOf([data[i][3] || '', data[i][4] || '']),
             ex: (data[i][7] || '').toLowerCase(),
             exa: normalizeArabicWorker(data[i][8] || '').toLowerCase(),
-            def: (data[i][5] || '').toLowerCase()
+            def: (data[i][5] || '').toLowerCase(),
+            forms: (data[i][6] || '').toLowerCase(),
+            syn: (data[i][5] || '').toLowerCase(),
+            sit: (SITUATION_BY_WORD.get(swe) || []).join(' | '),
+            sitWords: SITUATION_BY_WORD.has(swe) ? swe : ''
         };
     }
     return index;
@@ -209,6 +229,20 @@ export function mergeLexinSearchIndex(
     return merged;
 }
 
+export function mergeLexinRefsIndex(
+    index: SearchIndexEntry[], data: any[][], refs: Record<string, string>
+): number {
+    let merged = 0;
+    for (let i = 0; i < data.length; i++) {
+        const ref = refs[String(data[i][0])];
+        if (ref) {
+            index[i].syn = (index[i].syn + ' | ' + ref.toLowerCase()).trim();
+            merged++;
+        }
+    }
+    return merged;
+}
+
 self.onmessage = (e: MessageEvent) => {
     try {
         const { type, payload } = e.data;
@@ -217,6 +251,7 @@ self.onmessage = (e: MessageEvent) => {
             // Payload is the rows array, or { data, lexinSearchUrl }.
             const data = (Array.isArray(payload) ? payload : payload.data) as any[][];
             const lexinSearchUrl = Array.isArray(payload) ? '' : (payload.lexinSearchUrl || '');
+            const lexinRefsUrl = Array.isArray(payload) ? '' : (payload.lexinRefsUrl || '');
             (self as any).dictionaryData = data;
 
             console.log('[SearchWorker] Building optimized index and Trie for ' + data.length + ' words');
@@ -244,6 +279,17 @@ self.onmessage = (e: MessageEvent) => {
                     })
                     .catch(() => { /* offline first run: keep searching without Lexin tr */ });
             }
+            if (lexinRefsUrl && typeof fetch === 'function') {
+                fetch(lexinRefsUrl)
+                    .then(r => (r.ok ? r.json() : null))
+                    .then(doc => {
+                        if (!doc) return;
+                        const merged = mergeLexinRefsIndex(optimizedIndex, data, doc);
+                        console.log('[SearchWorker] Lexin antonyms indexed for ' + merged + ' rows');
+                        self.postMessage({ type: 'LEXIN_REFS_LOADED' });
+                    })
+                    .catch(() => { /* offline first run: synonyms still search the definition */ });
+            }
         } else if (type === 'SEARCH') {
             const { options, favIds } = payload;
             const data = (self as any).dictionaryData || [];
@@ -266,8 +312,8 @@ self.onmessage = (e: MessageEvent) => {
     }
 };
 
-export interface SearchFields { swedish: boolean; arabic: boolean; example: boolean; root: boolean; phrase: boolean; dialect: boolean; islamic: boolean }
-export const ALL_SEARCH_FIELDS: SearchFields = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true };
+export interface SearchFields { swedish: boolean; definition: boolean; forms: boolean; arabic: boolean; example: boolean; root: boolean; synonyms: boolean; compound: boolean; phrase: boolean; dialect: boolean; islamic: boolean; situations: boolean }
+export const ALL_SEARCH_FIELDS: SearchFields = { swedish: true, definition: true, forms: true, arabic: true, example: true, root: true, synonyms: true, compound: true, phrase: true, dialect: true, islamic: true, situations: true };
 export function calculateScore(query: string, item: SearchIndexEntry, fields: SearchFields = ALL_SEARCH_FIELDS): number {
     let score = 0;
     const q = query;
@@ -276,7 +322,7 @@ export function calculateScore(query: string, item: SearchIndexEntry, fields: Se
     const ps = item.ps;
     const ar = item.ar;
 
-    // حقول البحث السبعة (3.3.8): إطفاء حقل يخفي نتائجه فعلاً
+    // حقول البحث الاثنا عشر (3.4.2): إطفاء حقل يخفي نتائجه فعلاً
     const svOn = fields.swedish, arOn = fields.arabic;
     // 1. Exact match (highest priority)
     if ((svOn && s === q) || (arOn && a === q)) score += 1000;
@@ -292,6 +338,38 @@ export function calculateScore(query: string, item: SearchIndexEntry, fields: Se
 
     // 5. Contains
     else if ((svOn && s.includes(q)) || (arOn && a.includes(q))) score += 100;
+
+    const tokenHit = (text: string): number => {
+        if (!text || !q) return 0;
+        const toks = text.split(/[^a-zåäöé\u0621-\u064A0-9-]+/).filter(Boolean);
+        if (toks.includes(q)) return 2;
+        if (q.length >= 3 && toks.some(tok => tok.startsWith(q))) return 1;
+        return 0;
+    };
+    if (fields.forms) {
+        const h = tokenHit(item.forms || '');
+        if (h === 2) score = Math.max(score, 650);
+        else if (h === 1) score = Math.max(score, 450);
+    }
+    if (fields.definition && item.def) {
+        if (item.def === q) score = Math.max(score, 420);
+        else if (tokenHit(item.def) === 2) score = Math.max(score, 350);
+        else if (q.length >= 3 && item.def.includes(q)) score = Math.max(score, 180);
+    }
+    if (fields.synonyms && item.syn) {
+        if (tokenHit(item.syn) === 2) score = Math.max(score, 340);
+        else if (q.length >= 3 && item.syn.includes(q)) score = Math.max(score, 170);
+    }
+    if (fields.example && (item.ex || item.exa)) {
+        if (tokenHit(item.ex) === 2 || tokenHit(item.exa) === 2) score = Math.max(score, 220);
+        else if (q.length >= 3 && (item.ex.includes(q) || item.exa.includes(q))) score = Math.max(score, 120);
+    }
+    if (fields.situations && item.sit) {
+        const titles = item.sit.split(' | ');
+        if (titles.includes(q)) score = Math.max(score, 800);
+        else if (q.length >= 3 && titles.some(title => title.includes(q))) score = Math.max(score, 600);
+        else if (item.sitWords === q) score = Math.max(score, 650);
+    }
 
     // Phonetic match (Fallback for Swedish)
     if (svOn && score < 300 && !q.match(/[أ-ي]/)) {
@@ -443,7 +521,8 @@ export function decomposeSwedishCompound(query: string, headwords: Map<string, a
     return splits[0].rows;
 }
 
-function searchWithStats(data: any[][], options: any, favIdsList: string[]): SearchResultWithStats {
+export function searchWithStats(data: any[][], options: any, favIdsList: string[] = [], indexOverride?: SearchIndexEntry[]): SearchResultWithStats {
+    const activeIndex = indexOverride || optimizedIndex;
     const { query, mode, type, sort } = options;
     const fields: SearchFields = { ...ALL_SEARCH_FIELDS, ...(options.fields || {}) };
     const normalizedQuery = normalizeArabicWorker(query.trim().toLowerCase());
@@ -467,7 +546,7 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
     const len = data.length;
     for (let i = 0; i < len; i++) {
         const row = data[i];
-        const idx = optimizedIndex[i];
+        const idx = activeIndex[i];
         
         if (favSet && !favSet.has(row[0].toString())) continue;
 
@@ -477,9 +556,9 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
             // بحث عبارات (3.3.7): العبارة الكاملة أولاً من البيانات نفسها
             // (عنوان أو جملة مثال بترجمتها أو تعريف)، ثم كلماتها منفردة.
             const q = normalizedQuery;
-            if (fields.phrase && ((fields.swedish && idx.s === q) || (fields.arabic && idx.a === q))) { matchScore = 2000; phraseMatch = true; }
-            else if (fields.phrase && fields.example && (idx.ex.includes(q) || idx.exa.includes(q))) { matchScore = 1500; phraseMatch = true; }
-            else if (fields.phrase && ((fields.swedish && idx.def.includes(q)) || (fields.arabic && idx.x.includes(q)))) { matchScore = 1400; phraseMatch = true; }
+            if (fields.phrase && (idx.s === q || idx.a === q)) { matchScore = 2000; phraseMatch = true; }
+            else if (fields.phrase && (idx.ex.includes(q) || idx.exa.includes(q))) { matchScore = 1500; phraseMatch = true; }
+            else if (fields.phrase && (idx.def.includes(q) || idx.x.includes(q))) { matchScore = 1400; phraseMatch = true; }
             else {
                 let best = 0;
                 for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx, fields));
@@ -584,7 +663,7 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
     }
     // تفكيك مركّبة سويدية غائبة كاملة (3.4.1): أجزاؤها أولاً بشارة،
     // ولا يغيّر نتائج كلمة موجودة لأن المحرك يرفض الموجودة أصلاً.
-    if (fields.swedish && hasQuery && phraseTokens.length < 2) {
+    if (fields.compound && hasQuery && phraseTokens.length < 2) {
         const headwords = new Map<string, any[]>();
         for (const r of data) {
             const k = String(r[2] || '').trim().toLowerCase();
@@ -616,14 +695,14 @@ function searchWithStats(data: any[][], options: any, favIdsList: string[]): Sea
 
     const phraseSuggestions = (phraseTokens.length >= 2 && mode !== 'favorites' && !slicedResults.some(r => r.phraseMatch))
         ? (() => { const out: string[] = []; const seen = new Set<string>();
-            for (let i = 0; i < len && out.length < 5; i++) { const ex = optimizedIndex[i].ex;
+            for (let i = 0; i < len && out.length < 5; i++) { const ex = activeIndex[i].ex;
                 if (ex && phraseTokens.some(t => ex.includes(t))) { const seg = ex.split(/\s+/).slice(0, 3).join(' ');
                     if (seg && !seen.has(seg)) { seen.add(seg); out.push(seg); } } }
             return out; })() : [];
     const suggestions = phraseSuggestions.length > 0 ? phraseSuggestions
         : slicedResults.length === 0 && hasQuery && mode !== 'favorites'
         ? (/[\u0621-\u064A]/.test(normalizedQuery)
-            ? arabicSuggestions(normalizedQuery, data, optimizedIndex)
+            ? arabicSuggestions(normalizedQuery, data, activeIndex)
             : swedishSuggestions(normalizedQuery, data)) : [];
     return { results: slicedResults, stats, suggestions };
 }

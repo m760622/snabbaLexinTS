@@ -491,8 +491,8 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <button onClick={onOpenChangelog} style={{ ...styles.button, width: '100%', marginBottom: '8px', textAlign: 'left' }}>📋 Changelog / سجل التحديثات</button>
             <button onClick={onOpenDeviceInfo} style={{ ...styles.button, width: '100%', textAlign: 'left' }}>🖥️ Enhetsinfo / معلومات الجهاز</button>
             <div data-testid="search-fields-info" dir="rtl" style={{ textAlign: 'right', fontSize: '0.85rem', color: 'var(--text-main)', lineHeight: 1.7, margin: '10px 2px 2px' }}>
-              <strong>حقول البحث السبعة:</strong> الكلمة السويدية وصيغ تصريفها · الترجمة العربية ومعناها الموسع · جملة المثال السويدية وترجمتها العربية · الجذر العربي الثلاثي · العبارات متعددة الكلمات · المصطلحات العامية · العبارات الإسلامية
-              <br /><span dir="ltr" style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>Sju sökfält: svenskt ord och böjningar · arabisk översättning · exempelmening · arabisk rot · fraser · dialektuttryck · islamiska uttryck</span>
+              <strong>حقول البحث الاثنا عشر:</strong> الكلمة السويدية · التعريف السويدي · الصيغ والتصريف · الترجمة العربية ومعناها الموسع · جملة المثال السويدية وترجمتها العربية · الجذر العربي الثلاثي · المرادفات والأضداد · الكلمات المركبة المفككة · العبارات متعددة الكلمات · المصطلحات العامية · العبارات الإسلامية · قوائم المواقف
+              <br /><span dir="ltr" style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>Tolv sökfält: svenskt ord · svensk definition · böjningar · arabisk översättning · exempelmening · arabisk rot · synonymer och motsatser · sammansatta ord · fraser · dialektuttryck · islamiska uttryck · situationslistor</span>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '12px 2px 2px' }}>
               Ordbas: Lexin (svensk–arabiskt lexikon) från Institutet för språk och folkminnen (Isof), CC BY 4.0.

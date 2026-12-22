@@ -226,21 +226,22 @@ const HomeViewInner: React.FC = () => {
     // كثافة النتائج (3.3.6): مضغوطة افتراضياً، تُحفظ وتتغير من الإعدادات
     const [density, setDensity] = useState<'compact' | 'comfortable'>(() => { try { return localStorage.getItem('snabba_density') === 'comfortable' ? 'comfortable' : 'compact'; } catch { return 'compact'; } });
     const [headerScrolled, setHeaderScrolled] = useState(false);
-    // حقول البحث السبعة (3.3.8): مفاتيح مفعّلة افتراضياً وتُحفظ، وإطفاء حقل يخفي نتائجه فوراً
+    // حقول البحث الاثنا عشر (3.4.2 بصورة محمد المعتمدة): مفعّلة افتراضياً
+    // وتُحفظ، وإطفاء أي حقل يخفي نتائجه فوراً فعلاً في البحث.
+    const ALL_FIELDS = { swedish: true, definition: true, forms: true, arabic: true, example: true, root: true, synonyms: true, compound: true, phrase: true, dialect: true, islamic: true, situations: true };
     const [searchFields, setSearchFields] = useState<Record<string, boolean>>(() => {
-        const all = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true };
-        try { return { ...all, ...JSON.parse(localStorage.getItem('snabba_search_fields') || '{}') }; } catch { return all; }
+        try { return { ...ALL_FIELDS, ...JSON.parse(localStorage.getItem('snabba_search_fields') || '{}') }; } catch { return ALL_FIELDS; }
     });
     const [fieldsOpen, setFieldsOpen] = useState(false);
-    const fieldsOnCount = Object.values(searchFields).filter(Boolean).length;
+    const fieldsOnCount = Object.keys(ALL_FIELDS).filter(k => searchFields[k]).length;
     const setField = (key: string, on: boolean) => setSearchFields(prev => { const next = { ...prev, [key]: on }; try { localStorage.setItem('snabba_search_fields', JSON.stringify(next)); } catch {} return next; });
-    const resetFields = () => setSearchFields(() => { const all = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: true, islamic: true }; try { localStorage.setItem('snabba_search_fields', JSON.stringify(all)); } catch {} return all; });
+    const resetFields = () => setSearchFields(() => { try { localStorage.setItem('snabba_search_fields', JSON.stringify(ALL_FIELDS)); } catch {} return ALL_FIELDS; });
     // تركيبات حقول جاهزة (3.3.9): قاموس فقط أو عبارات فقط بضغطة، تُحفظ وتقيّد البحث فعلاً
     const applyFieldsPreset = (preset: Record<string, boolean>) => setSearchFields(() => { try { localStorage.setItem('snabba_search_fields', JSON.stringify(preset)); } catch {} return preset; });
-    const DICTIONARY_ONLY_FIELDS = { swedish: true, arabic: true, example: true, root: true, phrase: true, dialect: false, islamic: false };
-    const PHRASES_ONLY_FIELDS = { swedish: false, arabic: false, example: false, root: false, phrase: true, dialect: true, islamic: true };
+    const DICTIONARY_ONLY_FIELDS = { swedish: true, definition: true, forms: true, arabic: true, example: true, root: true, synonyms: true, compound: true, phrase: true, dialect: false, islamic: false, situations: true };
+    const PHRASES_ONLY_FIELDS = { swedish: false, definition: false, forms: false, arabic: false, example: false, root: false, synonyms: false, compound: false, phrase: true, dialect: true, islamic: true, situations: false };
     // تركيبة ثالثة (3.4.0): عامية وإسلامية فقط
-    const DIALECT_ISLAMIC_FIELDS = { swedish: false, arabic: false, example: false, root: false, phrase: false, dialect: true, islamic: true };
+    const DIALECT_ISLAMIC_FIELDS = { swedish: false, definition: false, forms: false, arabic: false, example: false, root: false, synonyms: false, compound: false, phrase: false, dialect: true, islamic: true, situations: false };
     // ترتيب نتائج البحث (3.4.0): يُحفظ ويُطبق فوراً، والأقرب افتراضياً
     const [sortMode, setSortMode] = useState<string>(() => { try { return localStorage.getItem('snabba_sort_mode') || 'relevance'; } catch { return 'relevance'; } });
     const [sortOpen, setSortOpen] = useState(false);
@@ -561,7 +562,7 @@ const HomeViewInner: React.FC = () => {
         setDailyContent(DailyContentService.getDailyContent(data));
         searchWorkerRef.current?.postMessage({
             type: 'INIT_DATA',
-            payload: { data, lexinSearchUrl: new URL('data/lexin-search.json', window.location.href).href }
+            payload: { data, lexinSearchUrl: new URL('data/lexin-search.json', window.location.href).href, lexinRefsUrl: new URL('data/lexin-refs.json', window.location.href).href }
         });
     }, []);
 
@@ -589,11 +590,11 @@ const HomeViewInner: React.FC = () => {
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow} className="app-search-row">
-                            <button data-testid="search-fields-button" aria-expanded={fieldsOpen} aria-label={`حقول البحث ${fieldsOnCount} من 7 · Sökfält ${fieldsOnCount} av 7`} onClick={() => setFieldsOpen(o => !o)}
+                            <button data-testid="search-fields-button" aria-expanded={fieldsOpen} aria-label={`حقول البحث ${fieldsOnCount} من 12 · Sökfält ${fieldsOnCount} av 12`} onClick={() => setFieldsOpen(o => !o)}
                                 style={{ flexShrink: 0, width: '84px', minHeight: '54px', borderRadius: '16px', border: 'none', background: '#0d7a6a', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: '6px 4px', boxSizing: 'border-box' }}>
                                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <svg width="22" height="16" viewBox="0 0 24 18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4"/><circle cx="16" cy="4" r="3" fill="#0d7a6a"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="8" cy="14" r="3" fill="#0d7a6a"/></svg>
-                                    <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: '#0d7a6a', borderRadius: '999px', padding: '1px 8px', fontWeight: 900, fontSize: '0.82rem' }}>{fieldsOnCount}/7</span>
+                                    <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: '#0d7a6a', borderRadius: '999px', padding: '1px 8px', fontWeight: 900, fontSize: '0.82rem' }}>{fieldsOnCount}/12</span>
                                 </span>
                                 <span dir="rtl" style={{ fontWeight: 800, fontSize: '0.8rem', lineHeight: 1.1 }}>حقول البحث</span>
                             </button>
@@ -612,28 +613,27 @@ const HomeViewInner: React.FC = () => {
                         </div>
                     )}
                     {(activeTab === 'search' || activeTab === 'favorites') && fieldsOpen && (
-                        <div dir="rtl" data-testid="search-fields-panel" style={{ margin: '10px 20px 0', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '12px 14px', boxSizing: 'border-box', color: 'var(--text-main)', textAlign: 'right' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <div dir="rtl" data-testid="search-fields-panel" style={{ margin: '10px 20px 0', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '10px 12px', boxSizing: 'border-box', color: 'var(--text-main)', textAlign: 'right' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
                                 <h3 style={{ fontSize: '1rem', fontWeight: 900, margin: 0 }}>ابحث في</h3>
-                                {fieldsOnCount === 7 && <span data-testid="search-fields-all-on" style={{ background: '#d7f0e8', color: '#0d7a6a', borderRadius: '999px', padding: '2px 10px', fontSize: '0.8rem', fontWeight: 800 }}>الكل مفعّل</span>}
+                                {fieldsOnCount === 12 && <span data-testid="search-fields-all-on" style={{ background: '#d7f0e8', color: '#0d7a6a', borderRadius: '999px', padding: '2px 10px', fontSize: '0.8rem', fontWeight: 800 }}>الكل مفعّل</span>}
                             </div>
-                            {([['swedish','الكلمة السويدية وصيغها'],['arabic','الترجمة العربية ومعناها'],['example','جملة المثال وترجمتها'],['root','الجذر العربي'],['phrase','العبارات متعددة الكلمات'],['dialect','المصطلحات العامية'],['islamic','العبارات الإسلامية']] as const).map(([key, label]) => (
-                                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', borderTop: '1px solid var(--glass-border)', padding: '5px 0' }}>
-                                    <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{label}</span>
+                            {([['swedish','الكلمة السويدية'],['definition','التعريف السويدي'],['forms','الصيغ والتصريف'],['arabic','الترجمة العربية ومعناها'],['example','جملة المثال وترجمتها'],['root','الجذر العربي'],['synonyms','المرادفات والأضداد'],['compound','الكلمات المركبة المفككة'],['phrase','العبارات متعددة الكلمات'],['dialect','المصطلحات العامية'],['islamic','العبارات الإسلامية'],['situations','قوائم المواقف']] as const).map(([key, label]) => (
+                                <div key={key} data-testid={`search-field-row-${key}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', borderTop: '1px solid var(--glass-border)', padding: '2px 0', minHeight: '30px', boxSizing: 'border-box' }}>
+                                    <span style={{ fontWeight: 700, fontSize: '0.9rem', lineHeight: 1.25 }}>{label}</span>
                                     <button data-testid={`search-field-${key}`} role="switch" aria-checked={!!searchFields[key]} aria-label={label} onClick={() => setField(key, !searchFields[key])}
-                                        style={{ flexShrink: 0, width: '56px', height: '32px', borderRadius: '999px', border: 'none', cursor: 'pointer', background: searchFields[key] ? '#0d7a6a' : '#c9d4cf', position: 'relative', padding: 0 }}>
-                                        <span style={{ position: 'absolute', top: '3px', insetInlineStart: searchFields[key] ? '27px' : '3px', width: '26px', height: '26px', borderRadius: '50%', background: '#fff', color: '#0d7a6a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 900, transition: 'inset-inline-start .15s' }}>{searchFields[key] ? '✓' : ''}</span>
+                                        style={{ flexShrink: 0, width: '44px', height: '24px', minHeight: '24px', borderRadius: '999px', border: 'none', cursor: 'pointer', background: searchFields[key] ? '#0d7a6a' : '#c9d4cf', position: 'relative', padding: 0 }}>
+                                        <span style={{ position: 'absolute', top: '3px', insetInlineStart: searchFields[key] ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', color: '#0d7a6a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.68rem', fontWeight: 900, transition: 'inset-inline-start .15s' }}>{searchFields[key] ? '✓' : ''}</span>
                                     </button>
                                 </div>
                             ))}
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
-                                <button data-testid="search-fields-preset-dictionary" aria-pressed={fieldsPresetActive(DICTIONARY_ONLY_FIELDS)} onClick={() => applyFieldsPreset(DICTIONARY_ONLY_FIELDS)} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: '1px solid #0d7a6a', background: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.95rem', cursor: 'pointer' }}>قاموس فقط</button>
-                                <button data-testid="search-fields-preset-phrases" aria-pressed={fieldsPresetActive(PHRASES_ONLY_FIELDS)} onClick={() => applyFieldsPreset(PHRASES_ONLY_FIELDS)} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: '1px solid #0d7a6a', background: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.95rem', cursor: 'pointer' }}>عبارات فقط</button>
-                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: '1px solid #0d7a6a', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.95rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
+                                <button data-testid="search-fields-preset-dictionary" aria-pressed={fieldsPresetActive(DICTIONARY_ONLY_FIELDS)} onClick={() => applyFieldsPreset(DICTIONARY_ONLY_FIELDS)} style={{ flex: 1, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 2px', whiteSpace: 'nowrap', background: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.82rem', cursor: 'pointer' }}>قاموس فقط</button>
+                                <button data-testid="search-fields-preset-phrases" aria-pressed={fieldsPresetActive(PHRASES_ONLY_FIELDS)} onClick={() => applyFieldsPreset(PHRASES_ONLY_FIELDS)} style={{ flex: 1, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 2px', whiteSpace: 'nowrap', background: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.82rem', cursor: 'pointer' }}>عبارات فقط</button>
+                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 2px', whiteSpace: 'nowrap', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.82rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
                             </div>
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
                                 <button data-testid="search-fields-all" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#084c3f', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>الكل</button>
-                                <button data-testid="search-fields-reset" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#d7f0e8', color: '#0d7a6a', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>إعادة تعيين</button>
                                 <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>يُحفظ اختيارك</span>
                             </div>
                             <div style={{ fontSize: '0.82rem', marginTop: '8px', fontWeight: 700 }}>إطفاء حقل يخفي نتائجه فوراً من البحث</div>
@@ -772,15 +772,17 @@ const HomeViewInner: React.FC = () => {
                             {(activeTab === 'search' || activeTab === 'favorites') && (
                                 <div className="results-grid tab-content-active">
                                     {searchTerm && results.length > 0 && (
-                                        <div dir="rtl" style={{ padding: '0 4px 10px' }}>
+                                        <div dir="rtl" style={{ padding: '0 4px 6px' }}>
+                                            <div data-testid="results-actions-row" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap' }}>
                                             <button data-testid="sort-button" aria-expanded={sortOpen} aria-label={`ترتيب نتائج البحث: ${sortLabel}`} onClick={() => setSortOpen(o => !o)}
-                                                style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: '#084c3f', color: '#fff', fontSize: '0.95rem' }}>
+                                                style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '40px', padding: '6px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: '#084c3f', color: '#fff', fontSize: '0.88rem' }}>
                                                 ⇅ ترتيب: {sortLabel}{sortMode === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: '#084c3f', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
                                             </button>
                                             <button data-testid="results-share-image" aria-label="شارك النتائج المرتبة بصورة · Dela sorterade resultat som bild" onClick={async () => { const lines = resultsCardLines(searchTerm, sortLabel, displayResults); const blob = await buildLinesCardImage('Sökresultat', 'نتائج البحث', lines.slice(1)); if (!blob) return; const file = new File([blob], 'snabbalexin-sokresultat.png', { type: 'image/png' }); try { if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) await (navigator as any).share({ title: 'نتائج البحث · Sökresultat', text: lines.join('\n'), files: [file] }); else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } } catch { /* ألغى المستخدم المشاركة */ } }}
-                                                style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.95rem', marginInlineStart: '8px' }}>
+                                                style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '40px', padding: '6px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #0d7a6a', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.88rem' }}>
                                                 🖼️ شاركها بصورة
                                             </button>
+                                            </div>
                                             {sortOpen && (
                                                 <div data-testid="sort-panel" style={{ marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '8px', boxSizing: 'border-box' }}>
                                                     {SORT_OPTIONS.map(([mode, label]) => (
@@ -795,8 +797,8 @@ const HomeViewInner: React.FC = () => {
                                         </div>
                                     )}
                                     {searchTerm && results.length > 0 && (
-                                        <div dir="rtl" data-testid="type-dot-legend" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', padding: '0 4px 10px', fontSize: '0.78rem', opacity: 0.85 }}>
-                                            <span>نقطة اللون = نوع الكلمة:</span>
+                                        <div dir="rtl" data-testid="type-dot-legend" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap', overflow: 'hidden', whiteSpace: 'nowrap', padding: '0 4px 6px', fontSize: '0.72rem', opacity: 0.85 }}>
+                                            <span>نوع الكلمة:</span>
                                             <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#dc2626', marginInlineEnd: 4 }} />فعل</span>
                                             <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#0d9488', marginInlineEnd: 4 }} />اسم</span>
                                             <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#3b82f6', marginInlineEnd: 4 }} />صفة</span>
@@ -821,22 +823,6 @@ const HomeViewInner: React.FC = () => {
                                     )}
                                     {isLoading ? Array(5).fill(0).map((_, i) => <div key={i} style={{ ...styles.card, background: 'var(--surface-hover)', opacity: 0.5 }} className="shimmer"></div>) : (
                                         <>
-                                            {activeTab === 'search' && searchTerm && dialectMatches(searchTerm, 10).filter(dt => dt.kind === 'islamic' ? searchFields.islamic : searchFields.dialect).slice(0, 3).map(dt => (
-                                                <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '18px', padding: '14px 16px', margin: '0 4px 10px', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                                        <strong style={{ fontSize: '1.15rem' }}>{dt.term}</strong>
-                                                        <span data-testid="dialect-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '2px 10px', fontSize: '0.72rem', fontWeight: 800 }}>{dt.kind === 'islamic' ? 'عبارة إسلامية' : 'مصطلح عامي'}</span>
-                                                    </div>
-                                                    <div style={{ marginTop: '6px', lineHeight: 1.7 }}>{dt.meaningAr}</div>
-                                                    <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                                        <span>المقابل السويدي التقريبي:</span>
-                                                        <span dir="ltr" data-testid="dialect-swedish" style={{ fontWeight: 800 }}>{dt.swedishApprox}</span>
-                                                        <button data-testid="dialect-listen" aria-label={'استمع إلى ' + dt.swedishApprox} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.swedishApprox, 'sv'); }} style={{ background: '#ffffff', color: '#5b2c04', border: '1px solid #b45309', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 800 }}>🔊 استمع</button>
-                                                        {dt.kind === 'islamic' && <button data-testid="dialect-listen-ar" aria-label={'استمع بالعربية إلى ' + dt.term} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.term, 'ar'); }} style={{ background: '#0b6b4f', color: '#ffffff', border: '1px solid #0b6b4f', borderRadius: '999px', padding: '6px 14px', minHeight: '40px', cursor: 'pointer', fontWeight: 800 }}>🔊 بالعربية</button>}
-                                                    </div>
-                                                    <div style={{ marginTop: '6px', fontSize: '0.78rem', opacity: 0.85 }}>{dt.kind === 'islamic' ? 'عبارة إسلامية في طبقة مصطلحات منسّقة فوق القاموس، ليست من Lexin، والمقابل السويدي تقريبي.' : 'طبقة عامية منسّقة فوق القاموس، ليست من Lexin، والمقابل السويدي تقريبي.'}</div>
-                                                </div>
-                                            ))}
                                             {suggestions.length > 0 && searchTerm.includes(' ') && results.length > 0 && (
                                                 <div dir="rtl" data-testid="phrase-suggestions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', padding: '4px 4px 10px' }}>
                                                     <span style={{ fontWeight: 700 }}>هل تقصد؟</span>
@@ -861,7 +847,25 @@ const HomeViewInner: React.FC = () => {
                                                     </div>
                                                 </div>
                                             ))}
-                                            {displayResults.slice(0, visibleCount).map((word) => (
+                                            {displayResults.slice(0, Math.min(visibleCount, 10)).map((word) => (
+                                                <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
+                                            ))}
+                                            {activeTab === 'search' && searchTerm && dialectMatches(searchTerm, 10).filter(dt => dt.kind === 'islamic' ? searchFields.islamic : searchFields.dialect).slice(0, 3).map(dt => (
+                                                <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '14px', padding: '7px 10px', margin: '0 4px 8px', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                        <strong style={{ fontSize: '1rem', flex: '0 1 auto', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dt.term}</strong><span data-testid="dialect-meaning" style={{ flex: '1 1 auto', minWidth: 0, fontSize: '0.86rem', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{dt.meaningAr}</span>
+                                                        <span data-testid="dialect-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '0.68rem', fontWeight: 800, flex: '0 0 auto' }}>{dt.kind === 'islamic' ? 'عبارة إسلامية' : 'مصطلح عامي'}</span>
+                                                    </div>
+                                                            <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', flexWrap: 'wrap' }}>
+                                                        <span>تقريبي:</span>
+                                                        <span dir="ltr" data-testid="dialect-swedish" style={{ fontWeight: 800, flex: '1 1 auto', minWidth: 0, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{dt.swedishApprox}</span>
+                                                        <button data-testid="dialect-listen" aria-label={'استمع إلى ' + dt.swedishApprox} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.swedishApprox, 'sv'); }} style={{ background: '#ffffff', color: '#5b2c04', border: '1px solid #b45309', borderRadius: '999px', padding: '2px 8px', minHeight: '28px', fontSize: '0.8rem', flex: '0 0 auto', cursor: 'pointer', fontWeight: 800 }}>🔊 استمع</button>
+                                                        {dt.kind === 'islamic' && <button data-testid="dialect-listen-ar" aria-label={'استمع بالعربية إلى ' + dt.term} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.term, 'ar'); }} style={{ background: '#0b6b4f', color: '#ffffff', border: '1px solid #0b6b4f', borderRadius: '999px', padding: '2px 8px', minHeight: '28px', fontSize: '0.8rem', flex: '0 0 auto', cursor: 'pointer', fontWeight: 800 }}>🔊 بالعربية</button>}
+                                                        <span data-testid="dialect-note" style={{ fontSize: '0.72rem', opacity: 0.8 }}>ليست من Lexin</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            {displayResults.slice(10, visibleCount).map((word) => (
                                                 <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
                                             ))}
                                             {activeTab === 'favorites' && favoritesSet.size === 0 && islamicFavs.length === 0 && (
@@ -990,7 +994,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
     searchRow: { display: 'flex', direction: 'ltr', padding: '0 20px', gap: '12px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 45px 14px 120px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', padding: '14px 45px 14px 56px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
     resultCounterInside: { position: 'absolute', left: '56px', zIndex: 1, color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },

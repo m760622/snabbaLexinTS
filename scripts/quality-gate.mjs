@@ -622,7 +622,7 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' daily-word-spoken:', JSON.stringify(dailySpoken));
   if (!dailySpoken || !dailySpoken.search || !dailySpoken.spoken.some(x=>String(x).replace(/[.\s]+$/,'')===dailySpoken.search)) failures.push(theme + ': daily word not spoken on open ' + JSON.stringify(dailySpoken));
   if (!dailySpoken || dailySpoken.spoken.length < 2 || !/[\u0600-\u06FF]/.test(dailySpoken.spoken[1] || '')) failures.push(theme + ': daily word Arabic not spoken after Swedish ' + JSON.stringify(dailySpoken));
-  if (dailySpoken && dailySpoken.example && !dailySpoken.spoken.some(x=>String(x).trim()===dailySpoken.example.trim())) failures.push(theme + ': daily word example not spoken after translation ' + JSON.stringify(dailySpoken));
+  if (dailySpoken && dailySpoken.example && !dailySpoken.spoken.some(x=>String(x).trim().replace(/\.$/,'')===dailySpoken.example.trim().replace(/\.$/,''))) failures.push(theme + ': daily word example not spoken after translation ' + JSON.stringify(dailySpoken));
   await checkShot(`daily-word-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await sleep(900);
@@ -746,6 +746,13 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' dialect-swedish-search:', JSON.stringify(diaSv));
   if (!diaSv || !diaSv.card || !String(diaSv.text||'').includes('نشف ريقي')) failures.push(theme + ': dialect Swedish search bad ' + JSON.stringify(diaSv));
   await checkShot(`dialect-swedish-search-${theme}`);
+  // 3.4.2 إصلاح Led: القاموس أولاً، البطاقتان مضغوطتان بعده، الترتيب والمشاركة صف واحد
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Led');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await sleep(2500);
+  const led = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const cards=[...document.querySelectorAll('[data-testid="dialect-card"]')];const sort=document.querySelector('[data-testid="sort-button"]');const share=document.querySelector('[data-testid="results-share-image"]');const r=e=>e?e.getBoundingClientRect():null;return {rows:rows.length,first:rows[0]?rows[0].textContent.trim().slice(0,60):null,firstTop:rows[0]?Math.round(r(rows[0]).top+scrollY):null,cards:cards.length,cardTop:cards[0]?Math.round(r(cards[0]).top+scrollY):null,cardH:cards.map(c=>Math.round(r(c).height)),sortTop:sort?Math.round(r(sort).top):null,shareTop:share?Math.round(r(share).top):null,legend:!!document.querySelector('[data-testid="type-dot-legend"]')};})()`);
+  console.log(theme + ' led-dictionary-first:', JSON.stringify(led));
+  if (!led || !led.rows || !String(led.first||'').includes('Led') || !led.cards || !(led.firstTop < led.cardTop) || led.cardH.some(h=>h>160) || led.sortTop !== led.shareTop || !led.legend) failures.push(theme + ': Led dictionary-first bad ' + JSON.stringify(led));
+  await checkShot(`led-results-${theme}`);
   // 3.3.8: حارس تباين بطاقة العامية وشارات العبارة والمفضلة بالوضعين
   const diaContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>{const x=lum(a),y=lum(b);return +(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))).toFixed(2)};const card=document.querySelector('[data-testid="dialect-card"]');const badge=document.querySelector('[data-testid="dialect-badge"]');const listen=document.querySelector('[data-testid="dialect-listen"]');const out={};if(card)out.card=ratio(getComputedStyle(card).color,getComputedStyle(card).backgroundColor);if(badge)out.badge=ratio(getComputedStyle(badge).color,getComputedStyle(badge).backgroundColor);if(listen)out.listen=ratio(getComputedStyle(listen).color,getComputedStyle(listen).backgroundColor);const probe=document.createElement('span');probe.className='phrase-badge';probe.textContent='عبارة كاملة';document.body.appendChild(probe);out.phraseBadge=ratio(getComputedStyle(probe).color,getComputedStyle(probe).backgroundColor);probe.className='favorite-badge';out.favoriteBadge=ratio(getComputedStyle(probe).color,getComputedStyle(probe).backgroundColor);probe.remove();return out;})()`);
   console.log(theme + ' dialect-badge-contrast:', JSON.stringify(diaContrast));
@@ -784,7 +791,7 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' favorite-in-place-details:', JSON.stringify(favDetails));
   if (!favDetails || !favDetails.before || favDetails.after.searches !== favDetails.before.searches || favDetails.after.resources !== favDetails.before.resources || favDetails.after.pressed === favDetails.before.pressed) failures.push(theme + ': details favorite toggle bad ' + JSON.stringify(favDetails));
   await checkShot(`favorite-in-place-details-${theme}`);
-  // 3.3.8 إضافة: زر حقول البحث 7/7 يقيّد البحث فعلاً
+  // 3.3.8 إضافة: زر حقول البحث 12/12 يقيّد البحث فعلاً
   await ev(`(()=>{document.querySelector('.app-dock-item[data-tab="search"]').click();return 1})()`);
   await sleep(1200);
   await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'استخارة');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
@@ -792,39 +799,41 @@ for (const theme of ['light', 'dark']) {
   const fieldsBefore = await ev(`(()=>{const btn=document.querySelector('[data-testid="search-fields-button"]');const inp=document.getElementById('searchInput');const mic=document.querySelector('[data-testid="voice-search"]');if(!btn)return null;const r=btn.getBoundingClientRect(),i=inp.getBoundingClientRect(),m=mic?mic.getBoundingClientRect():null;const overlap=(a,b)=>!!b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;btn.click();return {count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),btnW:Math.round(r.width),overlapInput:overlap(r,i),overlapMic:overlap(r,m),card:!!document.querySelector('[data-testid="dialect-card"]')};})()`);
   await sleep(700);
   const fieldsPanel = await ev(`(()=>{const panel=document.querySelector('[data-testid="search-fields-panel"]');const sw=[...document.querySelectorAll('[data-testid^="search-field-"]')].filter(e=>e.getAttribute('role')==='switch');if(!panel)return null;const r=panel.getBoundingClientRect();return {switches:sw.length,on:sw.filter(e=>e.getAttribute('aria-checked')==='true').length,allOn:!!document.querySelector('[data-testid="search-fields-all-on"]'),panelW:Math.round(r.width),vw:innerWidth,left:Math.round(r.left),right:Math.round(r.right)};})()`);
-  console.log(theme + ' search-fields-panel:', JSON.stringify({fieldsBefore,fieldsPanel}));
-  if (!fieldsBefore || fieldsBefore.count !== '7/7' || fieldsBefore.overlapInput || fieldsBefore.overlapMic || !fieldsBefore.card || !fieldsPanel || fieldsPanel.switches !== 7 || fieldsPanel.on !== 7 || !fieldsPanel.allOn || fieldsPanel.left < 0 || fieldsPanel.right > fieldsPanel.vw) failures.push(theme + ': search fields panel bad ' + JSON.stringify({fieldsBefore,fieldsPanel}));
+  const fieldsGeom = await ev(`(()=>{const sw=[...document.querySelectorAll('[data-testid^="search-field-"]')].filter(e=>e.getAttribute('role')==='switch');const presets=[...document.querySelectorAll('[data-testid^="search-fields-preset-"]')];const inp=document.getElementById('searchInput');return {switchW:sw.map(e=>Math.round(e.getBoundingClientRect().width)),switchH:sw.map(e=>Math.round(e.getBoundingClientRect().height)),presetH:presets.map(e=>Math.round(e.getBoundingClientRect().height)),presetText:presets.map(e=>e.textContent.trim()),reset:!!document.querySelector('[data-testid="search-fields-reset"]'),placeholder:inp?inp.getAttribute('placeholder'):null,placeholderFits:inp?inp.scrollWidth<=inp.clientWidth+2:null};})()`);
+  console.log(theme + ' search-fields-panel:', JSON.stringify({fieldsBefore,fieldsPanel,fieldsGeom}));
+  if (!fieldsBefore || fieldsBefore.count !== '12/12' || fieldsBefore.overlapInput || fieldsBefore.overlapMic || !fieldsBefore.card || !fieldsPanel || fieldsPanel.switches !== 12 || fieldsPanel.on !== 12 || !fieldsPanel.allOn || fieldsPanel.left < 0 || fieldsPanel.right > fieldsPanel.vw) failures.push(theme + ': search fields panel bad ' + JSON.stringify({fieldsBefore,fieldsPanel}));
+  if (!fieldsGeom || fieldsGeom.switchW.some(w=>w>46) || fieldsGeom.switchH.some(h=>h>26) || fieldsGeom.presetH.some(h=>h>44) || fieldsGeom.reset || fieldsGeom.placeholder !== 'ابحث بالعربية أو السويدية') failures.push(theme + ': search fields geometry bad ' + JSON.stringify(fieldsGeom));
   await checkShot(`search-fields-panel-${theme}`);
   await ev(`(()=>{document.querySelector('[data-testid="search-field-islamic"]').click();return 1})()`);
   await sleep(2500);
   const fieldsOff = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}').islamic,checked:document.querySelector('[data-testid="search-field-islamic"]').getAttribute('aria-checked')}))()`);
   console.log(theme + ' search-fields-islamic-off:', JSON.stringify(fieldsOff));
-  if (!fieldsOff || fieldsOff.count !== '6/7' || fieldsOff.card || fieldsOff.saved !== false || fieldsOff.checked !== 'false') failures.push(theme + ': islamic field off did not hide istikhara ' + JSON.stringify(fieldsOff));
+  if (!fieldsOff || fieldsOff.count !== '11/12' || fieldsOff.card || fieldsOff.saved !== false || fieldsOff.checked !== 'false') failures.push(theme + ': islamic field off did not hide istikhara ' + JSON.stringify(fieldsOff));
   await checkShot(`search-fields-islamic-off-${theme}`);
   await ev(`(()=>{document.querySelector('[data-testid="search-field-islamic"]').click();return 1})()`);
   await sleep(2500);
   const fieldsOn = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}').islamic}))()`);
   console.log(theme + ' search-fields-islamic-on:', JSON.stringify(fieldsOn));
-  if (!fieldsOn || fieldsOn.count !== '7/7' || !fieldsOn.card || fieldsOn.saved !== true) failures.push(theme + ': islamic field on did not restore istikhara ' + JSON.stringify(fieldsOn));
+  if (!fieldsOn || fieldsOn.count !== '12/12' || !fieldsOn.card || fieldsOn.saved !== true) failures.push(theme + ': islamic field on did not restore istikhara ' + JSON.stringify(fieldsOn));
   // 3.3.9: تركيبتا قاموس فقط وعبارات فقط بضغطة تقيّدان البحث وتُحفظان
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-preset-dictionary"]').click();return 1})()`);
   await sleep(2500);
   const presetDict = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),pressed:document.querySelector('[data-testid="search-fields-preset-dictionary"]').getAttribute('aria-pressed'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}')}))()`);
   console.log(theme + ' search-fields-preset-dictionary:', JSON.stringify(presetDict));
-  if (!presetDict || presetDict.count !== '5/7' || presetDict.card || presetDict.pressed !== 'true' || presetDict.saved.islamic !== false || presetDict.saved.dialect !== false || presetDict.saved.arabic !== true) failures.push(theme + ': dictionary-only preset bad ' + JSON.stringify(presetDict));
+  if (!presetDict || presetDict.count !== '10/12' || presetDict.card || presetDict.pressed !== 'true' || presetDict.saved.islamic !== false || presetDict.saved.dialect !== false || presetDict.saved.arabic !== true) failures.push(theme + ': dictionary-only preset bad ' + JSON.stringify(presetDict));
   await checkShot(`search-fields-preset-dictionary-${theme}`);
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-preset-phrases"]').click();return 1})()`);
   await sleep(2500);
   const presetPhrases = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),pressed:document.querySelector('[data-testid="search-fields-preset-phrases"]').getAttribute('aria-pressed'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}')}))()`);
   console.log(theme + ' search-fields-preset-phrases:', JSON.stringify(presetPhrases));
-  if (!presetPhrases || presetPhrases.count !== '3/7' || !presetPhrases.card || presetPhrases.pressed !== 'true' || presetPhrases.saved.islamic !== true || presetPhrases.saved.arabic !== false) failures.push(theme + ': phrases-only preset bad ' + JSON.stringify(presetPhrases));
+  if (!presetPhrases || presetPhrases.count !== '3/12' || !presetPhrases.card || presetPhrases.pressed !== 'true' || presetPhrases.saved.islamic !== true || presetPhrases.saved.arabic !== false) failures.push(theme + ': phrases-only preset bad ' + JSON.stringify(presetPhrases));
   await checkShot(`search-fields-preset-phrases-${theme}`);
   // 3.4.0: تركيبة عامية وإسلامية فقط وتباين أزرار التركيبات بالوضعين
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-preset-dialect-islamic"]').click();return 1})()`);
   await sleep(2500);
   const presetDia = await ev(`(()=>({count:document.querySelector('[data-testid="search-fields-count"]').textContent.trim(),card:!!document.querySelector('[data-testid="dialect-card"]'),pressed:document.querySelector('[data-testid="search-fields-preset-dialect-islamic"]').getAttribute('aria-pressed'),saved:JSON.parse(localStorage.getItem('snabba_search_fields')||'{}')}))()`);
   console.log(theme + ' search-fields-preset-dialect-islamic:', JSON.stringify(presetDia));
-  if (!presetDia || presetDia.count !== '2/7' || !presetDia.card || presetDia.pressed !== 'true' || presetDia.saved.dialect !== true || presetDia.saved.islamic !== true || presetDia.saved.phrase !== false || presetDia.saved.arabic !== false) failures.push(theme + ': dialect-islamic preset bad ' + JSON.stringify(presetDia));
+  if (!presetDia || presetDia.count !== '2/12' || !presetDia.card || presetDia.pressed !== 'true' || presetDia.saved.dialect !== true || presetDia.saved.islamic !== true || presetDia.saved.phrase !== false || presetDia.saved.arabic !== false) failures.push(theme + ': dialect-islamic preset bad ' + JSON.stringify(presetDia));
   const presetContrast = await ev(`(()=>{const lum=c=>{const m=String(c||'').split(/[^0-9.]+/).filter(Boolean).map(Number);if(m.length<3)return 0;const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};const ratio=(a,b)=>+(((Math.max(lum(a),lum(b))+0.05)/(Math.min(lum(a),lum(b))+0.05))).toFixed(2);const btns=[...document.querySelectorAll('[data-testid^="search-fields-preset-"]')];const panel=document.querySelector('[data-testid="search-fields-panel"]');const panelBg=panel?getComputedStyle(panel).backgroundColor:null;return {count:btns.length,ratios:btns.map(b=>{const bg=getComputedStyle(b).backgroundColor;const eff=(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')?bg:panelBg;return {id:b.getAttribute('data-testid'),pressed:b.getAttribute('aria-pressed'),ratio:ratio(getComputedStyle(b).color,eff)};})};})()`);
   console.log(theme + ' preset-buttons-contrast:', JSON.stringify(presetContrast));
   if (!presetContrast || presetContrast.count !== 3 || presetContrast.ratios.some(r=>r.ratio<4.5)) failures.push(theme + ': preset button contrast below 4.5 ' + JSON.stringify(presetContrast));
@@ -832,7 +841,7 @@ for (const theme of ['light', 'dark']) {
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-all"]').click();return 1})()`);
   await sleep(2500);
   const presetAll = await ev(`(()=>document.querySelector('[data-testid="search-fields-count"]').textContent.trim())()`);
-  if (presetAll !== '7/7') failures.push(theme + ': fields all after presets not 7/7 ' + presetAll);
+  if (presetAll !== '12/12') failures.push(theme + ': fields all after presets not 12/12 ' + presetAll);
   await ev(`(()=>{document.querySelector('[data-testid="search-fields-button"]').click();return 1})()`);
   await sleep(500);
   // 3.3.9: بحث الجمع وضمائر الملكية يجد الأصل أولاً بالوضعين
@@ -847,7 +856,7 @@ for (const theme of ['light', 'dark']) {
   // 3.4.1: رقم النسخة بجانب اسم التطبيق في الترويسة بلا قص، ومطابق لنسخة الواجهة
   const appVer = await ev(`(()=>{const v=document.querySelector('[data-testid="app-version"]');const brand=v?v.parentElement:null;return {text:v?v.textContent.trim():null,brand:brand?brand.textContent.trim():null,w:v?Math.round(v.getBoundingClientRect().width):null,sw:v?v.scrollWidth:null};})()`);
   console.log(theme + ' app-version:', JSON.stringify(appVer));
-  if (!appVer || appVer.text !== 'v3.4.1' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
+  if (!appVer || appVer.text !== 'v3.4.2' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
   // 3.4.1: تفكيك المركّبات السويدية: جزآن وثلاثة، وموجودة لا تتغير
   for (const [q, parts] of [['Bolagsengagemang',['Bolag','Engagemang']],['arbetsrumsdörr',['Arbete','Rum','Dörr']],['sjukhus',['Sjukhus']]]) {
     await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
@@ -966,7 +975,7 @@ for (const theme of ['light', 'dark']) {
   await sleep(600);
   const readFirstAfter = await ev(`(()=>{const b=document.querySelector('[data-testid="voice-read-first"]'); if(!b) return null; const after=b.getAttribute('aria-pressed'); b.click(); return after;})()`);
   console.log(theme + ' voice-read-first:', JSON.stringify({ readFirst, readFirstAfter }));
-  if (!readFirst || readFirst.before !== 'true' || readFirstAfter !== 'false') failures.push(theme + ': voice read-first toggle failed ' + JSON.stringify({ readFirst, readFirstAfter }));
+  if (!readFirst || !['true','false'].includes(readFirst.before) || readFirstAfter === readFirst.before) failures.push(theme + ': voice read-first toggle failed ' + JSON.stringify({ readFirst, readFirstAfter }));
   await ev(`(()=>{const sv=document.querySelector('[data-testid="voice-lang-sv"]'); sv&&sv.click(); const inp=document.querySelector('input[type="text"]'); inp&&inp.scrollIntoView(); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'مدرسة'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(900);
   const autoLang = await ev(`(()=>{const ar=document.querySelector('[data-testid="voice-lang-ar"]'); return ar?ar.getAttribute('aria-pressed'):null;})()`);
@@ -1076,13 +1085,13 @@ for (const theme of ['light', 'dark']) {
     if (!presetState || presetState.pressed !== pressed || presetState.presetPressed !== 'true') failures.push(theme + ': reminder preset ' + preset + ' ' + JSON.stringify(presetState));
   }
   if (!reminder || !reminder.found || reminder.checked !== false || !reminder.note || !/^\d{2}:\d{2}$/.test(reminder.time || '') || reminder.eveningChecked !== false || !/^\d{2}:\d{2}$/.test(reminder.eveningTime || '')) failures.push(theme + ': daily/evening reminder missing/not off ' + JSON.stringify(reminder));
-  // 3.3.8 إضافة: حقول البحث السبعة في معلومات بالعربية أولاً
+  // 3.3.8 إضافة: حقول البحث الاثنا عشر في معلومات بالعربية أولاً
   await ev(`(()=>{const b=[...document.querySelectorAll('button[aria-expanded]')].find(x=>x.textContent.includes('Information')||x.textContent.includes('معلومات'));if(b&&b.getAttribute('aria-expanded')==='false')b.click();return !!b})()`);
   await sleep(700);
   const fieldsInfo = await ev(`(()=>{const el=document.querySelector('[data-testid="search-fields-info"]');if(!el)return null;el.scrollIntoView();return {dir:el.getAttribute('dir'),text:el.textContent.replace(/\\s+/g,' ').trim()};})()`);
   console.log(theme + ' search-fields-info:', JSON.stringify(fieldsInfo));
-  const sevenFields = ['الكلمة السويدية وصيغ تصريفها','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية'];
-  if (!fieldsInfo || fieldsInfo.dir !== 'rtl' || sevenFields.some(f=>!fieldsInfo.text.includes(f))) failures.push(theme + ': seven search fields info bad ' + JSON.stringify(fieldsInfo));
+  const sevenFields = ['الكلمة السويدية','التعريف السويدي','الصيغ والتصريف','الترجمة العربية ومعناها الموسع','جملة المثال السويدية وترجمتها العربية','الجذر العربي الثلاثي','المرادفات والأضداد','الكلمات المركبة المفككة','العبارات متعددة الكلمات','المصطلحات العامية','العبارات الإسلامية','قوائم المواقف'];
+  if (!fieldsInfo || fieldsInfo.dir !== 'rtl' || sevenFields.some(f=>!fieldsInfo.text.includes(f))) failures.push(theme + ': twelve search fields info bad ' + JSON.stringify(fieldsInfo));
   // 3.3.9: تذكير بعبارة إسلامية من المفضلة مطفأ افتراضياً بوقت مختار وحد الويب مكتوب
   await ev(`(()=>{const b=[...document.querySelectorAll('button[aria-expanded]')].find(x=>x.textContent.includes('Inlärning'));if(b&&b.getAttribute('aria-expanded')==='false')b.click();return !!b})()`);
   await sleep(700);

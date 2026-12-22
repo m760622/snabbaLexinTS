@@ -144,12 +144,23 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
             </style>
 
             {!isOpen ? (
+                content.type === 'joke' ? (
+                <button type="button" data-testid="daily-joke" onClick={() => setIsOpen(true)} aria-label={`Skämt: ${content.swedish} · نكتة: ${content.translation}`}
+                    style={{ width: 'calc(100% - 8px)', margin: '0 4px 14px', textAlign: 'left', font: 'inherit', background: 'linear-gradient(135deg, #084c3f, #0d7a6a)', color: '#fff', border: 'none', borderRadius: '20px', padding: '14px 16px', cursor: 'pointer', boxSizing: 'border-box', display: 'block' }}>
+                    <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                        <span dir="ltr" data-testid="daily-joke-sv" style={{ display: 'block', textAlign: 'left', fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.45 }}>{content.swedish.replace(/\.\.\.$/, '')}</span>
+                        <span dir="ltr" data-testid="daily-joke-badge" style={{ flexShrink: 0, background: '#f3e5c3', color: '#7a5a12', borderRadius: '999px', padding: '3px 12px', fontWeight: 900, fontSize: '0.78rem', letterSpacing: '1px' }}>SKÄMT</span>
+                    </span>
+                    <span dir="rtl" data-testid="daily-joke-ar" style={{ display: 'block', textAlign: 'right', fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.6, marginTop: '6px' }}>{content.translation.replace(/\.\.\.$/, '')}</span>
+                </button>
+                ) : (
                 <button type="button" className="ticker-bar" onClick={() => setIsOpen(true)} aria-label={`Dagens innehåll: ${content.swedish} · محتوى اليوم: ${content.translation}`} style={{ width: 'calc(100% - 8px)', textAlign: 'left', font: 'inherit' }}>
                     <div className="ticker-label">{content.tags?.[0]?.toUpperCase() || 'ORD · كلمة'}</div>
                     <div className="ticker-track"><div className="ticker-content">
                         {`${content.swedish} · ${content.translation}`}
                     </div></div>
                 </button>
+                )
             ) : (
                 <div className="cyber-panel" onClick={() => setIsOpen(false)}>
                     <div style={{ position: 'absolute', top: '10px', right: '15px', color: themeColor, fontSize: '0.6rem', opacity: 0.5, fontFamily: 'monospace' }}>

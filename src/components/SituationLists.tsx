@@ -1,74 +1,6 @@
 import React, { useMemo, useState } from 'react';
-
-/** قوائم مواقف جاهزة من كلمات القاموس نفسه؛ الضغط يبحث عن الكلمة. */
-export const SITUATIONS: Array<{ id: string; sv: string; ar: string; icon: string; words: string[] }> = [
-    { id: 'doctor', sv: 'Hos läkaren', ar: 'عند الطبيب', icon: '🩺',
-      words: ['läkare', 'sjuk', 'smärta', 'feber', 'medicin', 'apotek', 'vårdcentral', 'sjukhus', 'blod', 'hosta', 'allergi', 'recept'] },
-    { id: 'school', sv: 'I skolan', ar: 'في المدرسة', icon: '🏫',
-      words: ['skola', 'lärare', 'elev', 'klass', 'läxa', 'prov', 'bok', 'penna', 'rast', 'schema', 'betyg', 'förskola'] },
-    { id: 'work', sv: 'På jobbet', ar: 'في العمل', icon: '💼',
-      words: ['arbete', 'chef', 'kollega', 'lön', 'möte', 'semester', 'sjukskriven', 'anställd', 'arbetsplats', 'fackförbund', 'avtal', 'rast'] },
-    { id: 'municipality', sv: 'Hos kommunen', ar: 'في البلدية', icon: '🏛️',
-      words: ['kommun', 'ansökan', 'beslut', 'handläggare', 'socialtjänst', 'bostad', 'förskola', 'äldreomsorg', 'tillstånd', 'blankett', 'medborgare', 'service'] },
-    { id: 'travel', sv: 'På resa', ar: 'في السفر', icon: '✈️',
-      words: ['resa', 'tåg', 'buss', 'flygplats', 'flyg', 'biljett', 'station', 'karta', 'pass', 'väska', 'hotell', 'turist'] },
-    { id: 'housing', sv: 'Boende', ar: 'السكن', icon: '🏠',
-      words: ['bostad', 'lägenhet', 'hyra', 'kontrakt', 'rum', 'kök', 'badrum', 'nyckel', 'granne', 'hyresvärd', 'flytta', 'el'] },
-    { id: 'emergency', sv: 'Nödsituation', ar: 'الطوارئ', icon: '🚨',
-      words: ['hjälp', 'polis', 'ambulans', 'olycka', 'fara', 'akut', 'brand', 'larm', 'räddning', 'skada', 'nödsituation', 'försvunnen'] },
-    { id: 'bank-post', sv: 'Bank och post', ar: 'عند البنك والبريد', icon: '🏦',
-      words: ['bank', 'konto', 'kort', 'pengar', 'lån', 'faktura', 'brev', 'paket', 'post', 'frimärke', 'adress', 'kuvert'] },
-    { id: 'dentist-pharmacy', sv: 'Tandläkare och apotek', ar: 'عند طبيب الأسنان والصيدلية', icon: '🦷',
-      words: ['tandläkare', 'tand', 'tandvärk', 'tandborste', 'tandkräm', 'apotek', 'medicin', 'recept', 'tablett', 'salva', 'plåster', 'vitamin'] },
-    { id: 'barber-tailor', sv: 'Frisör och skräddare', ar: 'عند الحلاق والخياط', icon: '✂️',
-      words: ['frisör', 'hår', 'frisyr', 'sax', 'kam', 'skägg', 'spegel', 'skräddare', 'nål', 'tråd', 'tyg', 'storlek'] },
-    { id: 'restaurant-cafe', sv: 'Restaurang och café', ar: 'في المطعم والمقهى', icon: '🍽️',
-      words: ['restaurang', 'meny', 'bord', 'servitör', 'mat', 'frukost', 'lunch', 'middag', 'kaffe', 'te', 'café', 'nota'] },
-    { id: 'market-shop', sv: 'Marknad och butik', ar: 'في السوق والمتجر', icon: '🛒',
-      words: ['marknad', 'butik', 'affär', 'kund', 'pris', 'rabatt', 'rea', 'kassa', 'kvitto', 'påse', 'grönsak', 'frukt'] },
-    { id: 'mechanic-car', sv: 'Mekaniker och bil', ar: 'عند الميكانيكي والسيارة', icon: '🔧',
-      words: ['bil', 'verkstad', 'mekaniker', 'däck', 'motor', 'broms', 'olja', 'bensin', 'hjul', 'batteri', 'reparation', 'besiktning'] },
-    { id: 'clothes-colors', sv: 'Kläder och färger', ar: 'الملابس والألوان', icon: '👕',
-      words: ['kläder', 'tröja', 'klänning', 'jacka', 'strumpor', 'mössa', 'halsduk', 'färg', 'röd', 'blå', 'grön', 'gul'] },
-    { id: 'garden-nature', sv: 'Trädgård och natur', ar: 'في الحديقة والطبيعة', icon: '🌿',
-      words: ['trädgård', 'blomma', 'träd', 'gräs', 'natur', 'skog', 'sjö', 'berg', 'sol', 'regn', 'fågel', 'växt'] },
-    { id: 'weather-seasons', sv: 'Väder och årstider', ar: 'الطقس والفصول', icon: '⛅',
-      words: ['väder', 'regn', 'snö', 'vind', 'moln', 'sol', 'vår', 'sommar', 'höst', 'vinter', 'temperatur', 'åska'] },
-    { id: 'airport-train', sv: 'Flygplats och tåg', ar: 'في المطار والقطار', icon: '🚆',
-      words: ['flygplats', 'flygplan', 'tåg', 'station', 'perrong', 'biljett', 'pass', 'bagage', 'avgång', 'ankomst', 'spår', 'gate'] },
-    { id: 'home-family', sv: 'Hem och familj', ar: 'في البيت والعائلة', icon: '🏡',
-      words: ['hem', 'familj', 'mamma', 'pappa', 'barn', 'bror', 'syster', 'son', 'dotter', 'förälder', 'make', 'maka'] },
-    { id: 'time-numbers', sv: 'Tid, datum och nummer', ar: 'الوقت والتاريخ والأرقام', icon: '🕐',
-      words: ['tid', 'dag', 'vecka', 'månad', 'år', 'timme', 'minut', 'sekund', 'datum', 'klocka', 'idag', 'nummer'] },
-    { id: 'body-health', sv: 'Kropp och hälsa', ar: 'الجسم والصحة', icon: '🫀',
-      words: ['kropp', 'huvud', 'hjärta', 'hand', 'fot', 'öga', 'öra', 'mun', 'tand', 'blod', 'hälsa', 'sjuk'] },
-    { id: 'food-drink', sv: 'Mat och dryck', ar: 'الأكل والشرب', icon: '🥗',
-      words: ['mat', 'dryck', 'vatten', 'bröd', 'mjölk', 'kött', 'fisk', 'ägg', 'frukt', 'grönsak', 'kaffe', 'soppa'] },
-    { id: 'winter-clothes-body', sv: 'Kläder och kropp på vintern', ar: 'الملابس والجسم في الشتاء', icon: '🧣',
-      words: ['vinter', 'snö', 'jacka', 'mössa', 'halsduk', 'vante', 'handske', 'stövel', 'ylle', 'filt', 'frusen', 'is'] },
-    { id: 'daily-transport', sv: 'Vardagstransport', ar: 'المواصلات اليومية', icon: '🚌',
-      words: ['buss', 'tåg', 'spårvagn', 'tunnelbana', 'cykel', 'bil', 'taxi', 'hållplats', 'biljett', 'färja', 'försening', 'chaufför'] },
-    { id: 'garden-play-children', sv: 'I parken och leka med barnen', ar: 'في الحديقة واللعب مع الأطفال', icon: '🛝',
-      words: ['lekplats', 'gunga', 'rutschkana', 'sandlåda', 'boll', 'leksak', 'park', 'picknick', 'skugga', 'gräsmatta', 'filt', 'barn'] },
-    { id: 'barber-care', sv: 'Hos frisören och vård', ar: 'عند الحلاق والعناية', icon: '💈',
-      words: ['frisör', 'rakning', 'skägg', 'nagel', 'hud', 'tvål', 'schampo', 'handduk', 'spegel', 'kam', 'parfym', 'kräm'] },
-    { id: 'office-meetings', sv: 'På kontoret och möten', ar: 'في المكتب والاجتماعات', icon: '🗂️',
-      words: ['kontor', 'presentation', 'projekt', 'rapport', 'e-post', 'dator', 'kalender', 'deadline', 'dokument', 'skärm', 'tangentbord', 'paus'] },
-    { id: 'sport-fitness', sv: 'Sport och träning', ar: 'الرياضة واللياقة', icon: '🏃',
-      words: ['sport', 'träning', 'löpning', 'simning', 'fotboll', 'styrka', 'kondition', 'yoga', 'muskel', 'puls', 'andning', 'tävling'] },
-    { id: 'vet-animals', sv: 'Hos veterinären och djur', ar: 'عند الطبيب البيطري والحيوانات', icon: '🐾',
-      words: ['veterinär', 'djur', 'hund', 'katt', 'häst', 'ko', 'fågel', 'kanin', 'vaccination', 'koppel', 'bur', 'tass'] },
-    { id: 'public-park-trips', sv: 'I parken och på utflykt', ar: 'في الحديقة العامة والرحلات', icon: '🌳',
-      words: ['park', 'bänk', 'stig', 'promenad', 'utflykt', 'tält', 'grill', 'solnedgång', 'utsikt', 'skog', 'sjö', 'cykel'] },
-    { id: 'library-study', sv: 'På biblioteket och studier', ar: 'في المكتبة والدراسة', icon: '📖',
-      words: ['bibliotek', 'bokhylla', 'lånekort', 'utlåning', 'tidning', 'tidskrift', 'författare', 'roman', 'novell', 'dikt', 'litteratur', 'ordbok'] },
-    { id: 'university-exams', sv: 'På universitetet och tentor', ar: 'في الجامعة والامتحانات', icon: '🎓',
-      words: ['universitet', 'student', 'professor', 'föreläsning', 'seminarium', 'tentamen', 'examen', 'kurs', 'forskning', 'uppsats', 'handledare', 'stipendium'] },
-    { id: 'bank-tax', sv: 'På banken och skatter', ar: 'عند المصرف والضرائب', icon: '🧾',
-      words: ['skatt', 'skatteverket', 'deklaration', 'inkomst', 'moms', 'avdrag', 'bidrag', 'pension', 'försäkring', 'ränta', 'konto', 'lån'] },
-    { id: 'court-rights', sv: 'I domstolen och rättigheter', ar: 'في المحكمة والحقوق', icon: '⚖️',
-      words: ['domstol', 'advokat', 'domare', 'vittne', 'brott', 'straff', 'lag', 'rättighet', 'avtal', 'klagan', 'fängelse', 'åklagare'] },
-];
+import { SITUATIONS, SITUATION_CATEGORIES } from '../data/situationsData';
+export { SITUATIONS, SITUATION_CATEGORIES };
 
 /** نص مشاركة قائمة موقف (3.3.2): عنوان وكلماتها بترجماتها من القاموس نفسه. */
 /** سطور بطاقة صورة قائمة موقف كاملة (3.3.5). */
@@ -114,13 +46,6 @@ export async function buildSituationCardImage(sit: { id?: string; sv: string; ar
 export const buildSituationShareText = (sit: { sv: string; ar: string; words: string[] }, tr: Map<string, string>): string =>
     [`${sit.sv} · ${sit.ar}`, ...sit.words.map(w => `${w} · ${tr.get(w) || ''}`), 'SnabbaLexin'].join('\n');
 
-export const SITUATION_CATEGORIES: Array<{ key: string; ar: string; ids: string[] }> = [
-    { key: 'all', ar: 'الكل', ids: SITUATIONS.map(s => s.id) },
-    { key: 'health', ar: 'صحة', ids: ['doctor', 'dentist-pharmacy', 'body-health', 'sport-fitness', 'vet-animals'] },
-    { key: 'work', ar: 'عمل ودراسة', ids: ['school', 'work', 'municipality', 'office-meetings', 'bank-post', 'library-study', 'university-exams', 'bank-tax', 'court-rights'] },
-    { key: 'daily', ar: 'يومي', ids: ['housing', 'barber-tailor', 'restaurant-cafe', 'market-shop', 'mechanic-car', 'clothes-colors', 'garden-nature', 'weather-seasons', 'home-family', 'time-numbers', 'food-drink', 'winter-clothes-body', 'daily-transport', 'garden-play-children', 'barber-care', 'public-park-trips'] },
-    { key: 'travel', ar: 'سفر', ids: ['travel', 'airport-train', 'emergency'] },
-];
 export const SituationLists: React.FC<{ onSearch: (w: string) => void; onOpenIslamic?: () => void }> = ({ onSearch, onOpenIslamic }) => {
     const [open, setOpen] = useState<string | null>(null);
     const [cat, setCat] = useState('all');
