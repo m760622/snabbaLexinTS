@@ -1,5 +1,5 @@
 // src/workers/search.worker.ts
-import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicPhoneticKey, stripArabicSuffix, stripArabicSuffixVariants } from "../utils/arabic-search.util";
+import { normalizeArabic as normalizeArabicWorker, arabicRootKey, arabicRootKeysOf, arabicRootLettersOf, arabicPhoneticKey, stripArabicSuffix, stripArabicSuffixVariants } from "../utils/arabic-search.util";
 import { SITUATIONS } from "../data/situationsData";
 export { normalizeArabicWorker, arabicRootKey, stripArabicSuffix, stripArabicSuffixVariants };
 
@@ -153,6 +153,7 @@ export interface SearchResult {
     score?: number; // Added for relevance
     phraseMatch?: boolean;
     compoundPart?: boolean;
+    rootLetters?: string;
     definition?: string;
     example?: string;
 }
@@ -327,8 +328,13 @@ export function calculateScore(query: string, item: SearchIndexEntry, fields: Se
     // 1. Exact match (highest priority)
     if ((svOn && s === q) || (arOn && a === q)) score += 1000;
     
-    // 2. Starts with
-    else if ((svOn && s.startsWith(q)) || (arOn && a.startsWith(q))) score += 500;
+    // 1ب. طيّ الحروف السويدية (3.4.5): forsta تجد förstå مباشرة عند
+    // تطابق الطيّ å/ä/ö، بدرجة تحت المطابقة الحرفية الكاملة وفوق البادئة،
+    // فلا يحتاج الكاتب بلا حروف سويدية إلى خطوة «Menade du?» إضافية.
+    else if (svOn && q.length >= 3 && !/[\u0621-\u064A]/.test(q) && swedishFold(s) === swedishFold(q)) score += 980;
+
+    // 2. Starts with (ومطويّة الحروف أيضاً: oversatt تجد översättning)
+    else if ((svOn && (s.startsWith(q) || (q.length >= 3 && swedishFold(s).startsWith(swedishFold(q))))) || (arOn && a.startsWith(q))) score += 500;
     
     // 3. Word boundary match
     else if ((svOn && s.includes(' ' + q)) || (arOn && a.includes(' ' + q))) score += 300;
@@ -678,7 +684,7 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
     }
     // تفكيك مركّبة سويدية غائبة كاملة (3.4.1): أجزاؤها أولاً بشارة،
     // ولا يغيّر نتائج كلمة موجودة لأن المحرك يرفض الموجودة أصلاً.
-    if (fields.compound && hasQuery && phraseTokens.length < 2) {
+    if (fields.compound && hasQuery && phraseTokens.length < 2 && !allMatches.some(m => m.score >= 900)) { // 3.4.5: مطابقة مطوية كاملة تسبق التفكيك فلا يبتلع forstar
         const headwords = new Map<string, any[]>();
         for (const r of data) {
             const k = String(r[2] || '').trim().toLowerCase();
@@ -705,7 +711,8 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
         gender: m.row[13],
         score: m.score,
         phraseMatch: !!m.phrase,
-        compoundPart: !!(m as any).compound
+        compoundPart: !!(m as any).compound,
+        rootLetters: arabicRootLettersOf(m.row)
     }));
 
     const phraseSuggestions = (phraseTokens.length >= 2 && mode !== 'favorites' && !slicedResults.some(r => r.phraseMatch))

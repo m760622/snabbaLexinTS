@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.5',
+        date: '23 Dec 2026',
+        titleSv: 'Ordtyp på en rad, vikta bokstäver och rotbokstäver',
+        titleAr: 'نوع الكلمة بسطر واحد وطيّ الحروف وحروف الجذر',
+        changes: [
+            { type: 'improvement', sv: 'Ordtypsmärke på en rad:', ar: 'شارة نوع الكلمة سطراً واحداً:', detailSv: 'Resultatkortet visar ordtypen som ett märke på en enda rad utan brytning, mätt i kvalitetsgrinden', detailAr: 'بطاقة النتيجة تعرض نوع الكلمة شارة بسطر واحد بلا التفاف، بحارس قياس في بوابة الجودة كحارس التركيبات' },
+            { type: 'feature', sv: 'Vikta svenska bokstäver hittar direkt:', ar: 'طيّ الحروف السويدية يجد مباشرة:', detailSv: 'forstar hittar Förstår och oversattning hittar Översättning direkt vid vikta å, ä och ö, utan extra Menade du-steg', detailAr: 'forstar تجد Förstår وoversattning تجد Översättning مباشرة عند طيّ å وä وö، بلا خطوة Menade du إضافية' },
+            { type: 'feature', sv: 'Rotbokstäver vid översättningen:', ar: 'حروف الجذر بجانب الترجمة:', detailSv: 'Vid arabisk sökning står rotbokstäverna som ل-ه-م bredvid översättningen i resultatkortet', detailAr: 'في البحث العربي تظهر حروف الجذر مثل ل-ه-م بجانب الترجمة في بطاقة النتيجة' }
+        ]
+    },
+    {
         version: 'v3.4.4',
         date: '23 Dec 2026',
         titleSv: 'Längre sammansättningar och numrerat situationskort',

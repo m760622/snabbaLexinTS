@@ -750,3 +750,25 @@ html[data-theme="dark"] { --fav-bg: #4a3a08; }
 
 .smart-card-compact .compact-swedish { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .smart-card-compact .compact-arabic { flex: 1 0 110px; min-width: 110px; }
+
+/* ═══ 3.4.5: شارة نوع الكلمة سطراً واحداً وحروف الجذر بجانب الترجمة ═══ */
+.type-badge, .root-letters-badge {
+  flex: 0 0 auto; white-space: nowrap; overflow: hidden;
+  border-radius: 999px; padding: 0 6px; font-size: 0.64rem;
+  font-weight: 800; line-height: 1.25; vertical-align: middle;
+}
+.type-badge { color: #fff; }
+.root-letters-badge { background: #d7f0e8; color: #084c3f; border: 1px solid #0d9488; margin-inline-start: 6px; letter-spacing: 0; }
+html[data-theme="dark"] .root-letters-badge { background: #0d3b34; color: #a7e8d8; }
+.smart-card-compact .compact-arabic { min-width: 0; }
+.smart-card .type-label { flex-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.smart-card-compact .compact-arabic { height: 20px; }
+
+.smart-card-compact .compact-arabic { flex-wrap: nowrap; overflow: visible; }
+.smart-card-compact .compact-arabic { display: flex !important; flex-direction: row !important; align-items: center !important; }
+.root-letters-badge { width: fit-content !important; max-width: 72px; flex: 0 0 auto !important; }
+body.lang-both .smart-card-compact .compact-arabic { display: flex !important; }
+body.lang-both .root-letters-badge { display: inline-block !important; }
+.smart-card-compact { overflow: hidden; max-width: 100%; }
+.smart-card-compact .compact-text { min-width: 0; overflow: hidden; }

@@ -49,7 +49,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 
 // --- UI Components ---
 
-const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, density = 'compact' }: any) => {
+const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, density = 'compact', arabicQuery = false }: any) => {
     const [isPlaying, setIsPlaying] = useState(false);
     if (!word) return null;
 
@@ -88,7 +88,8 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                 <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
                 <div className="compact-text">
                     <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
-                    <div className="compact-arabic" dir="rtl"><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
+                    {typeInfo?.color?.label && <span data-testid="type-badge" className="type-badge" dir="rtl" style={{ background: primaryColor }}>{typeInfo.color.label.ar}</span>}
+                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر" style={{ display: 'inline-block', width: 'fit-content', flex: '0 0 auto' }}>{word.rootLetters}</span>}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
                 <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
                     aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
@@ -118,7 +119,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                 {/* Header: Status + Type + Actions */}
                 <div className="smart-header">
                     <div className="header-left">
-                        <span className="type-label" style={{ color: primaryColor }}>
+                        <span data-testid="type-badge" className="type-label" style={{ color: primaryColor }}>
                             <span className={`status-dot ${isFav ? 'mastered' : 'learning'}`} aria-hidden="true"></span>
                             {typeInfo?.color?.label ? `${typeInfo.color.label.sv} · ${typeInfo.color.label.ar}` : word.type}
                         </span>
@@ -165,7 +166,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                         )}
                     </div>
                     <div className="arabic-text smart-translation" dir="rtl">
-                        {word.arabic || 'لا توجد ترجمة'}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}
+                        {word.arabic || 'لا توجد ترجمة'}{arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر">{word.rootLetters}</span>}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}
                     </div>
                 </div>
 
@@ -178,7 +179,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
             </div>
         </div>
     );
-}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.compoundPart === n.word.compoundPart && p.word.meaningsCount === n.word.meaningsCount);
+}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.compoundPart === n.word.compoundPart && p.word.meaningsCount === n.word.meaningsCount && p.arabicQuery === n.arabicQuery && p.word.rootLetters === n.word.rootLetters);
 
 // --- Sub Views ---
 
@@ -849,7 +850,7 @@ const HomeViewInner: React.FC = () => {
                                                 </div>
                                             ))}
                                             {displayResults.slice(0, Math.min(visibleCount, 10)).map((word) => (
-                                                <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
+                                                <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} arabicQuery={/[\u0621-\u064A]/.test(searchTerm)} />
                                             ))}
                                             {activeTab === 'search' && searchTerm && dialectMatches(searchTerm, 10).filter(dt => dt.kind === 'islamic' ? searchFields.islamic : searchFields.dialect).slice(0, 3).map(dt => (
                                                 <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '14px', padding: '7px 10px', margin: '0 4px 8px', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
@@ -867,7 +868,7 @@ const HomeViewInner: React.FC = () => {
                                                 </div>
                                             ))}
                                             {displayResults.slice(10, visibleCount).map((word) => (
-                                                <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} />
+                                                <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} arabicQuery={/[\u0621-\u064A]/.test(searchTerm)} />
                                             ))}
                                             {activeTab === 'favorites' && favoritesSet.size === 0 && islamicFavs.length === 0 && (
                                                 <div data-testid="favorites-empty" style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-main)', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '20px', margin: '0 4px' }}>

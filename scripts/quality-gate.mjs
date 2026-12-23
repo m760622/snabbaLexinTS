@@ -412,9 +412,9 @@ for (const theme of ['light', 'dark']) {
   await ev(`location.reload(); 1`); await sleep(9000);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]'); const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set; set.call(inp,'oversattning'); inp.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
   await sleep(2500);
-  const suggFold = await ev(`[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim())`);
-  if (!suggFold || suggFold[0] !== 'Översättning') failures.push(theme + ': no folded Menade du for oversattning: ' + JSON.stringify(suggFold));
-  console.log(theme + ' swedish fold:', JSON.stringify({ suggFold }));
+  const suggFold = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {first:rows[0]?rows[0].textContent.trim().slice(0,80):null,sugg:[...document.querySelectorAll('[data-testid="search-suggestion"]')].map(b=>b.textContent.trim()),noResults:!!document.querySelector('[data-testid="search-no-results"]')};})()`);
+  if (!suggFold || suggFold.noResults || !suggFold.first || !suggFold.first.includes('Översättning')) failures.push(theme + ': folded-direct-345 oversattning did not find Översättning directly: ' + JSON.stringify(suggFold));
+  console.log(theme + ' folded-direct-345:', JSON.stringify(suggFold));
   await checkShot(`search-swedish-fold-${theme}`);
   // ميزات 3.2.6: راجع اليوم، ميكروفون، قوائم مواقف، جملة مثال وجدول تصريف
   await ev(`location.reload(); 1`); await sleep(9000);
@@ -722,6 +722,10 @@ for (const theme of ['light', 'dark']) {
   const oneLine = await ev(`(()=>{const row=document.querySelector('[data-testid="result-row-compact"]');const sort=document.querySelector('[data-testid="sort-button"]');const share=document.querySelector('[data-testid="results-share-image"]');const inp=document.getElementById('searchInput');const counter=document.querySelector('[data-testid="result-counter"]');if(!row)return null;const swe=row.querySelector('.compact-swedish');const ar=row.querySelector('.compact-arabic');const dot=row.querySelector('.compact-type-dot');const btns=row.querySelectorAll('.compact-btn');const R=e=>e?e.getBoundingClientRect():null;return {h:Math.round(R(row).height),sweTop:Math.round(R(swe).top),arTop:Math.round(R(ar).top),dot:!!dot,btns:btns.length,btnH:[...btns].map(b=>Math.round(R(b).height)),sortW:sort?Math.round(R(sort).width):null,shareW:share?Math.round(R(share).width):null,sortTop:sort?Math.round(R(sort).top):null,shareTop:share?Math.round(R(share).top):null,inputPadL:inp?parseFloat(getComputedStyle(inp).paddingLeft):null,counterR:counter?Math.round(R(counter).right):null,inputL:inp?Math.round(R(inp).left):null};})()`);
   console.log(theme + ' compact-one-line-343:', JSON.stringify(oneLine));
   if (!oneLine || oneLine.h > 58 || Math.abs(oneLine.sweTop - oneLine.arTop) > 6 || !oneLine.dot || oneLine.btns !== 2 || oneLine.btnH.some(h => h < 38) || Math.abs(oneLine.sortW - oneLine.shareW) > 2 || oneLine.sortTop !== oneLine.shareTop || !(oneLine.inputPadL >= 140)) failures.push(theme + ': compact one-line 343 bad ' + JSON.stringify(oneLine));
+  const badges345 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const tb=rows.map(r=>r.querySelector('[data-testid="type-badge"]')).filter(Boolean);const rb=rows.map(r=>r.querySelector('[data-testid="root-badge"]')).filter(Boolean);const fit=b=>b.scrollWidth<=b.clientWidth+1;const oneLineB=b=>{const cs=getComputedStyle(b);return cs.whiteSpace==='nowrap'&&b.getBoundingClientRect().height<=30;};return {typeBadges:tb.length,typeFit:tb.slice(0,8).every(fit),typeOneLine:tb.slice(0,8).every(oneLineB),typeTexts:tb.slice(0,3).map(b=>b.textContent.trim()),rootBadges:rb.length,rootFit:rb.slice(0,8).every(fit),rootTexts:rb.slice(0,3).map(b=>b.textContent.trim()),rootW:rb.slice(0,8).map(b=>Math.round(b.getBoundingClientRect().width)),rootTopDiff:rb.slice(0,8).map(b=>{const tx=b.parentElement.querySelector('.compact-arabic-text');return tx?Math.abs(Math.round(b.getBoundingClientRect().top-tx.getBoundingClientRect().top)):99;})};})()`);
+  console.log(theme + ' type-badge-345 root-badge-345:', JSON.stringify(badges345));
+  if (!badges345 || badges345.typeBadges < 3 || !badges345.typeFit || !badges345.typeOneLine) failures.push(theme + ': type-badge-345 wraps or clips ' + JSON.stringify(badges345));
+  if (!badges345 || badges345.rootBadges < 1 || !badges345.rootFit || badges345.rootW.some(w=>w>80) || badges345.rootTopDiff.some(d=>d>8)) failures.push(theme + ': root-badge-345 missing beside arabic translation ' + JSON.stringify(badges345));
   await checkShot(`compact-results-${theme}`);
   // 3.3.7: تمييز المفضلة بثلاث علامات بالنمط المحسوب لا DOM وحده
   await ev(`(()=>{const row=document.querySelector('[data-testid="result-row-compact"]');const star=row?row.querySelector('[data-testid="fav-star"]'):null;if(star&&row.dataset.favorite!=='1')star.click();return !!star})()`);
@@ -869,7 +873,7 @@ for (const theme of ['light', 'dark']) {
   // 3.4.1: رقم النسخة بجانب اسم التطبيق في الترويسة بلا قص، ومطابق لنسخة الواجهة
   const appVer = await ev(`(()=>{const v=document.querySelector('[data-testid="app-version"]');const brand=v?v.parentElement:null;return {text:v?v.textContent.trim():null,brand:brand?brand.textContent.trim():null,w:v?Math.round(v.getBoundingClientRect().width):null,sw:v?v.scrollWidth:null};})()`);
   console.log(theme + ' app-version:', JSON.stringify(appVer));
-  if (!appVer || appVer.text !== 'v3.4.4' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
+  if (!appVer || appVer.text !== 'v3.4.5' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
   // 3.4.1: تفكيك المركّبات السويدية: جزآن وثلاثة، وموجودة لا تتغير
   for (const [q, parts] of [['Bolagsengagemang',['Bolag','Engagemang']],['arbetsrumsdörr',['Arbete','Rum','Dörr']],['sjukhus',['Sjukhus']]]) {
     await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
