@@ -57,7 +57,7 @@ const setSearch = async q => {
   await sleep(2600);
 };
 
-// لقطات 3.3.6/3.3.7 المبسطة: عربية أساسية، أربعة تبويبات، نتائج مضغوطة،
+// لقطات 3.4.4: عربية أساسية، خمسة تبويبات، بطاقات سطر واحد و12/12،
 // لآيفون وآيباد باللغتين، تجهيزاً في store/ فقط دون رفع أو إرسال.
 for (const [device, w, h, dsf] of [['iphone69', 440, 956, 3], ['ipad13', 1032, 1376, 2]]) {
  for (const lang of ['ar', 'sv']) {
@@ -70,13 +70,16 @@ for (const [device, w, h, dsf] of [['iphone69', 440, 956, 3], ['ipad13', 1032, 1
   const state = await ev(`({theme: document.documentElement.getAttribute('data-theme'), tabs: document.querySelectorAll('.app-dock-item').length, audioPrompt: !!document.getElementById('iosAudioPrompt') || document.body.textContent.includes('تفعيل الصوت')})`);
   console.log(folder, JSON.stringify(state));
   if (state.theme !== 'light') throw new Error('not light theme');
-  if (state.tabs !== 4) throw new Error('expected four tabs, found ' + state.tabs);
+  if (state.tabs !== 5) throw new Error('expected five tabs, found ' + state.tabs);
   if (state.audioPrompt) throw new Error('blocking audio prompt present');
   await shot(`${folder}/01-home.png`);
   await setSearch('hus');
   const compact = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const counter=[...document.querySelectorAll('span[role="status"]')].find(e=>e.textContent.includes('نتيجة'));return {rows:rows.length,height:rows[0]?Math.round(rows[0].getBoundingClientRect().height):null,counter:counter?counter.textContent.trim():null};})()`);
   console.log(folder, 'compact search:', JSON.stringify(compact));
-  if (!compact.rows || compact.height > 76 || !/\d+ نتيجة/.test(compact.counter || '')) throw new Error('compact search hus failed ' + JSON.stringify(compact));
+  const fieldsCount = await ev(`document.querySelector('[data-testid="search-fields-count"]')?.textContent.trim()`);
+  console.log(folder, 'fields:', fieldsCount);
+  if (fieldsCount !== '12/12') throw new Error('expected 12/12 fields, found ' + fieldsCount);
+  if (!compact.rows || compact.height > 60 || !/\d+ نتيجة/.test(compact.counter || '')) throw new Error('compact search hus failed ' + JSON.stringify(compact));
   await shot(`${folder}/02-search-compact.png`);
   await ev(`(()=>{const c=document.querySelector('.smart-card'); c&&c.click(); return !!c})()`);
   await sleep(2000);
@@ -86,8 +89,8 @@ for (const [device, w, h, dsf] of [['iphone69', 440, 956, 3], ['ipad13', 1032, 1
   await ev(`(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='×')b.click();});return 1})()`);
   await sleep(1200);
   await shot(`${folder}/03-details.png`);
-  await clickTab('learn');
-  await shot(`${folder}/04-learn.png`);
+  await clickTab('situations');
+  await shot(`${folder}/04-situations.png`);
   await clickTab('settings');
   await shot(`${folder}/05-settings.png`);
  }

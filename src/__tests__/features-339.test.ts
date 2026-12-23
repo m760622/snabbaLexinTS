@@ -79,10 +79,10 @@ describe('3.3.9 features', () => {
         expect(worker).toContain('stripArabicSuffixVariants(normalizedQuery)');
         expect(worker).toContain('Math.min(900');
     });
-    it('version 3.4.3 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.3'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.3');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.3;');
+    it('version 3.4.4 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.4'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.4');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.4;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
         expect(fs.existsSync('store/whats-new-3.3.9.md')).toBe(true);
     });

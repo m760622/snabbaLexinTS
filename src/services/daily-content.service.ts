@@ -12,6 +12,7 @@ export interface DailyContent {
     translation: string; // Arabic
     explanation?: string; // Swedish or Arabic extra info
     literal?: string; // For proverbs
+    ruleSv?: string; exampleSv?: string; exampleAr?: string; // Grammar card lines
     example?: string;
     tags?: string[];
     rawType?: string;
@@ -101,9 +102,10 @@ export class DailyContentService {
             return {
                 type: 'grammar',
                 id: `gram_${item.id}`,
-                swedish: item.title, // Title as "Word"
-                translation: item.rule, // Rule as "Translation"
-                explanation: item.example,
+                swedish: item.title,
+                translation: item.ruleAr,
+                ruleSv: item.rule, exampleSv: item.exampleSv, exampleAr: item.exampleAr,
+                explanation: item.exampleSv,
                 tags: ['Grammatik', 'قواعد'],
                 rawType: 'Tips'
             };

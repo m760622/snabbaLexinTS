@@ -54,10 +54,10 @@ describe('3.3.2 features', () => {
     });
     it('dock sits near the screen edge, no big gap below (Mohammed screenshot)', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
-        expect(home).toContain("bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)'");
+        expect(home).toContain("bottom: 0");
         expect(home).not.toContain("bottom: 'calc(20px + env(safe-area-inset-bottom");
         const ipad = fs.readFileSync('assets/css/ipad.css', 'utf8');
-        expect(ipad).toContain('--dock-height: calc(96px + env(safe-area-inset-bottom, 0px) * 0.3)');
+        expect(ipad).toContain('--dock-height: calc(84px + env(safe-area-inset-bottom, 0px))');
         expect(ipad).toContain('.app-dock-wrap { bottom: calc(8px + env(safe-area-inset-bottom, 0px) * 0.3) !important; }');
     });
 });

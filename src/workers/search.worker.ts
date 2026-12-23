@@ -480,7 +480,7 @@ export function swedishSuggestions(query: string, data: any[][], limit = 5): str
 
 // محرك تفكيك المركّبات السويدية (3.4.1): عند غياب الكلمة كاملة يُقسَّم
 // الاستعلام لأجزاء موجودة فعلاً في القاموس، مع حرف الربط s وحذف الحرف
-// الأخير أحياناً (skola→skol, arbete→arbets)، جزأين أو ثلاثة، مرتبة
+// الأخير أحياناً (skola→skol, arbete→arbets)، جزأين حتى خمسة، مرتبة
 // بالأقل أجزاءً ثم الأطول أقصر جزء، بلا اختراع معنى للمركبة كلها.
 export function decomposeSwedishCompound(query: string, headwords: Map<string, any[]>): any[][] | null {
     const q = (query || '').trim().toLowerCase();
@@ -505,17 +505,19 @@ export function decomposeSwedishCompound(query: string, headwords: Map<string, a
         }
         return null;
     };
+    // 3.4.4: حتى خمسة أجزاء (أربعة فأكثر للمركّبات الطويلة)، والأقل
+    // أجزاءً يسبق دائماً فلا تتغير نتائج الجزأين والثلاثة المعتمدة.
     const splits: Array<{ rows: any[][]; minLen: number }> = [];
-    for (let i = 3; i <= q.length - 3; i++) {
-        const a = partRow(q.slice(0, i)), b = partRow(q.slice(i));
-        if (a && b) splits.push({ rows: [a, b], minLen: Math.min(i, q.length - i) });
-    }
-    if (!splits.length) {
-        for (let i = 3; i <= q.length - 6; i++) for (let j = i + 3; j <= q.length - 3; j++) {
-            const a = partRow(q.slice(0, i)), b = partRow(q.slice(i, j)), c = partRow(q.slice(j));
-            if (a && b && c) splits.push({ rows: [a, b, c], minLen: Math.min(i, j - i, q.length - j) });
+    const walk = (pos: number, rows: any[][], minLen: number) => {
+        if (rows.length >= 2 && pos === q.length) { splits.push({ rows: [...rows], minLen }); return; }
+        if (rows.length >= 5 || pos >= q.length) return;
+        for (let end = pos + 3; end <= q.length; end++) {
+            if (q.length - end > 0 && q.length - end < 3) continue;
+            const row = partRow(q.slice(pos, end));
+            if (row) walk(end, [...rows, row], Math.min(minLen, end - pos));
         }
-    }
+    };
+    walk(0, [], q.length);
     if (!splits.length) return null;
     splits.sort((x, y) => x.rows.length - y.rows.length || y.minLen - x.minLen);
     return splits[0].rows;

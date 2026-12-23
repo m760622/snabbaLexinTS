@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.4',
+        date: '23 Dec 2026',
+        titleSv: 'Längre sammansättningar och numrerat situationskort',
+        titleAr: 'مركّبات أطول وبطاقة مواقف مرقّمة',
+        changes: [
+            { type: 'feature', sv: 'Sammansättningar upp till fem delar:', ar: 'تفكيك مركّبات حتى خمسة أجزاء:', detailSv: 'Långa sammansatta ord som arbetsrumsdörrhandtag delas i sina verkliga delar arbete, rum, dörr och handtag, utan påhittad betydelse för helheten', detailAr: 'الكلمات المركبة الطويلة مثل arbetsrumsdörrhandtag تتفكك لأجزائها الموجودة فعلاً arbete وrum وdörr وhandtag، بلا اختراع معنى للكل' },
+            { type: 'improvement', sv: 'Numrerat situationskort:', ar: 'بطاقة قائمة مواقف مرقّمة:', detailSv: 'Situationslistans bildkort numrerar orden i listans nya ordning så delningen behåller ordningen', detailAr: 'بطاقة صورة قائمة المواقف ترقّم الكلمات بترتيب القائمة الجديد فيبقى الترتيب واضحاً عند المشاركة' }
+        ]
+    },
+    {
         version: 'v3.4.3',
         date: '23 Dec 2026',
         titleSv: 'Situationsord först och fri sökruta',

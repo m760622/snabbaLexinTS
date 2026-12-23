@@ -84,10 +84,11 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
         return (
             <div className={`smart-card smart-card-compact ${isFav ? 'is-favorite' : 'not-favorite'}`} data-testid="result-row-compact" data-favorite={isFav ? '1' : '0'} onClick={onClick}
                 style={{ '--glow-color': primaryColor, background: isFav ? 'var(--fav-bg)' : undefined, borderColor: isFav ? '#f59e0b' : undefined } as React.CSSProperties}>
+                {isFav && <span data-testid="favorite-badge" className="favorite-badge favorite-badge-tab">⭐ مفضلتي</span>}
                 <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
                 <div className="compact-text">
                     <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
-                    <div className="compact-arabic" dir="rtl"><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
+                    <div className="compact-arabic" dir="rtl"><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
                 <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
                     aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
@@ -591,7 +592,7 @@ const HomeViewInner: React.FC = () => {
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow} className="app-search-row">
                             <button data-testid="search-fields-button" aria-expanded={fieldsOpen} aria-label={`حقول البحث ${fieldsOnCount} من 12 · Sökfält ${fieldsOnCount} av 12`} onClick={() => setFieldsOpen(o => !o)}
-                                style={{ flexShrink: 0, width: '84px', minHeight: '54px', borderRadius: '16px', border: 'none', background: '#0d7a6a', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: '6px 4px', boxSizing: 'border-box' }}>
+                                style={{ flexShrink: 0, width: '76px', minHeight: '54px', borderRadius: '16px', border: 'none', background: '#0d7a6a', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: '6px 4px', boxSizing: 'border-box' }}>
                                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <svg width="22" height="16" viewBox="0 0 24 18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4"/><circle cx="16" cy="4" r="3" fill="#0d7a6a"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="8" cy="14" r="3" fill="#0d7a6a"/></svg>
                                     <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: '#0d7a6a', borderRadius: '999px', padding: '1px 8px', fontWeight: 900, fontSize: '0.82rem' }}>{fieldsOnCount}/12</span>
@@ -628,9 +629,9 @@ const HomeViewInner: React.FC = () => {
                                 </div>
                             ))}
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
-                                <button data-testid="search-fields-preset-dictionary" aria-pressed={fieldsPresetActive(DICTIONARY_ONLY_FIELDS)} onClick={() => applyFieldsPreset(DICTIONARY_ONLY_FIELDS)} style={{ flex: 1, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 2px', whiteSpace: 'nowrap', background: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.82rem', cursor: 'pointer' }}>قاموس فقط</button>
-                                <button data-testid="search-fields-preset-phrases" aria-pressed={fieldsPresetActive(PHRASES_ONLY_FIELDS)} onClick={() => applyFieldsPreset(PHRASES_ONLY_FIELDS)} style={{ flex: 1, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 2px', whiteSpace: 'nowrap', background: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.82rem', cursor: 'pointer' }}>عبارات فقط</button>
-                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 2px', whiteSpace: 'nowrap', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.82rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
+                                <button data-testid="search-fields-preset-dictionary" aria-pressed={fieldsPresetActive(DICTIONARY_ONLY_FIELDS)} onClick={() => applyFieldsPreset(DICTIONARY_ONLY_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 1px', whiteSpace: 'nowrap', background: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.78rem', cursor: 'pointer' }}>قاموس فقط</button>
+                                <button data-testid="search-fields-preset-phrases" aria-pressed={fieldsPresetActive(PHRASES_ONLY_FIELDS)} onClick={() => applyFieldsPreset(PHRASES_ONLY_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 1px', whiteSpace: 'nowrap', background: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.78rem', cursor: 'pointer' }}>عبارات فقط</button>
+                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid #0d7a6a', padding: '4px 1px', whiteSpace: 'nowrap', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#084c3f' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.76rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
                             </div>
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
                                 <button data-testid="search-fields-all" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: '#084c3f', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>الكل</button>
@@ -940,7 +941,7 @@ const HomeViewInner: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
-                marginBottom: 'var(--dock-height, calc(96px + env(safe-area-inset-bottom, 0px) * 0.3))',
+                marginBottom: 'var(--dock-height, calc(84px + env(safe-area-inset-bottom, 0px)))',
                 transform: 'none',
                 backgroundColor: 'transparent'
             }}>
@@ -968,7 +969,7 @@ const HomeViewInner: React.FC = () => {
                                     }
                                 }}
                                 className="app-dock-item" data-tab={tab}
-                                style={{ ...styles.dockItem, backgroundColor: isActive ? 'rgba(243,227,189,0.22)' : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: '#f7ead2', transform: isActive ? 'scale(1.05) translateY(-3px)' : 'scale(1)' }}
+                                style={{ ...styles.dockItem, backgroundColor: isActive ? 'rgba(243,227,189,0.22)' : 'transparent', boxShadow: isActive ? `0 4px 18px ${accentColor}26` : 'none', color: '#f7ead2', transform: 'none' }}
                                 aria-label={dockLabels[tab]}
                                 title={dockLabels[tab]}
                             >
@@ -992,9 +993,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     brandCapsule: { background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '8px 25px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 'bold', backdropFilter: 'blur(10px)' },
     statsBadge: { background: 'var(--bg-glass)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.8rem', border: '1px solid var(--glass-border)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center' },
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
-    searchRow: { display: 'flex', direction: 'ltr', padding: '0 20px', gap: '12px', alignItems: 'center' },
+    searchRow: { display: 'flex', direction: 'ltr', padding: '0 20px', gap: '8px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 45px 14px 56px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', padding: '14px 38px 14px 52px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
     resultCounterInside: { position: 'absolute', left: '56px', zIndex: 1, color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },
@@ -1007,8 +1008,8 @@ const styles: { [key: string]: React.CSSProperties } = {
     cardMainContent: { display: 'flex', flexDirection: 'column', gap: '4px' },
     swedish: { fontWeight: '800', color: 'var(--text-main)' },
     arabic: { color: 'var(--text-arabic)', textAlign: 'right' },
-    dockContainer: { position: 'fixed', bottom: 'calc(6px + env(safe-area-inset-bottom, 0px) * 0.3)', left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
-    dock: { display: 'flex', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '8px 10px', borderRadius: '25px', border: '1px solid var(--glass-border)', gap: '6px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' },
+    dockContainer: { position: 'fixed', bottom: 0, left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 300 },
+    dock: { display: 'flex', width: '100%', boxSizing: 'border-box', background: 'var(--bg-glass-strong)', backdropFilter: 'blur(20px)', padding: '8px 6px calc(8px + env(safe-area-inset-bottom, 0px))', borderRadius: '20px 20px 0 0', border: '1px solid var(--glass-border)', borderBottom: 'none', gap: '4px', boxShadow: '0 -6px 24px rgba(0,0,0,0.28)' },
     dockItem: { flex: 1, minWidth: 0, height: '54px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1px', fontSize: '19px', borderRadius: '15px', cursor: 'pointer', border: 'none', color: 'var(--text-main)', background: 'transparent', position: 'relative', transition: 'all 0.3s' }
 };
 

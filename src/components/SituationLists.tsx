@@ -33,7 +33,7 @@ export async function buildSituationCardImage(sit: { id?: string; sv: string; ar
     sit.words.forEach((w, i) => {
         const y = 425 + i * 64;
         ctx.textAlign = 'left'; ctx.fillStyle = '#0b6b4f'; ctx.font = '800 44px system-ui, sans-serif';
-        ctx.fillText(w, 130, y, 420);
+        ctx.fillText(`${i + 1}. ${w}`, 130, y, 420); // 3.4.4: ترقيم بترتيب القائمة الجديد
         ctx.textAlign = 'right'; ctx.direction = 'rtl'; ctx.fillStyle = '#334155'; ctx.font = '600 42px system-ui, sans-serif';
         ctx.fillText(tr.get(w) || '', 950, y, 420);
         ctx.direction = 'ltr';

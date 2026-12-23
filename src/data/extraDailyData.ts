@@ -2,7 +2,7 @@
 
 export interface JokeEntry { id: number; swedish: string; translation: string; punchline: string; }
 export interface FactEntry { id: number; swedish: string; translation: string; details: string; }
-export interface GrammarEntry { id: number; title: string; rule: string; example: string; }
+export interface GrammarEntry { id: number; title: string; rule: string; ruleAr: string; exampleSv: string; exampleAr: string; }
 export interface SlangEntry { id: number; word: string; translation: string; definition: string; example: string; }
 
 export const JOKES: JokeEntry[] = [
@@ -22,11 +22,11 @@ export const FACTS: FactEntry[] = [
 ];
 
 export const GRAMMAR_TIPS: GrammarEntry[] = [
-    { id: 1, title: "En vs Ett", rule: "75% av alla ord är En-ord.", example: "Gissa på 'En' om du är osäker! (خمن En إذا كنت غير متأكد)" },
-    { id: 2, title: "Bestämd form", rule: "Lägg till -en eller -et på slutet.", example: "Bilen (السيارة), Huset (المنزل)" },
-    { id: 3, title: "Verb i nutid", rule: "Slutar oftast på -r.", example: "Talar, Läser, Bor (يتحدث، يقرأ، يسكن)" },
-    { id: 4, title: "Adjektiv + Ett", rule: "Lägg till -t på adjektivet.", example: "Ett storf hus -> Ett stort hus." },
-    { id: 5, title: "Bisats (Inte)", rule: "'Inte' kommer före verbet i bisats.", example: "Jag vet att han inte kommer. (أعرف أنه لن يأتي)" }
+    { id: 1, title: "En vs Ett", rule: "75% av alla ord är En-ord", ruleAr: "معظم الكلمات، نحو 75 بالمئة، من نوع En", exampleSv: "Gissa på 'En' om du är osäker!", exampleAr: "خمّن En إذا كنت غير متأكد" },
+    { id: 2, title: "Bestämd form", rule: "Lägg till -en eller -et på slutet", ruleAr: "أضف -en أو -et في نهاية الكلمة", exampleSv: "Bilen, Huset", exampleAr: "السيارة، المنزل" },
+    { id: 3, title: "Verb i nutid", rule: "Slutar oftast på -r", ruleAr: "الفعل في المضارع، ينتهي غالباً بحرف الراء", exampleSv: "Talar, Läser, Bor", exampleAr: "يتحدث، يقرأ، يسكن" },
+    { id: 4, title: "Adjektiv + Ett", rule: "Lägg till -t på adjektivet", ruleAr: "أضف حرف t إلى الصفة مع Ett", exampleSv: "Ett stort hus", exampleAr: "بيت كبير" },
+    { id: 5, title: "Bisats (Inte)", rule: "'Inte' kommer före verbet i bisats", ruleAr: "تأتي Inte قبل الفعل في الجملة الفرعية", exampleSv: "Jag vet att han inte kommer", exampleAr: "أعرف أنه لن يأتي" }
 ];
 
 export const SLANG: SlangEntry[] = [

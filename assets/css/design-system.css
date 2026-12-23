@@ -728,3 +728,25 @@ html[data-theme="dark"] { --fav-bg: #4a3a08; }
 @media (max-width: 700px) {
   .results-grid .smart-card-compact { margin: 0 0 6px !important; }
 }
+
+/* ═══ 3.4.4 إصلاح الصورة المعتمدة والشريط العريض ═══ */
+#searchInput::placeholder { font-size: 0.9rem; opacity: 0.85; }
+.smart-card-compact { position: relative; overflow: visible; }
+.smart-card-compact.is-favorite { margin-top: 10px !important; }
+.favorite-badge-tab {
+  position: absolute; top: -10px; left: 12px; z-index: 2;
+  margin: 0; padding: 1px 10px; font-size: 0.68rem; line-height: 1.5;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+.smart-card-compact .compact-swedish { flex: 0 0 auto; white-space: nowrap; }
+.smart-card-compact .compact-arabic-text { overflow: visible; text-overflow: clip; }
+.app-dock { border-radius: 20px 20px 0 0 !important; }
+@media (max-width: 767px) {
+  .app-dock-wrap { bottom: 0 !important; left: 0 !important; right: 0 !important; }
+  .app-dock { width: 100% !important; box-sizing: border-box; }
+  .app-dock-item { flex: 1 1 0 !important; min-width: 0; }
+}
+.smart-card-compact .compact-arabic { justify-content: flex-start; }
+
+.smart-card-compact .compact-swedish { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.smart-card-compact .compact-arabic { flex: 1 0 110px; min-width: 110px; }
