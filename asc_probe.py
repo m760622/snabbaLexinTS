@@ -46,7 +46,7 @@ elif mode=="profile":
     st,d=api("GET","/v1/bundleIds?filter[identifier]=se.nmds.snabbaLexin")
     bundle=d["data"][0]["id"]
     st,d=api("GET","/v1/certificates?filter[certificateType]=DISTRIBUTION&limit=10")
-    cert=d["data"][0]["id"]
+    cert=os.environ.get("CERT_ID") or d["data"][0]["id"]
     # حذف أي ملفات تجهيز بنفس الاسم حتى لا يتكرر التعارض 409
     st,d=api("GET","/v1/profiles?filter[name]=SnabbaLexinet%20App%20Store&limit=200")
     for prof in d.get("data",[]):
@@ -62,6 +62,14 @@ elif mode=="profile":
     content=d["data"]["attributes"]["profileContent"]
     open(os.environ["PROFILE_OUT"],"wb").write(base64.b64decode(content))
     print("PROFILE_OK",d["data"]["attributes"]["name"],d["data"]["attributes"].get("expirationDate"))
+elif mode=="cert":
+    csr=open(os.environ["CSR_PATH"]).read()
+    st,d=api("POST","/v1/certificates",{"data":{"type":"certificates","attributes":{"certificateType":"DISTRIBUTION","csrContent":csr}}})
+    print("cert create",st)
+    if st>=300:
+        print(json.dumps(d)[:600]); sys.exit(1)
+    open(os.environ["CERT_OUT"],"wb").write(base64.b64decode(d["data"]["attributes"]["certificateContent"]))
+    print("CERT_OK",d["data"]["id"],d["data"]["attributes"].get("expirationDate"))
 elif mode=="postupload":
     # بعد الرفع: البناء الجديد نفسه (نسخة package.json ورقم بناء التشغيل)،
     # إعفاء التشفير، إدراج صريح في مجموعة محمد الداخلية، وانتظار الحالة
