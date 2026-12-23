@@ -700,3 +700,31 @@ html[data-theme="dark"] { --fav-bg: #4a3a08; }
 .smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .favorite-badge, .phrase-badge, .meanings-badge { flex: 0 0 auto; white-space: nowrap; }
 .meanings-badge { display: inline-block; background: #0d7a6a; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
+
+/* ═══ 3.4.3: بطاقة نتيجة سطر واحد كما الصورة المعتمدة ═══ */
+.smart-card-compact {
+  height: 56px; min-height: 56px; max-height: 56px;
+  padding: 6px 10px; gap: 8px;
+}
+.smart-card-compact .compact-text {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.smart-card-compact .compact-swedish {
+  flex: 0 1 auto; min-width: 0; font-size: 1.02rem; line-height: 1.2;
+}
+.smart-card-compact .compact-arabic {
+  flex: 1 1 auto; min-width: 0; margin-left: auto;
+  display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  font-size: 0.98rem; line-height: 1.35; white-space: nowrap;
+}
+.smart-card-compact .compact-arabic-text {
+  flex: 0 1 auto; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.smart-card-compact .compact-btn {
+  min-width: 40px !important; min-height: 40px !important;
+  width: 40px; height: 40px; border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .results-grid .smart-card-compact { margin: 0 0 6px !important; }
+}

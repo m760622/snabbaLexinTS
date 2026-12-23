@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.3',
+        date: '23 Dec 2026',
+        titleSv: 'Situationsord först och fri sökruta',
+        titleAr: 'كلمات المواقف أولاً وحقل بحث بلا تداخل',
+        changes: [
+            { type: 'fix', sv: 'Situationslistans ord först:', ar: 'كلمات قائمة المواقف أولاً:', detailSv: 'Vid sökningen عند الطبيب står läkare och listans övriga ord före delträffar som Hos', detailAr: 'في بحث عند الطبيب يتصدر läkare وكلمات قائمة المواقف بترتيبها فوق مطابقة جزئية مثل Hos' },
+            { type: 'fix', sv: 'Resultatkort på en rad:', ar: 'بطاقة النتيجة سطر واحد:', detailSv: 'Svenskt ord och arabisk översättning bredvid varandra med typprick, högtalare och stjärna, så fler träffar syns', detailAr: 'الكلمة السويدية وترجمتها العربية بجانبها ونقطة نوع الكلمة وزرا سماعة ونجمة في سطر واحد، فتظهر نتائج أكثر بلا فراغ والترتيب والمشاركة صف واحد متساوٍ' },
+            { type: 'fix', sv: 'Träffantalet skymmer inte söktexten:', ar: 'عدّاد النتائج لا يحجب نص البحث:', detailSv: 'Sökrutan reserverar plats för träffantalet så kort text som Led syns helt', detailAr: 'حقل البحث يحجز موضعاً لعدّاد النتائج فلا يتداخل مع نص قصير مثل Led' }
+        ]
+    },
+    {
         version: 'v3.4.2',
         date: '22 Dec 2026',
         titleSv: 'Tolv sökfält och lugnare startsida',

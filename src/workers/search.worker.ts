@@ -541,6 +541,17 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
     const favSet = mode === 'favorites' ? new Set(favIdsList) : null;
 
     const phraseTokens = normalizedQuery.includes(' ') ? normalizedQuery.split(/\s+/).filter(t => t.length >= 2) : [];
+    // ترتيب المواقف (3.4.3): عنوان قائمة مطابق كاملاً يرفع كلماتها
+    // بترتيب القائمة فوق مطابقة عبارة جزئية مثل Hos لعند الطبيب.
+    const situationBoost = new Map<string, number>();
+    if (fields.situations && normalizedQuery) {
+        for (const sit of SITUATIONS) {
+            const titles = [normalizeArabicWorker(sit.ar).toLowerCase(), sit.sv.toLowerCase()];
+            if (titles.includes(normalizedQuery)) {
+                sit.words.forEach((w, pos) => situationBoost.set(w.toLowerCase(), Math.max(situationBoost.get(w.toLowerCase()) || 0, 1850 - pos * 10)));
+            }
+        }
+    }
     let allMatches: { row: any[], score: number, phrase?: boolean }[] = [];
 
     const len = data.length;
@@ -564,6 +575,8 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
                 for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx, fields));
                 if (best > 0) matchScore = 300 + Math.min(best, 600);
             }
+            const sitBoost = situationBoost.get(idx.s) || 0;
+            if (sitBoost > matchScore) matchScore = sitBoost;
         } else if (hasQuery) {
             matchScore = calculateScore(normalizedQuery, idx, fields);
             
