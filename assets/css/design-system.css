@@ -698,7 +698,7 @@ html[data-theme="dark"] { --fav-bg: #4a3a08; }
 
 /* ═══ 3.4.0: شارة المفضلة كاملة ودمج المكرر ═══ */
 .smart-card-compact .compact-arabic { display: flex; align-items: center; gap: 6px; }
-.smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 .favorite-badge, .phrase-badge, .meanings-badge { flex: 0 0 auto; white-space: nowrap; }
 .meanings-badge { display: inline-block; background: #0d7a6a; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.7rem; font-weight: 800; vertical-align: middle; }
 
@@ -787,3 +787,14 @@ html[data-theme="light"] .app-dock-item[aria-label] .dock-label { color: #ffffff
 .sky346-fields-label { white-space: nowrap; }
 .sky346-joke-punchline { display: block; margin-top: 6px; font-weight: 900; }
 .details-page-container { scroll-padding-bottom: calc(var(--dock-height, 96px) + 40px); }
+
+/* ═══ 3.4.8: صف نتيجة بسطرين، السويدية كاملة بلا قص ولا تداخل ═══ */
+.smart-card-compact { height: auto; min-height: 68px; max-height: none; overflow: visible; }
+.smart-card-compact.is-favorite { margin-top: 12px !important; }
+.smart-card-compact .compact-text { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; overflow: hidden; }
+.smart-card-compact .compact-line-sv { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.smart-card-compact .compact-swedish { flex: 0 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15; font-size: 1rem; }
+.smart-card-compact .type-badge { flex: 0 0 auto; }
+.smart-card-compact .compact-arabic { flex: none; width: 100%; min-width: 0; height: auto; justify-content: flex-start; overflow: hidden; }
+.smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.favorite-badge-tab { top: -10px; z-index: 3; }

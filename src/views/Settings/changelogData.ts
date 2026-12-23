@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.8',
+        date: '23 Dec 2026',
+        titleSv: 'Hela svenska ordet och exakt träff först',
+        titleAr: 'الكلمة السويدية كاملة والمطابقة الحرفية أولاً',
+        changes: [
+            { type: 'fix', sv: 'Resultat på två rader:', ar: 'صف النتيجة بسطرين:', detailSv: 'Det svenska ordet visas helt utan klippning, typmärket överlappar inte översättningen och favoritmärket klipps inte', detailAr: 'الكلمة السويدية كاملة بلا قص، وشارة النوع لا تتداخل مع الترجمة، وشارة مفضلتي غير مقصوصة' },
+            { type: 'fix', sv: 'Exakt träff först:', ar: 'المطابقة الحرفية أولاً:', detailSv: 'Stark står först vid sökningen Stark oavsett sortering, och dagens ord är ett enda på startsidan', detailAr: 'Stark تتصدر بحث Stark مهما كان الترتيب، وكلمة اليوم واحدة في الرئيسية بلا تكرار متناقض' },
+            { type: 'improvement', sv: 'Kompaktare kort:', ar: 'بطاقات أضغط:', detailSv: 'Islamkortet i träffarna och delaknapparna på startsidan tar mindre plats, typfärgerna i förklaringen matchar märkena och noll fel är neutralt', detailAr: 'بطاقة العبارة الإسلامية وأزرار مشاركة الرئيسية أصغر، وألوان شرح النوع تطابق الشارات، وصفر أخطاء بلون محايد' }
+        ]
+    },
+    {
         version: 'v3.4.7',
         date: '23 Dec 2026',
         titleSv: 'Accentfärgen följer temat',

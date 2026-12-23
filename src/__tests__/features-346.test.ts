@@ -7,7 +7,7 @@ const details = fs.readFileSync('src/DetailsView.tsx', 'utf8');
 const daily = fs.readFileSync('src/components/DailyCard.tsx', 'utf8');
 const analysis = fs.readFileSync('src/components/AIAnalysis.tsx', 'utf8');
 
-describe('3.4.7 sky-white light theme and screenshot defects', () => {
+describe('3.4.8 sky-white light theme and screenshot defects', () => {
     it('approved palette 2 sky-white light and sky-night dark', () => {
         for (const c of ['#eef6fb', '#1b7fb8', '#0d4d73', '#f2b705']) expect(css).toContain(c);
         expect(css).toContain('--brand-fill: #156f9f');
@@ -39,9 +39,9 @@ describe('3.4.7 sky-white light theme and screenshot defects', () => {
         const gate = fs.readFileSync('scripts/quality-gate.mjs', 'utf8');
         expect(gate).toContain('sky346');
     });
-    it('version 3.4.7 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.7');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.7'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.7;');
+    it('version 3.4.8 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.8');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.8'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.8;');
     });
 });

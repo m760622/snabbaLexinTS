@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { SearchResult, SearchStats } from './services/search.service';
 import { SearchHistoryManager } from './services/search-history.service';
 import { FavoritesManager } from './services/favorites.service';
-import { TypeColorSystem } from './utils/type-color.util';
+import { TypeColorSystem, TypeColors } from './utils/type-color.util';
 import { TTSManager } from './services/tts.service';
 import { showToast, ThemeManager, HapticManager, measurePerformance, VoiceSearchManager } from './utils/utils';
 import { detectVoiceLang } from './utils/voiceLang';
@@ -87,9 +87,12 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                 {isFav && <span data-testid="favorite-badge" className="favorite-badge favorite-badge-tab">⭐ مفضلتي</span>}
                 <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
                 <div className="compact-text">
-                    <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
-                    {typeInfo?.color?.label && <span data-testid="type-badge" className="type-badge" dir="rtl" style={{ background: primaryColor }}>{typeInfo.color.label.ar}</span>}
-                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر" style={{ display: 'inline-block', width: 'fit-content', flex: '0 0 auto' }}>{word.rootLetters}</span>}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
+                    <div className="compact-line-sv">
+                        <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
+                        {typeInfo?.color?.label && <span data-testid="type-badge" className="type-badge" dir="rtl" style={{ background: primaryColor }}>{typeInfo.color.label.ar}</span>}
+                        {arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر" style={{ display: 'inline-block', width: 'fit-content', flex: '0 0 auto' }}>{word.rootLetters}</span>}
+                    </div>
+                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
                 <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
                     aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
@@ -277,8 +280,15 @@ const HomeViewInner: React.FC = () => {
             case 'favorites': merged.sort((a, b) => (favoritesSet.has(String(b.id)) ? 1 : 0) - (favoritesSet.has(String(a.id)) ? 1 : 0)); break;
             case 'shortest': merged.sort((a, b) => String(a.swedish || '').length - String(b.swedish || '').length || bySv(a, b)); break;
         }
+        // المطابقة الحرفية تتصدر دائماً مهما كان الترتيب (3.4.8): بحث Stark
+        // أول نتيجة Stark نفسها حتى مع ترتيب العربية أ-ي.
+        const q = searchTerm.trim().toLowerCase();
+        if (q) {
+            const exact = merged.filter((r: any) => String(r.swedish || '').trim().toLowerCase() === q || String(r.arabic || '').trim() === searchTerm.trim() || (sortMode !== 'relevance' && String(r.arabic || '').split(/[^\u0621-\u064A]+/).includes(searchTerm.trim())));
+            if (exact.length) return [...exact, ...merged.filter((r: any) => !exact.includes(r))];
+        }
         return merged;
-    }, [results, sortMode, favoritesSet]);
+    }, [results, sortMode, favoritesSet, searchTerm]);
     // عبارة التذكير المفتوحة بطاقتها نفسها (3.4.0)
     const [islamicFocusTerm, setIslamicFocusTerm] = useState('');
     const fieldsPresetActive = (preset: Record<string, boolean>) => Object.keys(preset).every(k => !!searchFields[k] === preset[k]);
@@ -772,13 +782,13 @@ const HomeViewInner: React.FC = () => {
                                         >
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                                                 <span style={{ fontSize: '1.3rem' }}>🎯</span>
-                                                <span data-testid="home-mistakes-count" style={{ background: '#ef4444', color: '#fff', fontSize: '0.85rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{mistakesCount}</span>
+                                                <span data-testid="home-mistakes-count" data-neutral={mistakesCount === 0 ? '1' : '0'} style={{ background: mistakesCount === 0 ? '#e2e8f0' : '#ef4444', color: mistakesCount === 0 ? '#334155' : '#fff', fontSize: '0.85rem', padding: '2px 10px', borderRadius: '10px', fontWeight: 'bold' }}>{mistakesCount}</span>
                                             </div>
                                             <div dir="rtl" style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: '6px', textAlign: 'right' }}>أخطائي</div>
                                             <div dir="rtl" style={{ fontSize: '0.85rem', opacity: 0.75, textAlign: 'right' }}>كلمات أخطأت فيها</div>
                                         </button>
                                     </div>
-                                    {dailyContent && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
+                                    {dailyContent && dailyContent.type !== 'word' && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
                                     <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onOpenIslamic={() => { setIslamicFocusTerm(''); handleTabChange('islamic'); }} onSearch={(w) => setSearchTerm(w)} />
 
                                 </div>
@@ -816,10 +826,11 @@ const HomeViewInner: React.FC = () => {
                                     {searchTerm && results.length > 0 && (
                                         <div dir="rtl" data-testid="type-dot-legend" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap', overflow: 'hidden', whiteSpace: 'nowrap', padding: '0 4px 6px', fontSize: '0.72rem', opacity: 0.85 }}>
                                             <span>نوع الكلمة:</span>
-                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#dc2626', marginInlineEnd: 4 }} />فعل</span>
-                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#1b7fb8', marginInlineEnd: 4 }} />اسم</span>
-                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#3b82f6', marginInlineEnd: 4 }} />صفة</span>
-                                            <span><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#0ea5e9', marginInlineEnd: 4 }} />ظرف</span>
+                                            <span><i data-testid="legend-verb" style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: TypeColors.verb.primary, marginInlineEnd: 4 }} />فعل</span>
+                                            <span><i data-testid="legend-noun" style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: TypeColors.en.primary, marginInlineEnd: 4 }} />اسم مذكر</span>
+                                            <span><i data-testid="legend-ett" style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: TypeColors.ett.primary, marginInlineEnd: 4 }} />اسم محايد</span>
+                                            <span><i data-testid="legend-adjective" style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: TypeColors.adjective.primary, marginInlineEnd: 4 }} />صفة</span>
+                                            <span><i data-testid="legend-adverb" style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: TypeColors.adverb.primary, marginInlineEnd: 4 }} />ظرف</span>
                                         </div>
                                     )}
                                     {activeTab === 'favorites' && (
@@ -868,16 +879,16 @@ const HomeViewInner: React.FC = () => {
                                                 <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} arabicQuery={/[\u0621-\u064A]/.test(searchTerm)} />
                                             ))}
                                             {activeTab === 'search' && searchTerm && dialectMatches(searchTerm, 10).filter(dt => dt.kind === 'islamic' ? searchFields.islamic : searchFields.dialect).slice(0, 3).map(dt => (
-                                                <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '14px', padding: '7px 10px', margin: '0 4px 8px', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                                        <strong style={{ fontSize: '1rem', flex: '0 1 auto', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dt.term}</strong><span data-testid="dialect-meaning" style={{ flex: '1 1 auto', minWidth: 0, fontSize: '0.86rem', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{dt.meaningAr}</span>
+                                                <div key={dt.term} dir="rtl" data-testid="dialect-card" onClick={() => { if (dt.kind === 'islamic') TTSManager.speak(dt.term, 'ar'); }} style={{ background: 'var(--dialect-card-bg, #fff7d6)', border: '1px solid #b45309', borderRadius: '14px', padding: '6px 10px', margin: '0 4px 8px', height: '66px', maxHeight: '66px', overflow: 'hidden', boxSizing: 'border-box', color: 'var(--dialect-card-text, #5b2c04)', cursor: dt.kind === 'islamic' ? 'pointer' : 'default' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', overflow: 'hidden' }}>
+                                                        <strong style={{ fontSize: '0.98rem', flex: '0 1 auto', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dt.term}</strong><span data-testid="dialect-meaning" style={{ flex: '1 1 auto', minWidth: 0, fontSize: '0.86rem', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{dt.meaningAr}</span>
                                                         <span data-testid="dialect-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '1px 7px', fontSize: '0.68rem', fontWeight: 800, flex: '0 0 auto' }}>{dt.kind === 'islamic' ? 'عبارة إسلامية' : 'مصطلح عامي'}</span>
                                                     </div>
-                                                            <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', flexWrap: 'wrap' }}>
+                                                            <div style={{ marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', flexWrap: 'nowrap', overflow: 'hidden' }}>
                                                         <span>تقريبي:</span>
                                                         <span dir="ltr" data-testid="dialect-swedish" style={{ fontWeight: 800, flex: '1 1 auto', minWidth: 0, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{dt.swedishApprox}</span>
-                                                        <button data-testid="dialect-listen" aria-label={'استمع إلى ' + dt.swedishApprox} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.swedishApprox, 'sv'); }} style={{ background: '#ffffff', color: '#5b2c04', border: '1px solid #b45309', borderRadius: '999px', padding: '2px 8px', minHeight: '28px', fontSize: '0.8rem', flex: '0 0 auto', cursor: 'pointer', fontWeight: 800 }}>🔊 استمع</button>
-                                                        {dt.kind === 'islamic' && <button data-testid="dialect-listen-ar" aria-label={'استمع بالعربية إلى ' + dt.term} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.term, 'ar'); }} style={{ background: '#0d4d73', color: '#ffffff', border: '1px solid #0d4d73', borderRadius: '999px', padding: '2px 8px', minHeight: '28px', fontSize: '0.8rem', flex: '0 0 auto', cursor: 'pointer', fontWeight: 800 }}>🔊 بالعربية</button>}
+                                                        <button data-testid="dialect-listen" aria-label={'استمع إلى ' + dt.swedishApprox} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.swedishApprox, 'sv'); }} style={{ background: '#ffffff', color: '#5b2c04', border: '1px solid #b45309', borderRadius: '999px', padding: '1px 8px', minHeight: '30px', height: '30px', fontSize: '0.8rem', flex: '0 0 auto', cursor: 'pointer', fontWeight: 800 }}>🔊 استمع</button>
+                                                        {dt.kind === 'islamic' && <button data-testid="dialect-listen-ar" aria-label={'استمع بالعربية إلى ' + dt.term} onClick={(e) => { e.stopPropagation(); TTSManager.speak(dt.term, 'ar'); }} style={{ background: '#0d4d73', color: '#ffffff', border: '1px solid #0d4d73', borderRadius: '999px', padding: '1px 8px', minHeight: '30px', height: '30px', fontSize: '0.8rem', flex: '0 0 auto', cursor: 'pointer', fontWeight: 800 }}>🔊 بالعربية</button>}
                                                         <span data-testid="dialect-note" style={{ fontSize: '0.72rem', opacity: 0.8 }}>ليست من Lexin</span>
                                                     </div>
                                                 </div>
