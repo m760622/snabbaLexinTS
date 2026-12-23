@@ -50,7 +50,7 @@ const MistakeCard = ({ entry, onLearned, onSpeak, onOpen }: {
                 <button
                     aria-label={`Ta bort ${entry.word} från Mina fel · احذف ${entry.word} من أخطائي`}
                     onClick={(e) => { e.stopPropagation(); onLearned(entry.word); }}
-                    style={{ color: '#0d9488', background: 'var(--surface-secondary)', border: '1px solid var(--glass-border)', borderRadius: '12px', width: '44px', height: '44px', minWidth: '44px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ color: '#1b7fb8', background: 'var(--surface-secondary)', border: '1px solid var(--glass-border)', borderRadius: '12px', width: '44px', height: '44px', minWidth: '44px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </button>

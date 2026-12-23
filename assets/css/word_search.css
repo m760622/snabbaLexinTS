@@ -9,7 +9,7 @@
     /* Cyan */
     --secondary-neon: #00e0ff;
     /* Cyan */
-    --accent-neon: #0d9488;
+    --accent-neon: #1b7fb8;
     /* blue */
     --cell-size: 38px;
     --gap: 3px;
@@ -24,7 +24,7 @@
     --text-color: #e8e8e8;
     --primary-neon: #4a9eff;
     --secondary-neon: #3b82f6;
-    --accent-neon: #0f766e;
+    --accent-neon: #0d4d73;
     --cell-size: 42px;
     --gap: 4px;
     --panel-bg: #1f2937;
@@ -196,7 +196,7 @@ button:hover {
 
 /* Modern Exit Button */
 .btn-exit-modern {
-    background: linear-gradient(135deg, #ff0055, #0d9488);
+    background: linear-gradient(135deg, #ff0055, #1b7fb8);
     border: none;
     color: #fff;
     padding: 12px 30px;

@@ -245,7 +245,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
     </div>
   );
 
-  const accent = accentColor || '#0d9488';
+  const accent = accentColor || '#156f9f';
   const accentText = (() => {
     const m = /^#([0-9a-f]{6})$/i.exec(accent);
     if (!m) return '#ffffff';
@@ -258,8 +258,8 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
     <div className="full-settings-view">
       <div style={styles.modalContent} className="settings-modal">
         <div style={styles.headerRow} className="settings-header-row">
-          <h2 style={styles.header}>Inställningar / الإعدادات</h2>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>v{SHELL_VERSION}</span>
+          <h2 dir="rtl" style={styles.header}>الإعدادات / Inställningar</h2>
+          <span dir="ltr" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', flexShrink: 0 }}>v{SHELL_VERSION}</span>
         </div>
 
         {/* زر تبديل الوضع النهاري/الداكن: بارز ودائم الظهور أعلى الإعدادات */}
@@ -281,7 +281,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                 <button key={l} aria-pressed={language === l}
                   aria-label={l === 'sv' ? 'Svenska · السويدية' : l === 'ar' ? 'Arabiska · العربية' : 'Båda språken · كلتا اللغتين'}
                   onClick={() => { localStorage.setItem('appLanguage', l); window.location.reload(); }}
-                  style={{ ...styles.button, borderColor: language === l ? accentColor : 'var(--glass-border)', color: language === l ? accentColor : 'var(--text-main)', background: language === l ? `${accentColor}22` : 'transparent' }}>
+                  style={{ ...styles.button, borderColor: language === l ? accentColor : 'var(--glass-border)', color: language === l ? (darkMode ? '#38b6e3' : accentColor) : 'var(--text-main)', background: language === l ? `${accentColor}22` : 'transparent' }}>
                   {l === 'sv' ? '🇸🇪 Svenska · السويدية' : l === 'ar' ? '🇸🇦 Arabiska · العربية' : '🌍 Båda · كلاهما'}
                 </button>
               ))}
@@ -312,7 +312,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <div style={{ marginTop: '15px' }}>
               <div style={{ color: 'var(--text-secondary)', marginBottom: '10px', fontSize: '0.75rem' }}>Accentfärg · لون التمييز</div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {([['#3b82f6', 'Blå · أزرق'], ['#10b981', 'Grön · أخضر'], ['#f59e0b', 'Gul · أصفر'], ['#0d9488', 'Turkos · فيروزي'], ['#f43f5e', 'Röd · أحمر']] as const).map(([c, name]) => (
+                {([['#3b82f6', 'Blå · أزرق'], ['#10b981', 'Grön · أخضر'], ['#f59e0b', 'Gul · أصفر'], ['#1b7fb8', 'Himmelsblå · سماوي'], ['#64748b', 'Silver · فضي']] as const).map(([c, name]) => (
                   <button key={c} type="button" aria-pressed={accentColor === c}
                     aria-label={`Accentfärg ${name}`} title={`Accentfärg ${name}`}
                     onClick={() => onAccentChange(c)} style={{ width: '44px', height: '44px', borderRadius: '10px', background: c, border: accentColor === c ? '3px solid var(--text-main)' : '2px solid var(--glass-border)', cursor: 'pointer' }} />
@@ -366,7 +366,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                 <input type="time" data-testid="reminder-time" value={reminderAt}
                   aria-label="Morgonpåminnelse · وقت التنبيه الصباحي"
                   onChange={(e) => handleReminderTime(e.target.value)}
-                  style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                  style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #1b7fb8)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
               </label>
               <div data-testid="reminder-days" style={{ marginTop: '12px' }}>
                 <div style={{ fontSize: '0.9rem', marginBottom: '8px' }}>📅 Veckodagar · <span dir="rtl">أيام التنبيه</span></div>
@@ -376,8 +376,8 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                       aria-label={`${sv} · ${ar}`}
                       onClick={() => toggleReminderDay(d)}
                       style={{ padding: '8px 10px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 700,
-                        border: '1px solid var(--glass-border, #0d9488)',
-                        background: reminderDayList.includes(d) ? 'rgba(13,148,136,0.18)' : 'var(--surface-secondary)',
+                        border: '1px solid var(--glass-border, #1b7fb8)',
+                        background: reminderDayList.includes(d) ? 'rgba(27,127,184,0.18)' : 'var(--surface-secondary)',
                         color: 'var(--text-main)' }}>
                       {sv} · <span dir="rtl">{ar}</span>
                     </button>
@@ -391,8 +391,8 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                     aria-label={`${p.sv} · ${p.ar}`}
                     onClick={() => applyReminderDayPreset(p.days)}
                     style={{ padding: '8px 12px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 800,
-                      border: '1px solid #0d9488',
-                      background: JSON.stringify(reminderDayList) === JSON.stringify(p.days) ? 'rgba(13,148,136,0.18)' : 'var(--surface-secondary)',
+                      border: '1px solid #1b7fb8',
+                      background: JSON.stringify(reminderDayList) === JSON.stringify(p.days) ? 'rgba(27,127,184,0.18)' : 'var(--surface-secondary)',
                       color: 'var(--text-main)' }}>
                     {p.sv} · <span dir="rtl">{p.ar}</span>
                   </button>
@@ -412,10 +412,10 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="snooze-time" value={snoozeAt}
                     aria-label="Vald tid för uppskjuten påminnelse · وقت تأجيل التنبيه المختار"
                     onChange={(e) => setSnoozeAt(e.target.value)}
-                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #1b7fb8)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                   <button data-testid="snooze-at-button" onClick={handleSnoozeAt}
                     aria-label="Skjut upp påminnelsen till vald tid · أجّل التنبيه إلى الوقت المختار"
-                    style={{ padding: '8px 14px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d9488', background: 'rgba(13,148,136,0.18)', color: 'var(--text-main)' }}>
+                    style={{ padding: '8px 14px', borderRadius: '999px', minHeight: '44px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: 'rgba(27,127,184,0.18)', color: 'var(--text-main)' }}>
                     <span dir="rtl">أجّل إلى هذا الوقت</span>
                   </button>
                 </label>
@@ -428,7 +428,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="reminder-evening-time" value={eveningAt}
                     aria-label="Kvällspåminnelse · وقت التنبيه المسائي"
                     onChange={(e) => handleEveningTime(e.target.value)}
-                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #1b7fb8)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                 </label>
               </div>
               <div data-testid="fav-reminder">
@@ -443,7 +443,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="fav-reminder-time" value={favAt}
                     aria-label="Tid för favoritordspåminnelse · وقت تذكير كلمة المفضلة"
                     onChange={(e) => handleFavTime(e.target.value)}
-                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #1b7fb8)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                 </label>
               </div>
               <div data-testid="islamic-fav-reminder">
@@ -458,7 +458,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
                   <input type="time" data-testid="islamic-fav-reminder-time" value={islamicFavAt}
                     aria-label="Tid för islamisk favoritpåminnelse · وقت تذكير عبارة المفضلة الإسلامية"
                     onChange={(e) => handleIslamicFavTime(e.target.value)}
-                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #0d9488)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid var(--glass-border, #1b7fb8)', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontWeight: 700, minHeight: '44px' }} />
                 </label>
               </div>
             </div>
@@ -519,10 +519,10 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
 const styles: { [key: string]: React.CSSProperties } = {
   viewContainer: { width: '100%', boxSizing: 'border-box', padding: '10px 20px', display: 'flex', flexDirection: 'column' },
   modalContent: { background: 'transparent', width: '100%', padding: '0 4px', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden', borderRadius: '28px', border: 'none', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
-  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexShrink: 0 },
+  headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', paddingInline: '10px', boxSizing: 'border-box', marginBottom: '14px', flexShrink: 0 },
   themeToggle: { display: 'flex', gap: '6px', padding: '6px', marginBottom: '16px', flexShrink: 0, background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', boxSizing: 'border-box' },
   themeBtn: { flex: 1, minHeight: '52px', padding: '10px 6px', borderRadius: '12px', borderWidth: '2px', borderStyle: 'solid', borderColor: 'transparent', background: 'transparent', color: 'var(--text-main)', fontSize: '1rem', fontWeight: 600, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' },
-  header: { fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-main)', margin: 0, paddingInlineStart: '2px', whiteSpace: 'nowrap', overflow: 'visible' },
+  header: { fontSize: '1.05rem', fontWeight: 'bold', color: 'var(--text-main)', margin: 0, paddingInlineStart: '2px', whiteSpace: 'nowrap', overflow: 'visible' },
   closeCircle: { width: '32px', height: '32px', borderRadius: '50%', border: 'none', background: 'var(--surface-secondary)', color: 'var(--text-main)', fontSize: '1.2rem', cursor: 'pointer' },
   scrollArea: {
     flex: 1,
@@ -537,7 +537,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   sectionHeader: { padding: '12px 15px', display: 'flex', alignItems: 'center', cursor: 'pointer', minHeight: '56px' },
   sectionIconContainer: { width: '36px', height: '36px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '12px', fontSize: '1.1rem' },
   sectionTitle: { margin: 0, fontSize: '1rem', color: 'var(--text-main)' },
-  arTitle: { opacity: 0.5, fontSize: '0.8rem', marginLeft: '8px' },
+  arTitle: { opacity: 1, color: 'var(--text-main)', fontSize: '0.95rem', marginLeft: '8px' },
   sectionContent: { padding: '0 15px 15px', borderTop: '1px solid var(--glass-border)', paddingTop: '15px' },
   item: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' },
   itemLeft: { display: 'flex', alignItems: 'center', gap: '12px' },

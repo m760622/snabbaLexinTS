@@ -20,11 +20,11 @@ body.night-mode {
     --block-normal: #263238;
     --block-target: #ff4081;
     --block-fixed: #000000;
-    --border-color: #0f766e;
+    --border-color: #0d4d73;
     --text-color: #e1bee7;
     --shadow: 0 0 20px rgba(15, 118, 110, 0.6);
     --header-bg: rgba(15, 23, 42, 0.9);
-    --header-border: #0f766e;
+    --header-border: #0d4d73;
 }
 
 body.night-mode {
@@ -70,12 +70,12 @@ body.night-mode .exit-arrow {
 
 body.night-mode .btn {
     background: rgba(15, 118, 110, 0.8);
-    box-shadow: 0 0 10px #0f766e;
+    box-shadow: 0 0 10px #0d4d73;
     border: 1px solid #e1bee7;
 }
 
 body.night-mode .btn:active {
-    box-shadow: 0 0 5px #0f766e;
+    box-shadow: 0 0 5px #0d4d73;
 }
 
 body.night-mode .info-bar {
@@ -479,7 +479,7 @@ body.night-mode #start-screen {
 
 body.night-mode .mode-card {
     background: rgba(30, 30, 40, 0.6);
-    border-color: #0f766e;
+    border-color: #0d4d73;
     box-shadow: 0 0 15px rgba(15, 118, 110, 0.4);
 }
 
@@ -490,7 +490,7 @@ body.night-mode .mode-card:hover {
 
 body.night-mode .mode-title {
     color: #e1bee7;
-    text-shadow: 0 0 5px #0f766e;
+    text-shadow: 0 0 5px #0d4d73;
 }
 
 /* Utility Classes from Inline Styles */

@@ -151,7 +151,7 @@ const SplashView: React.FC<SplashViewProps> = ({ onComplete }) => {
                     <div className="splash-loader" style={{ height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
                         <div
                             className="splash-loader-bar"
-                            style={{ width: `${progress}%`, height: '100%', background: '#0d9488', transition: 'width 0.3s ease' }}
+                            style={{ width: `${progress}%`, height: '100%', background: '#1b7fb8', transition: 'width 0.3s ease' }}
                         ></div>
                     </div>
                     <div className="splash-progress-text" style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '0.8rem' }}>
@@ -163,7 +163,7 @@ const SplashView: React.FC<SplashViewProps> = ({ onComplete }) => {
                 {failed && (
                     <button
                         onClick={() => { startedRef.current = false; setFailed(false); setProgress(0); setStatus('Ansluter... / جاري الاتصال...'); }}
-                        style={{ padding: '12px 28px', borderRadius: '999px', border: 'none', background: '#0d9488', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', minHeight: '44px' }}
+                        style={{ padding: '12px 28px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', minHeight: '44px' }}
                     >
                         Försök igen / حاول مجدداً
                     </button>

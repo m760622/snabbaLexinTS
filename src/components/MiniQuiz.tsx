@@ -110,7 +110,7 @@ export const MiniQuiz: React.FC<MiniQuizProps> = ({ wordData }) => {
                     </div>
                     <button
                         onClick={generateQuestion}
-                        style={{ background: '#0d9488', color: '#ffffff', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
+                        style={{ background: '#1b7fb8', color: '#ffffff', border: 'none', padding: '8px 20px', borderRadius: '20px', cursor: 'pointer' }}
                     >
                         السؤال التالي
                     </button>

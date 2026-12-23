@@ -35,8 +35,8 @@ html[data-theme="light"] {
   --game-header: rgba(255, 255, 255, 0.94);
   --quran-gold: #b45309;
   --primary-neon: #0369a1;
-  --secondary-neon: #0d9488;
-  --accent-neon: #0f766e;
+  --secondary-neon: #1b7fb8;
+  --accent-neon: #0d4d73;
 }
 html[data-theme="dark"] {
   --game-bg: #0f172a;
@@ -161,7 +161,7 @@ html[data-theme="light"] .game-page-body .ambient-bg { opacity: 0.12; }
 
 /* ─── أزرار البدء والرجوع: تدرج فيروزي-أزرق، ورجوع مرئي بالوضعين ─── */
 .game-page-body .modal-btn, .game-page-body .start-btn {
-  background: linear-gradient(90deg, #0d9488, #1d4ed8) !important;
+  background: linear-gradient(90deg, #1b7fb8, #1d4ed8) !important;
   border: none !important;
   color: #ffffff !important;
   border-radius: 50px;
@@ -268,7 +268,7 @@ html[data-theme="light"] .game-page-body .ambient-bg { opacity: 0.12; }
 .game-page-body .pill { min-height: 40px; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; }
 .game-page-body .memory-grid { padding-bottom: 1rem !important; }
 .game-page-body .memory-grid .face.front {
-  background: linear-gradient(135deg, #0d9488, #1d4ed8) !important;
+  background: linear-gradient(135deg, #1b7fb8, #1d4ed8) !important;
   border: 1px solid var(--game-border);
 }
 .game-page-body .memory-grid .face.back {
@@ -300,7 +300,7 @@ html[data-theme="light"] .game-page-body .wordle-keyboard button {
 
 /* ─── الملف الشخصي: لا بنفسجي في التدرج ولا حافة الشارة ─── */
 .profile-hero {
-  background: linear-gradient(135deg, #0d9488 0%, #1d4ed8 100%) !important;
+  background: linear-gradient(135deg, #1b7fb8 0%, #1d4ed8 100%) !important;
   color: #ffffff !important;
 }
 .profile-hero h2, .profile-hero p { color: #ffffff !important; }
@@ -386,7 +386,7 @@ html[data-theme="light"] .game-page-body .wordle-keyboard button {
 .filter-chip, .quick-btn, .mode-btn, .asma-filter-btn, .chip { min-height: 44px; }
 button.games-view-card { font: inherit; text-align: left; width: 100%; cursor: pointer; }
 button.daily-challenge { border: none; }
-:focus-visible { outline: 3px solid #0d9488; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #1b7fb8; outline-offset: 2px; }
 .game-page-body .stats-bar .stat-item { flex: 1 1 0; min-width: 0; }
 .game-page-body .stats-bar .stat-label { white-space: normal; text-align: center; overflow-wrap: anywhere; line-height: 1.3; }
 

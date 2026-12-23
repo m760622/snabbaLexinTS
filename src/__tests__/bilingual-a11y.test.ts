@@ -67,7 +67,7 @@ describe('accessible names', () => {
   it('accent color buttons and language buttons are named', () => {
     const s = read('src/views/Settings/FullSettings.tsx');
     expect(s).toContain('Accentfärg ${name}');
-    expect(s).toContain('Turkos · فيروزي');
+    expect(s).toContain('Himmelsblå · سماوي');
     expect(s).toContain('Båda språken · كلتا اللغتين');
   });
 

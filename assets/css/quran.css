@@ -153,12 +153,12 @@
 
 /* Royal Ruby (Premium 1) */
 [data-quran-theme="ruby"] {
-    --quran-gold: #fb7185;
+    --quran-gold: #f2b705;
     /* Rose */
     --quran-gold-glow: rgba(251, 113, 133, 0.4);
     --quran-green: #881337;
     /* Rose 900 */
-    --quran-green-light: #f43f5e;
+    --quran-green-light: #d97706;
     /* Rose 500 */
     --bg-gradient: radial-gradient(circle at top right, #4c0519, #881337, #000000);
 }
@@ -251,7 +251,7 @@
 }
 
 .settings-content[data-quran-theme="ruby"] {
-    --quran-gold: #fb7185;
+    --quran-gold: #f2b705;
     --quran-gold-glow: rgba(251, 113, 133, 0.4);
     --quran-green: #881337;
 }

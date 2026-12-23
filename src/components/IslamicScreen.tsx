@@ -67,7 +67,7 @@ export const IslamicScreen: React.FC<{ focusTerm?: string }> = ({ focusTerm = ''
                     <div style={{ fontSize: '1.35rem', fontWeight: 900 }}>🕌 العبارات الإسلامية</div>
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>معناها ومقابلها السويدي التقريبي، ليست من Lexin</div>
                 </div>
-                <span data-testid="islamic-count" style={{ background: '#d7f0e8', color: '#0d7a6a', borderRadius: '14px', padding: '8px 14px', fontWeight: 900, whiteSpace: 'nowrap' }}>{visible.length} عبارة</span>
+                <span data-testid="islamic-count" style={{ background: 'var(--brand-soft)', color: 'var(--brand-fill)', borderRadius: '14px', padding: '8px 14px', fontWeight: 900, whiteSpace: 'nowrap' }}>{visible.length} عبارة</span>
             </div>
             <input data-testid="islamic-search" type="text" dir="rtl" value={query} onChange={e => setQuery(e.target.value)}
                 placeholder="ابحث في العبارات" aria-label="ابحث في العبارات الإسلامية"
@@ -75,7 +75,7 @@ export const IslamicScreen: React.FC<{ focusTerm?: string }> = ({ focusTerm = ''
             <div data-testid="islamic-categories" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
                 {ISLAMIC_CATEGORIES.map(c => (
                     <button key={c.key} data-testid={`islamic-cat-${c.key}`} aria-pressed={cat === c.key} onClick={() => setCat(c.key)}
-                        style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d7a6a', background: cat === c.key ? '#084c3f' : 'var(--bg-glass)', color: cat === c.key ? '#fff' : 'var(--text-main)' }}>
+                        style={{ minHeight: '42px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--brand-fill)', background: cat === c.key ? 'var(--brand-deep)' : 'var(--bg-glass)', color: cat === c.key ? '#fff' : 'var(--text-main)' }}>
                         {c.ar} <span dir="ltr" style={{ opacity: 0.85 }}>{counts[c.key] || 0}</span>
                     </button>
                 ))}
@@ -85,7 +85,7 @@ export const IslamicScreen: React.FC<{ focusTerm?: string }> = ({ focusTerm = ''
                     const isFav = favs.has(p.term);
                     return (
                         <div key={p.term} data-testid="islamic-phrase-card" data-favorite={isFav ? '1' : '0'} data-focused={focusTerm && p.term === focusTerm ? '1' : '0'}
-                            style={{ background: focusTerm && p.term === focusTerm ? 'rgba(13,148,136,0.18)' : isFav ? 'rgba(245,158,11,0.16)' : 'var(--surface-secondary)', border: `2px solid ${focusTerm && p.term === focusTerm ? '#0d9488' : isFav ? '#f59e0b' : 'var(--glass-border)'}`, borderRadius: '16px', padding: '12px 14px', boxSizing: 'border-box' }}>
+                            style={{ background: focusTerm && p.term === focusTerm ? 'rgba(27,127,184,0.18)' : isFav ? 'rgba(245,158,11,0.16)' : 'var(--surface-secondary)', border: `2px solid ${focusTerm && p.term === focusTerm ? '#1b7fb8' : isFav ? '#f59e0b' : 'var(--glass-border)'}`, borderRadius: '16px', padding: '12px 14px', boxSizing: 'border-box' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                                 <span style={{ background: '#fef3c7', color: '#92400e', borderRadius: '999px', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 800 }}>{catAr(islamicCategory(p.term))}</span>
                                 {isFav && <span data-testid="islamic-favorite-badge" style={{ background: '#92400e', color: '#fff', borderRadius: '999px', padding: '2px 10px', fontSize: '0.78rem', fontWeight: 800 }}>⭐ في مفضلتي</span>}
@@ -94,10 +94,10 @@ export const IslamicScreen: React.FC<{ focusTerm?: string }> = ({ focusTerm = ''
                             <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '2px' }}>{p.meaningAr}</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
                                 <button data-testid="islamic-listen" aria-label={`استمع: ${p.term}`} onClick={() => TTSManager.speak(p.term, 'ar')}
-                                    style={{ minHeight: '40px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #0d7a6a', background: '#d7f0e8', color: '#084c3f' }}>🔊 استمع</button>
+                                    style={{ minHeight: '40px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--brand-fill)', background: 'var(--brand-soft)', color: 'var(--brand-deep)' }}>🔊 استمع</button>
                                 <button data-testid="islamic-fav-star" aria-pressed={isFav} aria-label={isFav ? 'في مفضلتي، اضغط للإزالة' : 'أضف إلى مفضلتي'} onClick={() => toggleFav(p.term)}
                                     style={{ minWidth: '44px', minHeight: '40px', borderRadius: '999px', cursor: 'pointer', fontSize: '1.15rem', border: `1px solid ${isFav ? '#f59e0b' : 'var(--glass-border)'}`, background: isFav ? '#fef3c7' : 'var(--bg-glass)', color: isFav ? '#d97706' : '#8a9a92' }}>{isFav ? '★' : '☆'}</button>
-                                <span style={{ fontSize: '0.85rem' }}>تقريبياً <span dir="ltr" style={{ color: '#0d7a6a', fontWeight: 700 }}>{p.swedishApprox}</span></span>
+                                <span style={{ fontSize: '0.85rem' }}>تقريبياً <span dir="ltr" style={{ color: 'var(--brand-fill)', fontWeight: 700 }}>{p.swedishApprox}</span></span>
                             </div>
                         </div>
                     );

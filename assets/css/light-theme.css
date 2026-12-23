@@ -10,7 +10,7 @@ html[data-theme="light"] {
   /* Core palette */
   --primary: #1d4ed8;
   --primary-hover: #1e40af;
-  --accent: #0d9488;
+  --accent: #1b7fb8;
   --background: #f2f6fa;
   --surface: #ffffff;
   --surface-secondary: #e8f1f8;
@@ -40,7 +40,7 @@ html[data-theme="light"] {
   --smart-bg: #ffffff;
   --smart-surface: #f4f8fc;
   --smart-border: rgba(22, 60, 100, 0.12);
-  --type-default: #0d9488;
+  --type-default: #1b7fb8;
   --type-noun: #2563eb;
   --type-verb: #059669;
   --type-adj: #d97706;
@@ -51,7 +51,7 @@ html[data-theme="light"] {
   --overlay: rgba(242,246,250,0.97); --header-bar: rgba(255,255,255,0.92);
   --gold: #b45309; --link-blue: #1d4ed8; --hero-card: rgba(255,255,255,0.92);
   --card-bg: #ffffff; --bg-color: #f2f6fa; --text-color: #16283c;
-  --theme-gradient-start: #0d9488;
+  --theme-gradient-start: #1b7fb8;
   --theme-gradient-end: #1d4ed8;
 }
 
@@ -265,7 +265,7 @@ html[data-theme="light"] .wod-example-arb,
 html[data-theme="light"] .path-desc,
 html[data-theme="light"] .path-stats { color: #42586e !important; }
 html[data-theme="light"] .activity-bar { background: #d7e2ec !important; }
-html[data-theme="light"] .activity-bar.today { background: #0d9488 !important; }
+html[data-theme="light"] .activity-bar.today { background: #1b7fb8 !important; }
 
 /* ─── Games grid in light ─── */
 html[data-theme="light"] .games-view-card {
@@ -283,7 +283,7 @@ html[data-theme="light"] .games-view-title { color: #16283c !important; }
 /* Profile */
 html[data-theme="light"] .profile-view-container { color: #16283c !important; }
 html[data-theme="light"] .profile-hero {
-  background: linear-gradient(135deg, #0d9488, #1d4ed8) !important;
+  background: linear-gradient(135deg, #1b7fb8, #1d4ed8) !important;
   color: #ffffff !important; padding: 1.5rem 1rem !important;
 }
 html[data-theme="light"] .profile-hero h2,

@@ -32,12 +32,12 @@ export async function buildWordCardImage(swe: string, arb: string, type = '', ex
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-    grad.addColorStop(0, '#0b6b4f'); grad.addColorStop(1, '#0d9488');
+    grad.addColorStop(0, '#0d4d73'); grad.addColorStop(1, '#1b7fb8');
     ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.roundRect(70, 150, 940, 780, 48); ctx.fill();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0b6b4f'; ctx.font = '800 92px system-ui, sans-serif';
+    ctx.fillStyle = '#0d4d73'; ctx.font = '800 92px system-ui, sans-serif';
     ctx.fillText(swe, 540, 360, 860);
     ctx.direction = 'rtl'; ctx.fillStyle = '#134e4a'; ctx.font = '700 76px system-ui, sans-serif';
     ctx.fillText(arb, 540, 490, 860);
@@ -391,7 +391,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
             touchAction: 'pan-y', // Fix for mobile scrolling
             minHeight: 'calc(100% + 1px)', // Fix #3: Always allow scroll
             zIndex: 'var(--z-content)',
-            paddingBottom: '40px' // Fix #2 basic padding, plus the spacer below
+            paddingBottom: 'calc(var(--dock-height, 96px) + 70px)', scrollPaddingBottom: 'calc(var(--dock-height, 96px) + 40px)'
         }}>
             <style>{`
                 @keyframes waveMove { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
@@ -551,9 +551,6 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         gap: '15px',
                         marginTop: '12px'
                     }}>
-                        {gender && (
-                            <span className="details-badge details-badge-gold" dir="ltr">{gender}</span>
-                        )}
                         {({ 'Verb.': 'فعل', 'Substantiv.': 'اسم', 'Adjektiv.': 'صفة', 'Adverb.': 'ظرف', 'Preposition.': 'حرف جر', 'Konjunktion.': 'حرف عطف', 'Pronomen.': 'ضمير', 'Interjektion.': 'تعجب', 'Räkneord.': 'عدد' } as Record<string, string>)[type] && (
                         <span className="details-badge" dir="rtl" data-testid="details-type-badge" style={{
                             background: `${primaryColor}18`,
@@ -569,7 +566,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             alignItems: 'center',
                             gap: '6px'
                         }}>
-                            {({ 'Verb.': '⚡ فعل', 'Substantiv.': '📦 اسم', 'Adjektiv.': '🎨 صفة', 'Adverb.': 'ظرف', 'Preposition.': 'حرف جر', 'Konjunktion.': 'حرف عطف', 'Pronomen.': 'ضمير', 'Interjektion.': 'تعجب', 'Räkneord.': 'عدد' } as Record<string, string>)[type]}
+                            {gender ? `${gender} · ` : ''}{({ 'Verb.': '⚡ فعل', 'Substantiv.': '📦 اسم', 'Adjektiv.': '🎨 صفة', 'Adverb.': 'ظرف', 'Preposition.': 'حرف جر', 'Konjunktion.': 'حرف عطف', 'Pronomen.': 'ضمير', 'Interjektion.': 'تعجب', 'Räkneord.': 'عدد' } as Record<string, string>)[type]}
                         </span>
                         )}
                         <span dir="rtl" style={{ background: 'var(--line)', color: 'var(--ink-2)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: '600' }}>{knowledgeLevel ? '⭐ محفوظة في مفضلتي' : '🆕 كلمة جديدة عليك'}</span>
@@ -602,7 +599,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         </div>
 
                         <AIAnalysis word={swe} type={type} forms={forms} />
-                        <AIStoryFlash swe={swe} arb={arb} type={type} exampleSwe={exSwe} exampleArb={exArb} />
+                        {!(exSwe && exArb) && <AIStoryFlash swe={swe} arb={arb} type={type} exampleSwe={exSwe} exampleArb={exArb} />}
                         {(arbExt || def) && (
                         <GlassCard title="المعنى" icon="📝" color={primaryColor} delay={0.1} testId="details-section-meaning">
                             {arbExt && <div dir="rtl" style={{ fontSize: '1rem', color: 'var(--ink-2)', fontFamily: '"Tajawal", sans-serif', lineHeight: 1.6, marginBottom: def ? '12px' : 0 }}>{arbExt}</div>}
@@ -692,7 +689,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="اكتب ملاحظة..."
                                 style={{ width: '100%', minHeight: '85px', background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', padding: '14px', color: 'var(--ink)', fontSize: '0.9rem', resize: 'none', marginBottom: '12px' }} />
                             <button onClick={handleSaveNote} disabled={isSavingNote}
-                                style={{ width: '100%', padding: '13px', borderRadius: '14px', background: '#0b6b4f', border: 'none', color: '#ffffff', fontWeight: '600', fontSize: '0.95rem', cursor: 'pointer', opacity: isSavingNote ? 0.6 : 1, boxShadow: `0 8px 25px ${primaryColor}30` }}>
+                                style={{ width: '100%', padding: '13px', borderRadius: '14px', background: '#0d4d73', border: 'none', color: '#ffffff', fontWeight: '600', fontSize: '0.95rem', cursor: 'pointer', opacity: isSavingNote ? 0.6 : 1, boxShadow: `0 8px 25px ${primaryColor}30` }}>
                                 {isSavingNote ? '⏳ جاري الحفظ...' : '💾 حفظ الملاحظة'}
                             </button>
                         </GlassCard>

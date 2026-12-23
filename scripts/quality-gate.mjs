@@ -726,6 +726,13 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' type-badge-345 root-badge-345:', JSON.stringify(badges345));
   if (!badges345 || badges345.typeBadges < 3 || !badges345.typeFit || !badges345.typeOneLine) failures.push(theme + ': type-badge-345 wraps or clips ' + JSON.stringify(badges345));
   if (!badges345 || badges345.rootBadges < 1 || !badges345.rootFit || badges345.rootW.some(w=>w>80) || badges345.rootTopDiff.some(d=>d>8)) failures.push(theme + ': root-badge-345 missing beside arabic translation ' + JSON.stringify(badges345));
+  const sky346 = await ev(`(()=>{const lab=document.querySelector('[data-testid="search-fields-label"]');const dock=document.querySelector('.app-dock');const item=document.querySelector('.app-dock-item');const both=[...document.querySelectorAll('[data-testid="result-row-compact"]')].find(r=>r.querySelector('[data-testid="type-badge"]')&&r.querySelector('[data-testid="root-badge"]'));const lum=c=>{const m=c.match(/[0-9.]+/g).map(Number);const f=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2]);};const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};return {label:lab?{t:lab.textContent.trim(),sw:lab.scrollWidth,cw:lab.clientWidth,h:Math.round(lab.getBoundingClientRect().height)}:null,bodyBg:getComputedStyle(document.body).backgroundColor,dockBg:dock?getComputedStyle(dock).backgroundColor:null,dockInk:item?getComputedStyle(item).color:null,dockContrast:(dock&&item)?Math.round(cr(getComputedStyle(item).color,getComputedStyle(dock).backgroundColor)*100)/100:null,bothFont:both?parseFloat(getComputedStyle(both.querySelector('.compact-swedish')).fontSize):null,version:(document.querySelector('[data-testid="app-version"]')||{}).textContent||null};})()`);
+  console.log(theme + ' sky346:', JSON.stringify(sky346));
+  if (!sky346 || !sky346.label || sky346.label.sw > sky346.label.cw + 1 || sky346.label.h > 22) failures.push(theme + ': sky346 fields label wraps ' + JSON.stringify(sky346));
+  if (!sky346 || !(sky346.dockContrast >= 4.5)) failures.push(theme + ': sky346 dock contrast ' + JSON.stringify(sky346));
+  if (theme === 'light' && (!sky346 || sky346.bodyBg !== 'rgb(238, 246, 251)' || sky346.dockBg !== 'rgba(13, 77, 115, 0.97)')) failures.push(theme + ': sky346 palette not applied ' + JSON.stringify(sky346));
+  if (theme === 'dark' && (!sky346 || sky346.bodyBg !== 'rgb(8, 28, 44)' || sky346.dockBg !== 'rgba(6, 20, 31, 0.97)')) failures.push(theme + ': sky346 dark palette not applied ' + JSON.stringify(sky346));
+  if (!sky346 || sky346.version !== 'v3.4.6') failures.push(theme + ': sky346 version ' + JSON.stringify(sky346));
   await checkShot(`compact-results-${theme}`);
   // 3.3.7: تمييز المفضلة بثلاث علامات بالنمط المحسوب لا DOM وحده
   await ev(`(()=>{const row=document.querySelector('[data-testid="result-row-compact"]');const star=row?row.querySelector('[data-testid="fav-star"]'):null;if(star&&row.dataset.favorite!=='1')star.click();return !!star})()`);
@@ -873,7 +880,7 @@ for (const theme of ['light', 'dark']) {
   // 3.4.1: رقم النسخة بجانب اسم التطبيق في الترويسة بلا قص، ومطابق لنسخة الواجهة
   const appVer = await ev(`(()=>{const v=document.querySelector('[data-testid="app-version"]');const brand=v?v.parentElement:null;return {text:v?v.textContent.trim():null,brand:brand?brand.textContent.trim():null,w:v?Math.round(v.getBoundingClientRect().width):null,sw:v?v.scrollWidth:null};})()`);
   console.log(theme + ' app-version:', JSON.stringify(appVer));
-  if (!appVer || appVer.text !== 'v3.4.5' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
+  if (!appVer || appVer.text !== 'v3.4.6' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
   // 3.4.1: تفكيك المركّبات السويدية: جزآن وثلاثة، وموجودة لا تتغير
   for (const [q, parts] of [['Bolagsengagemang',['Bolag','Engagemang']],['arbetsrumsdörr',['Arbete','Rum','Dörr']],['sjukhus',['Sjukhus']]]) {
     await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));

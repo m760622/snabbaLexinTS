@@ -5,8 +5,8 @@
     --primary: #1d4ed8;
     /* blue-500 */
     --primary-glow: rgba(30, 58, 138, 0.5);
-    --secondary: #ec4899;
-    /* Pink-500 */
+    --secondary: #f2b705;
+    /* Gold */
     --accent: #22d3ee;
     /* Cyan-400 */
     --success: #34d399;
@@ -517,7 +517,7 @@ header {
     overflow: hidden;
 }
 
-/* Front Face (The Back of the Card - Blue/Pink Pattern) */
+/* Front Face (The Back of the Card - Blue/Gold Pattern) */
 .face.front {
     background: linear-gradient(135deg, rgba(79, 70, 229, 0.8) 0%, rgba(6, 182, 212, 0.8) 100%);
     z-index: 2;

@@ -49,10 +49,12 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
                 });
             }
 
-            if (forms.includes('ar') || forms.includes('or') || forms.includes('er')) {
+            const formList = forms.split(',').map(f => f.trim()).filter(Boolean);
+            if (formList.length > 1) {
+                const plural = formList[formList.length - 1];
                 tips.push({
-                    sv: "Pluralformen ändras med ändelser.",
-                    ar: "صيغة الجمع تتغير بإضافة لواحق محددة."
+                    sv: `${word}: ${formList.join(' → ')}. Pluralen är ${plural}.`,
+                    ar: `صيغ ${word} هي ${formList.join(' ← ')}، والجمع ${plural}.`
                 });
             } else if (forms.includes('=')) {
                 tips.push({
@@ -83,7 +85,7 @@ export const AIAnalysis: React.FC<AIAnalysisProps> = ({ word, type, forms }) => 
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                 <span style={{ fontSize: '1.2rem' }}>🧠</span>
-                <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--ink-2)' }}>تحليل القواعد</span>
+                <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--ink-2)' }}>تحليل قواعد <span dir="ltr">{word}</span></span>
                 <div dangerouslySetInnerHTML={{ __html: badgeHtml }} />
             </div>
 

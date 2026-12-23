@@ -557,7 +557,7 @@
 }
 
 .skill-bar-fill.puzzle {
-    background: linear-gradient(90deg, #ec4899, #db2777);
+    background: linear-gradient(90deg, #f2b705, #b45309);
 }
 
 /* ============================================================
@@ -756,7 +756,7 @@ body.eye-care-mode .eye-care-toggle {
 }
 
 .theme-pink {
-    background: linear-gradient(135deg, #ec4899, #db2777);
+    background: linear-gradient(135deg, #f2b705, #b45309);
 }
 
 .theme-red {
@@ -772,7 +772,7 @@ body.eye-care-mode .eye-care-toggle {
 }
 
 .theme-teal {
-    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    background: linear-gradient(135deg, #38b6e3, #1b7fb8);
 }
 
 .theme-cyan {

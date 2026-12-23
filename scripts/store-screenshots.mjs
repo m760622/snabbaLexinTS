@@ -91,7 +91,12 @@ for (const [device, w, h, dsf] of [['iphone69', 440, 956, 3], ['ipad13', 1032, 1
   await shot(`${folder}/03-details.png`);
   await clickTab('situations');
   await shot(`${folder}/04-situations.png`);
+  await ev(`localStorage.setItem('theme','dark'); location.reload(); 1`);
+  await sleep(7000);
   await clickTab('settings');
+  const darkState = await ev(`document.documentElement.getAttribute('data-theme')`);
+  console.log(folder, 'dark settings:', darkState);
+  if (darkState !== 'dark') throw new Error('not dark theme');
   await shot(`${folder}/05-settings.png`);
  }
 }

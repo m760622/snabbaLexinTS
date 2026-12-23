@@ -520,17 +520,17 @@ a,
 
 /* Coral Theme - مرجاني */
 [data-color-theme="coral"] {
-  --primary: #f43f5e;
-  --primary-hover: #fb7185;
-  --accent: #f43f5e;
-  --theme-gradient-start: #f43f5e;
-  --theme-gradient-end: #0d9488;
+  --primary: #d97706;
+  --primary-hover: #f2b705;
+  --accent: #d97706;
+  --theme-gradient-start: #d97706;
+  --theme-gradient-end: #1b7fb8;
 }
 
 [data-color-theme="coral"][data-theme="dark"] {
   --background: #1f1014;
   --surface: #2d171c;
-  --border: rgba(244, 63, 94, 0.2);
+  --border: rgba(217, 119, 6, 0.2);
 }
 
 /* Neon Cyber Theme - نيون سايبر */
@@ -587,7 +587,7 @@ a,
   --background: #f0fdf4;
   --surface: #dcfce7;
   --text-main: #14532d;
-  --text-secondary: #0d9488;
+  --text-secondary: #1b7fb8;
 }
 
 /* Ember Glow Theme - جمر متوهج */
@@ -5221,7 +5221,7 @@ h1 {
   background: linear-gradient(135deg,
       rgba(236, 72, 153, 0.18) 0%,
       rgba(236, 72, 153, 0.08) 100%);
-  color: #ec4899;
+  color: #f2b705;
   border-color: rgba(236, 72, 153, 0.3);
 }
 
@@ -5279,7 +5279,7 @@ h1 {
 }
 
 [data-theme="light"] .tag:nth-child(5) {
-  color: #db2777;
+  color: #b45309;
 }
 
 /* ========================================
@@ -6021,7 +6021,7 @@ h1 {
 /* Light mode - solid gradients */
 /* Light mode - solid gradients */
 .grammar-en {
-  background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+  background: linear-gradient(135deg, #1b7fb8 0%, #115e59 100%);
   color: white;
   box-shadow: 0 2px 4px rgba(13, 148, 136, 0.3);
 }
@@ -6141,7 +6141,7 @@ h1 {
 }
 
 .card[data-type="noun"] {
-  border-left: 4px solid #0d9488;
+  border-left: 4px solid #1b7fb8;
   /* Turquoise for nouns fallback */
 }
 
@@ -7286,7 +7286,7 @@ body.flashcard-active .revealed {
     linear-gradient(to right,
       #0ea5e9,
       #06b6d4,
-      #14b8a6,
+      #38b6e3,
       #38bdf8,
       #22c55e,
       #84cc16,
@@ -11198,7 +11198,7 @@ footer,
 .splash-loader-bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #0d9488, #14b8a6, #5eead4);
+  background: linear-gradient(90deg, #1b7fb8, #38b6e3, #5eead4);
   border-radius: 6px;
   transition: width 0.3s ease;
   box-shadow: 0 0 10px rgba(13, 148, 136, 0.5);

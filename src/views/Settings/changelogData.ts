@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.6',
+        date: '23 Dec 2026',
+        titleSv: 'Skyvitt ljust tema',
+        titleAr: 'سمة نهارية سماوية بيضاء',
+        changes: [
+            { type: 'improvement', sv: 'Skyvitt tema:', ar: 'سمة سماوية بيضاء:', detailSv: 'Ljust läge i #eef6fb, #1b7fb8, #0d4d73 och #f2b705, mörkt läge i #081c2c, #0e2c42, #38b6e3 och #f2b705, på alla skärmar', detailAr: 'الوضع النهاري بخلفية سماوية فاتحة وسماوي وغامق وذهبي، والليلي سماوي ليلي بخلفية عميقة وبطاقة سماوية وذهبي، في كل الشاشات' },
+            { type: 'fix', sv: 'Skämtet helt och sökfälten på en rad:', ar: 'النكتة كاملة وحقول البحث بسطر واحد:', detailSv: 'Skämtkortet visar slutklämmen på svenska och arabiska, och sökfältsknappen bryter inte texten', detailAr: 'بطاقة النكتة تعرض خاتمتها بالسويدية والعربية، وزر حقول البحث لا يكسر اسمه' },
+            { type: 'fix', sv: 'Detaljer utan dubbletter:', ar: 'تفاصيل بلا تكرار:', detailSv: 'en visas en gång med ordtypen, exemplet en gång, och grammatiken nämner ordets egna former', detailAr: 'en تظهر مرة واحدة مع نوع الكلمة، والمثال مرة واحدة، وتحليل القواعد يذكر صيغ الكلمة نفسها' }
+        ]
+    },
+    {
         version: 'v3.4.5',
         date: '23 Dec 2026',
         titleSv: 'Ordtyp på en rad, vikta bokstäver och rotbokstäver',
