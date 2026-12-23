@@ -39,9 +39,9 @@ describe('3.4.8 sky-white light theme and screenshot defects', () => {
         const gate = fs.readFileSync('scripts/quality-gate.mjs', 'utf8');
         expect(gate).toContain('sky346');
     });
-    it('version 3.5.0 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.0');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.0'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.0;');
+    it('version 3.5.1 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.1');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.1'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.1;');
     });
 });

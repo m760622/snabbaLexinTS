@@ -96,9 +96,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                     </div>
                     <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className={`compact-arabic-text${(word.arabic||"").length>26?" compact-arabic-wrap":""}`} style={{ fontSize: arFont }}>{word.arabic || 'لا توجد ترجمة'}</span>{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
-                <div className="compact-btns"><button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
-                    aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
-                <button className={`smart-btn icon-only compact-btn fav-star ${isFav ? 'active is-favorite' : 'not-favorite'}`} data-testid="fav-star" onClick={(e) => handleFav(e as any)}
+                <div className="compact-btns"><button className={`smart-btn icon-only compact-btn fav-star ${isFav ? 'active is-favorite' : 'not-favorite'}`} data-testid="fav-star" onClick={(e) => handleFav(e as any)}
                     aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
                     title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill={isFav ? '#f59e0b' : 'none'} stroke={isFav ? '#d97706' : '#9ca3af'} strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -792,11 +790,11 @@ const HomeViewInner: React.FC = () => {
                                         <div dir="rtl" style={{ padding: '0 4px 6px' }}>
                                             <div data-testid="results-actions-row" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap' }}>
                                             <button data-testid="sort-button" aria-expanded={sortOpen} aria-label={`ترتيب نتائج البحث: ${sortLabel}`} onClick={() => setSortOpen(o => !o)}
-                                                style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '40px', padding: '6px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--brand-deep)', color: '#fff', fontSize: '0.88rem' }}>
+                                                style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--brand-deep)', color: '#fff', fontSize: '0.88rem' }}>
                                                 ⇅ ترتيب: {sortLabel}{sortMode === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: 'var(--brand-deep)', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
                                             </button>
                                             <button data-testid="results-share-image" aria-label="شارك النتائج المرتبة بصورة · Dela sorterade resultat som bild" onClick={async () => { const lines = resultsCardLines(searchTerm, sortLabel, displayResults); const blob = await buildLinesCardImage('Sökresultat', 'نتائج البحث', lines.slice(1)); if (!blob) return; const file = new File([blob], 'snabbalexin-sokresultat.png', { type: 'image/png' }); try { if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) await (navigator as any).share({ title: 'نتائج البحث · Sökresultat', text: lines.join('\n'), files: [file] }); else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } } catch { /* ألغى المستخدم المشاركة */ } }}
-                                                style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '40px', padding: '6px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.88rem' }}>
+                                                style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.88rem' }}>
                                                 🖼️ شاركها بصورة
                                             </button>
                                             </div>
@@ -1006,7 +1004,7 @@ const HomeViewInner: React.FC = () => {
 const styles: { [key: string]: React.CSSProperties } = {
     container: { height: '100dvh', width: '100%', maxWidth: 'var(--app-max-width)', position: 'fixed', inset: 0, margin: '0 auto', overflow: 'hidden', backgroundColor: 'var(--bg-app)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', zIndex: 0, touchAction: 'pan-y', overscrollBehavior: 'contain', boxSizing: 'border-box' },
     header: { flexShrink: 0, paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: '10px', zIndex: 100, position: 'relative' },
-    topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 20px' },
+    topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 20px 2px' },
     brandCapsule: { background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '8px 25px', borderRadius: '50px', fontSize: '1.2rem', fontWeight: 'bold', backdropFilter: 'blur(10px)' },
     statsBadge: { background: 'var(--bg-glass)', padding: '6px 12px', borderRadius: '10px', fontSize: '0.8rem', border: '1px solid var(--glass-border)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center' },
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },

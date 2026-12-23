@@ -38,8 +38,8 @@ describe('3.4.8 screenshot fixes, test only', () => {
         expect(home).toContain("mistakesCount === 0 ? '#e2e8f0'");
         expect(gate).toContain('legend348');
     });
-    it('version 3.5.0', () => {
-        expect(version).toContain("'3.5.0'");
+    it('version 3.5.1', () => {
+        expect(version).toContain("'3.5.1'");
         expect(gate).toContain('sky346.version !== EXPECTED_VERSION');
     });
 });
