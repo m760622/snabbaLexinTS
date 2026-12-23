@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.7',
+        date: '23 Dec 2026',
+        titleSv: 'Accentfärgen följer temat',
+        titleAr: 'لون التمييز يتبع السمة',
+        changes: [
+            { type: 'improvement', sv: 'Accent följer temat:', ar: 'لون التمييز يتبع السمة:', detailSv: 'Standardaccenten är himmelsblå #156f9f i ljust läge och ljus himmelsblå #38b6e3 i mörkt läge, båda med kontrast över 4.5', detailAr: 'اللون الافتراضي سماوي نهاراً وسماوي ساطع ليلاً، وكلاهما بتباين فوق 4.5، واختيار لون آخر يبقى كما اخترته' },
+            { type: 'test', sv: 'Vakt för butiksskärmbilder:', ar: 'حارس لقطات المتجر:', detailSv: 'Kvalitetsgrinden mäter storlek, kantklippning och kontrast på butikens tjugo skärmbilder före varje framtida inskick', detailAr: 'بوابة الجودة تقيس مقاس لقطات المتجر العشرين وقصّ حوافها وتباينها قبل أي إرسال قادم' }
+        ]
+    },
+    {
         version: 'v3.4.6',
         date: '23 Dec 2026',
         titleSv: 'Skyvitt ljust tema',

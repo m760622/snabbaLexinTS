@@ -217,7 +217,17 @@ const HomeViewInner: React.FC = () => {
     const [mistakesCount, setMistakesCount] = useState(0);
     const [selectedWordId, setSelectedWordId] = useState<number | null>(null);
     const [dailyContent, setDailyContent] = useState<DailyContent | null>(null);
-    const [accentColor, setAccentColor] = useState('#156f9f');
+    // لون التمييز الافتراضي يتبع السمة (3.4.7): سماوي #156f9f نهاراً
+    // (تباين 5.05 على الخلفية) وسماوي ساطع #38b6e3 ليلاً (6.15 على البطاقة)،
+    // بدل قيمة واحدة للوضعين. اختيار لون آخر صراحة يوقف التتبع.
+    const themeAccent = () => document.documentElement.getAttribute('data-theme') === 'dark' ? '#38b6e3' : '#156f9f';
+    const accentFollowsThemeRef = useRef(true);
+    const [accentColor, setAccentColor] = useState(themeAccent);
+    useEffect(() => {
+        const obs = new MutationObserver(() => { if (accentFollowsThemeRef.current) setAccentColor(themeAccent()); });
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        return () => obs.disconnect();
+    }, []);
     const [stats, setStats] = useState({ streak: 0, unlocked: 0, total: 0 });
     const [quizConfig, setQuizConfig] = useState<{ mode: 'normal' | 'review', words: string[] }>({ mode: 'normal', words: [] });
     const [isListening, setIsListening] = useState(false);
@@ -364,10 +374,15 @@ const HomeViewInner: React.FC = () => {
             const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
             return b > 90 && b >= r && r > g + 15;
         };
+        const themeDefaults = ['#156f9f', '#1b7fb8', '#38b6e3', 'theme'];
         if (savedColor && isViolet(savedColor)) {
-            setAccentColor('#1b7fb8');
-            localStorage.setItem('snabba_accent_color', '#1b7fb8');
-        } else if (savedColor) setAccentColor(savedColor);
+            accentFollowsThemeRef.current = true;
+            setAccentColor(themeAccent());
+            localStorage.setItem('snabba_accent_color', 'theme');
+        } else if (savedColor && themeDefaults.includes(savedColor.toLowerCase())) {
+            accentFollowsThemeRef.current = true;
+            setAccentColor(themeAccent());
+        } else if (savedColor) { accentFollowsThemeRef.current = false; setAccentColor(savedColor); }
 
         const updateStats = () => {
             const s = QuizStats.getStats();
@@ -587,7 +602,7 @@ const HomeViewInner: React.FC = () => {
                 <div style={styles.header} className={`app-header${headerScrolled ? ' app-header--scrolled' : ''}`}>
                     <div style={styles.topBar} className="app-topbar">
                         {/* Settings moved to dock */}
-                        <div dir="ltr" style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26`, whiteSpace: 'nowrap' }}>Snabba Lexin <span data-testid="app-version" dir="ltr" style={{ opacity: 0.85, fontSize: '0.82em', fontWeight: 800 }}>v{SHELL_VERSION}</span></div>
+                        <div dir="ltr" data-testid="brand-capsule" data-accent-color={accentColor} style={{ ...styles.brandCapsule, boxShadow: `0 4px 18px ${accentColor}26`, whiteSpace: 'nowrap' }}>Snabba Lexin <span data-testid="app-version" dir="ltr" style={{ opacity: 0.85, fontSize: '0.82em', fontWeight: 800 }}>v{SHELL_VERSION}</span></div>
 
                     </div>
                     {(activeTab === 'search' || activeTab === 'favorites') && (
@@ -922,7 +937,7 @@ const HomeViewInner: React.FC = () => {
                         </div>
                         <FullSettings
                             accentColor={accentColor}
-                            onAccentChange={(c: string) => { setAccentColor(c); localStorage.setItem('snabba_accent_color', c); }}
+                            onAccentChange={(c: string) => { const follows = ['#156f9f', '#38b6e3'].includes(c.toLowerCase()); accentFollowsThemeRef.current = follows; setAccentColor(follows ? themeAccent() : c); localStorage.setItem('snabba_accent_color', follows ? 'theme' : c); }}
                             onOpenChangelog={() => setActiveTab('changelog' as any)}
                             onOpenDeviceInfo={() => setActiveTab('device' as any)}
                         />

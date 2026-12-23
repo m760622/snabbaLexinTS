@@ -245,7 +245,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
     </div>
   );
 
-  const accent = accentColor || '#156f9f';
+  const accent = accentColor || (darkMode ? '#38b6e3' : '#156f9f');
   const accentText = (() => {
     const m = /^#([0-9a-f]{6})$/i.exec(accent);
     if (!m) return '#ffffff';
@@ -312,7 +312,7 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
             <div style={{ marginTop: '15px' }}>
               <div style={{ color: 'var(--text-secondary)', marginBottom: '10px', fontSize: '0.75rem' }}>Accentfärg · لون التمييز</div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                {([['#3b82f6', 'Blå · أزرق'], ['#10b981', 'Grön · أخضر'], ['#f59e0b', 'Gul · أصفر'], ['#1b7fb8', 'Himmelsblå · سماوي'], ['#64748b', 'Silver · فضي']] as const).map(([c, name]) => (
+                {([['#3b82f6', 'Blå · أزرق'], ['#10b981', 'Grön · أخضر'], ['#f59e0b', 'Gul · أصفر'], [darkMode ? '#38b6e3' : '#156f9f', 'Himmelsblå · سماوي'], ['#64748b', 'Silver · فضي']] as const).map(([c, name]) => (
                   <button key={c} type="button" aria-pressed={accentColor === c}
                     aria-label={`Accentfärg ${name}`} title={`Accentfärg ${name}`}
                     onClick={() => onAccentChange(c)} style={{ width: '44px', height: '44px', borderRadius: '10px', background: c, border: accentColor === c ? '3px solid var(--text-main)' : '2px solid var(--glass-border)', cursor: 'pointer' }} />

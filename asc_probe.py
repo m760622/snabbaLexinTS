@@ -1,7 +1,10 @@
 import base64, json, os, subprocess, sys, time, urllib.request, urllib.error
 ISSUER=os.environ["ISSUER"]; KEY_ID=os.environ["KEY_ID"]
 key_path=os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{KEY_ID}.p8")
-open(key_path,"wb").write(base64.b64decode(os.environ["KEY_B64"]))
+# كتابة المفتاح فقط إن غاب الملف المحلي (CI)؛ على الماك لا نسخ ملف إلى نفسه أبداً
+if os.environ.get("KEY_B64") and not (os.path.exists(key_path) and os.path.getsize(key_path) > 0):
+    os.makedirs(os.path.dirname(key_path), exist_ok=True)
+    open(key_path,"wb").write(base64.b64decode(os.environ["KEY_B64"]))
 def b64u(b): return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 header=b64u(json.dumps({"alg":"ES256","kid":KEY_ID,"typ":"JWT"}).encode())
 payload=b64u(json.dumps({"iss":ISSUER,"iat":int(time.time()),"exp":int(time.time())+900,"aud":"appstoreconnect-v1"}).encode())

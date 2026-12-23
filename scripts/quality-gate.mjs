@@ -22,6 +22,9 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(8907, r));
 
 import { execSync } from 'child_process';
+// حارس لقطات المتجر (3.4.7): مقاسات وقصّ حواف وتباين قبل أي إرسال قادم
+try { console.log(execSync('python3 scripts/check-store-screenshots.py', { encoding: 'utf8' }).trim()); }
+catch (e) { console.error('store screenshot guard failed:\n' + (e.stdout || '') + (e.stderr || '')); process.exit(1); }
 let chromeBin = process.env.CHROME_PATH || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '');
 if (!chromeBin) {
@@ -732,7 +735,10 @@ for (const theme of ['light', 'dark']) {
   if (!sky346 || !(sky346.dockContrast >= 4.5)) failures.push(theme + ': sky346 dock contrast ' + JSON.stringify(sky346));
   if (theme === 'light' && (!sky346 || sky346.bodyBg !== 'rgb(238, 246, 251)' || sky346.dockBg !== 'rgba(13, 77, 115, 0.97)')) failures.push(theme + ': sky346 palette not applied ' + JSON.stringify(sky346));
   if (theme === 'dark' && (!sky346 || sky346.bodyBg !== 'rgb(8, 28, 44)' || sky346.dockBg !== 'rgba(6, 20, 31, 0.97)')) failures.push(theme + ': sky346 dark palette not applied ' + JSON.stringify(sky346));
-  if (!sky346 || sky346.version !== 'v3.4.6') failures.push(theme + ': sky346 version ' + JSON.stringify(sky346));
+  if (!sky346 || sky346.version !== 'v3.4.7') failures.push(theme + ': sky346 version ' + JSON.stringify(sky346));
+  const accent347 = await ev(`(()=>{const cap=document.querySelector('[data-testid="brand-capsule"]');const acc=cap?cap.dataset.accentColor:null;const lum=h=>{const m=h.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)/255);const f=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2]);};const bg=themeBg=>themeBg;const bgHex=document.documentElement.getAttribute('data-theme')==='dark'?'#0e2c42':'#eef6fb';const cr=acc?(()=>{const x=lum(acc),y=lum(bgHex);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;})():null;return {accent:acc,contrast:cr,theme:document.documentElement.getAttribute('data-theme')};})()`);
+  console.log(theme + ' accent347:', JSON.stringify(accent347));
+  if (!accent347 || accent347.accent !== (theme === 'dark' ? '#38b6e3' : '#156f9f') || !(accent347.contrast >= 4.5)) failures.push(theme + ': accent347 not theme default/contrast ' + JSON.stringify(accent347));
   await checkShot(`compact-results-${theme}`);
   // 3.3.7: تمييز المفضلة بثلاث علامات بالنمط المحسوب لا DOM وحده
   await ev(`(()=>{const row=document.querySelector('[data-testid="result-row-compact"]');const star=row?row.querySelector('[data-testid="fav-star"]'):null;if(star&&row.dataset.favorite!=='1')star.click();return !!star})()`);
@@ -880,7 +886,7 @@ for (const theme of ['light', 'dark']) {
   // 3.4.1: رقم النسخة بجانب اسم التطبيق في الترويسة بلا قص، ومطابق لنسخة الواجهة
   const appVer = await ev(`(()=>{const v=document.querySelector('[data-testid="app-version"]');const brand=v?v.parentElement:null;return {text:v?v.textContent.trim():null,brand:brand?brand.textContent.trim():null,w:v?Math.round(v.getBoundingClientRect().width):null,sw:v?v.scrollWidth:null};})()`);
   console.log(theme + ' app-version:', JSON.stringify(appVer));
-  if (!appVer || appVer.text !== 'v3.4.6' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
+  if (!appVer || appVer.text !== 'v3.4.7' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
   // 3.4.1: تفكيك المركّبات السويدية: جزآن وثلاثة، وموجودة لا تتغير
   for (const [q, parts] of [['Bolagsengagemang',['Bolag','Engagemang']],['arbetsrumsdörr',['Arbete','Rum','Dörr']],['sjukhus',['Sjukhus']]]) {
     await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
