@@ -33,7 +33,7 @@ describe('3.2.9 features', () => {
     });
     it('voice search reads first result aloud with an off switch', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
-        expect(home).toContain('voice-read-first');
+        expect(home).not.toContain('voice-read-first');
         expect(home).toContain('pendingVoiceReadRef');
         expect(home).toContain('TTSManager.speak(first.swedish');
         expect(home).toContain('snabba_voice_read_first');

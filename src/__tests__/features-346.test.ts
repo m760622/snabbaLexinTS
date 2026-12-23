@@ -17,8 +17,8 @@ describe('3.4.8 sky-white light theme and screenshot defects', () => {
         expect(home).toContain('var(--brand-deep)');
     });
     it('fields label one line, joke complete with punchline', () => {
-        expect(home).toContain('sky346-fields-label');
-        expect(home).toContain("width: '88px'");
+        expect(home).not.toContain('sky346-fields-label'); // 3.5.0 approved image: icon+count only
+        expect(home).toContain("width: '82px'");
         expect(daily).toContain('daily-joke-punchline');
         expect(daily).toContain('content.explanation');
     });
@@ -32,16 +32,16 @@ describe('3.4.8 sky-white light theme and screenshot defects', () => {
     it('smart truncation when both badges, css collision guard for new classes', () => {
         expect(css).toContain(':has(.type-badge):has(.root-letters-badge)');
         const files = fs.readdirSync('assets/css').filter(f => f.endsWith('.css'));
-        for (const cls of ['sky346-fields-label', 'sky346-joke-punchline']) {
+        for (const cls of ['sky346-joke-punchline']) {
             const defs = files.filter(f => fs.readFileSync('assets/css/' + f, 'utf8').includes('.' + cls));
             expect(defs).toEqual(['design-system.css']);
         }
         const gate = fs.readFileSync('scripts/quality-gate.mjs', 'utf8');
         expect(gate).toContain('sky346');
     });
-    it('version 3.4.9 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.9');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.9'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.9;');
+    it('version 3.5.0 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.0');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.0'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.0;');
     });
 });

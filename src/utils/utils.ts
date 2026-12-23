@@ -14,75 +14,84 @@ export const VoiceSearchManager = {
     recognition: null as any,
     isListening: false,
     onResult: null as ((transcript: string, isFinal: boolean, alternatives?: string[], confidence?: number) => void) | null,
+    onEnd: null as (() => void) | null,
 
     isSupported() {
         return 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
     },
 
-    init(onResultCallback: (transcript: string, isFinal: boolean, alternatives?: string[], confidence?: number) => void) {
+    // 3.5.0: تحرير الجلسة كاملة — السبب الجذري لعمل الميكروفون مرة واحدة:
+    // onend/onerror لم يُعلما واجهة React فبقيت حالة الاستماع عالقة، والجلسة
+    // القديمة لم تُحرَّر فابتلع start التالي خطأ InvalidStateError بصمت.
+    release(notify = true) {
+        const rec = this.recognition;
+        this.recognition = null;
+        this.isListening = false;
+        if (rec) {
+            rec.onresult = null; rec.onend = null; rec.onerror = null;
+            try { rec.abort(); } catch { /* already ended */ }
+        }
+        this.updateUI(false);
+        if (notify && this.onEnd) this.onEnd();
+    },
+
+    init(onResultCallback: (transcript: string, isFinal: boolean, alternatives?: string[], confidence?: number) => void, onEndCallback?: () => void) {
         if (!this.isSupported()) {
             console.warn('Voice search not supported in this browser');
             return false;
         }
-
+        this.release(false); // لا جلسة قديمة تتراكم
         const SpeechRecognitionClass = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
         this.recognition = new SpeechRecognitionClass();
         this.recognition.continuous = false;
         this.recognition.interimResults = true;
-        this.recognition.maxAlternatives = 5; // بدائل ما سُمع رقائق قابلة للضغط (3.3.2)
-
-        // Default to Swedish
+        this.recognition.maxAlternatives = 5;
         this.recognition.lang = 'sv-SE';
         this.onResult = onResultCallback;
-
+        if (onEndCallback) this.onEnd = onEndCallback;
         this.recognition.onresult = (event: any) => {
             const last = event.results.length - 1;
             const transcript = event.results[last][0].transcript;
             const isFinal = event.results[last].isFinal;
             const alternatives = [...new Set(Array.from(event.results[last] as any, (a: any) => String(a.transcript || '').trim().replace(/[.!?]+$/, '')).filter(Boolean))];
-            // نسبة ثقة التعرف (3.3.7): تُمرَّر فقط إن أعطاها النظام فعلاً بين 0 و1، ولا تُخترع
             const rawConf = Number(event.results[last][0].confidence);
             const confidence = Number.isFinite(rawConf) && rawConf > 0 && rawConf <= 1 ? rawConf : undefined;
             if (this.onResult) this.onResult(transcript, isFinal, alternatives, confidence);
         };
-
-        this.recognition.onend = () => {
-            this.isListening = false;
-            this.updateUI(false);
-        };
-
+        this.recognition.onend = () => this.release(true);
         this.recognition.onerror = (event: any) => {
             console.error('Voice search error:', event.error);
-            this.isListening = false;
-            this.updateUI(false);
             if (event.error === 'not-allowed') showToast('Mikrofon nekad / الميكروفون مرفوض 🎤❌');
             else if (event.error === 'no-speech') showToast('Inget tal detekterat / لم يتم اكتشاف صوت 🔇');
+            this.release(true);
         };
-
         return true;
     },
 
     start(lang = 'sv-SE') {
         if (!this.recognition) {
-            if (!this.init(this.onResult!)) return;
+            if (!this.onResult || !this.init(this.onResult, this.onEnd || undefined)) return false;
         }
         this.recognition.lang = lang;
         try {
             this.recognition.start();
             this.isListening = true;
             this.updateUI(true);
+            return true;
         } catch (e) {
-            console.error('Voice start error:', e);
+            // جلسة عالقة: حرّر وأعد المحاولة مرة بجلسة جديدة
+            console.error('Voice start error, releasing and retrying:', e);
+            const cb = this.onResult; const end = this.onEnd;
+            this.release(false);
+            if (cb && this.init(cb, end || undefined)) {
+                this.recognition.lang = lang;
+                try { this.recognition.start(); this.isListening = true; this.updateUI(true); return true; } catch { this.release(true); }
+            }
+            return false;
         }
     },
 
-    stop() {
-        if (this.recognition && this.isListening) {
-            this.recognition.stop();
-            this.isListening = false;
-            this.updateUI(false);
-        }
-    },
+    stop() { this.release(true); },
 
     toggle(lang = 'sv-SE') {
         if (this.isListening) this.stop();

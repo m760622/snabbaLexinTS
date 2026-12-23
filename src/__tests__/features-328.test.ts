@@ -34,6 +34,6 @@ describe('3.2.8 features', () => {
         expect(detectVoiceLang('')).toBeNull();
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
         expect(home).toContain('detectVoiceLang(searchTerm)');
-        expect(home).toContain('voice-lang-${');
+        expect(home).not.toContain('voice-lang-row');
     });
 });

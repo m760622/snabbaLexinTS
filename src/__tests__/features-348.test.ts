@@ -19,7 +19,7 @@ describe('3.4.8 screenshot fixes, test only', () => {
         expect(css).toContain('3.4.8: صف نتيجة بسطرين');
         expect(css).toMatch(/\.compact-swedish \{[^}]*overflow-wrap: anywhere/);
         expect(gate).toContain('rows348');
-        expect(gate).toContain('fav-tab348');
+        expect(gate).toContain('fav-tab350');
     });
     it('exact match pinned first regardless of sort', () => {
         expect(home).toContain('المطابقة الحرفية تتصدر دائماً');
@@ -38,8 +38,8 @@ describe('3.4.8 screenshot fixes, test only', () => {
         expect(home).toContain("mistakesCount === 0 ? '#e2e8f0'");
         expect(gate).toContain('legend348');
     });
-    it('version 3.4.9', () => {
-        expect(version).toContain("'3.4.9'");
-        expect(gate).toContain("sky346.version !== 'v3.4.9'");
+    it('version 3.5.0', () => {
+        expect(version).toContain("'3.5.0'");
+        expect(gate).toContain('sky346.version !== EXPECTED_VERSION');
     });
 });

@@ -16,6 +16,17 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.5.0',
+        date: '23 Dec 2026',
+        titleSv: 'Exaktmärke endast vid behov',
+        titleAr: 'صف نتيجة أكثف وأنظف',
+        changes: [
+            { type: 'test', sv: 'Inget exaktmärke vid närmast:', ar: 'لا شارة عند الأقرب:', detailSv: 'Kvalitetsgrinden vaktar att exaktmärket saknas vid närmast-sortering så det aldrig visas utan anledning', detailAr: 'حُذفت شارة المطابقة ولسان مفضلتي وحروف الجذر من الصف وبقي التثبيت أولاً والنجمة الذهبية، ورقائق لغة الصوت انتقلت للإعدادات وسطر شرح النوع باقٍ' },
+            { type: 'improvement', sv: 'Tätare resultatrad:', ar: 'صف نتيجة أكثف:', detailSv: 'Texten börjar från lässidan utan tomrum, typpricken sitter bredvid ordet och knapparna är mindre så fler träffar syns', detailAr: 'العربية من اليمين والسويدية من الشمال سطراً واحداً بتصغير خط تلقائي قبل القص، ونقطة النوع بجانب الكلمة بلا اسم وضغطة مطولة تشرحه، وأداة en/ett بجانب الاسم، والسماعة والمفضلة عموداً واحداً، ومكرر حالة الأحرف مدمج بشارة معانٍ' },
+            { type: 'improvement', sv: 'En versionskälla:', ar: 'مصدر نسخة واحد:', detailSv: 'Grindens versionskontroll läser numret från en enda källa och kan inte släpa efter vid versionshöjning', detailAr: 'فحص نسخة البوابة يقرأ الرقم من مصدر واحد فلا يتخلف عند رفع النسخة' }
+        ]
+    },
+    {
         version: 'v3.4.9',
         date: '23 Dec 2026',
         titleSv: 'Exaktmärke och vakt för långa översättningar',

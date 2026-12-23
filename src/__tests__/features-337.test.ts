@@ -54,7 +54,7 @@ describe('3.3.7 features', () => {
         expect(home).toContain('data-testid="history-row"');
         expect(home).toContain('data-testid="search-suggestion"');
         expect(home).toContain('مسح الكل');
-        expect(home.indexOf('data-testid="recent-searches"')).toBeLessThan(home.indexOf('voice-lang-row'));
+        expect(home).not.toContain('voice-lang-row');
         expect(home).toContain("searchFocused && !searchTerm && (");
     });
     it('approved details: clean topbar, small centered chips, no empty analysis or Bygg badge', () => {

@@ -42,7 +42,7 @@ describe('3.3.5 features', () => {
     });
     it("design fixes from Mohammed screenshot: RTL greeting, compact card, labelled dock", () => {
         const home = fs.readFileSync("src/HomeView.tsx", "utf8");
-        expect(home).toContain("voice-lang-row");
+        expect(home).not.toContain("voice-lang-row");
         expect(home).toContain("dock-label");
         expect(home).toContain("smart-word-col");
         const css = fs.readFileSync("assets/css/design-system.css", "utf8");
@@ -62,8 +62,8 @@ describe("3.3.5 design fixes round 2 (Mohammed screenshots 11:16)", () => {
     const home = fs.readFileSync("src/HomeView.tsx", "utf8");
     expect(home).toContain("آخر عمليات البحث");
     expect(home).toContain("placeholder=\"ابحث بالعربية أو السويدية\"");
-    expect(home).toContain("اقرأ الأولى:"); expect(home).toContain("مفعّلة"); expect(home).toContain("مطفأة");
-    expect(home).toContain('🔊 <span dir="rtl">اقرأ الأولى:');
+    expect(home).not.toContain("اقرأ الأولى:");
+    expect(home).not.toContain('voice-read-first');
     expect(home).toContain("0 4px 15px 4px");
   });
 });

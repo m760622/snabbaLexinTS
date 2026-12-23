@@ -54,6 +54,10 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
     if (!word) return null;
 
     const typeInfo = TypeColorSystem.detect(word.type, word.swedish, word.forms, word.gender, word.arabic);
+    const svLen = String(word.swedish || '').length;
+    const arLen = String(word.arabic || '').length;
+    const svFont = svLen > 26 ? '0.8rem' : svLen > 18 ? '0.88rem' : '0.98rem';
+    const arFont = arLen > 42 ? '0.76rem' : arLen > 30 ? '0.84rem' : '0.92rem';
     const primaryColor = typeInfo?.color?.primary || accentColor;
 
     const handleSpeak = async (e: React.MouseEvent | React.TouchEvent) => {
@@ -84,24 +88,21 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
         return (
             <div className={`smart-card smart-card-compact ${isFav ? 'is-favorite' : 'not-favorite'}`} data-testid="result-row-compact" data-favorite={isFav ? '1' : '0'} onClick={onClick}
                 style={{ '--glow-color': primaryColor, background: isFav ? 'var(--fav-bg)' : undefined, borderColor: isFav ? '#f59e0b' : undefined } as React.CSSProperties}>
-                {isFav && <span data-testid="favorite-badge" className="favorite-badge favorite-badge-tab">⭐ مفضلتي</span>}
-                <span className="compact-type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
-                <div className="compact-text">
+                                <div className="compact-text">
                     <div className="compact-line-sv">
-                        <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
-                        {typeInfo?.color?.label && <span data-testid="type-badge" className="type-badge" dir="rtl" style={{ background: primaryColor }}>{typeInfo.color.label.ar}</span>}
-                        {word.exactPinned && <span data-testid="exact-badge" dir="rtl" title="مطابقة حرفية لبحثك" style={{ background: '#0d4d73', color: '#fff', border: '1px solid #f2b705', borderRadius: '999px', padding: '1px 9px', fontSize: '0.78rem', fontWeight: 800, whiteSpace: 'nowrap', flex: '0 0 auto' }}>مطابقة حرفية</span>}
-                        {arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر" style={{ display: 'inline-block', width: 'fit-content', flex: '0 0 auto' }}>{word.rootLetters}</span>}
+                        <span className="compact-type-dot" data-testid="type-dot" style={{ background: primaryColor }} aria-hidden="true"></span>
+                        <div className="compact-swedish" style={{ fontSize: svFont }}>{typeInfo?.gender ? `${typeInfo.gender} ` : ''}{word.swedish || 'Inget svenskt ord'}</div>
+                                                                        
                     </div>
-                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
+                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className={`compact-arabic-text${(word.arabic||"").length>26?" compact-arabic-wrap":""}`} style={{ fontSize: arFont }}>{word.arabic || 'لا توجد ترجمة'}</span>{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
-                <button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
+                <div className="compact-btns"><button className={`smart-btn icon-only compact-btn ${isPlaying ? 'active' : ''}`} onClick={(e) => handleSpeak(e as any)}
                     aria-label={`Lyssna på ${word.swedish} · استمع إلى ${word.swedish}`} title="Lyssna · استمع">🔊</button>
                 <button className={`smart-btn icon-only compact-btn fav-star ${isFav ? 'active is-favorite' : 'not-favorite'}`} data-testid="fav-star" onClick={(e) => handleFav(e as any)}
                     aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
                     title={isFav ? 'Sparad · محفوظ' : 'Spara · حفظ'}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill={isFav ? '#f59e0b' : 'none'} stroke={isFav ? '#d97706' : '#9ca3af'} strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                </button>
+                </button></div>
             </div>
         );
     }
@@ -268,7 +269,7 @@ const HomeViewInner: React.FC = () => {
     const displayResults = useMemo(() => {
         const merged: any[] = []; const byKey = new Map<string, any>();
         for (const r of results as any[]) {
-            const k = String(r.swedish || '').trim().toLowerCase();
+            const k = String(r.swedish || '').normalize('NFC').trim().replace(/[\u2010-\u2015]/g, '-').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').toLowerCase();
             const ex = k ? byKey.get(k) : null;
             if (ex) { ex.meaningsCount = (ex.meaningsCount || 1) + 1; if (!ex.phraseMatch && r.phraseMatch) ex.phraseMatch = true; if (!ex.compoundPart && r.compoundPart) ex.compoundPart = true; }
             else { const c = { ...r, meaningsCount: 1 }; if (k) byKey.set(k, c); merged.push(c); }
@@ -312,6 +313,16 @@ const HomeViewInner: React.FC = () => {
     const voiceReadFirstRef = useRef(voiceReadFirst);
     const pendingVoiceReadRef = useRef(false);
     const voiceLangRef = useRef(voiceLang);
+    useEffect(() => {
+        const sync = () => {
+            const lang = localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE';
+            setVoiceLang(lang); voiceLangRef.current = lang;
+            const rf = localStorage.getItem('snabba_voice_read_first') !== '0';
+            setVoiceReadFirst(rf); voiceReadFirstRef.current = rf;
+        };
+        window.addEventListener('snabba-voice-settings', sync);
+        return () => window.removeEventListener('snabba-voice-settings', sync);
+    }, []);
     const voiceRetryRef = useRef(0);
     // ضغط مطوّل على بديل البحث الصوتي ينطقه قبل اختياره (3.3.4)
     const altPressTimerRef = useRef<any>(null);
@@ -356,7 +367,7 @@ const HomeViewInner: React.FC = () => {
             if (alternatives && alternatives.length > 1) setVoiceAlternatives(alternatives);
             setVoiceConfidence(typeof confidence === 'number' ? confidence : null);
             if (isFinal) { setIsListening(false); if (clean && voiceReadFirstRef.current) pendingVoiceReadRef.current = true; }
-        });
+        }, () => setIsListening(false));
         if (!ok) {
             showToast('Röstinmatning stöds inte här · البحث بالصوت غير مدعوم على هذا الجهاز 🎤');
             return;
@@ -619,24 +630,23 @@ const HomeViewInner: React.FC = () => {
                     {(activeTab === 'search' || activeTab === 'favorites') && (
                         <div style={styles.searchRow} className="app-search-row">
                             <button data-testid="search-fields-button" aria-expanded={fieldsOpen} aria-label={`حقول البحث ${fieldsOnCount} من 12 · Sökfält ${fieldsOnCount} av 12`} onClick={() => setFieldsOpen(o => !o)}
-                                style={{ flexShrink: 0, width: '88px', minHeight: '54px', borderRadius: '16px', border: 'none', background: 'var(--brand-fill)', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: '6px 4px', boxSizing: 'border-box' }}>
+                                style={{ flexShrink: 0, width: '82px', minHeight: '30px', height: '30px', borderRadius: '12px', border: 'none', background: 'var(--brand-fill)', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '2px 6px', boxSizing: 'border-box' }}>
                                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <svg width="22" height="16" viewBox="0 0 24 18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4"/><circle cx="16" cy="4" r="3" fill="var(--brand-fill)"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="8" cy="14" r="3" fill="var(--brand-fill)"/></svg>
-                                    <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: 'var(--brand-fill)', borderRadius: '999px', padding: '1px 8px', fontWeight: 900, fontSize: '0.82rem' }}>{fieldsOnCount}/12</span>
+                                    <svg width="17" height="13" viewBox="0 0 24 18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><line x1="2" y1="4" x2="22" y2="4"/><circle cx="16" cy="4" r="3" fill="var(--brand-fill)"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="8" cy="14" r="3" fill="var(--brand-fill)"/></svg>
+                                    <span data-testid="search-fields-count" dir="ltr" style={{ background: '#fff', color: 'var(--brand-fill)', borderRadius: '999px', padding: '0 6px', fontWeight: 900, fontSize: '0.72rem', lineHeight: 1.5 }}>{fieldsOnCount}/12</span>
                                 </span>
-                                <span dir="rtl" className="sky346-fields-label" data-testid="search-fields-label" style={{ fontWeight: 800, fontSize: '0.78rem', lineHeight: 1.1, whiteSpace: 'nowrap' }}>حقول البحث</span>
-                            </button>
+                                                            </button>
                             <div style={styles.searchBox} className="app-search-box">
-                                <span style={styles.searchIconInside}>🔍</span>
-                                <input id="searchInput" type="text" dir={searchTerm ? 'auto' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={{ ...styles.premiumInput, paddingLeft: searchTerm && results.length > 0 ? '142px' : '56px' }} />
+                                                                <input id="searchInput" data-testid="search-input" type="text" dir={/[\u0600-\u06FF]/.test(searchTerm) ? 'rtl' : searchTerm ? 'ltr' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={{ ...styles.premiumInput, textAlign: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? 'right' : 'left', paddingLeft: /[\u0600-\u06FF]/.test(searchTerm) ? (searchTerm && results.length > 0 ? '128px' : '70px') : '12px', paddingRight: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? '12px' : (results.length > 0 ? '128px' : '70px') }} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
                                     title="Sök med rösten · ابحث بصوتك"
-                                    style={{ position: 'absolute', left: '10px', zIndex: 2, top: '50%', transform: 'translateY(-50%)', width: '40px', height: '40px', borderRadius: '12px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '18px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    style={{ position: 'absolute', ...((/[\u0600-\u06FF]/.test(searchTerm) || !searchTerm) ? { left: searchTerm ? '34px' : '4px' } : { right: searchTerm ? '34px' : '4px' }), zIndex: 2, top: '50%', transform: 'translateY(-50%)', width: '26px', height: '26px', minHeight: '26px', minWidth: '26px', padding: 0, borderRadius: '9px', border: '1px solid var(--glass-border)', background: isListening ? '#ef4444' : 'var(--bg-glass)', color: isListening ? '#fff' : 'var(--text-main)', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     🎤
                                 </button>
-                                {searchTerm && results.length > 0 && <span data-testid="result-counter" dir="rtl" style={styles.resultCounterInside} role="status" aria-label={`${results.length} نتيجة`}>{results.length} نتيجة</span>}
+                                {searchTerm && <button data-testid="search-clear" aria-label="Rensa sökningen · امسح البحث" onMouseDown={(e) => e.preventDefault()} onClick={() => { setSearchTerm(''); setVoiceHeard(''); setVoiceAlternatives([]); document.getElementById('searchInput')?.focus(); }} style={{ position: 'absolute', ...((/[\u0600-\u06FF]/.test(searchTerm)) ? { left: '4px' } : { right: '4px' }), zIndex: 2, top: '50%', transform: 'translateY(-50%)', width: '26px', height: '26px', minHeight: '26px', minWidth: '26px', padding: 0, borderRadius: '9px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '13px', fontWeight: 900, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>}
+                                {searchTerm && results.length > 0 && <span data-testid="result-counter" dir="rtl" style={{ ...styles.resultCounterInside, ...((/[\u0600-\u06FF]/.test(searchTerm)) ? { left: '66px' } : { left: 'auto', right: '66px' }) }} role="status" aria-label={`${results.length} نتيجة`}>{results.length} نتيجة</span>}
                             </div>
                         </div>
                     )}
@@ -672,13 +682,13 @@ const HomeViewInner: React.FC = () => {
                             {history.length > 0 && (<>
                             <div data-testid="history-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
                                 <h3 style={{ fontSize: '0.9rem', fontWeight: 800, margin: 0 }}>آخر عمليات البحث</h3>
-                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', textDecoration: 'underline', fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer', minHeight: '36px', padding: '4px 8px' }}>مسح الكل</button>
+                                <button data-testid="history-clear" onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.clear(); setHistory([]); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', textDecoration: 'underline', fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer', minHeight: '34px', padding: '4px 8px' }}>مسح الكل</button>
                             </div>
                             <div data-testid="history-chips">
                                 {history.slice(0, 8).map((h) => (
                                     <div key={h.toLowerCase()} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: '2px', borderTop: '1px solid var(--glass-border)', minHeight: '48px', boxSizing: 'border-box' }}>
                                         <button data-testid="history-chip" dir="auto" onMouseDown={(e) => e.preventDefault()} onClick={() => setSearchTerm(h)} style={{ textAlign: 'right', background: 'transparent', border: 'none', color: 'var(--text-main)', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer', minHeight: '48px', padding: '4px 2px', maxWidth: '78%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h}{voiceAltTranslation(h) && <span dir="rtl" data-testid="history-translation" style={{ opacity: 0.75, fontWeight: 600 }}> · {voiceAltTranslation(h)}</span>}</button>
-                                        <button data-testid="history-chip-remove" aria-label={`Ta bort ${h} · احذف ${h}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.remove(h); setHistory(SearchHistoryManager.get()); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #5c6f66)', fontSize: '0.85rem', cursor: 'pointer', minWidth: '36px', minHeight: '48px', padding: '4px' }}>✕</button>
+                                        <button data-testid="history-chip-remove" aria-label={`Ta bort ${h} · احذف ${h}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { SearchHistoryManager.remove(h); setHistory(SearchHistoryManager.get()); }} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted, #5c6f66)', fontSize: '0.85rem', cursor: 'pointer', minWidth: '34px', minHeight: '48px', padding: '4px' }}>✕</button>
                                     </div>
                                 ))}
                             </div>
@@ -700,13 +710,13 @@ const HomeViewInner: React.FC = () => {
                             <button data-testid="voice-heard-correct"
                                 aria-label="Rätta det hörda · صحّح ما سمعته"
                                 onClick={() => { const inp = document.getElementById('searchInput') as HTMLInputElement | null; if (inp) { inp.focus(); inp.select(); } }}
-                                style={{ minHeight: '36px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                                style={{ minHeight: '34px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
                                 ✏️ صحّح
                             </button>
                             <button data-testid="voice-heard-dismiss"
                                 aria-label="Dölj · إخفاء"
                                 onClick={() => { setVoiceHeard(''); setVoiceAlternatives([]); setVoiceConfidence(null); }}
-                                style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
+                                style={{ minHeight: '34px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)' }}>
                                 ✕
                             </button>
                             {voiceAlternatives.length > 1 && (
@@ -722,33 +732,12 @@ const HomeViewInner: React.FC = () => {
                                             onPointerCancel={cancelAltPress}
                                             onContextMenu={(e) => e.preventDefault()}
                                             onClick={() => { if (altPressSpokeRef.current) { altPressSpokeRef.current = false; return; } setSearchTerm(alt); setVoiceHeard(alt); }}
-                                            style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: alt === voiceHeard ? '#1b7fb8' : 'var(--bg-glass)', color: alt === voiceHeard ? '#fff' : 'var(--text-main)' }}>
+                                            style={{ minHeight: '34px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: alt === voiceHeard ? '#1b7fb8' : 'var(--bg-glass)', color: alt === voiceHeard ? '#fff' : 'var(--text-main)' }}>
                                             {alt}{voiceAltTranslation(alt) && <span dir="rtl" style={{ opacity: 0.85, fontWeight: 600 }}> · {voiceAltTranslation(alt)}</span>}
                                         </button>
                                     ))}
                                 </span>
                             )}
-                        </div>
-                    )}
-                    {(activeTab === 'search' || activeTab === 'favorites') && (
-                        <div role="group" className="voice-lang-row" aria-label="Röstsökets språk · لغة البحث بالصوت">
-                            <span className="voice-lang-label" dir="rtl">🎤 لغة الصوت</span>
-                            <button data-testid="voice-read-first"
-                                aria-pressed={voiceReadFirst}
-                                aria-label="Läs första träffen högt · اقرأ النتيجة الأولى بصوت عالٍ"
-                                onClick={toggleVoiceReadFirst}
-                                style={{ minHeight: '36px', padding: '6px 12px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: voiceReadFirst ? '#1b7fb8' : 'var(--bg-glass)', color: voiceReadFirst ? '#fff' : 'var(--text-main)' }}>
-                                🔊 <span dir="rtl">اقرأ الأولى: {voiceReadFirst ? 'مفعّلة' : 'مطفأة'}</span>
-                            </button>
-                            {([['sv-SE', 'Svenska'], ['ar-SA', 'العربية']] as const).map(([lang, label]) => (
-                                <button key={lang} data-testid={`voice-lang-${lang === 'sv-SE' ? 'sv' : 'ar'}`}
-                                    aria-pressed={voiceLang === lang}
-                                    aria-label={lang === 'sv-SE' ? 'Röstsök på svenska · بحث صوتي بالسويدية' : 'بحث صوتي بالعربية · Röstsök på arabiska'}
-                                    onClick={() => chooseVoiceLang(lang)}
-                                    style={{ minHeight: '36px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: voiceLang === lang ? '#1b7fb8' : 'var(--bg-glass)', color: voiceLang === lang ? '#fff' : 'var(--text-main)' }}>
-                                    {label}
-                                </button>
-                            ))}
                         </div>
                     )}
                 </div>
@@ -1023,7 +1012,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     iconBtn: { background: 'transparent', border: 'none', fontSize: '22px', cursor: 'pointer' },
     searchRow: { display: 'flex', direction: 'ltr', padding: '0 20px', gap: '8px', alignItems: 'center' },
     searchBox: { position: 'relative', flex: 1, display: 'flex', alignItems: 'center' },
-    premiumInput: { width: '100%', padding: '14px 38px 14px 52px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
+    premiumInput: { width: '100%', height: '30px', padding: '3px 12px', textAlign: 'start', boxSizing: 'border-box', borderRadius: '18px', border: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '1rem', outline: 'none', backdropFilter: 'blur(15px)' },
     searchIconInside: { position: 'absolute', right: '15px', color: '#8e8e93', fontSize: '18px' },
     resultCounterInside: { position: 'absolute', left: '56px', zIndex: 1, color: '#636366', fontSize: '0.72rem', whiteSpace: 'nowrap', pointerEvents: 'none' },
     contentArea: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0, zIndex: 10 },

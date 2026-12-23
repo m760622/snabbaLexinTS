@@ -22,6 +22,10 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
   const [darkMode, setDarkMode] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark' || localStorage.getItem('theme') === 'dark');
   const [mobileView, setMobileView] = useState(true);
   const [ttsSpeed, setTtsSpeed] = useState<number>(85);
+  const [voiceLang, setVoiceLang] = useState<'sv-SE' | 'ar-SA'>(() => { try { return localStorage.getItem('snabba_voice_lang') === 'ar-SA' ? 'ar-SA' : 'sv-SE'; } catch { return 'sv-SE'; } });
+  const chooseVoiceLang = (lang: 'sv-SE' | 'ar-SA') => { setVoiceLang(lang); try { localStorage.setItem('snabba_voice_lang', lang); } catch {} window.dispatchEvent(new Event('snabba-voice-settings')); };
+  const [voiceReadFirst, setVoiceReadFirst] = useState(() => { try { return localStorage.getItem('snabba_voice_read_first') !== '0'; } catch { return true; } });
+  const toggleVoiceReadFirst = () => { const next = !voiceReadFirst; setVoiceReadFirst(next); try { localStorage.setItem('snabba_voice_read_first', next ? '1' : '0'); } catch {} window.dispatchEvent(new Event('snabba-voice-settings')); };
   const [fontSize, setFontSize] = useState<number>(100); // Percentage
   const [dailyGoal, setDailyGoal] = useState<number>(10);
 
@@ -322,6 +326,14 @@ const FullSettings: React.FC<FullSettingsProps> = ({ accentColor, onAccentChange
           </Section>
 
           <Section id="sound" icon="🔔" titleSv="Ljud" titleAr="الصوت">
+            <div data-testid="voice-settings" role="group" aria-label="Röstsök · البحث بالصوت" style={{ marginBottom: '15px' }}>
+              <div style={{ color: 'var(--text-secondary)', marginBottom: '8px', fontSize: '0.8rem' }}>🎤 Röstsökets språk · لغة البحث بالصوت</div>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button type="button" data-testid="voice-lang-sv" aria-pressed={voiceLang === 'sv-SE'} onClick={() => chooseVoiceLang('sv-SE')} style={{ minHeight: '40px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: voiceLang === 'sv-SE' ? '#1b7fb8' : 'transparent', color: voiceLang === 'sv-SE' ? '#fff' : 'var(--text-main)' }}>Svenska</button>
+                <button type="button" data-testid="voice-lang-ar" aria-pressed={voiceLang === 'ar-SA'} onClick={() => chooseVoiceLang('ar-SA')} style={{ minHeight: '40px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: voiceLang === 'ar-SA' ? '#1b7fb8' : 'transparent', color: voiceLang === 'ar-SA' ? '#fff' : 'var(--text-main)' }}>العربية</button>
+                <button type="button" data-testid="voice-read-first" aria-pressed={voiceReadFirst} onClick={toggleVoiceReadFirst} style={{ minHeight: '40px', padding: '6px 14px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, border: '1px solid #1b7fb8', background: voiceReadFirst ? '#1b7fb8' : 'transparent', color: voiceReadFirst ? '#fff' : 'var(--text-main)' }}>🔊 <span dir="rtl">اقرأ الأولى: {voiceReadFirst ? 'مفعّلة' : 'مطفأة'}</span></button>
+              </div>
+            </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ fontSize: '0.9rem' }}>Hastighet / سرعة النطق</span>
               <span style={{ color: accentColor, fontWeight: 'bold' }}>{ttsSpeed}%</span>

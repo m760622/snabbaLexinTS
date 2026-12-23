@@ -29,7 +29,8 @@ describe('3.4.5 type badge one line, folded Swedish, root letters', () => {
     });
     it('type badge is one line in card and CSS, gate measures it', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
-        expect(home).toContain('data-testid="type-badge"');
+        expect(home).not.toContain('data-testid="gender-badge"');
+        expect(home.split('result-row-comfortable')[0]).not.toContain('data-testid="type-badge"');
         expect(home).toContain('typeInfo.color.label.ar');
         const css = fs.readFileSync('assets/css/design-system.css', 'utf8');
         expect(css).toContain('.type-badge, .root-letters-badge');
@@ -39,9 +40,9 @@ describe('3.4.5 type badge one line, folded Swedish, root letters', () => {
         expect(gate).toContain('root-badge-345');
         expect(gate).toContain('folded-direct-345');
     });
-    it('version 3.4.9 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.9');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.9'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.9;');
+    it('version 3.5.0 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.0');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.0'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.0;');
     });
 });

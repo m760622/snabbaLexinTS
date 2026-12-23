@@ -798,3 +798,36 @@ html[data-theme="light"] .app-dock-item[aria-label] .dock-label { color: #ffffff
 .smart-card-compact .compact-arabic { flex: none; width: 100%; min-width: 0; height: auto; justify-content: flex-start; overflow: hidden; }
 .smart-card-compact .compact-arabic-text { flex: 0 1 auto; min-width: 0; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 .favorite-badge-tab { top: -10px; z-index: 3; }
+
+/* ═══ 3.5.0: كثافة صف النتيجة، النص من جهة القراءة بلا فراغ مهدور ═══ */
+.smart-card-compact { direction: rtl; text-align: right; min-height: 58px; padding: 5px 10px; gap: 6px; }
+.smart-card-compact .compact-text { text-align: right; gap: 1px; }
+.smart-card-compact .compact-line-sv { direction: rtl; justify-content: flex-start; gap: 5px; }
+.smart-card-compact .compact-type-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; }
+.smart-card-compact .compact-swedish { direction: ltr; font-size: 0.98rem; line-height: 1.12; }
+.smart-card-compact .compact-arabic { justify-content: flex-start; font-size: 0.92rem; }
+.smart-card-compact .compact-arabic-text { line-height: 1.3; }
+.smart-card-compact .compact-btn { min-width: 34px !important; min-height: 34px !important; width: 34px; height: 34px; border-radius: 10px; font-size: 0.8rem; }
+.smart-card-compact .compact-btn svg { width: 17px; height: 17px; }
+
+/* ═══ 3.5.0 قرار محمد: عربية يميناً وسويدية شمالاً سطراً واحداً، نقطة بلا اسم، en/ett، أزرار عمود ═══ */
+.smart-card-compact { direction: ltr; text-align: left; min-height: 56px; padding: 5px 8px; gap: 6px; align-items: center; }
+.smart-card-compact .compact-text { flex: 1 1 auto; min-width: 0; text-align: left; gap: 1px; }
+.smart-card-compact .compact-line-sv { direction: ltr; justify-content: flex-start; gap: 5px; flex-wrap: nowrap; }
+.smart-card-compact .compact-type-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; cursor: pointer; }
+.smart-card-compact .compact-swedish { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.smart-card-compact .gender-badge { flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; opacity: 0.75; }
+.smart-card-compact .compact-arabic { direction: rtl; justify-content: flex-start; flex-wrap: nowrap; overflow: hidden; }
+.smart-card-compact .compact-arabic-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.smart-card-compact .root-beside-arabic { font-size: 0.62rem; padding: 0 4px; margin-inline-start: 0; }
+.smart-card-compact .compact-btns { display: flex; flex-direction: column; gap: 3px; flex: 0 0 auto; }
+.smart-card-compact .compact-btn { min-width: 28px !important; min-height: 28px !important; width: 28px; height: 28px; border-radius: 9px; font-size: 0.72rem; padding: 0; }
+.smart-card-compact .compact-btn svg { width: 15px; height: 15px; }
+.smart-card-compact { justify-content: flex-start !important; }
+.smart-card-compact .compact-text { flex: 1 1 auto !important; width: auto !important; margin: 0 !important; align-items: stretch !important; }
+.smart-card-compact .compact-line-sv, .smart-card-compact .compact-arabic { width: 100% !important; }
+
+.compact-arabic-wrap{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.5}
+
+/* 3.5.0 approved image: search bar half height */
+.app-search-box input{min-height:30px !important;height:30px !important;font-size:1rem !important;border-radius:999px !important;padding-top:2px !important;padding-bottom:2px !important}

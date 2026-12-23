@@ -20,7 +20,7 @@ describe('3.4.3 situation order and counter space', () => {
     it('counter reserves input space so Led is not overlapped', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
         expect(home).toContain('data-testid="result-counter"');
-        expect(home).toContain("paddingLeft: searchTerm && results.length > 0 ? '142px' : '56px'");
+        expect(home).toContain("'128px'"); expect(home).toContain('data-testid="search-clear"');
         expect(home).toContain("resultCounterInside: { position: 'absolute', left: '56px'");
     });
     it('compact card one line 56px as approved image', () => {
@@ -33,9 +33,9 @@ describe('3.4.3 situation order and counter space', () => {
         expect(home).toContain('compact-type-dot');
         expect(home).toContain("flex: '1 1 0'");
     });
-    it('version 3.4.9 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.9');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.9'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.9;');
+    it('version 3.5.0 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.0');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.0'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.0;');
     });
 });

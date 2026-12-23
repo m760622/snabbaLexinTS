@@ -14,9 +14,9 @@ describe('3.2.7 features', () => {
         expect(SITUATIONS.find(s => s.id === 'emergency')!.words).toContain('ambulans');
     });
     it('arabic voice search toggle wired beside swedish', () => {
-        const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
-        expect(home).toContain('voice-lang-${');
-        expect(home).toContain("? 'sv' : 'ar'");
+        const home = fs.readFileSync('src/HomeView.tsx', 'utf8'); const settings = fs.readFileSync('src/views/Settings/FullSettings.tsx', 'utf8');
+        expect(home).not.toContain('voice-lang-row');
+        expect(settings).toContain('voice-lang-sv'); expect(settings).toContain('voice-lang-ar'); expect(settings).toContain('voice-read-first');
         expect(home).toContain("'ar-SA'");
         expect(home).toContain('snabba_voice_lang');
     });
