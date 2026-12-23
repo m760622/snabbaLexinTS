@@ -77,10 +77,10 @@ describe('3.4.1 features', () => {
         expect(decomposeSwedishCompound('sjukhus', headwords)).toBeNull();
         expect(decomposeSwedishCompound('arbetsrumsdörr', headwords)!.length).toBe(3);
     });
-    it('version 3.4.8 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.8'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.8');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.8;');
+    it('version 3.4.9 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.4.9'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.4.9');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.4.9;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.4.1'");
         expect(fs.existsSync('store/whats-new-3.4.1.md')).toBe(true);
     });

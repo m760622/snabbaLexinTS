@@ -90,6 +90,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                     <div className="compact-line-sv">
                         <div className="compact-swedish">{word.swedish || 'Inget svenskt ord'}</div>
                         {typeInfo?.color?.label && <span data-testid="type-badge" className="type-badge" dir="rtl" style={{ background: primaryColor }}>{typeInfo.color.label.ar}</span>}
+                        {word.exactPinned && <span data-testid="exact-badge" dir="rtl" title="مطابقة حرفية لبحثك" style={{ background: '#0d4d73', color: '#fff', border: '1px solid #f2b705', borderRadius: '999px', padding: '1px 9px', fontSize: '0.78rem', fontWeight: 800, whiteSpace: 'nowrap', flex: '0 0 auto' }}>مطابقة حرفية</span>}
                         {arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر" style={{ display: 'inline-block', width: 'fit-content', flex: '0 0 auto' }}>{word.rootLetters}</span>}
                     </div>
                     <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className="compact-arabic-text">{word.arabic || 'لا توجد ترجمة'}</span>{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
@@ -182,7 +183,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
             </div>
         </div>
     );
-}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.compoundPart === n.word.compoundPart && p.word.meaningsCount === n.word.meaningsCount && p.arabicQuery === n.arabicQuery && p.word.rootLetters === n.word.rootLetters);
+}, (p, n) => p.word.id === n.word.id && p.isFav === n.isFav && p.accentColor === n.accentColor && p.density === n.density && p.word.phraseMatch === n.word.phraseMatch && p.word.compoundPart === n.word.compoundPart && p.word.meaningsCount === n.word.meaningsCount && p.arabicQuery === n.arabicQuery && p.word.rootLetters === n.word.rootLetters && p.word.exactPinned === n.word.exactPinned);
 
 // --- Sub Views ---
 
@@ -285,7 +286,7 @@ const HomeViewInner: React.FC = () => {
         const q = searchTerm.trim().toLowerCase();
         if (q) {
             const exact = merged.filter((r: any) => String(r.swedish || '').trim().toLowerCase() === q || String(r.arabic || '').trim() === searchTerm.trim() || (sortMode !== 'relevance' && String(r.arabic || '').split(/[^\u0621-\u064A]+/).includes(searchTerm.trim())));
-            if (exact.length) return [...exact, ...merged.filter((r: any) => !exact.includes(r))];
+            if (exact.length) { exact.forEach((r: any) => { r.exactPinned = sortMode !== 'relevance'; }); return [...exact, ...merged.filter((r: any) => !exact.includes(r))]; }
         }
         return merged;
     }, [results, sortMode, favoritesSet, searchTerm]);

@@ -16,6 +16,16 @@ export interface VersionEntry {
 
 export const CHANGELOG_DATA: VersionEntry[] = [
     {
+        version: 'v3.4.9',
+        date: '23 Dec 2026',
+        titleSv: 'Exaktmärke och vakt för långa översättningar',
+        titleAr: 'شارة المطابقة الحرفية وحارس الترجمة الطويلة',
+        changes: [
+            { type: 'improvement', sv: 'Exaktmärke:', ar: 'شارة مطابقة حرفية:', detailSv: 'Den exakt pinnade träffen märks när sorteringen inte är närmast, så det syns varför den står först', detailAr: 'النتيجة المثبتة أولاً تحمل شارة «مطابقة حرفية» عند الترتيب غير الأقرب ليفهم سبب تصدرها' },
+            { type: 'test', sv: 'Vakt för lång arabiska:', ar: 'حارس الترجمة العربية الطويلة:', detailSv: 'Kvalitetsgrinden mäter radbrytning och radhöjd för långa översättningar utan klippning eller överlapp i båda lägena', detailAr: 'بوابة الجودة تقيس التفاف الترجمة الطويلة وارتفاع الصف بلا قص ولا تداخل بالوضعين' }
+        ]
+    },
+    {
         version: 'v3.4.8',
         date: '23 Dec 2026',
         titleSv: 'Hela svenska ordet och exakt träff först',

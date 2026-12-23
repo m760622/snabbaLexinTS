@@ -767,7 +767,7 @@ for (const theme of ['light', 'dark']) {
   if (!sky346 || !(sky346.dockContrast >= 4.5)) failures.push(theme + ': sky346 dock contrast ' + JSON.stringify(sky346));
   if (theme === 'light' && (!sky346 || sky346.bodyBg !== 'rgb(238, 246, 251)' || sky346.dockBg !== 'rgba(13, 77, 115, 0.97)')) failures.push(theme + ': sky346 palette not applied ' + JSON.stringify(sky346));
   if (theme === 'dark' && (!sky346 || sky346.bodyBg !== 'rgb(8, 28, 44)' || sky346.dockBg !== 'rgba(6, 20, 31, 0.97)')) failures.push(theme + ': sky346 dark palette not applied ' + JSON.stringify(sky346));
-  if (!sky346 || sky346.version !== 'v3.4.8') failures.push(theme + ': sky346 version ' + JSON.stringify(sky346));
+  if (!sky346 || sky346.version !== 'v3.4.9') failures.push(theme + ': sky346 version ' + JSON.stringify(sky346));
   const accent347 = await ev(`(()=>{const cap=document.querySelector('[data-testid="brand-capsule"]');const acc=cap?cap.dataset.accentColor:null;const lum=h=>{const m=h.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)/255);const f=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2]);};const bg=themeBg=>themeBg;const bgHex=document.documentElement.getAttribute('data-theme')==='dark'?'#0e2c42':'#eef6fb';const cr=acc?(()=>{const x=lum(acc),y=lum(bgHex);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;})():null;return {accent:acc,contrast:cr,theme:document.documentElement.getAttribute('data-theme')};})()`);
   console.log(theme + ' accent347:', JSON.stringify(accent347));
   if (!accent347 || accent347.accent !== (theme === 'dark' ? '#38b6e3' : '#156f9f') || !(accent347.contrast >= 4.5)) failures.push(theme + ': accent347 not theme default/contrast ' + JSON.stringify(accent347));
@@ -804,6 +804,16 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' mahara348:', JSON.stringify(mahara348));
   if (!mahara348 || !String(mahara348.firstAr||'').split(/[^\u0621-\u064A]+/).includes('مهارة') || mahara348.clipped) failures.push(theme + ': mahara348 exact-arabic-first bad ' + JSON.stringify(mahara348));
   await checkShot(`mahara348-${theme}`);
+  // 3.4.9: شارة مطابقة حرفية على المثبتة أولاً، وحارس ترجمة عربية طويلة
+  const exact349 = await ev(`(()=>{const row=document.querySelector('[data-testid="result-row-compact"]');const b=row?row.querySelector('[data-testid="exact-badge"]'):null;if(!b)return {badge:false};const cs=getComputedStyle(b);const lum=c=>{const m=c.match(/[0-9.]+/g).map(Number);const f=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2]);};const x=lum(cs.color),y=lum(cs.backgroundColor);return {badge:true,text:b.textContent.trim(),fit:b.scrollWidth<=b.clientWidth+1,contrast:Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100};})()`);
+  console.log(theme + ' exact349:', JSON.stringify(exact349));
+  if (!exact349 || !exact349.badge || exact349.text !== 'مطابقة حرفية' || !exact349.fit || !(exact349.contrast >= 4.5)) failures.push(theme + ': exact349 badge bad ' + JSON.stringify(exact349));
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهار');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await settle(7000);
+  const long349 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const inter=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left))*Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));};const row=rows.find(r=>{const ar=r.querySelector('.compact-arabic-text');return ar&&ar.textContent.includes('القصور الوظيفي');})||rows[0];if(!row)return null;const ar=row.querySelector('.compact-arabic-text'),swe=row.querySelector('.compact-swedish'),tb=row.querySelector('[data-testid="type-badge"]');return {ar:ar?ar.textContent.trim():null,swe:swe?swe.textContent.trim():null,rowH:Math.round(row.getBoundingClientRect().height),arH:ar?Math.round(ar.getBoundingClientRect().height):null,arFit:ar?ar.scrollWidth<=ar.clientWidth+1&&ar.scrollHeight<=ar.clientHeight+1:false,sweFit:swe?swe.scrollWidth<=swe.clientWidth+1&&!swe.textContent.includes('...'):false,overlap:(tb&&ar)?inter(tb,ar):0,rows:rows.length};})()`);
+  console.log(theme + ' long349:', JSON.stringify(long349));
+  if (!long349 || !String(long349.ar||'').includes('القصور الوظيفي') || !long349.arFit || !long349.sweFit || long349.overlap > 2 || long349.rowH > 160) failures.push(theme + ': long349 long arabic bad ' + JSON.stringify(long349));
+  await checkShot(`long349-${theme}`);
 
   await ev(`(()=>{const b=document.querySelector('[data-testid="sort-button"]');b&&b.click();return !!b})()`);
   await sleep(500);
@@ -949,7 +959,7 @@ for (const theme of ['light', 'dark']) {
   // 3.4.1: رقم النسخة بجانب اسم التطبيق في الترويسة بلا قص، ومطابق لنسخة الواجهة
   const appVer = await ev(`(()=>{const v=document.querySelector('[data-testid="app-version"]');const brand=v?v.parentElement:null;return {text:v?v.textContent.trim():null,brand:brand?brand.textContent.trim():null,w:v?Math.round(v.getBoundingClientRect().width):null,sw:v?v.scrollWidth:null};})()`);
   console.log(theme + ' app-version:', JSON.stringify(appVer));
-  if (!appVer || appVer.text !== 'v3.4.8' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
+  if (!appVer || appVer.text !== 'v3.4.9' || !String(appVer.brand||'').includes('Snabba Lexin') || appVer.sw > appVer.w + 2) failures.push(theme + ': app version in header bad ' + JSON.stringify(appVer));
   // 3.4.1: تفكيك المركّبات السويدية: جزآن وثلاثة، وموجودة لا تتغير
   for (const [q, parts] of [['Bolagsengagemang',['Bolag','Engagemang']],['arbetsrumsdörr',['Arbete','Rum','Dörr']],['sjukhus',['Sjukhus']]]) {
     await ev(`(()=>{const inp=document.getElementById('searchInput');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,${JSON.stringify('PLACEHOLDER')});inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`.replace('PLACEHOLDER', q));
