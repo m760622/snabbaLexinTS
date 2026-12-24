@@ -10,7 +10,7 @@ describe('3.5.0 exact badge and long arabic guard, test only', () => {
     it('exact badge only when pinned under non-relevance sort', () => {
         expect(home).not.toContain('data-testid="exact-badge"');
         expect(home).not.toContain('مطابقة حرفية');
-        expect(home).toContain("r.exactPinned = sortMode !== 'relevance'");
+        expect(home).toContain("r.exactPinned = effectiveSort !== 'relevance'");
         expect(gate).toContain('exact349');
     });
     it('gate guards long arabic translation wrap and row height', () => {
@@ -18,8 +18,8 @@ describe('3.5.0 exact badge and long arabic guard, test only', () => {
         expect(gate).toContain('القصور الوظيفي');
         expect(gate).toContain('long349.rowH > 118');
     });
-    it('version 3.5.5', () => {
-        expect(version).toContain("'3.5.5'");
+    it('version 3.5.6', () => {
+        expect(version).toContain("'3.5.6'");
         expect(gate).toContain('sky346.version !== EXPECTED_VERSION');
     });
 });

@@ -168,11 +168,13 @@ export type ToastType = 'success' | 'error' | 'info' | 'warning' | 'default';
 export interface ToastOptions {
     duration?: number;
     type?: ToastType;
+    position?: 'top' | 'bottom';
 }
 
 export function showToast(message: string, durationOrOptions: number | ToastOptions | ToastType = 1500) {
     let duration = 1500;
     let type: ToastType = 'success';
+    let position: 'top' | 'bottom' = 'top';
 
     if (typeof durationOrOptions === 'number') {
         duration = durationOrOptions;
@@ -181,10 +183,11 @@ export function showToast(message: string, durationOrOptions: number | ToastOpti
     } else if (typeof durationOrOptions === 'object') {
         duration = durationOrOptions.duration || 1500;
         type = durationOrOptions.type || 'success';
+        position = durationOrOptions.position || 'top';
     }
 
     // Use unified ToastManager
-    ToastManager.show(message, { type: type === 'default' ? 'success' : type, duration });
+    ToastManager.show(message, { type: type === 'default' ? 'success' : type, duration, position });
 }
 
 // --- Text Size Manager ---

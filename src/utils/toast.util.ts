@@ -237,6 +237,7 @@ export const ToastManager = {
                 }
             }
 
+            .toast-container.toast-container--bottom{top:auto;bottom:calc(var(--dock-height,96px) + 12px)}
             /* Safe area for notched phones */
             @supports (padding: max(0px)) {
                 .toast-container {
@@ -285,7 +286,8 @@ export const ToastManager = {
     show(message: string, options: ToastOptions = {}): HTMLElement {
         if (!this.container) this.init();
 
-        const { type = 'success', duration = this.defaultDuration } = options;
+        const { type = 'success', duration = this.defaultDuration, position = 'top' } = options;
+        this.container!.classList.toggle('toast-container--bottom', position === 'bottom');
 
         // Parse bilingual message
         const displayMessage = this.parseBilingualMessage(message);

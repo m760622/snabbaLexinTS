@@ -270,11 +270,13 @@ const HomeViewInner: React.FC = () => {
     // تركيبة ثالثة (3.4.0): عامية وإسلامية فقط
     const DIALECT_ISLAMIC_FIELDS = { swedish: false, definition: false, forms: false, arabic: false, example: false, root: false, synonyms: false, compound: false, phrase: false, dialect: true, islamic: true, situations: false };
     // ترتيب نتائج البحث (3.4.0): يُحفظ ويُطبق فوراً، والأقرب افتراضياً
-    const [sortMode, setSortMode] = useState<string>(() => { try { return localStorage.getItem('snabba_sort_mode') || 'relevance'; } catch { return 'relevance'; } });
+    const [sortMode, setSortMode] = useState<string>(() => { try { return localStorage.getItem('snabba_sort_mode') || 'auto'; } catch { return 'auto'; } });
+    const [sortManual, setSortManual] = useState<boolean>(() => { try { return localStorage.getItem('snabba_sort_manual') === '1'; } catch { return false; } });
     const [sortOpen, setSortOpen] = useState(false);
-    const chooseSort = (m: string) => { setSortMode(m); setSortOpen(false); try { localStorage.setItem('snabba_sort_mode', m); } catch {} };
-    const SORT_OPTIONS: Array<[string, string]> = [['relevance', 'الأقرب'], ['swedish', 'السويدية أ-ي'], ['arabic', 'العربية أ-ي'], ['type', 'نوع الكلمة'], ['favorites', 'المفضلة أولاً'], ['shortest', 'الأقصر أولاً']];
-    const sortLabel = (SORT_OPTIONS.find(o => o[0] === sortMode) || SORT_OPTIONS[0])[1];
+    const chooseSort = (m: string) => { setSortMode(m); setSortManual(m !== 'auto'); setSortOpen(false); try { localStorage.setItem('snabba_sort_mode', m); localStorage.setItem('snabba_sort_manual', m === 'auto' ? '0' : '1'); } catch {} };
+    const SORT_OPTIONS: Array<[string, string]> = [['auto', 'تلقائي حسب لغة البحث'], ['relevance', 'الأقرب'], ['swedish', 'السويدية أ-ي'], ['arabic', 'العربية أ-ي'], ['type', 'نوع الكلمة'], ['favorites', 'المفضلة أولاً'], ['shortest', 'الأقصر أولاً']];
+    const effectiveSort = sortManual ? sortMode : (!searchTerm.trim() ? 'relevance' : /[\u0621-\u064A]/.test(searchTerm) ? 'arabic' : 'swedish');
+    const sortLabel = (SORT_OPTIONS.find(o => o[0] === effectiveSort) || SORT_OPTIONS[0])[1];
     // دمج المكرر (3.4.0): نفس الكلمة السويدية بمعانٍ عدة صف واحد بشارة عدد معانيه، ثم الترتيب المختار
     const displayResults = useMemo(() => {
         const merged: any[] = []; const byKey = new Map<string, any>();
@@ -285,7 +287,7 @@ const HomeViewInner: React.FC = () => {
             else { const c = { ...r, meaningsCount: 1 }; if (k) byKey.set(k, c); merged.push(c); }
         }
         const bySv = (a: any, b: any) => String(a.swedish || '').localeCompare(String(b.swedish || ''), 'sv');
-        switch (sortMode) {
+        switch (effectiveSort) {
             case 'swedish': merged.sort(bySv); break;
             case 'arabic': merged.sort((a, b) => String(a.arabic || '').localeCompare(String(b.arabic || ''), 'ar') || bySv(a, b)); break;
             case 'type': merged.sort((a, b) => String(a.type || '').localeCompare(String(b.type || '')) || bySv(a, b)); break;
@@ -296,11 +298,11 @@ const HomeViewInner: React.FC = () => {
         // أول نتيجة Stark نفسها حتى مع ترتيب العربية أ-ي.
         const q = searchTerm.trim().toLowerCase();
         if (q) {
-            const exact = merged.filter((r: any) => String(r.swedish || '').trim().toLowerCase() === q || String(r.arabic || '').trim() === searchTerm.trim() || (sortMode !== 'relevance' && String(r.arabic || '').split(/[^\u0621-\u064A]+/).includes(searchTerm.trim())));
-            if (exact.length) { exact.forEach((r: any) => { r.exactPinned = sortMode !== 'relevance'; }); return [...exact, ...merged.filter((r: any) => !exact.includes(r))]; }
+            const exact = sortManual ? merged.filter((r: any) => String(r.swedish || '').trim().toLowerCase() === q || String(r.arabic || '').trim() === searchTerm.trim() || (effectiveSort !== 'relevance' && String(r.arabic || '').split(/[^\u0621-\u064A]+/).includes(searchTerm.trim()))) : [];
+            if (exact.length) { exact.forEach((r: any) => { r.exactPinned = effectiveSort !== 'relevance'; }); return [...exact, ...merged.filter((r: any) => !exact.includes(r))]; }
         }
         return merged;
-    }, [results, sortMode, favoritesSet, searchTerm]);
+    }, [results, effectiveSort, sortManual, favoritesSet, searchTerm]);
     // عبارة التذكير المفتوحة بطاقتها نفسها (3.4.0)
     const [islamicFocusTerm, setIslamicFocusTerm] = useState('');
     const fieldsPresetActive = (preset: Record<string, boolean>) => Object.keys(preset).every(k => !!searchFields[k] === preset[k]);
@@ -803,7 +805,7 @@ const HomeViewInner: React.FC = () => {
                                             <div data-testid="results-actions-row" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap' }}>
                                             <button data-testid="sort-button" aria-expanded={sortOpen} aria-label={`ترتيب نتائج البحث: ${sortLabel}`} onClick={() => setSortOpen(o => !o)}
                                                 style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--brand-deep)', color: '#fff', fontSize: '0.88rem' }}>
-                                                ⇅ ترتيب: {sortLabel}{sortMode === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: 'var(--brand-deep)', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
+                                                ⇅ ترتيب: {sortLabel}{effectiveSort === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: 'var(--brand-deep)', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
                                             </button>
                                             <button data-testid="results-share-image" aria-label="شارك النتائج المرتبة بصورة · Dela sorterade resultat som bild" onClick={async () => { const lines = resultsCardLines(searchTerm, sortLabel, displayResults); const blob = await buildLinesCardImage('Sökresultat', 'نتائج البحث', lines.slice(1)); if (!blob) return; const file = new File([blob], 'snabbalexin-sokresultat.png', { type: 'image/png' }); try { if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) await (navigator as any).share({ title: 'نتائج البحث · Sökresultat', text: lines.join('\n'), files: [file] }); else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } } catch { /* ألغى المستخدم المشاركة */ } }}
                                                 style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.88rem' }}>
@@ -825,20 +827,21 @@ const HomeViewInner: React.FC = () => {
                                                         <a data-testid="google-translate-screen" href={`https://translate.google.com/?sl=sv&tl=ar&text=${encodeURIComponent(searchTerm.trim())}&op=translate`} target="_blank" rel="noopener noreferrer" style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>ترجم بغوغل</a>
                                                         <button data-testid="ask-ai-screen" onClick={() => setAiNotice(true)} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
                                                     </div>
+                                                    {aiNotice && <div data-testid="ai-notice-screen" style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.5 }}>الذكاء الاصطناعي غير مفعّل بعد: يلزم خادم آمن بسقف كلفة توافق عليه أولاً، لا مفتاح مكشوف ولا دفع دون موافقتك.</div>}
                                                     <div style={{ marginTop: '8px', fontSize: '13px', opacity: 0.85 }}>ترجمة غوغل مجانية وتحتاج إنترنت وقد تخطئ، وتفتح في غوغل لا داخل التطبيق: لا واجهة غير رسمية. الذكاء الاصطناعي غير مفعّل بعد بلا خادم آمن ولا مفتاح مكشوف ولا دفع دون موافقتك.</div>
                                                     <div data-testid="custom-translation-card" style={{ marginTop: '14px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '12px' }}>
                                                         <div style={{ fontWeight: 900 }}>ترجمتها في قاموسي</div>
                                                         <textarea data-testid="custom-ar-input" value={customAr} onChange={(e) => setCustomAr(e.target.value)} placeholder="الصق ترجمة غوغل هنا أو اكتب ترجمتك" rows={3} style={{ width: '100%', marginTop: '8px', borderRadius: '12px', padding: '10px', boxSizing: 'border-box', fontSize: '16px', direction: 'rtl' }} />
                                                         <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                                                            <button data-testid="custom-save" onClick={() => { const sv = searchTerm.trim(); if (!sv || !customAr.trim()) return; saveCustomWords([{ sv, ar: customAr.trim() }, ...customWords.filter((c: any) => c.sv.toLowerCase() !== sv.toLowerCase())]); showToast('حُفظت في قاموسك · Sparat', 'success'); }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>أضفها لقاموسي</button>
+                                                            <button data-testid="custom-save" onClick={() => { const sv = searchTerm.trim(); if (!sv || !customAr.trim()) return; saveCustomWords([{ sv, ar: customAr.trim() }, ...customWords.filter((c: any) => c.sv.toLowerCase() !== sv.toLowerCase())]); showToast('حُفظت في قاموسك · Sparat', { type: 'success', position: 'bottom' }); }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>أضفها لقاموسي</button>
                                                             <button data-testid="custom-edit" onClick={() => { const el = document.querySelector('[data-testid="custom-ar-input"]') as HTMLTextAreaElement; if (el) { el.focus(); el.select(); } }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>عدّلها قبل الحفظ</button>
                                                         </div>
                                                     </div>
                                                     {customWords.length > 0 && <div style={{ marginTop: '14px' }}><div style={{ fontWeight: 900 }}>كلماتي المحفوظة محلياً</div>
                                                         {customWords.map((c: any) => (
                                                             <div key={c.sv} data-testid="custom-word-saved" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '8px 12px' }}>
-                                                                <span dir="ltr" style={{ fontWeight: 800 }}>{c.sv}</span><span style={{ flex: 1 }}>{c.ar}</span>
-                                                                <button data-testid="custom-delete" aria-label={'احذف ' + c.sv} onClick={() => saveCustomWords(customWords.filter((x: any) => x.sv !== c.sv))} style={{ minHeight: '36px', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>حذف</button>
+                                                                <span dir="ltr" style={{ fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' }}>{c.sv}</span><span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{c.ar}</span>
+                                                                <button data-testid="custom-delete" aria-label={'احذف ' + c.sv} onClick={() => saveCustomWords(customWords.filter((x: any) => x.sv !== c.sv))} style={{ minHeight: '36px', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer', flexShrink: 0 }}>حذف</button>
                                                             </div>))}
                                                     </div>}
                                                 </div>
@@ -920,11 +923,10 @@ const HomeViewInner: React.FC = () => {
                                                     {aiNotice && <div data-testid="ai-notice" style={{ marginTop: '6px', fontSize: '14px', lineHeight: 1.5 }}>الذكاء الاصطناعي غير مفعّل بعد: لا مفتاح مكشوف في التطبيق ولا دفع دون موافقتك، ويلزم خادم آمن أولاً. عبارتك محفوظة في بحثك المحلي وكلماتها ظاهرة في النتائج.</div>}
                                                 </div>
                                             )}
-                                            {activeTab === 'search' && searchTerm && customWords.filter((c: any) => c.sv.toLowerCase().includes(searchTerm.trim().toLowerCase()) || c.ar.includes(searchTerm.trim())).map((c: any) => (
-                                                <div key={c.sv} dir="rtl" data-testid="custom-word-result" style={{ display: 'flex', gap: '8px', alignItems: 'center', background: 'var(--fav-bg, #fff7d6)', border: '1px solid #f2b705', borderRadius: '16px', padding: '8px 12px', margin: '0 4px 6px', color: 'var(--text-main)', fontSize: '15px' }}>
-                                                    <span dir="ltr" style={{ fontWeight: 900 }}>{c.sv}</span><span style={{ flex: 1 }}>{c.ar}</span><span style={{ fontSize: '12px', fontWeight: 800 }}>قاموسي</span>
-                                                </div>
-                                            ))}
+                                            {activeTab === 'search' && searchTerm && customWords.filter((c: any) => c.sv.toLowerCase().includes(searchTerm.trim().toLowerCase()) || c.ar.includes(searchTerm.trim())).map((c: any) => { const two = c.sv.length > 22 || c.ar.length > 26 || c.sv.length + c.ar.length > 42; return (
+                                                <div key={c.sv} dir="rtl" data-testid="custom-word-result" data-layout={two ? 'two-line' : 'one-line'} style={{ display: 'grid', gridTemplateAreas: two ? '"sv badge" "ar ar"' : '"sv ar badge"', gridTemplateColumns: two ? 'minmax(0,1fr) auto' : 'auto minmax(0,1fr) auto', gap: '2px 8px', alignItems: 'center', background: 'var(--fav-bg, #fff7d6)', border: '1px solid #f2b705', borderRadius: '16px', padding: '8px 12px', margin: '0 4px 6px', color: 'var(--text-main)', fontSize: '15px' }}>
+                                                    <span dir="ltr" data-testid="custom-word-sv" style={{ gridArea: 'sv', fontWeight: 900, minWidth: 0, overflowWrap: 'anywhere', lineHeight: 1.25, textAlign: 'left' }}>{c.sv}</span><span data-testid="custom-word-ar" style={{ gridArea: 'ar', minWidth: 0, overflowWrap: 'anywhere', lineHeight: 1.4 }}>{c.ar}</span><span data-testid="custom-word-badge" style={{ gridArea: 'badge', fontSize: '12px', fontWeight: 800, whiteSpace: 'nowrap' }}>قاموسي</span>
+                                                </div> ); })}
                                             {displayResults.slice(0, Math.min(visibleCount, 10)).map((word) => (
                                                 <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} arabicQuery={/[\u0621-\u064A]/.test(searchTerm)} />
                                             ))}

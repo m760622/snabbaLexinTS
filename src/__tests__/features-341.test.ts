@@ -37,7 +37,7 @@ describe('3.4.1 features', () => {
     });
     it('duplicates resolved: exact duplicates gone, different senses kept, happ/vitögat expression kept', () => {
         const data = JSON.parse(fs.readFileSync('public/data/data.json', 'utf8'));
-        expect(data.length).toBe(38197);
+        expect(data.length).toBe(38253);
         const exact = new Set<string>(); let exactDup = 0;
         const svAr = new Map<string, number>();
         for (const r of data) {
@@ -54,7 +54,7 @@ describe('3.4.1 features', () => {
         expect(happ[3]).toBe(''); expect(happ[10]).toContain('كيفما');
         expect(vit[3]).toBe(''); expect(vit[10]).toContain('الموت');
         const csv = fs.readFileSync('public/data/data.csv', 'utf8').trim().split('\n');
-        expect(csv.length).toBe(38197);
+        expect(csv.length).toBe(38253);
     });
     it('favorites count badge and sorted results card in HomeView', () => {
         const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
@@ -77,10 +77,10 @@ describe('3.4.1 features', () => {
         expect(decomposeSwedishCompound('sjukhus', headwords)).toBeNull();
         expect(decomposeSwedishCompound('arbetsrumsdörr', headwords)!.length).toBe(3);
     });
-    it('version 3.5.5 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.5'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.5');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.5;');
+    it('version 3.5.6 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.6'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.6');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.6;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.4.1'");
         expect(fs.existsSync('store/whats-new-3.4.1.md')).toBe(true);
     });
