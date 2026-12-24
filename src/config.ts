@@ -8,7 +8,7 @@ export const AppConfig = {
     DEBUG_MODE: false,
 
     // Data versioning - increment when data.json changes
-    DATA_VERSION: '2026.12.24.1',
+    DATA_VERSION: '2026.12.24.2',
 
     // Database settings
     DB_NAME: 'snabba-lexin-db',

@@ -1212,6 +1212,10 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' googleInside358:', JSON.stringify(googleInside358));
   if (!googleInside358 || !googleInside358.open || !googleInside358.inside || !googleInside358.screen || !googleInside358.card || !String(googleInside358.ar).includes('مشروب') || !String(googleInside358.ta).includes('مشروب') || googleInside358.rows<1 || !googleInside358.local || googleInside358.top!==0 || !googleInside358.headerCovered || !googleInside358.save || !googleInside358.edit || googleInside358.savedArW<120 || googleInside358.linkColor!=='rgb(27, 127, 184)' || googleInside358.titleClip) failures.push(theme + ': googleInside358 bad ' + JSON.stringify(googleInside358));
   await checkShot(`googleInside358-${theme}`);
+  const serverTranslate360 = await ev(`(async()=>{const inp=document.querySelector('[data-testid="google-ai-term"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'jag behöver hjälp med min ansökan');inp.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,800));const b=document.querySelector('[data-testid="google-inside-open"]');if(b)b.click();for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,500));const ar=document.querySelector('[data-testid="google-inside-ar"]')?.textContent||'';if(ar.includes('مساعدة'))return{ar,ta:document.querySelector('[data-testid="custom-ar-input"]')?.value||''};}return{ar:document.querySelector('[data-testid="google-inside-ar"]')?.textContent||'',ta:document.querySelector('[data-testid="custom-ar-input"]')?.value||''};})()`);
+  console.log(theme + ' serverTranslate360:', JSON.stringify(serverTranslate360));
+  if (!serverTranslate360 || !String(serverTranslate360.ar).includes('مساعدة') || !String(serverTranslate360.ta).includes('مساعدة')) failures.push(theme + ': serverTranslate360 bad ' + JSON.stringify(serverTranslate360));
+  await checkShot(`serverTranslate360-${theme}`);
   await ev(`(()=>{const c=document.querySelector('[data-testid="google-ai-close"]');if(c)c.click();return !!c})()`);
   await sleep(500);
 

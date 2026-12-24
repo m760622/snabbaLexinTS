@@ -87,10 +87,10 @@ describe('3.4.2 twelve search fields and home fix', () => {
         expect(extras).toContain('home-share-grid');
         expect(extras).toContain("width: 'calc(20% - 7px)'");
     });
-    it('version 3.5.9 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.9'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.9');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.9;');
+    it('version 3.6.0 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.0'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.0');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.6.0;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.4.2'");
         expect(fs.existsSync('store/whats-new-3.4.2.md')).toBe(true);
     });
