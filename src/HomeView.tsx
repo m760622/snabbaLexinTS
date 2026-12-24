@@ -56,8 +56,9 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
     const typeInfo = TypeColorSystem.detect(word.type, word.swedish, word.forms, word.gender, word.arabic);
     const svLen = String(word.swedish || '').length;
     const arLen = String(word.arabic || '').length;
-    const svFont = svLen > 30 ? '0.7rem' : svLen > 24 ? '0.76rem' : svLen > 18 ? '0.82rem' : svLen > 15 ? '0.9rem' : '0.98rem';
-    const arFont = arLen > 70 ? '0.68rem' : arLen > 52 ? '0.74rem' : arLen > 38 ? '0.8rem' : arLen > 26 ? '0.86rem' : '0.92rem';
+    const svFont = svLen > 42 ? '0.82rem' : svLen > 30 ? '0.88rem' : svLen > 18 ? '0.92rem' : '0.98rem';
+    const twoLine = svLen > 22 || arLen > 26 || svLen + arLen > 42;
+    const arFont = arLen > 70 ? '0.8rem' : arLen > 38 ? '0.86rem' : '0.92rem';
     const primaryColor = typeInfo?.color?.primary || accentColor;
 
     const handleSpeak = async (e: React.MouseEvent | React.TouchEvent) => {
@@ -85,8 +86,14 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
     // صف نتيجة مضغوط نحو 70px (3.3.6): كلمة وترجمة ونقطة نوع ونجمة وسماعة،
     // والتعريف والصيغ والمثال في التفاصيل لا في النتيجة.
     if (density === 'compact') {
+        let pressTimer: any = null; let longPressed = false;
+        const clearPress = () => { if (pressTimer) clearTimeout(pressTimer); pressTimer = null; };
         return (
-            <div className={`smart-card smart-card-compact ${isFav ? 'is-favorite' : 'not-favorite'}`} data-testid="result-row-compact" data-favorite={isFav ? '1' : '0'} onClick={onClick}
+            <div className={`smart-card smart-card-compact ${twoLine ? 'compact-two-line' : 'compact-one-line'} ${isFav ? 'is-favorite' : 'not-favorite'}`} data-testid="result-row-compact" data-layout={twoLine ? 'two-line' : 'one-line'} data-longpress="speak" title="اضغط مطولاً لقراءة الكلمة" data-favorite={isFav ? '1' : '0'}
+                onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button')) return; longPressed = false; clearPress(); pressTimer = setTimeout(() => { longPressed = true; handleSpeak(e as any); }, 550); }}
+                onPointerUp={clearPress} onPointerLeave={clearPress} onPointerCancel={clearPress}
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={(e) => { if (longPressed) { e.preventDefault(); e.stopPropagation(); longPressed = false; return; } onClick(e); }}
                 style={{ '--glow-color': primaryColor, background: isFav ? 'var(--fav-bg)' : undefined, borderColor: isFav ? '#f59e0b' : undefined } as React.CSSProperties}>
                                 <div className="compact-text">
                     <div className="compact-line-sv">
@@ -208,6 +215,10 @@ const HomeViewInner: React.FC = () => {
     const [results, setResults] = useState<SearchResult[]>([]);
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [aiNotice, setAiNotice] = useState(false);
+    const [googleAiOpen, setGoogleAiOpen] = useState(false);
+    const [customAr, setCustomAr] = useState('');
+    const [customWords, setCustomWords] = useState<any[]>(() => { try { return JSON.parse(localStorage.getItem('snabba_custom_words') || '[]'); } catch { return []; } });
+    const saveCustomWords = (list: any[]) => { setCustomWords(list); try { localStorage.setItem('snabba_custom_words', JSON.stringify(list)); } catch {} };
     const [visibleCount, setVisibleCount] = useState(20);
     const [history, setHistory] = useState<string[]>([]);
     const [searchFocused, setSearchFocused] = useState(false);
@@ -636,7 +647,7 @@ const HomeViewInner: React.FC = () => {
                                 </span>
                                                             </button>
                             <div style={styles.searchBox} className="app-search-box">
-                                                                <input id="searchInput" data-testid="search-input" type="text" dir={/[\u0600-\u06FF]/.test(searchTerm) ? 'rtl' : searchTerm ? 'ltr' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={{ ...styles.premiumInput, fontSize: searchTerm.length > 26 ? '0.78rem' : searchTerm.length > 20 ? '0.86rem' : searchTerm.length > 15 ? '0.92rem' : '1rem', textAlign: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? 'right' : 'left', paddingLeft: /[\u0600-\u06FF]/.test(searchTerm) ? (searchTerm && results.length > 0 ? '128px' : '70px') : '12px', paddingRight: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? '12px' : (results.length > 0 ? '128px' : '70px') }} />
+                                                                <input id="searchInput" data-testid="search-input" type="text" dir={/[\u0600-\u06FF]/.test(searchTerm) ? 'rtl' : searchTerm ? 'ltr' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={{ ...styles.premiumInput, fontSize: searchTerm.length > 26 ? '12px' : searchTerm.length > 18 ? '13px' : searchTerm.length > 14 ? '14px' : '16px', textAlign: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? 'right' : 'left', paddingLeft: /[\u0600-\u06FF]/.test(searchTerm) ? (searchTerm && results.length > 0 ? '128px' : '70px') : '12px', paddingRight: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? '12px' : (results.length > 0 ? '128px' : '70px') }} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -798,7 +809,40 @@ const HomeViewInner: React.FC = () => {
                                                 style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.88rem' }}>
                                                 🖼️ شاركها بصورة
                                             </button>
+                                            <button data-testid="google-ai-open" onClick={() => { setCustomAr((customWords.find((c: any) => c.sv.toLowerCase() === searchTerm.trim().toLowerCase()) || {}).ar || ''); setGoogleAiOpen(true); }}
+                                                style={{ flex: '0.8 1 0', minWidth: 0, whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 8px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.88rem' }}>
+                                                جوجل وذكاء
+                                            </button>
                                             </div>
+                                            {googleAiOpen && (
+                                                <div dir="rtl" data-testid="google-ai-screen" style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'var(--bg-main, #eef6fb)', color: 'var(--text-main)', padding: '18px 16px calc(var(--dock-height,96px) + 18px)', overflowY: 'auto', boxSizing: 'border-box', fontSize: '15px' }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <strong style={{ fontSize: '18px' }}>بحث جوجل والذكاء الاصطناعي</strong>
+                                                        <button data-testid="google-ai-close" onClick={() => setGoogleAiOpen(false)} style={{ minHeight: '40px', padding: '6px 16px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>إغلاق</button>
+                                                    </div>
+                                                    <div dir="ltr" style={{ marginTop: '14px', fontSize: '20px', fontWeight: 900, textAlign: 'left' }}>{searchTerm.trim()}</div>
+                                                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                                                        <a data-testid="google-translate-screen" href={`https://translate.google.com/?sl=sv&tl=ar&text=${encodeURIComponent(searchTerm.trim())}&op=translate`} target="_blank" rel="noopener noreferrer" style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>ترجم بغوغل</a>
+                                                        <button data-testid="ask-ai-screen" onClick={() => setAiNotice(true)} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
+                                                    </div>
+                                                    <div style={{ marginTop: '8px', fontSize: '13px', opacity: 0.85 }}>ترجمة غوغل مجانية وتحتاج إنترنت وقد تخطئ، وتفتح في غوغل لا داخل التطبيق: لا واجهة غير رسمية. الذكاء الاصطناعي غير مفعّل بعد بلا خادم آمن ولا مفتاح مكشوف ولا دفع دون موافقتك.</div>
+                                                    <div data-testid="custom-translation-card" style={{ marginTop: '14px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '12px' }}>
+                                                        <div style={{ fontWeight: 900 }}>ترجمتها في قاموسي</div>
+                                                        <textarea data-testid="custom-ar-input" value={customAr} onChange={(e) => setCustomAr(e.target.value)} placeholder="الصق ترجمة غوغل هنا أو اكتب ترجمتك" rows={3} style={{ width: '100%', marginTop: '8px', borderRadius: '12px', padding: '10px', boxSizing: 'border-box', fontSize: '16px', direction: 'rtl' }} />
+                                                        <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                                                            <button data-testid="custom-save" onClick={() => { const sv = searchTerm.trim(); if (!sv || !customAr.trim()) return; saveCustomWords([{ sv, ar: customAr.trim() }, ...customWords.filter((c: any) => c.sv.toLowerCase() !== sv.toLowerCase())]); showToast('حُفظت في قاموسك · Sparat', 'success'); }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>أضفها لقاموسي</button>
+                                                            <button data-testid="custom-edit" onClick={() => { const el = document.querySelector('[data-testid="custom-ar-input"]') as HTMLTextAreaElement; if (el) { el.focus(); el.select(); } }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>عدّلها قبل الحفظ</button>
+                                                        </div>
+                                                    </div>
+                                                    {customWords.length > 0 && <div style={{ marginTop: '14px' }}><div style={{ fontWeight: 900 }}>كلماتي المحفوظة محلياً</div>
+                                                        {customWords.map((c: any) => (
+                                                            <div key={c.sv} data-testid="custom-word-saved" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '8px 12px' }}>
+                                                                <span dir="ltr" style={{ fontWeight: 800 }}>{c.sv}</span><span style={{ flex: 1 }}>{c.ar}</span>
+                                                                <button data-testid="custom-delete" aria-label={'احذف ' + c.sv} onClick={() => saveCustomWords(customWords.filter((x: any) => x.sv !== c.sv))} style={{ minHeight: '36px', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>حذف</button>
+                                                            </div>))}
+                                                    </div>}
+                                                </div>
+                                            )}
                                             {sortOpen && (
                                                 <div data-testid="sort-panel" style={{ marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '8px', boxSizing: 'border-box' }}>
                                                     {SORT_OPTIONS.map(([mode, label]) => (
@@ -865,14 +909,22 @@ const HomeViewInner: React.FC = () => {
                                                 </div>
                                             ))}
                                             {activeTab === 'search' && searchTerm.trim().includes(' ') && isDataReady && !results.some((r: any) => r.phraseMatch) && (
-                                                <div dir="rtl" data-testid="phrase-ai-card" style={{ background: 'var(--bg-glass)', border: '1px solid #1b7fb8', borderRadius: '18px', padding: '14px 16px', margin: '0 4px 10px', textAlign: 'right', color: 'var(--text-main)' }}>
-                                                    <div style={{ fontWeight: 900, fontSize: '1.05rem' }}>لم تجد عبارتك؟</div>
-                                                    <div style={{ opacity: 0.85, marginTop: '4px', lineHeight: 1.6 }}>اسأل الذكاء الاصطناعي فيشرحها بمثال. بحثك المحلي يعمل دائماً بلا إنترنت.</div>
-                                                    <button data-testid="ask-ai" onClick={() => setAiNotice(true)} style={{ marginTop: '10px', width: '100%', minHeight: '48px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
-                                                    <div style={{ marginTop: '8px', fontSize: '0.82rem', opacity: 0.85 }}>تنبيه: يحتاج إنترنت وقد تكون له كلفة، ولا يُرسل شيء دون موافقتك.</div>
-                                                    {aiNotice && <div data-testid="ai-notice" style={{ marginTop: '8px', lineHeight: 1.7 }}>الذكاء الاصطناعي غير مفعّل بعد: لا مفتاح مكشوف في التطبيق ولا دفع دون موافقتك، ويلزم خادم آمن أولاً. عبارتك محفوظة في بحثك المحلي وكلماتها ظاهرة في النتائج.</div>}
+                                                <div dir="rtl" data-testid="phrase-ai-card" style={{ background: 'var(--bg-glass)', border: '1px solid #1b7fb8', borderRadius: '16px', padding: '10px 12px', margin: '0 4px 8px', textAlign: 'right', color: 'var(--text-main)', fontSize: '15px', lineHeight: 1.45 }}>
+                                                    <div style={{ fontWeight: 900, fontSize: '16px' }}>لم تجد عبارتك؟</div>
+                                                    <div style={{ opacity: 0.85, marginTop: '2px', fontSize: '14px', lineHeight: 1.45 }}>اسأل الذكاء الاصطناعي فيشرحها بمثال. بحثك المحلي يعمل دائماً بلا إنترنت.</div>
+                                                    <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                                                        <a data-testid="google-translate" href={`https://translate.google.com/?sl=sv&tl=ar&text=${encodeURIComponent(searchTerm.trim())}&op=translate`} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 0', minHeight: '40px', height: '40px', borderRadius: '999px', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, fontSize: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box' }}>ترجم بغوغل</a>
+                                                        <button data-testid="ask-ai" onClick={() => setAiNotice(true)} style={{ flex: '1 1 0', minHeight: '40px', height: '40px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
+                                                    </div>
+                                                    <div style={{ marginTop: '6px', fontSize: '13px', opacity: 0.85 }}>تنبيه: ترجمة غوغل مجانية وتحتاج إنترنت وقد تخطئ، والذكاء الاصطناعي قد تكون له كلفة ولا يُرسل شيء دون موافقتك.</div>
+                                                    {aiNotice && <div data-testid="ai-notice" style={{ marginTop: '6px', fontSize: '14px', lineHeight: 1.5 }}>الذكاء الاصطناعي غير مفعّل بعد: لا مفتاح مكشوف في التطبيق ولا دفع دون موافقتك، ويلزم خادم آمن أولاً. عبارتك محفوظة في بحثك المحلي وكلماتها ظاهرة في النتائج.</div>}
                                                 </div>
                                             )}
+                                            {activeTab === 'search' && searchTerm && customWords.filter((c: any) => c.sv.toLowerCase().includes(searchTerm.trim().toLowerCase()) || c.ar.includes(searchTerm.trim())).map((c: any) => (
+                                                <div key={c.sv} dir="rtl" data-testid="custom-word-result" style={{ display: 'flex', gap: '8px', alignItems: 'center', background: 'var(--fav-bg, #fff7d6)', border: '1px solid #f2b705', borderRadius: '16px', padding: '8px 12px', margin: '0 4px 6px', color: 'var(--text-main)', fontSize: '15px' }}>
+                                                    <span dir="ltr" style={{ fontWeight: 900 }}>{c.sv}</span><span style={{ flex: 1 }}>{c.ar}</span><span style={{ fontSize: '12px', fontWeight: 800 }}>قاموسي</span>
+                                                </div>
+                                            ))}
                                             {displayResults.slice(0, Math.min(visibleCount, 10)).map((word) => (
                                                 <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} arabicQuery={/[\u0621-\u064A]/.test(searchTerm)} />
                                             ))}

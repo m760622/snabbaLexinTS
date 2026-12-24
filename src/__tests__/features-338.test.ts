@@ -77,10 +77,10 @@ describe('3.3.9 features', () => {
         expect(css).toContain('.favorite-badge { display: inline-block; margin-inline-start: 8px; background: #92400e;');
         expect(css).toContain('.phrase-badge { display: inline-block; margin-inline-start: 8px; background: #0d4d73;');
     });
-    it('version 3.5.4 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.4'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.4');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.4;');
+    it('version 3.5.5 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.5'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.5');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.5;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
     });
 });

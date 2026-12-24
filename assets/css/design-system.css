@@ -857,3 +857,12 @@ html[data-theme="light"] .app-dock-item[aria-label] .dock-label { color: #ffffff
 
 .smart-card-compact .compact-line-sv{flex:1 1 46% !important}
 .smart-card-compact .compact-arabic{flex:1 1 46% !important}
+
+/* 3.5.5 approved: smart row one line if fits, else two lines; long press reads */
+.smart-card-compact.compact-two-line .compact-text{flex-direction:column !important;align-items:stretch !important;gap:2px !important}
+.smart-card-compact.compact-two-line .compact-line-sv{width:100% !important;flex:none !important}
+.smart-card-compact.compact-two-line .compact-arabic{width:100% !important;flex:none !important;justify-content:flex-start !important}
+.smart-card-compact.compact-two-line{min-height:64px !important}
+.smart-card-compact{-webkit-touch-callout:none;user-select:none}
+[data-testid="phrase-ai-card"]{font-size:15px !important}
+[data-testid="phrase-ai-card"] button{font-size:15px !important;min-height:40px !important;height:40px !important}
