@@ -85,12 +85,12 @@ describe('3.4.2 twelve search fields and home fix', () => {
         const extras = fs.readFileSync('src/components/HomeExtras.tsx', 'utf8');
         expect(extras).toContain('daily-word-type-ar');
         expect(extras).toContain('home-share-grid');
-        expect(extras).toContain("width: 'calc(25% - 8px)'");
+        expect(extras).toContain("width: 'calc(20% - 7px)'");
     });
-    it('version 3.5.6 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.6'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.6');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.6;');
+    it('version 3.5.7 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.7'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.7');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.7;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.4.2'");
         expect(fs.existsSync('store/whats-new-3.4.2.md')).toBe(true);
     });

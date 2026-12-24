@@ -141,7 +141,7 @@ const shareCardFile = async (blob: Blob | null, name: string, title: string, tex
     } catch { /* ألغى المستخدم المشاركة */ }
 };
 
-export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onOpenIslamic?: () => void; onSearch: (w: string) => void }> = ({ onOpenLearn, onOpenStudy, onOpenIslamic, onSearch }) => {
+export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => void; onOpenIslamic?: () => void; onSearch: (w: string) => void; onOpenGoogleAi?: () => void }> = ({ onOpenLearn, onOpenStudy, onOpenIslamic, onSearch, onOpenGoogleAi }) => {
     const word = useMemo(() => dailyWordForDay((window as any).dictionaryData || [], Math.floor(Date.now() / 86400000)), []);
     const week = useMemo(() => weeklyWords((window as any).dictionaryData || []), []);
     const favWeek = useMemo(() => weeklyFavorites((window as any).dictionaryData || [], FavoritesManager.getAll()), []);
@@ -214,27 +214,33 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 <div dir="rtl" data-testid="home-share-grid" style={{ display: 'flex', gap: '8px', margin: '0 0 14px', flexWrap: 'nowrap' }}>
                 <button data-testid="daily-word-share-image" onClick={shareDailyWordImage}
                     aria-label={`Dela dagens ord som bildkort · شارك كلمة اليوم بصورة بطاقة: ${word.swedish} · ${word.arabic}`}
-                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(25% - 8px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
+                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
                     🖼️ <span dir="rtl">شاركها</span>
+                </button>
+                <button data-testid="home-google-ai-open" onClick={onOpenGoogleAi}
+                    aria-label="بحث جوجل والذكاء الاصطناعي · Google och AI-sök"
+                    style={{ position: 'relative', display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, fontSize: '0.68rem', whiteSpace: 'nowrap', overflow: 'visible', border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', boxSizing: 'border-box' }}>
+                    <span data-testid="home-google-ai-new" style={{ position: 'absolute', top: '-9px', insetInlineStart: '6px', background: '#f2b705', color: '#0d4d73', borderRadius: '999px', padding: '0 7px', fontSize: '0.58rem', fontWeight: 900, lineHeight: '15px' }}>جديد</span>
+                    🔍 <span dir="rtl">جوجل وذكاء</span>
                 </button>
                 {favWeek.length > 0 && (
                 <button data-testid="fav-weekly-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('⭐ Veckans favoriter', 'مفضلة الأسبوع', [`التصنيف: ${favWeeklyCategory(favWeek)}`, ...favWeek.map(w => `${w.swedish} · ${w.arabic}`)]), 'snabbalexin-veckans-favoriter.png', 'Veckans favoriter · مفضلة الأسبوع', favWeeklyCardLines(favWeek).join('\n'))}
                     aria-label="Dela veckans favoriter som bildkort · شارك مفضلة الأسبوع بصورة بطاقة"
-                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(25% - 8px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
+                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
                     ⭐ <span dir="rtl">مفضلة</span>
                 </button>
                 )}
                 {islamicPhrase && (
                 <button data-testid="islamic-phrase-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('Islamiskt uttryck', 'عبارة إسلامية', islamicCardLines(islamicPhrase).slice(1, 4)), 'snabbalexin-islamiskt-uttryck.png', 'عبارة إسلامية', islamicCardLines(islamicPhrase).join('\n'))}
                     aria-label="Dela dagens islamiska uttryck som bildkort · شارك عبارة إسلامية مختارة بصورة بطاقة"
-                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(25% - 8px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
+                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
                     🕌 <span dir="rtl">عبارة</span>
                 </button>
                 )}
                 {week.length === 7 && (
                 <button data-testid="weekly-words-share-image" onClick={shareWeeklyWordsImage}
                     aria-label={`Dela veckans sju ord som bildkort · شارك كلمات الأسبوع السبع بصورة بطاقة`}
-                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(25% - 8px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
+                    style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
                     📅 <span dir="rtl">الأسبوع</span>
                 </button>
                 )}

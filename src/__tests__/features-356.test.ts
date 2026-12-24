@@ -4,7 +4,7 @@ const home=readFileSync('src/HomeView.tsx','utf8');
 const toast=readFileSync('src/utils/toast.util.ts','utf8');
 const gate=readFileSync('scripts/quality-gate.mjs','utf8');
 const data=JSON.parse(readFileSync('public/data/data.json','utf8'));
-describe('3.5.6 initiatives',()=>{
+describe('3.5.7 initiatives',()=>{
  it('custom strip two-line no overlap, toast bottom',()=>{
   expect(home).toContain("overflowWrap: 'anywhere'");
   expect(home).toContain("position: 'bottom'");

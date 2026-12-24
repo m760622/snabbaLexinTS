@@ -30,7 +30,7 @@ describe('3.4.8 screenshot fixes, test only', () => {
     });
     it('compact islamic card and small share buttons', () => {
         expect(home).toContain("height: '66px'");
-        expect(extras).toContain("width: 'calc(25% - 8px)'");
+        expect(extras).toContain("width: 'calc(20% - 7px)'");
     });
     it('legend colors from TypeColors and neutral zero mistakes', () => {
         expect(home).toContain('TypeColors.en.primary');
@@ -38,8 +38,8 @@ describe('3.4.8 screenshot fixes, test only', () => {
         expect(home).toContain("mistakesCount === 0 ? '#e2e8f0'");
         expect(gate).toContain('legend348');
     });
-    it('version 3.5.6', () => {
-        expect(version).toContain("'3.5.6'");
+    it('version 3.5.7', () => {
+        expect(version).toContain("'3.5.7'");
         expect(gate).toContain('sky346.version !== EXPECTED_VERSION');
     });
 });
