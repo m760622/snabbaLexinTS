@@ -63,10 +63,10 @@ describe('3.4.0 features', () => {
         expect(bySv('Yrkesförberedande')[0][3]).toBe('مؤهل مهني');
         expect(bySv('Gymnasiekompetens').some((r: any[]) => r[3] === 'مؤهل ثانوي')).toBe(true);
     });
-    it('version 3.5.7 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.7'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.7');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.7;');
+    it('version 3.5.8 in shell, package and iOS', () => {
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.8'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.8');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.8;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.4.0'");
         expect(fs.existsSync('store/whats-new-3.4.0.md')).toBe(true);
     });

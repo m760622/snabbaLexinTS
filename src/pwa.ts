@@ -17,7 +17,41 @@ interface BeforeInstallPromptEvent extends Event {
 // Inside the native Capacitor app the assets are bundled: a service
 // worker there only ever serves a stale UI after updates, so any
 // legacy registration and cache is removed and none is registered.
+import { SHELL_VERSION } from './version';
 const IS_NATIVE_APP = !!(window as any).Capacitor?.isNativePlatform?.();
+let swRegistration: ServiceWorkerRegistration | null = null;
+let lastUpdateCheck = 0;
+// تحديث تلقائي عند الفتح والعودة للمقدمة: فحص نسخة، إعادة تحميل مرة واحدة
+// عند وجود أحدث مع حفظ الموضع، وحارس محاولة يمنع حلقة إعادة التحميل.
+async function checkForAppUpdate() {
+  if (IS_NATIVE_APP) return;
+  const now = Date.now();
+  if (now - lastUpdateCheck < 30000) return;
+  lastUpdateCheck = now;
+  try { await swRegistration?.update(); } catch {}
+  try {
+    const res = await fetch(`version.json?ts=${now}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const next = String(data?.version || '');
+    if (!next || next === SHELL_VERSION) return;
+    if (sessionStorage.getItem('snabba_update_attempted') === next) return;
+    sessionStorage.setItem('snabba_update_attempted', next);
+    sessionStorage.setItem('snabba_update_restore', JSON.stringify({ version: next, scrollY: window.scrollY, href: window.location.href }));
+    window.location.reload();
+  } catch {}
+}
+try {
+  const raw = sessionStorage.getItem('snabba_update_restore');
+  if (raw) {
+    const saved = JSON.parse(raw);
+    sessionStorage.removeItem('snabba_update_restore');
+    if (saved?.version === SHELL_VERSION && typeof saved.scrollY === 'number') setTimeout(() => window.scrollTo(0, saved.scrollY), 350);
+  }
+} catch {}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForAppUpdate(); });
+window.addEventListener('focus', checkForAppUpdate);
+window.addEventListener('pageshow', checkForAppUpdate);
 if ("serviceWorker" in navigator && IS_NATIVE_APP) {
   navigator.serviceWorker.getRegistrations()
     .then((regs) => Promise.all(regs.map((r) => r.unregister())))
@@ -31,6 +65,8 @@ if ("serviceWorker" in navigator && IS_NATIVE_APP) {
       // updateViaCache 'none': always check the shipped sw.js bytes so
       // a fixed worker replaces a poisoned one on the next open.
       const registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+      swRegistration = registration;
+      checkForAppUpdate();
       console.log("[PWA] ServiceWorker registered");
 
       // Check for updates

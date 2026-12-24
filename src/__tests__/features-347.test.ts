@@ -19,9 +19,9 @@ describe('3.4.8 accent follows theme, store guard, state watch', () => {
         expect(watch).toContain('"3.4.6"'); expect(watch).toContain('--notify');
         expect(watch).not.toContain('open(key_path, "wb")');
     });
-    it('version 3.5.7 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.7');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.7'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.7;');
+    it('version 3.5.8 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.8');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.8'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.8;');
     });
 });

@@ -1,5 +1,5 @@
 /**
- * SnabbaLexin Service Worker v5
+ * SnabbaLexin Service Worker v6
  * Root-cause fix (16 Dec 2026): the old cache-first worker (unchanged
  * cache name 'snabba-lexin-v4' across releases, precached index.html)
  * kept serving a stale UI inside the native app after updates.
@@ -10,7 +10,7 @@
  * Web: navigation/HTML is network-first (cache only as offline
  * fallback), hashed assets cache-first, old caches deleted.
  */
-const CACHE_NAME = 'snabba-lexin-v5';
+const CACHE_NAME = 'snabba-lexin-v6';
 const IS_NATIVE = self.location.protocol === 'capacitor:' ||
     self.location.hostname === 'localhost' && self.location.protocol !== 'http:' && self.location.protocol !== 'https:';
 
@@ -41,6 +41,8 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
 
+    const isVersionCheck = url.pathname.endsWith('/version.json');
+    if (isVersionCheck) { event.respondWith(fetch(event.request, { cache: 'no-store' })); return; }
     const isNavigation = event.request.mode === 'navigate' ||
         (event.request.headers.get('accept') || '').includes('text/html');
 

@@ -33,9 +33,9 @@ describe('3.4.3 situation order and counter space', () => {
         expect(home).toContain('compact-type-dot');
         expect(home).toContain("flex: '1 1 0'");
     });
-    it('version 3.5.7 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.7');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.7'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.7;');
+    it('version 3.5.8 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.8');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.8'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.8;');
     });
 });
