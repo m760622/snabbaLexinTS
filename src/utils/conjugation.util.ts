@@ -33,7 +33,10 @@ export function conjugationRows(type: string, headword: string, forms: string): 
     const list = (forms || '').split(',').map(f => f.trim()).filter(Boolean);
     if (!list.length) return [];
     const t = (type || '').toLowerCase();
-    return list.map((form, i) => {
+    const stem = (headword || '').toLowerCase().split(/\s+/).pop() || '';
+    const related = list.filter(f => { const x=f.toLowerCase().replace(/\.$/,''); return !stem || x.startsWith(stem.slice(0, Math.min(6, stem.length))) || x.endsWith(stem) || stem.startsWith(x.slice(0, Math.min(6, x.length))); });
+    if (!related.length) return [];
+    return related.map((form, i) => {
         const compound = headword && form.toLowerCase() !== headword.toLowerCase()
             && form.toLowerCase().endsWith(headword.toLowerCase()) && form.length > headword.length + 2;
         if (compound) return { labelSv: 'Sammansättning', labelAr: 'كلمة مركبة', form };

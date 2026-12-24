@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 const css = readFileSync('assets/css/design-system.css','utf8');
 const home = readFileSync('src/HomeView.tsx','utf8');
-describe('3.5.1 smart row', () => {
+describe('3.5.2 smart row', () => {
   it('card 52px one row fav 22 no speaker', () => {
     expect(css).toContain('height:52px !important');
     expect(css).toContain('flex-direction:row !important');

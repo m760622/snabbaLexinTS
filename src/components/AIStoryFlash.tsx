@@ -124,17 +124,17 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
     if (status === 'idle') {
         const isRealAvailable = !!(exampleSwe && exampleArb);
         return (
-            <div style={{ textAlign: 'center', margin: '25px 0' }}>
+            <div style={{ textAlign: 'center', margin: '10px 0' }}>
                 <button
                     onClick={handleGenerate}
                     style={{
                         background: isRealAvailable
                             ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' // Green for Real Data
-                            : 'linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%)', // Blue for AI
-                        color: 'white', border: 'none', padding: '14px 32px',
-                        borderRadius: '50px', fontSize: '1.1rem', fontWeight: 'bold',
+                            : 'linear-gradient(135deg, #1b7fb8 0%, #0d4d73 100%)', // Blue for AI
+                        color: 'white', border: 'none', padding: '8px 22px', minHeight: '44px',
+                        borderRadius: '50px', fontSize: '0.95rem', fontWeight: 'bold',
                         cursor: 'pointer', boxShadow: isRealAvailable ? '0 10px 20px rgba(16, 185, 129, 0.3)' : '0 10px 20px rgba(30, 58, 138, 0.3)',
-                        display: 'inline-flex', alignItems: 'center', gap: '12px',
+                        display: 'inline-flex', alignItems: 'center', gap: '8px',
                         transition: 'transform 0.2s',
                     }}
                     onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
@@ -151,7 +151,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
         return (
             <div style={{
                 padding: '40px', textAlign: 'center', background: '#1c1c1e',
-                borderRadius: '24px', border: '1px solid #333', margin: '25px 0',
+                borderRadius: '24px', border: '1px solid #333', margin: '10px 0',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
             }}>
                 <div style={{
@@ -194,7 +194,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
 
             {/* Swedish Content */}
             <div style={{
-                fontSize: '1.1rem', lineHeight: 1.6, color: 'var(--ink)',
+                fontSize: '0.95rem', lineHeight: 1.6, color: 'var(--ink)',
                 marginBottom: '25px', textAlign: 'center',
                 fontFamily: '"Inter", sans-serif', letterSpacing: '-0.01em'
             }}>
@@ -202,7 +202,7 @@ export const AIStoryFlash: React.FC<AIStoryFlashProps> = ({ swe, arb, type, exam
             </div>
 
             {/* Divider */}
-            <div style={{ height: '1px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)', margin: '25px 0' }}></div>
+            <div style={{ height: '1px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)', margin: '10px 0' }}></div>
 
             {/* Arabic Content */}
             <div dir="rtl" style={{

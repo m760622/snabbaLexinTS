@@ -113,10 +113,10 @@ const GlassCard = ({ title, icon, children, color, delay = 0, testId }: any) => 
     <details open className="glass-card details-section" data-testid={testId || 'details-section'} style={{
         background: 'var(--card)',
         backdropFilter: 'blur(25px) saturate(180%)',
-        padding: '20px',
-        borderRadius: '24px',
+        padding: '14px',
+        borderRadius: '18px',
         border: '1px solid rgba(255,255,255,0.08)', borderInlineStart: `3px solid ${color}`,
-        marginBottom: '16px',
+        marginBottom: '10px',
         position: 'relative',
         overflow: 'hidden',
         animation: `glassSlideIn 0.5s ease-out ${delay}s both`
@@ -376,7 +376,8 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
     const typeInfo = TypeColorSystem.detect(type, swe, forms, '', arb);
     const primaryColor = typeInfo.color.primary;
-    const formsList = forms ? forms.split(',').map((f: string) => f.trim()).filter((f: string) => f) : [];
+    const formsList = conjugationRows(type, swe, forms);
+    const arbExtShown = arbExt && !arbExt.startsWith('مصطلح متعلق') ? arbExt : '';
 
     // Dynamic background opacity based on scroll
     const headerOpacity = Math.min(0.98, 0.85 + scrollY / 500);
@@ -413,7 +414,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                     <button data-testid="details-back" aria-label="Tillbaka · رجوع" onClick={() => { HapticManager.light(); onBack(); }}
                         style={{ background: 'var(--card-2)', border: '1px solid var(--line)', color: 'var(--ink)', width: '44px', height: '44px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5" /><polyline points="12 19 5 12 12 5" /></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14" /><polyline points="12 5 19 12 12 19" /></svg><span style={{fontSize:'0.58rem',fontWeight:700}}>مفضلة</span>
                     </button>
                     <span style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--ink-3)' }}>التفاصيل</span>
                 </div>
@@ -436,7 +437,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                 }
                             } catch { /* ألغى المستخدم المشاركة */ }
                         }}
-                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem' }}>🖼️</button>
+                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '52px', height: '44px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem', flexDirection: 'column', gap: '1px' }}>🖼️<span style={{fontSize:'0.58rem',fontWeight:700}}>صورة</span></button>
                     <button data-testid="share-word" aria-label={`Dela ordet som text · شارك الكلمة كنص: ${swe} · ${arb}`}
                         onClick={async () => {
                             HapticManager.light();
@@ -446,16 +447,16 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                                 else { await navigator.clipboard.writeText(text); showToast('Kopierat · نُسخت الكلمة كنص ✓'); }
                             } catch { /* ألغى المستخدم المشاركة */ }
                         }}
-                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem' }}>↗</button>
+                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '52px', height: '44px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem', flexDirection: 'column', gap: '1px' }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 15V4"/><polyline points="7 8 12 3 17 8"/><path d="M5 13v7h14v-7"/></svg><span style={{fontSize:'0.58rem',fontWeight:700}}>مشاركة</span></button>
                     <button aria-label="Fokusläge · وضع التركيز" onClick={() => { HapticManager.light(); setShowFocusMode(true); }}
-                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem' }}>🎯</button>
+                        style={{ background: 'var(--card-2)', border: 'none', color: 'var(--ink)', width: '52px', height: '44px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: '1rem', flexDirection: 'column', gap: '1px' }}>🎯<span style={{fontSize:'0.58rem',fontWeight:700}}>تعلّم</span></button>
                     <button aria-label="Favorit · مفضلة" onClick={toggleFavorite}
                         style={{
-                            background: isFav ? 'rgba(239,68,68,0.12)' : 'var(--card-2)', border: 'none', color: isFav ? '#ef4444' : 'var(--ink-3)',
-                            width: '38px', height: '38px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+                            background: isFav ? 'rgba(242,183,5,0.18)' : 'var(--card-2)', border: 'none', color: isFav ? '#b8860b' : 'var(--ink-3)', flexDirection: 'column', gap: '1px',
+                            width: '52px', height: '44px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                             transform: isHeartPop ? 'scale(1.15)' : 'scale(1)', transition: 'all 0.2s'
                         }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill={isFav ? "#ef4444" : "none"} stroke={isFav ? "#ef4444" : "currentColor"} strokeWidth="2.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill={isFav ? "#f2b705" : "none"} stroke={isFav ? "#b8860b" : "currentColor"} strokeWidth="2.5">
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
                     </button>
                 </div>
@@ -463,7 +464,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
             {/* FLOATING CARD HERO */}
             <div style={{
-                padding: '10px 16px 12px',
+                padding: '6px 16px 8px',
                 background: `linear-gradient(180deg, ${primaryColor}08 0%, transparent 100%)`,
                 zIndex: 'var(--z-floating)'
             }}>
@@ -472,7 +473,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                     background: 'var(--hero-card)',
                     backdropFilter: 'blur(10px)',
                     borderRadius: '20px',
-                    padding: '14px 18px',
+                    padding: '10px 16px',
                     border: `1px solid ${primaryColor}25`,
                     boxShadow: `
                         0 20px 60px rgba(0,0,0,0.5),
@@ -528,7 +529,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         width: '50px',
                         height: '2px',
                         background: 'var(--ink)',
-                        margin: '8px auto',
+                        margin: '5px auto',
                         borderRadius: '10px'
                     }} />
 
@@ -549,7 +550,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                         gap: '15px',
-                        marginTop: '12px'
+                        marginTop: '8px'
                     }}>
                         {({ 'Verb.': 'فعل', 'Substantiv.': 'اسم', 'Adjektiv.': 'صفة', 'Adverb.': 'ظرف', 'Preposition.': 'حرف جر', 'Konjunktion.': 'حرف عطف', 'Pronomen.': 'ضمير', 'Interjektion.': 'تعجب', 'Räkneord.': 'عدد' } as Record<string, string>)[type] && (
                         <span className="details-badge" dir="rtl" data-testid="details-type-badge" style={{
@@ -578,9 +579,9 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
             <div style={{ padding: '0 16px', maxWidth: '600px', margin: '0 auto', width: '100%', marginBottom: '0', marginTop: '0', position: 'relative', zIndex: 'var(--z-floating)' }}>
                 <div style={{ display: 'flex', background: 'var(--header-bar)', backdropFilter: 'blur(15px)', borderRadius: '16px 16px 0 0', padding: '4px', border: `1px solid ${primaryColor}25`, borderBottom: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
                     <button onClick={() => { HapticManager.light(); setActiveTab('info'); }}
-                        style={{ flex: 1, padding: '12px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 معلومات</button>
+                        style={{ flex: 1, padding: '8px', minHeight: '44px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 معلومات</button>
                     <button onClick={() => { HapticManager.light(); setActiveTab('interact'); }}
-                        style={{ flex: 1, padding: '12px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 تعلّم</button>
+                        style={{ flex: 1, padding: '8px', minHeight: '44px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 تعلّم</button>
                 </div>
             </div>
 
@@ -600,10 +601,10 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
 
                         <AIAnalysis word={swe} type={type} forms={forms} />
                         {!(exSwe && exArb) && <AIStoryFlash swe={swe} arb={arb} type={type} exampleSwe={exSwe} exampleArb={exArb} />}
-                        {(arbExt || def) && (
+                        {(arbExtShown || def) && (
                         <GlassCard title="المعنى" icon="📝" color={primaryColor} delay={0.1} testId="details-section-meaning">
-                            {arbExt && <div dir="rtl" style={{ fontSize: '1rem', color: 'var(--ink-2)', fontFamily: '"Tajawal", sans-serif', lineHeight: 1.6, marginBottom: def ? '12px' : 0 }}>{arbExt}</div>}
-                            {def && <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--ink-2)', padding: '14px', background: 'var(--card-2)', borderRadius: '14px' }}><SmartLinkedText text={def} onLinkClick={handleSmartLink} /></div>}
+                            {arbExtShown && <div dir="rtl" style={{ fontSize: '1rem', color: 'var(--ink-2)', fontFamily: '"Tajawal", sans-serif', lineHeight: 1.6, marginBottom: def ? '8px' : 0 }}>{arbExtShown}</div>}
+                            {def && <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--ink-2)', padding: '10px 12px', background: 'var(--card-2)', borderRadius: '12px' }}><SmartLinkedText text={def} onLinkClick={handleSmartLink} /></div>}
                         </GlassCard>
                         )}
 
@@ -630,7 +631,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                             <GlassCard title="جدول التصريف" icon="🔗" color={primaryColor} delay={0.3} testId="details-section-conjugation">
                                 <table data-testid="conjugation-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                                     <tbody>
-                                        {conjugationRows(type, swe, forms).map((row, i) => (
+                                        {formsList.map((row, i) => (
                                             <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
                                                 <td style={{ padding: '10px 8px', fontSize: '0.85rem', color: 'var(--ink-3)', fontWeight: '700', whiteSpace: 'nowrap' }}>
                                                     <span dir="rtl">{row.labelAr}</span> <span dir="ltr" style={{ opacity: 0.65, fontSize: '0.75rem' }}>({row.labelSv})</span>

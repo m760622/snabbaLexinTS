@@ -1152,6 +1152,11 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' details-approved:', JSON.stringify(det337));
   if (!det337 || det337.topbarTop === null || det337.topbarTop < 0 || det337.backCount !== 1 || det337.chips.length !== 3 || det337.chips.some(w=>w>150) || det337.barCenterOff > 24 || det337.quick.length !== 3 || det337.quick.some(w=>w<80) || det337.heroH > 280) failures.push(theme + ': approved details layout bad ' + JSON.stringify(det337));
   await checkShot(`details-approved-${theme}`);
+  const det352 = await ev(`(()=>{const bar=document.querySelector('[data-testid="details-topbar"]');const btns=bar?[...bar.querySelectorAll('button')].map(b=>({h:Math.round(b.getBoundingClientRect().height),t:b.textContent.trim()})):[];const back=document.querySelector('[data-testid="details-back"] path');const dock=document.querySelector('.app-dock');const dr=dock?dock.getBoundingClientRect():null;const hero=document.querySelector('.details-hero');return {btns,backD:back?back.getAttribute('d'):null,heroH:hero?Math.round(hero.getBoundingClientRect().height):null,dockBottomGap:dr?Math.round(innerHeight-dr.bottom):null,sexologi:document.body.textContent.includes('Sexologi')};})()`);
+  console.log(theme + ' details352:', JSON.stringify(det352));
+  if (!det352 || det352.btns.some(b=>b.h!==44) || !String(det352.backD||'').includes('M5 12h14') || det352.heroH>170 || (det352.dockBottomGap!==null && det352.dockBottomGap>1)) failures.push(theme + ': details352 bad ' + JSON.stringify(det352));
+  await checkShot(`details352-${theme}`);
+
   // كلمة بنوع مجالي Bygg.: لا شارة مبهمة ولا بطاقة تحليل فارغة
   await ev(`window.dispatchEvent(new CustomEvent('snabba-open-word',{detail:{word:'Absorbator'}})); 1`);
   await sleep(1800);

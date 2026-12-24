@@ -40,9 +40,9 @@ describe('3.4.5 type badge one line, folded Swedish, root letters', () => {
         expect(gate).toContain('root-badge-345');
         expect(gate).toContain('folded-direct-345');
     });
-    it('version 3.5.1 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.1');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.1'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.1;');
+    it('version 3.5.2 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.2');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.2'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.2;');
     });
 });
