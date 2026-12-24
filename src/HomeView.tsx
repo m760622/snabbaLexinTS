@@ -56,8 +56,8 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
     const typeInfo = TypeColorSystem.detect(word.type, word.swedish, word.forms, word.gender, word.arabic);
     const svLen = String(word.swedish || '').length;
     const arLen = String(word.arabic || '').length;
-    const svFont = svLen > 26 ? '0.8rem' : svLen > 18 ? '0.88rem' : '0.98rem';
-    const arFont = arLen > 42 ? '0.76rem' : arLen > 30 ? '0.84rem' : '0.92rem';
+    const svFont = svLen > 30 ? '0.7rem' : svLen > 24 ? '0.76rem' : svLen > 18 ? '0.82rem' : svLen > 15 ? '0.9rem' : '0.98rem';
+    const arFont = arLen > 70 ? '0.68rem' : arLen > 52 ? '0.74rem' : arLen > 38 ? '0.8rem' : arLen > 26 ? '0.86rem' : '0.92rem';
     const primaryColor = typeInfo?.color?.primary || accentColor;
 
     const handleSpeak = async (e: React.MouseEvent | React.TouchEvent) => {
@@ -94,7 +94,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                         <div className="compact-swedish" style={{ fontSize: svFont }}>{typeInfo?.gender ? `${typeInfo.gender} ` : ''}{word.swedish || 'Inget svenskt ord'}</div>
                                                                         
                     </div>
-                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className={`compact-arabic-text${(word.arabic||"").length>26?" compact-arabic-wrap":""}`} style={{ fontSize: arFont }}>{word.arabic || 'لا توجد ترجمة'}</span>{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
+                    <div className="compact-arabic" dir="rtl" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 6 }}><span className={`compact-arabic-text${(word.arabic||"").length>26?" compact-arabic-wrap":""}`} style={{ fontSize: arFont }}>{word.arabic || 'لا توجد ترجمة'}</span>{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}</div>
                 </div>
                 <div className="compact-btns"><button className={`smart-btn icon-only compact-btn fav-star ${isFav ? 'active is-favorite' : 'not-favorite'}`} data-testid="fav-star" onClick={(e) => handleFav(e as any)}
                     aria-label={isFav ? `Ta bort ${word.swedish} från favoriter / احذف ${word.swedish} من المفضلة` : `Spara ${word.swedish} i favoriter / احفظ ${word.swedish} في المفضلة`}
@@ -169,7 +169,7 @@ const WordCard = React.memo(({ word, isFav, onClick, onToggleFav, accentColor, d
                         )}
                     </div>
                     <div className="arabic-text smart-translation" dir="rtl">
-                        {word.arabic || 'لا توجد ترجمة'}{arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر">{word.rootLetters}</span>}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.phraseMatch && <span data-testid="phrase-badge" className="phrase-badge">عبارة كاملة</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}
+                        {word.arabic || 'لا توجد ترجمة'}{arabicQuery && word.rootLetters && <span data-testid="root-badge" className="root-letters-badge" dir="rtl" title="حروف الجذر">{word.rootLetters}</span>}{word.meaningsCount > 1 && <span data-testid="meanings-badge" className="meanings-badge">{word.meaningsCount} معانٍ</span>}{isFav && <span data-testid="favorite-badge" className="favorite-badge">⭐ في مفضلتي</span>}{word.compoundPart && <span data-testid="compound-badge" className="phrase-badge">كلمة مركبة</span>}
                     </div>
                 </div>
 
@@ -207,6 +207,7 @@ const HomeViewInner: React.FC = () => {
     const [activeTab, setActiveTab] = useState('search');
     const [results, setResults] = useState<SearchResult[]>([]);
     const [suggestions, setSuggestions] = useState<string[]>([]);
+    const [aiNotice, setAiNotice] = useState(false);
     const [visibleCount, setVisibleCount] = useState(20);
     const [history, setHistory] = useState<string[]>([]);
     const [searchFocused, setSearchFocused] = useState(false);
@@ -635,7 +636,7 @@ const HomeViewInner: React.FC = () => {
                                 </span>
                                                             </button>
                             <div style={styles.searchBox} className="app-search-box">
-                                                                <input id="searchInput" data-testid="search-input" type="text" dir={/[\u0600-\u06FF]/.test(searchTerm) ? 'rtl' : searchTerm ? 'ltr' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={{ ...styles.premiumInput, textAlign: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? 'right' : 'left', paddingLeft: /[\u0600-\u06FF]/.test(searchTerm) ? (searchTerm && results.length > 0 ? '128px' : '70px') : '12px', paddingRight: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? '12px' : (results.length > 0 ? '128px' : '70px') }} />
+                                                                <input id="searchInput" data-testid="search-input" type="text" dir={/[\u0600-\u06FF]/.test(searchTerm) ? 'rtl' : searchTerm ? 'ltr' : 'rtl'} placeholder="ابحث بالعربية أو السويدية" aria-label="Sök ord · ابحث عن كلمة" value={searchTerm} onFocus={() => { setSearchFocused(true); setHistory(SearchHistoryManager.get()); }} onBlur={(e) => { if (!e.currentTarget.closest('.app-header')?.contains(e.relatedTarget as Node)) setSearchFocused(false); }} onChange={(e) => { setSearchTerm(e.target.value); if (e.target.value !== voiceHeard) { setVoiceHeard(''); setVoiceAlternatives([]); } }} style={{ ...styles.premiumInput, fontSize: searchTerm.length > 26 ? '0.78rem' : searchTerm.length > 20 ? '0.86rem' : searchTerm.length > 15 ? '0.92rem' : '1rem', textAlign: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? 'right' : 'left', paddingLeft: /[\u0600-\u06FF]/.test(searchTerm) ? (searchTerm && results.length > 0 ? '128px' : '70px') : '12px', paddingRight: /[\u0600-\u06FF]/.test(searchTerm) || !searchTerm ? '12px' : (results.length > 0 ? '128px' : '70px') }} />
                                 <button id="voiceSearchBtn" data-testid="voice-search" onClick={handleVoiceSearch}
                                     aria-pressed={isListening}
                                     aria-label={isListening ? 'Lyssnar, tryck för att stoppa · يستمع، اضغط للإيقاف' : voiceLang === 'ar-SA' ? 'ابحث بصوتك بالعربية · Sök med rösten på arabiska' : 'Sök med rösten på svenska · ابحث بصوتك بالسويدية'}
@@ -863,6 +864,15 @@ const HomeViewInner: React.FC = () => {
                                                     </div>
                                                 </div>
                                             ))}
+                                            {activeTab === 'search' && searchTerm.trim().includes(' ') && isDataReady && !results.some((r: any) => r.phraseMatch) && (
+                                                <div dir="rtl" data-testid="phrase-ai-card" style={{ background: 'var(--bg-glass)', border: '1px solid #1b7fb8', borderRadius: '18px', padding: '14px 16px', margin: '0 4px 10px', textAlign: 'right', color: 'var(--text-main)' }}>
+                                                    <div style={{ fontWeight: 900, fontSize: '1.05rem' }}>لم تجد عبارتك؟</div>
+                                                    <div style={{ opacity: 0.85, marginTop: '4px', lineHeight: 1.6 }}>اسأل الذكاء الاصطناعي فيشرحها بمثال. بحثك المحلي يعمل دائماً بلا إنترنت.</div>
+                                                    <button data-testid="ask-ai" onClick={() => setAiNotice(true)} style={{ marginTop: '10px', width: '100%', minHeight: '48px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
+                                                    <div style={{ marginTop: '8px', fontSize: '0.82rem', opacity: 0.85 }}>تنبيه: يحتاج إنترنت وقد تكون له كلفة، ولا يُرسل شيء دون موافقتك.</div>
+                                                    {aiNotice && <div data-testid="ai-notice" style={{ marginTop: '8px', lineHeight: 1.7 }}>الذكاء الاصطناعي غير مفعّل بعد: لا مفتاح مكشوف في التطبيق ولا دفع دون موافقتك، ويلزم خادم آمن أولاً. عبارتك محفوظة في بحثك المحلي وكلماتها ظاهرة في النتائج.</div>}
+                                                </div>
+                                            )}
                                             {displayResults.slice(0, Math.min(visibleCount, 10)).map((word) => (
                                                 <WordCard key={word.id} word={word} density={density} isFav={favoritesSet.has(word.id.toString())} onClick={() => handleWordClick(word.id, word.swedish)} onToggleFav={(id: string) => FavoritesManager.toggle(id)} accentColor={accentColor} arabicQuery={/[\u0621-\u064A]/.test(searchTerm)} />
                                             ))}

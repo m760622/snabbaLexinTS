@@ -810,7 +810,7 @@ for (const theme of ['light', 'dark']) {
   if (!exact349 || exact349.badge) failures.push(theme + ': exact badge must be absent, pinning stays ' + JSON.stringify(exact349));
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'مهار');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await settle(7000);
-  const long349 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const inter=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left))*Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));};const row=rows.find(r=>{const ar=r.querySelector('.compact-arabic-text');return ar&&ar.textContent.includes('القصور الوظيفي');})||rows[0];if(!row)return null;const ar=row.querySelector('.compact-arabic-text'),swe=row.querySelector('.compact-swedish'),tb=row.querySelector('[data-testid="type-badge"]');return {ar:ar?ar.textContent.trim():null,swe:swe?swe.textContent.trim():null,rowH:Math.round(row.getBoundingClientRect().height),arH:ar?Math.round(ar.getBoundingClientRect().height):null,arFit:ar?ar.getBoundingClientRect().height<=56&&ar.scrollWidth<=ar.clientWidth+1:false,sweFit:swe?swe.getBoundingClientRect().height<=26:false,arFont:ar?parseFloat(getComputedStyle(ar).fontSize):null,overlap:(tb&&ar)?inter(tb,ar):0,rows:rows.length};})()`);
+  const long349 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const inter=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.max(0,Math.min(x.right,y.right)-Math.max(x.left,y.left))*Math.max(0,Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top));};const row=rows.find(r=>{const ar=r.querySelector('.compact-arabic-text');return ar&&ar.textContent.includes('القصور الوظيفي');})||rows[0];if(!row)return null;const ar=row.querySelector('.compact-arabic-text'),swe=row.querySelector('.compact-swedish'),tb=row.querySelector('[data-testid="type-badge"]');return {ar:ar?ar.textContent.trim():null,swe:swe?swe.textContent.trim():null,rowH:Math.round(row.getBoundingClientRect().height),arH:ar?Math.round(ar.getBoundingClientRect().height):null,arFit:ar?ar.getBoundingClientRect().height<=56&&ar.scrollWidth<=ar.clientWidth+1:false,sweFit:swe?swe.getBoundingClientRect().height<=42&&swe.scrollWidth<=swe.clientWidth+2:false,arFont:ar?parseFloat(getComputedStyle(ar).fontSize):null,overlap:(tb&&ar)?inter(tb,ar):0,rows:rows.length};})()`);
   console.log(theme + ' long349:', JSON.stringify(long349));
   if (!long349 || !String(long349.ar||'').includes('القصور الوظيفي') || !long349.arFit || !long349.sweFit || long349.overlap > 2 || long349.rowH > 118) failures.push(theme + ': long349 long arabic bad ' + JSON.stringify(long349));
   await checkShot(`long349-${theme}`);
@@ -848,7 +848,7 @@ for (const theme of ['light', 'dark']) {
   await settle(7000);
   const phraseSv = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows[0]?rows[0].textContent.trim().slice(0,90):null,phraseBadges:document.querySelectorAll('[data-testid="phrase-badge"]').length,noResults:!!document.querySelector('[data-testid="search-no-results"]')};})()`);
   console.log(theme + ' phrase-hysa-agg:', JSON.stringify(phraseSv));
-  if (!phraseSv || phraseSv.rows < 2 || phraseSv.phraseBadges < 1 || phraseSv.noResults) failures.push(theme + ': phrase search Hysa agg bad ' + JSON.stringify(phraseSv));
+  if (!phraseSv || phraseSv.rows < 2 || phraseSv.phraseBadges !== 0 || phraseSv.noResults) failures.push(theme + ': phrase search Hysa agg bad ' + JSON.stringify(phraseSv));
   await checkShot(`phrase-hysa-agg-${theme}`);
   await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'بيت متنقل');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
   await settle(7000);
@@ -1156,6 +1156,20 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' details352:', JSON.stringify(det352));
   if (!det352 || det352.btns.some(b=>b.h!==44) || !String(det352.backD||'').includes('M5 12h14') || det352.heroH>170 || (det352.dockBottomGap!==null && det352.dockBottomGap>1)) failures.push(theme + ': details352 bad ' + JSON.stringify(det352));
   await checkShot(`details352-${theme}`);
+  await ev(`(()=>{const tabs=[...document.querySelectorAll('.app-dock-item')];const s=tabs.find(b=>b.textContent.includes('بحث'));if(s)s.click();return !!s})()`);
+  await sleep(900);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');if(!inp)return 0;const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Sexuell upphetsning');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await settle(7000);
+  const trunc353 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];const inp=document.querySelector('[data-testid="search-input"]');const clipped=rows.slice(0,12).filter(r=>{const sv=r.querySelector('.compact-swedish');const ar=r.querySelector('.compact-arabic-text');return (sv&&sv.scrollWidth>sv.clientWidth+2)||(ar&&ar.scrollHeight>ar.clientHeight+2)}).length;const arLines=rows.slice(0,12).map(r=>{const ar=r.querySelector('.compact-arabic-text');if(!ar)return 0;const lh=parseFloat(getComputedStyle(ar).lineHeight)||20;return Math.round(ar.getBoundingClientRect().height/lh)});const dock=document.querySelector('.app-dock');const dr=dock?dock.getBoundingClientRect():null;return {rows:rows.length,phraseBadges:document.querySelectorAll('[data-testid="phrase-badge"]').length,clipped,maxArLines:Math.max(0,...arLines),first:rows[0]?rows[0].textContent.trim().slice(0,80):null,inputVal:inp?inp.value:null,inputFont:inp?getComputedStyle(inp).fontSize:null,dockBottomGap:dr?Math.round(innerHeight-dr.bottom):null};})()`);
+  console.log(theme + ' trunc353:', JSON.stringify(trunc353));
+  if (!trunc353 || trunc353.rows < 1 || trunc353.phraseBadges !== 0 || trunc353.clipped !== 0 || trunc353.maxArLines > 2 || (trunc353.dockBottomGap!==null && trunc353.dockBottomGap>1)) failures.push(theme + ': trunc353 bad ' + JSON.stringify(trunc353));
+  await checkShot(`trunc353-${theme}`);
+  await ev(`(()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Ta rygg på');inp.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await settle(7000);
+  const phrase354 = await ev(`(()=>{const rows=[...document.querySelectorAll('[data-testid="result-row-compact"]')];return {rows:rows.length,first:rows.slice(0,5).map(r=>r.querySelector('.compact-swedish').textContent.trim()),ai:!!document.querySelector('[data-testid="ask-ai"]'),card:document.querySelector('[data-testid="phrase-ai-card"]')?document.querySelector('[data-testid="phrase-ai-card"]').textContent.slice(0,160):null};})()`);
+  console.log(theme + ' phrase354:', JSON.stringify(phrase354));
+  if (!phrase354 || phrase354.rows < 1 || !phrase354.ai || !String(phrase354.card||'').includes('كلفة')) failures.push(theme + ': phrase354 bad ' + JSON.stringify(phrase354));
+  await checkShot(`phrase354-${theme}`);
 
   // كلمة بنوع مجالي Bygg.: لا شارة مبهمة ولا بطاقة تحليل فارغة
   await ev(`window.dispatchEvent(new CustomEvent('snabba-open-word',{detail:{word:'Absorbator'}})); 1`);

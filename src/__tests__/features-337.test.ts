@@ -78,7 +78,7 @@ describe('3.3.7 features', () => {
         const worker = fs.readFileSync('src/workers/search.worker.ts', 'utf8');
         expect(worker).toContain('phraseTokens');
         expect(worker).toContain('phraseMatch');
-        expect(home).toContain('عبارة كاملة');
+        expect(home).not.toContain('عبارة كاملة');
     });
     it('dialect layer has 40+ curated terms including the two approved', async () => {
         const { DIALECT_TERMS, dialectMatches } = await import('../data/dialectData');

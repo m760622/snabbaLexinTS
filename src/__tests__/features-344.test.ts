@@ -39,10 +39,10 @@ describe('3.4.4 long compounds, situation card order, store shots', () => {
         expect(script).toContain('compact.height > 60');
         expect(script).toContain('04-situations.png');
     });
-    it('version 3.5.2 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.2');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.2'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.2;');
+    it('version 3.5.4 everywhere', () => {
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.5.4');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.5.4'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.5.4;');
     });
 });
 

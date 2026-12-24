@@ -576,12 +576,17 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
             // (عنوان أو جملة مثال بترجمتها أو تعريف)، ثم كلماتها منفردة.
             const q = normalizedQuery;
             if (fields.phrase && (idx.s === q || idx.a === q)) { matchScore = 2000; phraseMatch = true; }
+            else if (fields.phrase && (idx.s.startsWith(q + ' ') || idx.a.startsWith(q + ' '))) { matchScore = 1900; phraseMatch = true; }
             else if (fields.phrase && (idx.ex.includes(q) || idx.exa.includes(q))) { matchScore = 1500; phraseMatch = true; }
             else if (fields.phrase && (idx.def.includes(q) || idx.x.includes(q))) { matchScore = 1400; phraseMatch = true; }
+            else if (fields.phrase && phraseTokens.every(tok => (' ' + idx.s + ' ' + idx.ex + ' ' + idx.def + ' ').includes(' ' + tok + ' ') || idx.s === tok)) { matchScore = 1300; phraseMatch = true; }
             else {
                 let best = 0;
                 for (const tok of phraseTokens) best = Math.max(best, calculateScore(tok, idx, fields));
                 if (best > 0) matchScore = 300 + Math.min(best, 600);
+                // كلمات العبارة معاً (3.5.4): الكلمة المفردة المطابقة تماماً
+                // لإحدى كلمات العبارة تتصدر بعد العبارة الكاملة.
+                if ((fields.swedish && phraseTokens.includes(idx.s)) || (fields.arabic && phraseTokens.includes(idx.a))) matchScore = Math.max(matchScore, 1200 - Math.max(0, phraseTokens.indexOf(idx.s)) * 10);
             }
             const sitBoost = situationBoost.get(idx.s) || 0;
             if (sitBoost > matchScore) matchScore = sitBoost;

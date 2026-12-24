@@ -830,7 +830,7 @@ html[data-theme="light"] .app-dock-item[aria-label] .dock-label { color: #ffffff
 .compact-arabic-wrap{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.5}
 
 /* 3.5.0 approved image: search bar half height */
-.app-search-box input{min-height:30px !important;height:30px !important;font-size:1rem !important;border-radius:999px !important;padding-top:2px !important;padding-bottom:2px !important}
+.app-search-box input{min-height:30px !important;height:30px !important;border-radius:999px !important;padding-top:2px !important;padding-bottom:2px !important}
 
 /* 3.5.1 approved fix: one smart row, 52px card, fav only, no speaker */
 .smart-card-compact{height:52px !important;min-height:52px !important;max-height:52px !important;padding:4px 8px !important;gap:6px !important;align-items:center !important;overflow:hidden !important}
@@ -847,3 +847,13 @@ html[data-theme="light"] .app-dock-item[aria-label] .dock-label { color: #ffffff
 .app-dock-wrap{bottom:0 !important;left:0 !important;right:0 !important;padding-bottom:0 !important;margin-bottom:0 !important;}
 .app-dock{border-radius:20px 20px 0 0 !important;margin-bottom:0 !important;padding-bottom:env(safe-area-inset-bottom,0px) !important;}
 .details-page-container{padding-bottom:calc(var(--dock-height,96px) + 54px) !important;scroll-padding-bottom:calc(var(--dock-height,96px) + 24px) !important;}
+
+/* 3.5.3 truncation fix: no phrase badge, shrink before clip, max two lines */
+.smart-card-compact{height:auto !important;min-height:52px !important;max-height:none !important;overflow:visible !important}
+.smart-card-compact .compact-swedish{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;overflow-wrap:anywhere;line-height:1.18}
+.smart-card-compact .compact-arabic{overflow:visible !important}
+.smart-card-compact .compact-arabic-text{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;overflow-wrap:anywhere;line-height:1.35}
+.results-grid{padding-bottom:calc(var(--dock-height,96px) + 24px)}
+
+.smart-card-compact .compact-line-sv{flex:1 1 46% !important}
+.smart-card-compact .compact-arabic{flex:1 1 46% !important}
