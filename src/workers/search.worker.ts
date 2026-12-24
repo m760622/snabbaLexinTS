@@ -475,13 +475,18 @@ export function swedishSuggestions(query: string, data: any[][], limit = 5): str
         const maxD = q.length >= 6 ? 2 : 1;
         let score = -1;
         if (swedishFold(n) === qFold) score = 95;
-        else if (d <= maxD) score = 100 - d * 20 - Math.abs(n.length - q.length);
+        else if (d <= maxD) score = 100 - d * 20; // 3.6.1 بلا عقوبة طول فلا تتأخر Mumie
         else if (levenshtein(qFold, swedishFold(n)) <= 1) score = 70;
-        else if (getSwedishPhonetic(n) === qPhon) score = 60;
+        else if (getSwedishPhonetic(n) === qPhon) score = 50; // 3.6.1: الصوت وحده لا يسبق مسافة تحرير 2 فتتصدر Mumie
         else if (n.startsWith(q.slice(0, 4)) || q.startsWith(n.slice(0, 4))) score = 40;
         if (score > (best.get(term) ?? -1)) best.set(term, score);
     }
-    return [...best.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(e => e[0]);
+    // 3.6.1: عند تعادل الدرجة تتصدر الكلمة بنفس الحرف الأول وأطول بادئة
+    // مشتركة، فبحث Mummia يقترح Mumie مومياء في المقدمة لا Kummin.
+    const pref = (n: string) => { let i = 0; while (i < q.length && i < n.length && q[i] === n[i]) i++; return i; };
+    return [...best.entries()].sort((a, b) => b[1] - a[1]
+        || ((b[0].toLowerCase()[0] === q[0] ? 1 : 0) - (a[0].toLowerCase()[0] === q[0] ? 1 : 0))
+        || pref(b[0].toLowerCase()) - pref(a[0].toLowerCase())).slice(0, limit).map(e => e[0]);
 }
 
 // محرك تفكيك المركّبات السويدية (3.4.1): عند غياب الكلمة كاملة يُقسَّم
@@ -633,9 +638,12 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
             }
 
             if (fields.swedish && matchScore <= 0 && normalizedQuery.length > 3) {
-                // Typo tolerance
+                // Typo tolerance (3.6.1): مسافة 2 للكلمات الطويلة نتائج
+                // قريبة تملأ الشاشة، فبحث Mummia يجد Mumie مومياء أيضاً
+                // لا Mumma مشروب بيرة وحدها.
                 const dist = levenshtein(normalizedQuery, idx.s);
-                if (dist <= 1) matchScore = 50; 
+                if (dist <= 1) matchScore = 50;
+                else if (dist <= 2 && normalizedQuery.length >= 6) matchScore = 40;
             }
         } else {
             matchScore = 1;
@@ -726,10 +734,14 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
                 if (ex && phraseTokens.some(t => ex.includes(t))) { const seg = ex.split(/\s+/).slice(0, 3).join(' ');
                     if (seg && !seen.has(seg)) { seen.add(seg); out.push(seg); } } }
             return out; })() : [];
+    // هل تقصد؟ (3.6.1): تظهر أيضاً عند نتائج ضعيفة بلا مطابقة قوية،
+    // وتستبعد ما ظهر أصلاً بدرجة عالية فتتصدر Mumie عند بحث Mummia.
+    const weak361 = !slicedResults.length || (slicedResults[0].score || 0) < 900;
+    const shown361 = new Set(slicedResults.filter(r => (r.score || 0) >= 50).map(r => String(r.swedish || '').toLowerCase()));
     const suggestions = phraseSuggestions.length > 0 ? phraseSuggestions
-        : slicedResults.length === 0 && hasQuery && mode !== 'favorites'
+        : weak361 && hasQuery && mode !== 'favorites'
         ? (/[\u0621-\u064A]/.test(normalizedQuery)
             ? arabicSuggestions(normalizedQuery, data, activeIndex)
-            : swedishSuggestions(normalizedQuery, data)) : [];
+            : swedishSuggestions(normalizedQuery, data)).filter(s => !shown361.has(s.toLowerCase())) : [];
     return { results: slicedResults, stats, suggestions };
 }

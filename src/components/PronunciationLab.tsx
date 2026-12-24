@@ -12,6 +12,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
     const [score, setScore] = useState<number | null>(null);
     const [state, setState] = useState<'idle' | 'listening' | 'recording' | 'processing' | 'result'>('idle');
     const [lastBlob, setLastBlob] = useState<Blob | null>(null);
+    const [micError361, setMicError361] = useState(false);
 
     const visualizerContainerRef = useRef<HTMLDivElement>(null);
     const visualizerRef = useRef<AudioVisualizer | null>(null);
@@ -75,13 +76,13 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
         setState('listening');
         visualizerRef.current?.start();
         TTSManager.speakSwedish(word);
-
-        // Auto-stop visualizer after approx speech duration (simulated)
+        // 3.6.1: إيقاف فعلي بحالة وظيفية، فلا تبقى «يستمع» عالقة
+        // (الإغلاق القديم قرأ state قبل تغيّرها فلم يوقف أبداً).
         setTimeout(() => {
-            if (state === 'listening') {
-                setState('idle');
-                visualizerRef.current?.stop();
-            }
+            setState(prev => {
+                if (prev === 'listening') { visualizerRef.current?.stop(); return 'idle'; }
+                return prev;
+            });
         }, word.length * 100 + 1000);
     };
 
@@ -90,6 +91,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
             // Start
             HapticFeedback.light();
             setState('recording');
+            setMicError361(false);
             setScore(null);
 
             // Start Recorder and get Stream
@@ -115,9 +117,9 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                     visualizerRef.current.start();
                 }
             } else {
-                // Failed to start (Permission denied or other error)
-                console.error('Failed to get media stream');
+                // 3.6.1: فشل الميكروفون بحالة عربية واضحة لا صمت
                 setState('idle');
+                setMicError361(true);
                 HapticFeedback.error();
                 return;
             }
@@ -190,34 +192,15 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                 pointerEvents: 'none'
             }} />
 
-            {/* Main Word Display */}
-            <div style={{
-                position: 'relative', zIndex: 10,
-                fontSize: '1.6rem', fontWeight: '900',
-                color: 'var(--ink)',
-                textShadow: `0 0 30px ${waveColor}66`,
-                marginBottom: '20px',
-                textAlign: 'center',
-                transition: 'all 0.3s'
-            }}>
-                {word}
-                {/* Score Badge */}
-                {state === 'result' && score !== null && (
-                    <div style={{
-                        position: 'absolute', top: '-25px', right: '-20px',
-                        background: score > 80 ? '#22c55e' : '#eab308',
-                        color: '#000', fontSize: '0.8rem', fontWeight: 'bold',
-                        padding: '4px 10px', borderRadius: '12px',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-                        animation: 'bounce 0.5s'
-                    }}>
-                        {score}%
-                    </div>
-                )}
-            </div>
+            {state === 'result' && score !== null && (
+                <div data-testid="pron-score" style={{ position: 'relative', zIndex: 10, marginBottom: '14px', background: score > 80 ? '#22c55e' : '#eab308', color: '#000', fontSize: '0.9rem', fontWeight: 'bold', padding: '4px 12px', borderRadius: '12px' }}>{score}%</div>
+            )}
 
             {/* THE SONIC WAVE CONTAINER */}
             <div
+                data-testid="pron-circle"
+                role="button"
+                aria-label={state === 'recording' ? 'إيقاف التسجيل' : 'بدء التسجيل بصوتك'}
                 onClick={toggleRecording}
                 style={{
                     width: '96px', height: '96px',
@@ -261,6 +244,7 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
 
             <div style={{ marginTop: '25px', display: 'flex', gap: '20px', zIndex: 10 }}>
                 <button
+                    data-testid="pron-listen"
                     onClick={(e) => { e.stopPropagation(); handleListen(); }}
                     style={{
                         background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)',
@@ -272,9 +256,10 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                     <span>Lyssna · استمع</span>
                 </button>
 
-                {lastBlob && (
+                {(
                     <button
-                        onClick={(e) => { e.stopPropagation(); playRecording(); }}
+                        data-testid="pron-voice"
+                        onClick={(e) => { e.stopPropagation(); if (lastBlob) playRecording(); else toggleRecording(); }}
                         style={{
                             background: 'var(--card-2)', border: '1px solid rgba(255,255,255,0.1)',
                             color: 'var(--ink)', padding: '12px 24px', borderRadius: '30px',
@@ -287,10 +272,12 @@ export const PronunciationLab: React.FC<PronunciationLabProps> = ({ word }) => {
                 )}
             </div>
 
-            <div style={{ marginTop: '15px', fontSize: '0.8rem', color: 'var(--ink-3)' }}>
-                {state === 'idle' ? 'Tryck på cirkeln för att spela in · اضغط الدائرة للتسجيل' :
-                    state === 'recording' ? 'Klicka för att stoppa' :
-                        state === 'listening' ? 'Lyssnar...' : 'Bearbetar...'}
+            <div data-testid="pron-status" role="status" dir="rtl" style={{ marginTop: '15px', fontSize: '0.9rem', fontWeight: 800, color: 'var(--ink-3)' }}>
+                {micError361 ? 'تعذّر فتح الميكروفون؛ اسمح به ثم اضغط صوتك مجدداً' :
+                    state === 'idle' ? (lastBlob ? 'سُجّل صوتك؛ اضغط صوتك لسماعه أو الدائرة لتسجيل جديد' : 'اضغط الدائرة أو صوتك وسجّل نطقك') :
+                    state === 'recording' ? 'يسجّل الآن… اضغط الدائرة للإيقاف' :
+                        state === 'listening' ? 'يستمع الآن…' :
+                            state === 'result' ? 'نتيجتك أعلاه؛ سجّل مجدداً لتحسينها' : 'يعالج صوتك…'}
             </div>
 
             <style>{`

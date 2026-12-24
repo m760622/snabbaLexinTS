@@ -580,7 +580,7 @@ export const DetailsView: React.FC<DetailsViewProps> = ({ wordId, onBack }) => {
                 <div style={{ display: 'flex', background: 'var(--header-bar)', backdropFilter: 'blur(15px)', borderRadius: '16px 16px 0 0', padding: '4px', border: `1px solid ${primaryColor}25`, borderBottom: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
                     <button onClick={() => { HapticManager.light(); setActiveTab('info'); }}
                         style={{ flex: 1, padding: '8px', minHeight: '44px', background: activeTab === 'info' ? `${primaryColor}25` : 'transparent', border: activeTab === 'info' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'info' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>📋 معلومات</button>
-                    <button onClick={() => { HapticManager.light(); setActiveTab('interact'); }}
+                    <button data-testid="details-learn-tab" onClick={() => { HapticManager.light(); setActiveTab('interact'); }}
                         style={{ flex: 1, padding: '8px', minHeight: '44px', background: activeTab === 'interact' ? `${primaryColor}25` : 'transparent', border: activeTab === 'interact' ? `1px solid ${primaryColor}30` : 'none', color: activeTab === 'interact' ? 'var(--ink)' : 'var(--ink-3)', borderRadius: '12px', fontWeight: '600', fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.3s' }}>🎯 تعلّم</button>
                 </div>
             </div>

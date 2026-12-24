@@ -1,6 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import fs from 'fs';
-describe('3.6.0 real internal translation + Mumma guard', () => {
+describe('3.6.1 real internal translation + Mumma guard', () => {
   const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
   const data = JSON.parse(fs.readFileSync('public/data/data.json', 'utf8'));
   it('Mumma exists in full data with correct Arabic (guard fails if absent)', () => {
@@ -24,8 +24,8 @@ describe('3.6.0 real internal translation + Mumma guard', () => {
   it('data version bumped so phones re-read dictionary', () => {
     expect(fs.readFileSync('src/config.ts', 'utf8')).toContain("DATA_VERSION: '2026.12.24.2'");
   });
-  it('version 3.6.0', () => {
-    expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.0'");
-    expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.0');
+  it('version 3.6.1', () => {
+    expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.1'");
+    expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.1');
   });
 });

@@ -566,16 +566,18 @@ export class PronunciationRecorder {
                 return;
             }
 
+            const stream = this.mediaRecorder.stream;
             this.mediaRecorder.onstop = () => {
-                const audioBlob = new Blob(this.audioChunks, { type: 'audio/wav' });
+                // 3.6.1: نوع الملف الحقيقي من المسجّل (mp4 في آيفون)
+                // فلا يرفض المشغّل تشغيل صوتك، والمسارات تُوقف بعد الاكتمال.
+                const audioBlob = new Blob(this.audioChunks, { type: this.mediaRecorder?.mimeType || 'audio/mp4' });
                 this.isRecording = false;
+                stream.getTracks().forEach(track => track.stop());
                 window.dispatchEvent(new CustomEvent('recorder-stop', { detail: { blob: audioBlob } }));
                 resolve(audioBlob);
             };
 
             this.mediaRecorder.stop();
-            // Stop all tracks to release microphone
-            this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
         });
     }
 

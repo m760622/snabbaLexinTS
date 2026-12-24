@@ -1216,6 +1216,31 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' serverTranslate360:', JSON.stringify(serverTranslate360));
   if (!serverTranslate360 || !String(serverTranslate360.ar).includes('مساعدة') || !String(serverTranslate360.ta).includes('مساعدة')) failures.push(theme + ': serverTranslate360 bad ' + JSON.stringify(serverTranslate360));
   await checkShot(`serverTranslate360-${theme}`);
+  // 3.6.1: حفظ فعلي بنقر حقيقي رغم فراغ حقل النص، ثم ظهوره في البحث
+  const save361 = await ev(`(async()=>{const inp=document.querySelector('[data-testid="google-ai-term"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Mummia');inp.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,900));const b=document.querySelector('[data-testid="google-inside-open"]');if(b)b.click();for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,500));const ar=document.querySelector('[data-testid="google-inside-ar"]')?.textContent||'';if(ar.includes('مومياء'))break;}const ta=document.querySelector('[data-testid="custom-ar-input"]');if(ta){const setT=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;setT.call(ta,'');ta.dispatchEvent(new Event('input',{bubbles:true}));}await new Promise(r=>setTimeout(r,300));const save=document.querySelector('[data-testid="custom-save"]');if(save)save.click();await new Promise(r=>setTimeout(r,700));const notice=document.querySelector('[data-testid="custom-save-notice"]')?.textContent||'';const saved=[...document.querySelectorAll('[data-testid="custom-word-saved"]')].map(e=>e.textContent);const stored=JSON.parse(localStorage.getItem('snabba_custom_words')||'[]');const close=document.querySelector('[data-testid="google-ai-close"]');if(close)close.click();await new Promise(r=>setTimeout(r,900));const custom=[...document.querySelectorAll('[data-testid="custom-word-result"]')].map(e=>e.textContent);return{notice,saved:saved.join('|'),stored:stored.map(c=>c.sv+':'+c.ar).join('|'),custom:custom.join('|')};})()`);
+  console.log(theme + ' save361:', JSON.stringify(save361));
+  if (!save361 || !String(save361.notice).includes('حُفظت') || !String(save361.stored).includes('Mummia') || !String(save361.custom).includes('مومياء')) failures.push(theme + ': save361 bad ' + JSON.stringify(save361));
+  await checkShot(`save361-${theme}`);
+  // 3.6.1: بحث Mummia يقترح Mumie ونتائج قريبة وزر ترتيب كامل
+  const fix361 = await ev(`(async()=>{await new Promise(r=>setTimeout(r,1500));const sugg=[...document.querySelectorAll('[data-testid="did-you-mean"] [data-testid="search-suggestion"]')].map(b=>b.textContent.trim());const rows=[...document.querySelectorAll('[data-testid^="result-row"]')].map(e=>e.textContent.trim().slice(0,60));const sb=document.querySelector('[data-testid="sort-button"]');const sr=sb?sb.getBoundingClientRect():null;return{sugg,rows:rows.slice(0,6),rowCount:rows.length,sortText:sb?sb.textContent.trim():'',sortClip:sb?(sr.left<0||sr.right>innerWidth||sb.scrollWidth>sb.clientWidth+2):true};})()`);
+  console.log(theme + ' fix361:', JSON.stringify(fix361));
+  if (!fix361 || !fix361.sugg.includes('Mumie') || fix361.rowCount<3 || !fix361.rows.join('|').includes('Mumie') || fix361.sortClip) failures.push(theme + ': fix361 bad ' + JSON.stringify(fix361));
+  await checkShot(`fix361-${theme}`);
+  // 3.6.1: صوتك واستمع يعملان بنقر حقيقي وبدء/إيقاف الاستماع بحالة عربية
+  const pron361 = await ev(`(async()=>{const inp=document.querySelector('input[type="text"]');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,'Kardemumma');inp.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,2500));const el=[...document.querySelectorAll('.results-grid *')].find(e=>e.children.length===0&&e.textContent.trim().endsWith('Kardemumma'));if(el){const row=el.closest('[data-testid^="result-row"]');if(row)row.click();else el.click();}await new Promise(r=>setTimeout(r,1800));let listen=document.querySelector('[data-testid="pron-listen"]');if(!listen){const learn=document.querySelector('[data-testid="details-learn-tab"]');if(learn)learn.click();await new Promise(r=>setTimeout(r,900));listen=document.querySelector('[data-testid="pron-listen"]');}
+  const ac=new (window.AudioContext||window.webkitAudioContext)();const dest=ac.createMediaStreamDestination();const osc=ac.createOscillator();osc.frequency.value=220;osc.connect(dest);osc.start();
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>dest.stream}});
+  const status=()=>document.querySelector('[data-testid="pron-status"]')?.textContent.trim()||'';
+  const wordCount=(document.body.textContent.match(/Kardemumma/g)||[]).length;
+  if(listen)listen.click();await new Promise(r=>setTimeout(r,400));const listening=status();
+  await new Promise(r=>setTimeout(r,2200));const afterListen=status();
+  const voice=document.querySelector('[data-testid="pron-voice"]');if(voice)voice.click();await new Promise(r=>setTimeout(r,900));const recording=status();
+  const circle=document.querySelector('[data-testid="pron-circle"]');if(circle)circle.click();await new Promise(r=>setTimeout(r,1800));const stopped=status();
+  const voice2=document.querySelector('[data-testid="pron-voice"]');if(voice2)voice2.click();await new Promise(r=>setTimeout(r,700));const played=status();
+  return{listen:!!listen,voice:!!voice,wordCount,listening,afterListen,recording,stopped,played};})()`);
+  console.log(theme + ' pron361:', JSON.stringify(pron361));
+  if (!pron361 || !pron361.listen || !pron361.voice || !String(pron361.listening).includes('يستمع') || !String(pron361.recording).includes('يسجّل') || String(pron361.stopped).includes('يسجّل')) failures.push(theme + ': pron361 bad ' + JSON.stringify(pron361));
+  await checkShot(`pron361-${theme}`);
   await ev(`(()=>{const c=document.querySelector('[data-testid="google-ai-close"]');if(c)c.click();return !!c})()`);
   await sleep(500);
 

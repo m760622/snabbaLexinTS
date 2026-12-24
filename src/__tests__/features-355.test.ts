@@ -4,7 +4,7 @@ const home=readFileSync('src/HomeView.tsx','utf8');
 const css=readFileSync('assets/css/design-system.css','utf8');
 const gate=readFileSync('scripts/quality-gate.mjs','utf8');
 const data=JSON.parse(readFileSync('public/data/data.json','utf8'));
-describe('3.6.0 fix three errors',()=>{
+describe('3.6.1 fix three errors',()=>{
  it('mumma and phrase data, no wrong Google translation',()=>{
   expect(data.find((r:any[])=>r[2]==='Mumma')[3]).toContain('مشروب');
   expect(data.find((r:any[])=>r[2]==='ta rygg på någon')[3]).toContain('يعتمد على');

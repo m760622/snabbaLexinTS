@@ -30,8 +30,8 @@ describe('3.5.0 exact badge absence and unified version check, test only', () =>
         expect(gate).toContain('voice350-settings');
         expect(home).toContain('svFont');
     });
-    it('version 3.6.0', () => {
-        expect(version).toContain("'3.6.0'");
+    it('version 3.6.1', () => {
+        expect(version).toContain("'3.6.1'");
     });
 });
 
