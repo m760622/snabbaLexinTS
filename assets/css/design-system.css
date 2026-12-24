@@ -167,7 +167,7 @@ html[data-theme="dark"] body { background: #081c2c !important; color: #eaf4fb !i
   border-color: var(--ds-green-500) !important;
   box-shadow: 0 0 0 3px rgba(20, 112, 90, 0.22), var(--ds-card-shadow) !important;
 }
-.home-greeting { padding: 2px 4px 14px; }
+.home-greeting { padding: 2px 4px 8px; }
 .home-greeting .ds-kicker {
   color: var(--gold); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.04em;
 }
@@ -478,7 +478,7 @@ html[data-theme] .learn-view-container .daily-challenge.compact .challenge-rewar
 .home-greeting .ds-kicker { text-align: right; direction: rtl; }
 .home-greeting h1 {
   direction: rtl; text-align: right; width: 100%; max-width: none;
-  font-size: clamp(1.55rem, 7.2vw, 2rem); line-height: 1.35;
+  font-size: clamp(1.35rem, 6.4vw, 1.8rem); line-height: 1.3;
 }
 .voice-lang-row {
   display: flex; gap: 6px; align-items: center; flex-wrap: nowrap;

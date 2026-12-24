@@ -758,17 +758,17 @@ const HomeViewInner: React.FC = () => {
                     {['search', 'situations', 'islamic', 'favorites', 'mistakes', 'games', 'learn', 'profile', 'add', 'study'].includes(activeTab) && (
                         <div style={styles.scrollList} className="app-scroll" key={activeTab} ref={scrollContainerRef} onScroll={handleScroll}>
                             {activeTab === 'search' && !searchTerm && (
-                                <div style={{ marginBottom: '20px' }} className="home-sections tab-content-active">
+                                <div style={{ marginBottom: '8px' }} className="home-sections tab-content-active">
                                     <div className="home-greeting" dir="rtl">
                                         <div className="ds-kicker">قاموس سويدي عربي</div>
                                         <h1>ماذا تريد أن تتعلم اليوم؟</h1>
                                     </div>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '0 4px', marginBottom: '14px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', padding: '0 4px', marginBottom: '10px' }}>
                                         <button
                                             data-testid="home-favorites-entry"
                                             onClick={() => handleTabChange('favorites')}
                                             aria-label={`مفضلتي · Mina favoriter (${favoritesSet.size})`}
-                                            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '14px 16px', minHeight: '76px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box', display: 'block', width: '100%' }}
+                                            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '10px 14px', minHeight: '64px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box', display: 'block', width: '100%' }}
                                         >
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                                                 <span style={{ fontSize: '1.3rem' }}>⭐</span>
@@ -781,7 +781,7 @@ const HomeViewInner: React.FC = () => {
                                             data-testid="home-mistakes-entry"
                                             onClick={() => handleTabChange('mistakes')}
                                             aria-label={`أخطائي · Mina fel (${mistakesCount})`}
-                                            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '14px 16px', minHeight: '76px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box', display: 'block', width: '100%' }}
+                                            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '18px', padding: '10px 14px', minHeight: '64px', cursor: 'pointer', color: 'var(--text-main)', textAlign: 'left', boxSizing: 'border-box', display: 'block', width: '100%' }}
                                         >
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                                                 <span style={{ fontSize: '1.3rem' }}>🎯</span>
@@ -1004,8 +1004,8 @@ const HomeViewInner: React.FC = () => {
             {/* Dock - Always visible */}
 {googleAiOpen && (
     <div dir="rtl" data-testid="google-ai-screen" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 'var(--dock-height,96px)', zIndex: 150, background: 'var(--bg-app)', color: 'var(--text-main)', padding: 'calc(18px + env(safe-area-inset-top, 0px)) 16px 18px', overflowY: 'auto', boxSizing: 'border-box', fontSize: '15px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ fontSize: '18px' }}>بحث جوجل والذكاء الاصطناعي</strong>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+            <strong data-testid="google-ai-title" style={{ fontSize: '17px', flex: 1, minWidth: 0, paddingInlineStart: '4px', lineHeight: 1.4 }}>بحث جوجل والذكاء الاصطناعي</strong>
             <button data-testid="google-ai-close" onClick={() => setGoogleAiOpen(false)} style={{ minHeight: '40px', padding: '6px 16px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>إغلاق</button>
         </div>
         <input data-testid="google-ai-term" dir="auto" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="اكتب كلمة أو عبارة سويدية أو عربية" aria-label="كلمة أو عبارة للبحث بجوجل والذكاء الاصطناعي" style={{ width: '100%', marginTop: '14px', fontSize: '18px', fontWeight: 800, padding: '12px 14px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }} />
@@ -1014,7 +1014,7 @@ const HomeViewInner: React.FC = () => {
             <button data-testid="ask-ai-screen" onClick={() => setAiNotice(true)} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
         </div>
         {aiNotice && <div data-testid="ai-notice-screen" style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.5 }}>الذكاء الاصطناعي غير مفعّل بعد: يلزم خادم آمن بسقف كلفة توافق عليه أولاً، لا مفتاح مكشوف ولا دفع دون موافقتك.</div>}
-        <div style={{ marginTop: '8px', fontSize: '13px', opacity: 0.85 }}>تنبيه: إطار جوجل داخل الصفحة قد تمنعه جوجل، ولا نستخدم واجهة غير رسمية ولا مفتاحاً مكشوفاً. البديل هنا بطاقة داخل التطبيق من قاموسك المحلي أو لصقك اليدوي، أو <a data-testid="google-translate-screen" href={`https://translate.google.com/?sl=sv&tl=ar&text=${encodeURIComponent(searchTerm.trim())}&op=translate`} target="_blank" rel="noopener noreferrer">فتح غوغل خارجياً</a> عند الحاجة، وترجمته قد تخطئ.</div>
+        <div style={{ marginTop: '8px', fontSize: '13px', opacity: 0.85 }}>تنبيه: إطار جوجل داخل الصفحة قد تمنعه جوجل، ولا نستخدم واجهة غير رسمية ولا مفتاحاً مكشوفاً. البديل هنا بطاقة داخل التطبيق من قاموسك المحلي أو لصقك اليدوي، أو <a data-testid="google-translate-screen" style={{ color: '#1b7fb8', fontWeight: 900, textDecoration: 'underline', textUnderlineOffset: '3px' }} href={`https://translate.google.com/?sl=sv&tl=ar&text=${encodeURIComponent(searchTerm.trim())}&op=translate`} target="_blank" rel="noopener noreferrer">فتح غوغل خارجياً</a> عند الحاجة، وترجمته قد تخطئ.</div>
         <div data-testid="google-inside-card" style={{ marginTop: '14px', background: 'var(--bg-glass)', border: '1px solid #1b7fb8', borderRadius: '16px', padding: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}><div style={{ fontWeight: 900 }}>ترجمة داخل الصفحة</div><span data-testid="google-inside-badge" style={{ background: '#dbeafe', color: '#0d4d73', borderRadius: '999px', padding: '2px 10px', fontSize: '12px', fontWeight: 900 }}>داخل التطبيق</span></div>
             {googleInside && <div data-testid="google-inside-result" style={{ marginTop: '10px', background: 'var(--surface-hover, #eef6fb)', borderRadius: '12px', padding: '10px 12px' }}>

@@ -2,7 +2,7 @@ import { describe,it,expect } from 'vitest';
 import { readFileSync } from 'fs';
 const worker=readFileSync('src/workers/search.worker.ts','utf8');
 const home=readFileSync('src/HomeView.tsx','utf8');
-describe('3.5.8 phrase and AI',()=>{
+describe('3.5.9 phrase and AI',()=>{
  it('full phrase first, its words together after',()=>{
   expect(worker).toContain("idx.s.startsWith(q + ' ')");
   expect(worker).toContain('phraseTokens.every');

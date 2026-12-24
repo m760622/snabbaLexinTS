@@ -157,7 +157,7 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
 
     const card: React.CSSProperties = {
         background: 'var(--bg-glass)', border: '1px solid var(--glass-border)',
-        borderRadius: '18px', padding: '16px 18px', margin: '0 0 14px', cursor: 'pointer',
+        borderRadius: '18px', padding: '12px 16px', margin: '0 0 10px', cursor: 'pointer',
         color: 'var(--text-main)', textAlign: 'left', width: '100%', boxSizing: 'border-box', display: 'block'
     };
 
@@ -204,14 +204,14 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 <button style={card} data-testid="daily-word" data-example-sv={word.exampleSv} onClick={async () => { onSearch(word.swedish); await Promise.race([TTSManager.speak(word.swedish, 'sv'), new Promise(r => setTimeout(r, 2500))]); await Promise.race([TTSManager.speak(word.arabic, 'ar'), new Promise(r => setTimeout(r, 2500))]); if (word.exampleSv) await TTSManager.speak(word.exampleSv, 'sv'); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
                     <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>📝 كلمة اليوم</div>
                     <div dir="rtl" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', marginTop: '6px' }}>
-                        <span dir="ltr" style={{ fontSize: '1.5rem', fontWeight: 800 }}>{word.swedish}</span>
+                        <span dir="ltr" style={{ fontSize: '1.35rem', fontWeight: 800 }}>{word.swedish}</span>
                         <span style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
                             <span data-testid="daily-word-type-ar" style={{ background: 'var(--brand-soft)', color: 'var(--brand-fill)', borderRadius: '999px', padding: '2px 12px', fontSize: '0.82rem', fontWeight: 900 }}>{arabicTypeLabel(word.type)}</span>
                             <span dir="rtl" style={{ fontSize: '1.25rem', fontWeight: 700 }}>{word.arabic}</span>
                         </span>
                     </div>
                 </button>
-                <div dir="rtl" data-testid="home-share-grid" style={{ display: 'flex', gap: '8px', margin: '0 0 14px', flexWrap: 'nowrap' }}>
+                <div dir="rtl" data-testid="home-share-grid" style={{ display: 'flex', gap: '8px', margin: '0 0 10px', flexWrap: 'nowrap' }}>
                 <button data-testid="daily-word-share-image" onClick={shareDailyWordImage}
                     aria-label={`Dela dagens ord som bildkort · شارك كلمة اليوم بصورة بطاقة: ${word.swedish} · ${word.arabic}`}
                     style={{ display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 800, fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }}>
@@ -219,8 +219,8 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 </button>
                 <button data-testid="home-google-ai-open" onClick={onOpenGoogleAi}
                     aria-label="بحث جوجل والذكاء الاصطناعي · Google och AI-sök"
-                    style={{ position: 'relative', display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '40px', padding: '4px 2px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, fontSize: '0.68rem', whiteSpace: 'nowrap', overflow: 'visible', border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', boxSizing: 'border-box' }}>
-                    <span data-testid="home-google-ai-new" style={{ position: 'absolute', top: '-9px', insetInlineStart: '6px', background: '#f2b705', color: '#0d4d73', borderRadius: '999px', padding: '0 7px', fontSize: '0.58rem', fontWeight: 900, lineHeight: '15px' }}>جديد</span>
+                    style={{ position: 'relative', display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '48px', padding: '15px 2px 4px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, fontSize: '0.68rem', whiteSpace: 'nowrap', overflow: 'hidden', border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', boxSizing: 'border-box' }}>
+                    <span data-testid="home-google-ai-new" style={{ position: 'absolute', top: '3px', left: '6px', background: '#f2b705', color: '#0d4d73', borderRadius: '999px', padding: '0 7px', fontSize: '0.58rem', fontWeight: 900, lineHeight: '15px' }}>جديد</span>
                     🔍 <span dir="rtl">جوجل وذكاء</span>
                 </button>
                 {favWeek.length > 0 && (

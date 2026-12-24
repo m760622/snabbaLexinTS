@@ -146,7 +146,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
             {!isOpen ? (
                 content.type === 'grammar' ? (
                 <button type="button" data-testid="daily-grammar" onClick={() => setIsOpen(true)} aria-label={`Grammatik: ${content.swedish} · قواعد: ${content.translation}`}
-                    style={{ width: 'calc(100% - 8px)', margin: '0 4px 14px', textAlign: 'left', font: 'inherit', background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-fill))', color: '#fff', border: 'none', borderRadius: '20px', padding: '14px 16px', cursor: 'pointer', boxSizing: 'border-box', display: 'block' }}>
+                    style={{ width: 'calc(100% - 8px)', margin: '0 4px 10px', textAlign: 'left', font: 'inherit', background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-fill))', color: '#fff', border: 'none', borderRadius: '20px', padding: '10px 14px', cursor: 'pointer', boxSizing: 'border-box', display: 'block' }}>
                     <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
                         <span dir="ltr" data-testid="daily-grammar-sv" style={{ display: 'block', textAlign: 'left', fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.45 }}>{content.swedish} · {content.ruleSv}</span>
                         <span dir="ltr" data-testid="daily-grammar-badge" style={{ flexShrink: 0, background: '#f3e5c3', color: '#7a5a12', borderRadius: '999px', padding: '3px 12px', fontWeight: 900, fontSize: '0.78rem', letterSpacing: '1px' }}>GRAMMATIK</span>
@@ -159,7 +159,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 </button>
                 ) : content.type === 'joke' ? (
                 <button type="button" data-testid="daily-joke" onClick={() => setIsOpen(true)} aria-label={`Skämt: ${content.swedish} · نكتة: ${content.translation}`}
-                    style={{ width: 'calc(100% - 8px)', margin: '0 4px 14px', textAlign: 'left', font: 'inherit', background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-fill))', color: '#fff', border: 'none', borderRadius: '20px', padding: '14px 16px', cursor: 'pointer', boxSizing: 'border-box', display: 'block' }}>
+                    style={{ width: 'calc(100% - 8px)', margin: '0 4px 10px', textAlign: 'left', font: 'inherit', background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-fill))', color: '#fff', border: 'none', borderRadius: '20px', padding: '10px 14px', cursor: 'pointer', boxSizing: 'border-box', display: 'block' }}>
                     <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
                         <span dir="ltr" data-testid="daily-joke-sv" style={{ display: 'block', textAlign: 'left', fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.45 }}>{content.swedish.replace(/\.\.\.$/, '')}</span>
                         <span dir="ltr" data-testid="daily-joke-badge" style={{ flexShrink: 0, background: '#f3e5c3', color: '#7a5a12', borderRadius: '999px', padding: '3px 12px', fontWeight: 900, fontSize: '0.78rem', letterSpacing: '1px' }}>SKÄMT</span>
