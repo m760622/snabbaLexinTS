@@ -219,9 +219,9 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 </button>
                 <button data-testid="home-google-ai-open" onClick={onOpenGoogleAi}
                     aria-label="بحث جوجل والذكاء الاصطناعي · Google och AI-sök"
-                    style={{ position: 'relative', display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '48px', padding: '15px 2px 4px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, fontSize: '0.68rem', whiteSpace: 'nowrap', overflow: 'hidden', border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', boxSizing: 'border-box' }}>
+                    style={{ position: 'relative', display: 'inline-block', verticalAlign: 'top', width: 'calc(20% - 7px)', minWidth: 0, margin: '0', minHeight: '48px', padding: '15px 2px 4px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, fontSize: '0.72rem', letterSpacing: 0, whiteSpace: 'normal', lineHeight: 1.2, overflow: 'hidden', border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', boxSizing: 'border-box' }}>
                     <span data-testid="home-google-ai-new" style={{ position: 'absolute', top: '3px', left: '6px', background: '#f2b705', color: '#0d4d73', borderRadius: '999px', padding: '0 7px', fontSize: '0.58rem', fontWeight: 900, lineHeight: '15px' }}>جديد</span>
-                    🔍 <span dir="rtl">جوجل وذكاء</span>
+                    <span dir="rtl">جوجل وذكاء</span>
                 </button>
                 {favWeek.length > 0 && (
                 <button data-testid="fav-weekly-share-image" onClick={async () => shareCardFile(await buildLinesCardImage('⭐ Veckans favoriter', 'مفضلة الأسبوع', [`التصنيف: ${favWeeklyCategory(favWeek)}`, ...favWeek.map(w => `${w.swedish} · ${w.arabic}`)]), 'snabbalexin-veckans-favoriter.png', 'Veckans favoriter · مفضلة الأسبوع', favWeeklyCardLines(favWeek).join('\n'))}

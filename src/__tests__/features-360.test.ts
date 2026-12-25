@@ -22,10 +22,10 @@ describe('3.6.1 real internal translation + Mumma guard', () => {
     expect(home).toContain('ترجمة جوجل الرسمية واجهة مدفوعة');
   });
   it('data version bumped so phones re-read dictionary', () => {
-    expect(fs.readFileSync('src/config.ts', 'utf8')).toContain("DATA_VERSION: '2026.12.24.2'");
+    expect(fs.readFileSync('src/config.ts', 'utf8')).toContain("DATA_VERSION: '2026.12.25.1'");
   });
   it('version 3.6.1', () => {
-    expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.1'");
-    expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.1');
+    expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.2'");
+    expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.2');
   });
 });

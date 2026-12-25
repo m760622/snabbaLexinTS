@@ -1,11 +1,17 @@
 // بوابة جودة: لقطات كل شاشة بالوضعين + فشل عند قص أفقي أو بنفسجي ظاهر.
 // يعمل بـChrome headless عبر CDP دون مكتبات إضافية.
-import { spawn } from 'child_process';
+import { spawn, execSync } from 'child_process';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
 
 const root = path.resolve('dist');
+// 3.6.2 بوابة المتغير فقط: --changed يفحص الوضع النهاري وحده ويتخطى
+// آيباد ولقطات المتجر ما لم تتغير ملفات المتجر، فيوفر وقتاً ورموزاً
+// في الحلقة الذاتية. البوابة الكاملة بلا علم تبقى بوابة النشر.
+const CHANGED362 = process.argv.includes('--changed');
+let changedFiles362 = [];
+if (CHANGED362) { try { changedFiles362 = execSync('git diff --name-only HEAD; git ls-files --others --exclude-standard', { encoding: 'utf8' }).split('\n').filter(Boolean); } catch {} console.log('changed-only gate, files:', changedFiles362.join(', ') || '(none)'); }
 // 3.5.0: فحص نسخة واحد يقرأ النسخة من src/version.ts فلا يتخلف فحص عند الرفع
 const EXPECTED_VERSION = 'v' + (fs.readFileSync(path.resolve('src/version.ts'), 'utf8').match(/SHELL_VERSION = '([^']+)'/) || [])[1];
 const out = path.resolve('quality-shots');
@@ -23,9 +29,8 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(8907, r));
 
-import { execSync } from 'child_process';
 // حارس لقطات المتجر (3.4.7): مقاسات وقصّ حواف وتباين قبل أي إرسال قادم
-try { console.log(execSync('python3 scripts/check-store-screenshots.py', { encoding: 'utf8' }).trim()); }
+try { if (CHANGED362 && !changedFiles362.some(f => f.startsWith('store/'))) console.log('store screenshot guard skipped (changed-only, no store files)'); else console.log(execSync('python3 scripts/check-store-screenshots.py', { encoding: 'utf8' }).trim()); }
 catch (e) { console.error('store screenshot guard failed:\n' + (e.stdout || '') + (e.stderr || '')); process.exit(1); }
 let chromeBin = process.env.CHROME_PATH || (process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '');
@@ -371,7 +376,7 @@ const checkUnblockTouch = async theme => {
   }
   await clickTab('search'); await clickTab('home');
 };
-for (const theme of ['light', 'dark']) {
+for (const theme of (CHANGED362 ? ['light'] : ['light', 'dark'])) {
   await send('Page.navigate', { url: 'http://127.0.0.1:8907/' });
   await waitReady(20000);
   await ev("localStorage.setItem('theme','" + theme + "');localStorage.setItem('favorites',JSON.stringify(['Lexin011818','Lexin024441','Lexin001297','Lexin003836'])); location.reload(); 1"); await waitReady(20000);
@@ -1200,7 +1205,7 @@ for (const theme of ['light', 'dark']) {
   console.log(theme + ' googleAi355:', JSON.stringify(googleAi355));
   if (!googleAi355 || !googleAi355.open || !googleAi355.screen || googleAi355.saved<1 || !googleAi355.custom) failures.push(theme + ': googleAi355 bad ' + JSON.stringify(googleAi355));
   await checkShot(`googleAi355-${theme}`);
-  const custom356 = await ev(`(async()=>{const inp=document.querySelector('input[type="text"]');const setI=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;setI.call(inp,'att ta hand om någon annan människa varje dag');inp.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,2500));const open=document.querySelector('[data-testid="google-ai-open"]');if(open)open.click();await new Promise(r=>setTimeout(r,600));const ta=document.querySelector('[data-testid="custom-ar-input"]');if(ta){const set=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;set.call(ta,'أن يعتني الإنسان بإنسان آخر كل يوم في حياته');ta.dispatchEvent(new Event('input',{bubbles:true}));}await new Promise(r=>setTimeout(r,300));const save=document.querySelector('[data-testid="custom-save"]');if(save)save.click();await new Promise(r=>setTimeout(r,400));const toast=document.querySelector('.toast-item');const tr=toast?toast.getBoundingClientRect():null;const ir=inp.getBoundingClientRect();const toastOk=!!tr&&tr.top>ir.bottom;const close=document.querySelector('[data-testid="google-ai-close"]');if(close)close.click();await new Promise(r=>setTimeout(r,600));const strip=document.querySelector('[data-testid="custom-word-result"]');const rects=s=>{const el=document.querySelector(s);if(!el)return[];const rg=document.createRange();rg.selectNodeContents(el);return[...rg.getClientRects()].map(x=>({l:x.left,r:x.right,t:x.top,b:x.bottom}));};const sv=rects('[data-testid="custom-word-sv"]'),ar=rects('[data-testid="custom-word-ar"]'),bd=rects('[data-testid="custom-word-badge"]');const hit=(a,b)=>a.some(x=>b.some(y=>Math.min(x.r,y.r)-Math.max(x.l,y.l)>1&&Math.min(x.b,y.b)-Math.max(x.t,y.t)>1));return {layout:strip?strip.dataset.layout:null,overlap:hit(sv,ar)||hit(sv,bd)||hit(ar,bd),scroll:strip?strip.scrollWidth>strip.clientWidth+2:null,toastOk,toastTop:tr?Math.round(tr.top):null,inputBottom:Math.round(ir.bottom)};})()`);
+  const custom356 = await ev(`(async()=>{const inp=document.querySelector('input[type="text"]');const setI=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;setI.call(inp,'att ta hand om någon annan människa varje dag');inp.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,2500));const open=document.querySelector('[data-testid="google-ai-open"]');if(open)open.click();await new Promise(r=>setTimeout(r,600));const ta=document.querySelector('[data-testid="custom-ar-input"]');if(ta){const set=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;set.call(ta,'أن يعتني الإنسان بإنسان آخر كل يوم في حياته');ta.dispatchEvent(new Event('input',{bubbles:true}));}await new Promise(r=>setTimeout(r,300));const save=document.querySelector('[data-testid="custom-save"]');if(save)save.click();await new Promise(r=>setTimeout(r,400));const toast=document.querySelector('.toast-item');const tr=toast?toast.getBoundingClientRect():null;const ir=inp.getBoundingClientRect();const notice362=document.querySelector('[data-testid="custom-save-notice"]');const toastOk=(!tr||tr.top>ir.bottom)&&!!notice362;const close=document.querySelector('[data-testid="google-ai-close"]');if(close)close.click();await new Promise(r=>setTimeout(r,600));const strip=document.querySelector('[data-testid="custom-word-result"]');const rects=s=>{const el=document.querySelector(s);if(!el)return[];const rg=document.createRange();rg.selectNodeContents(el);return[...rg.getClientRects()].map(x=>({l:x.left,r:x.right,t:x.top,b:x.bottom}));};const sv=rects('[data-testid="custom-word-sv"]'),ar=rects('[data-testid="custom-word-ar"]'),bd=rects('[data-testid="custom-word-badge"]');const hit=(a,b)=>a.some(x=>b.some(y=>Math.min(x.r,y.r)-Math.max(x.l,y.l)>1&&Math.min(x.b,y.b)-Math.max(x.t,y.t)>1));return {layout:strip?strip.dataset.layout:null,overlap:hit(sv,ar)||hit(sv,bd)||hit(ar,bd),scroll:strip?strip.scrollWidth>strip.clientWidth+2:null,toastOk,toastTop:tr?Math.round(tr.top):null,inputBottom:Math.round(ir.bottom)};})()`);
   console.log(theme + ' custom356:', JSON.stringify(custom356));
   if (!custom356 || custom356.layout!=='two-line' || custom356.overlap || custom356.scroll || !custom356.toastOk) failures.push(theme + ': custom356 bad ' + JSON.stringify(custom356));
   await checkShot(`custom356-${theme}`);
@@ -1356,7 +1361,7 @@ const IPAD_MEASURE = `(() => {
     dockW: dock ? Math.round(dock.width) : 0,
     smartCols: cols('.smart-card'), gameCols: cols('.games-view-card'), lessonCols: cols('.lesson-card') };
 })()`;
-for (const theme of ['light', 'dark']) {
+for (const theme of (CHANGED362 ? [] : ['light', 'dark'])) {
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await send('Emulation.clearDeviceMetricsOverride');
   await send('Emulation.setDeviceMetricsOverride', { width: 820, height: 1180, deviceScaleFactor: 1, mobile: true });

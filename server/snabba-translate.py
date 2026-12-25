@@ -88,10 +88,20 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.rstrip('/').endswith('health'):
-            return self.send_json(200, {'ok': True, 'service': 'snabba-translate', 'version': '3.6.0'})
+            return self.send_json(200, {'ok': True, 'service': 'snabba-translate', 'version': '3.6.2'})
         return self.send_json(404, {'error': 'not found'})
 
     def do_POST(self):
+        # 3.6.2 تجهيز ذكاء اصطناعي بسقف كلفة، بلا تفعيل ولا دفع:
+        # مغلق افتراضياً ولا يُفتح إلا بمتغير بيئة على الخادم بعد
+        # موافقة محمد الصريحة على الكلفة، وبسقف يومي صلب للطلبات.
+        if self.path.rstrip('/').endswith('ai'):
+            if os.environ.get('SNABBA_AI_ENABLED') != '1':
+                return self.send_json(503, {'error': 'ai not enabled', 'prepared': True,
+                    'daily_cap_requests': int(os.environ.get('SNABBA_AI_DAILY_CAP', '50')),
+                    'note': 'requires Mohammed explicit cost approval'})
+            return self.send_json(503, {'error': 'ai provider not configured'})
+
         try:
             n = int(self.headers.get('Content-Length') or 0)
             payload = json.loads(self.rfile.read(min(n, 4096)).decode('utf-8') or '{}')

@@ -142,3 +142,9 @@ export function stripArabicSuffixVariants(word: string): string[] {
     for (const v of brokenPluralVariants(w)) if (!out.includes(v)) out.push(v);
     return out.length ? out : [w];
 }
+
+// حارس الترتيب العربي (3.6.2): مقارنة عربية صريحة بـlocale ar،
+// فامرأة عجوز قبل مومياء قبل والدة، لا ترتيب معكوس ولا لاتيني.
+export function compareArabic362(a: string, b: string): number {
+    return String(a || '').localeCompare(String(b || ''), 'ar');
+}

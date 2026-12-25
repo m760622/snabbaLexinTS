@@ -169,7 +169,7 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 </button>
                 ) : (
                 <button type="button" className="ticker-bar" onClick={() => setIsOpen(true)} aria-label={`Dagens innehåll: ${content.swedish} · محتوى اليوم: ${content.translation}`} style={{ width: 'calc(100% - 8px)', textAlign: 'left', font: 'inherit' }}>
-                    <div className="ticker-label">{content.tags?.[0]?.toUpperCase() || 'ORD · كلمة'}</div>
+                    <div className="ticker-label">{({ cognate: 'كلمات متقاربة', proverb: 'مثل', idiom: 'عبارة', joke: 'نكتة', fact: 'معلومة', grammar: 'قواعد', slang: 'عامية', quran: 'كلمة قرآنية', asma: 'اسم من أسماء الله' } as Record<string,string>)[content.type] || 'كلمة اليوم'}</div>
                     <div className="ticker-track"><div className="ticker-content">
                         {`${content.swedish} · ${content.translation}`}
                     </div></div>
@@ -177,9 +177,6 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 )
             ) : (
                 <div className="cyber-panel" onClick={() => setIsOpen(false)}>
-                    <div style={{ position: 'absolute', top: '10px', right: '15px', color: themeColor, fontSize: '0.6rem', opacity: 0.5, fontFamily: 'monospace' }}>
-                        ID: {content.id}
-                    </div>
 
                     <div style={{ marginBottom: '20px' }}>
                         <div style={{ color: themeColor, fontSize: '0.7rem', fontWeight: 'bold', marginBottom: '5px' }}>

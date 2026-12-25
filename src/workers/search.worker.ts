@@ -642,8 +642,11 @@ export function searchWithStats(data: any[][], options: any, favIdsList: string[
                 // قريبة تملأ الشاشة، فبحث Mummia يجد Mumie مومياء أيضاً
                 // لا Mumma مشروب بيرة وحدها.
                 const dist = levenshtein(normalizedQuery, idx.s);
-                if (dist <= 1) matchScore = 50;
-                else if (dist <= 2 && normalizedQuery.length >= 6) matchScore = 40;
+                // 3.6.2 ترتيب القريبة بالأقرب: درجة متدرجة بمسافة التحرير
+                // وفرق الطول والبادئة المشتركة، فلا تتساوى كل القريبة.
+                let pref362 = 0; while (pref362 < normalizedQuery.length && pref362 < idx.s.length && normalizedQuery[pref362] === idx.s[pref362]) pref362++;
+                if (dist <= 1) matchScore = 50 + pref362 - Math.abs(idx.s.length - normalizedQuery.length);
+                else if (dist <= 2 && normalizedQuery.length >= 6) matchScore = 40 + pref362 - Math.abs(idx.s.length - normalizedQuery.length);
             }
         } else {
             matchScore = 1;

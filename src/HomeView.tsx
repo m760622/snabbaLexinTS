@@ -1,3 +1,4 @@
+import { compareArabic362 } from './utils/arabic-search.util';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { SearchResult, SearchStats } from './services/search.service';
 import { SearchHistoryManager } from './services/search-history.service';
@@ -216,6 +217,10 @@ const HomeViewInner: React.FC = () => {
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [aiNotice, setAiNotice] = useState(false);
     const [googleAiOpen, setGoogleAiOpen] = useState(false);
+    // قاموسي (3.6.2): شاشة واضحة بكل كلمات محمد المحفوظة وعدّادها
+    const [myDictOpen362, setMyDictOpen362] = useState(false);
+    const [myDictQuery362, setMyDictQuery362] = useState('');
+    const [myDictEdit362, setMyDictEdit362] = useState<any>(null);
     const [googleInside, setGoogleInside] = useState(false);
     const [serverAr360, setServerAr360] = useState('');
     const [serverState360, setServerState360] = useState<'idle'|'loading'|'done'|'error'>('idle');
@@ -293,9 +298,14 @@ const HomeViewInner: React.FC = () => {
             else { const c = { ...r, meaningsCount: 1 }; if (k) byKey.set(k, c); merged.push(c); }
         }
         const bySv = (a: any, b: any) => String(a.swedish || '').localeCompare(String(b.swedish || ''), 'sv');
-        switch (effectiveSort) {
+        // 3.6.2: النتائج القريبة الضعيفة (بلا مطابقة قوية) تبقى بترتيب
+        // الأقرب من العامل في الوضع التلقائي، فلا يعيد الأبجدي Gumma
+        // قبل Mumie. الترتيب اليدوي الصريح يبقى كما اختاره محمد.
+        const near362 = !sortManual && merged.length > 0 && Math.max(...merged.map((r: any) => r.score || 0)) < 900;
+        if (near362) merged.sort((a: any, b: any) => (b.score || 0) - (a.score || 0) || bySv(a, b));
+        else switch (effectiveSort) {
             case 'swedish': merged.sort(bySv); break;
-            case 'arabic': merged.sort((a, b) => String(a.arabic || '').localeCompare(String(b.arabic || ''), 'ar') || bySv(a, b)); break;
+            case 'arabic': merged.sort((a, b) => compareArabic362(a.arabic, b.arabic) || bySv(a, b)); break;
             case 'type': merged.sort((a, b) => String(a.type || '').localeCompare(String(b.type || '')) || bySv(a, b)); break;
             case 'favorites': merged.sort((a, b) => (favoritesSet.has(String(b.id)) ? 1 : 0) - (favoritesSet.has(String(a.id)) ? 1 : 0)); break;
             case 'shortest': merged.sort((a, b) => String(a.swedish || '').length - String(b.swedish || '').length || bySv(a, b)); break;
@@ -692,7 +702,7 @@ const HomeViewInner: React.FC = () => {
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
                                 <button data-testid="search-fields-preset-dictionary" aria-pressed={fieldsPresetActive(DICTIONARY_ONLY_FIELDS)} onClick={() => applyFieldsPreset(DICTIONARY_ONLY_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid var(--brand-fill)', padding: '4px 1px', whiteSpace: 'nowrap', background: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? 'var(--brand-deep)' : 'var(--bg-glass)', color: fieldsPresetActive(DICTIONARY_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.78rem', cursor: 'pointer' }}>قاموس فقط</button>
                                 <button data-testid="search-fields-preset-phrases" aria-pressed={fieldsPresetActive(PHRASES_ONLY_FIELDS)} onClick={() => applyFieldsPreset(PHRASES_ONLY_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid var(--brand-fill)', padding: '4px 1px', whiteSpace: 'nowrap', background: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? 'var(--brand-deep)' : 'var(--bg-glass)', color: fieldsPresetActive(PHRASES_ONLY_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.78rem', cursor: 'pointer' }}>عبارات فقط</button>
-                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid var(--brand-fill)', padding: '4px 1px', whiteSpace: 'nowrap', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? 'var(--brand-deep)' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.76rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
+                                <button data-testid="search-fields-preset-dialect-islamic" aria-pressed={fieldsPresetActive(DIALECT_ISLAMIC_FIELDS)} onClick={() => applyFieldsPreset(DIALECT_ISLAMIC_FIELDS)} style={{ flex: 1, minWidth: 0, minHeight: '40px', borderRadius: '14px', border: '1px solid var(--brand-fill)', padding: '4px 1px', whiteSpace: 'normal', lineHeight: 1.25, overflowWrap: 'anywhere', background: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? 'var(--brand-deep)' : 'var(--bg-glass)', color: fieldsPresetActive(DIALECT_ISLAMIC_FIELDS) ? '#fff' : 'var(--text-main)', fontWeight: 900, fontSize: '0.72rem', cursor: 'pointer' }}>عامية وإسلامية فقط</button>
                             </div>
                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '10px' }}>
                                 <button data-testid="search-fields-all" onClick={resetFields} style={{ flex: 1, minHeight: '44px', borderRadius: '14px', border: 'none', background: 'var(--brand-deep)', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer' }}>الكل</button>
@@ -803,6 +813,7 @@ const HomeViewInner: React.FC = () => {
                                         </button>
                                     </div>
                                     {dailyContent && dailyContent.type !== 'word' && <DailyCard content={dailyContent} onOpenSettings={() => setActiveTab('settings')} />}
+                                    <button data-testid="home-my-dictionary-open" onClick={() => setMyDictOpen362(true)} style={{ width: '100%', minHeight: '48px', margin: '0 0 10px', borderRadius: '16px', border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', fontWeight: 900, fontSize: '1rem', cursor: 'pointer', boxSizing: 'border-box' }}>📖 قاموسي <span data-testid="home-my-dictionary-count" style={{ background: '#fff', color: '#0d4d73', borderRadius: '999px', padding: '1px 10px', marginInlineStart: '6px' }}>{customWords.length}</span></button>
                                     <HomeExtras onOpenLearn={() => handleTabChange('learn')} onOpenStudy={() => handleTabChange('study')} onOpenIslamic={() => { setIslamicFocusTerm(''); handleTabChange('islamic'); }} onSearch={(w) => setSearchTerm(w)} onOpenGoogleAi={() => { setCustomAr((customWords.find((c: any) => c.sv.toLowerCase() === searchTerm.trim().toLowerCase()) || {}).ar || ''); setGoogleAiOpen(true); }} />
 
                                 </div>
@@ -814,9 +825,9 @@ const HomeViewInner: React.FC = () => {
                                 <div className="results-grid tab-content-active">
                                     {searchTerm && results.length > 0 && (
                                         <div dir="rtl" style={{ padding: '0 4px 6px' }}>
-                                            <div data-testid="results-actions-row" style={{ display: 'flex', gap: '8px', flexWrap: 'nowrap' }}>
+                                            <div data-testid="results-actions-row" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                             <button data-testid="sort-button" aria-expanded={sortOpen} aria-label={`ترتيب نتائج البحث: ${sortLabel}`} onClick={() => setSortOpen(o => !o)}
-                                                style={{ flex: '1 1 0', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 6px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--brand-deep)', color: '#fff', fontSize: '0.82rem' }}>
+                                                style={{ flex: '1 1 0', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 6px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--brand-deep)', color: '#fff', fontSize: '0.78rem', textOverflow: 'ellipsis' }}>
                                                 ⇅ ترتيب: {sortShort361}{effectiveSort === 'favorites' && <span data-testid="sort-favorites-count" style={{ background: '#fff', color: 'var(--brand-deep)', borderRadius: '999px', padding: '1px 9px', marginInlineStart: '8px', fontSize: '0.85rem' }}>⭐ {displayResults.filter((r: any) => favoritesSet.has(String(r.id))).length}</span>}
                                             </button>
                                             <button data-testid="results-share-image" aria-label="شارك النتائج المرتبة بصورة · Dela sorterade resultat som bild" onClick={async () => { const lines = resultsCardLines(searchTerm, sortLabel, displayResults); const blob = await buildLinesCardImage('Sökresultat', 'نتائج البحث', lines.slice(1)); if (!blob) return; const file = new File([blob], 'snabbalexin-sokresultat.png', { type: 'image/png' }); try { if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) await (navigator as any).share({ title: 'نتائج البحث · Sökresultat', text: lines.join('\n'), files: [file] }); else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } } catch { /* ألغى المستخدم المشاركة */ } }}
@@ -827,6 +838,7 @@ const HomeViewInner: React.FC = () => {
                                                 style={{ flex: '0.8 1 0', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'nowrap', minHeight: '31px', height: '31px', padding: '2px 6px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid var(--brand-fill)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontSize: '0.82rem' }}>
                                                 جوجل وذكاء
                                             </button>
+                                            <button data-testid="results-my-dictionary-open" onClick={() => setMyDictOpen362(true)} style={{ flex: '0.8 1 0', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', minHeight: '31px', height: '31px', padding: '2px 6px', borderRadius: '999px', cursor: 'pointer', fontWeight: 900, border: '1px solid #1b7fb8', background: '#1b7fb8', color: '#fff', fontSize: '0.78rem' }}>📖 قاموسي ({customWords.length})</button>
                                             </div>
                                             {sortOpen && (
                                                 <div data-testid="sort-panel" style={{ marginTop: '8px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '8px', boxSizing: 'border-box' }}>
@@ -1037,7 +1049,7 @@ const HomeViewInner: React.FC = () => {
             <button data-testid="google-inside-open" onClick={translateInside360} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>ترجم هنا داخلياً</button>
             <button data-testid="ask-ai-screen" onClick={() => setAiNotice(true)} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>✦ اسأل الذكاء الاصطناعي</button>
         </div>
-        {aiNotice && <div data-testid="ai-notice-screen" style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.5 }}>الذكاء الاصطناعي غير مفعّل بعد: يلزم خادم آمن بسقف كلفة توافق عليه أولاً، لا مفتاح مكشوف ولا دفع دون موافقتك.</div>}
+        {aiNotice && <div data-testid="ai-notice-screen" style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.5 }}>الذكاء الاصطناعي مجهّز على الخادم بسقف كلفة توافق عليه يومي وشهري ولا يُفعَّل إلا بموافقتك الصريحة على الكلفة: لا مفتاح مكشوف ولا دفع دون موافقتك.</div>}
         <div style={{ marginTop: '8px', fontSize: '13px', opacity: 0.85 }}>ترجمة جوجل الرسمية واجهة مدفوعة بمفتاح وفوترة لم توافق عليها بعد، فلا نستخدم واجهة غير رسمية ولا مفتاحاً مكشوفاً. الترجمة هنا حقيقية داخل الصفحة: قاموسك المحلي أولاً، ثم خادمك الآمن palai.cloud بترجمة آلية مجانية (MyMemory) مع ذاكرة تخزين، ونصك يُرسل للخادم لهذا الغرض فقط. أو <a data-testid="google-translate-screen" style={{ color: '#1b7fb8', fontWeight: 900, textDecoration: 'underline', textUnderlineOffset: '3px' }} href={`https://translate.google.com/?sl=sv&tl=ar&text=${encodeURIComponent(searchTerm.trim())}&op=translate`} target="_blank" rel="noopener noreferrer">فتح غوغل خارجياً</a> عند الحاجة، وترجمته قد تخطئ.</div>
         <div data-testid="google-inside-card" style={{ marginTop: '14px', background: 'var(--bg-glass)', border: '1px solid #1b7fb8', borderRadius: '16px', padding: '12px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}><div style={{ fontWeight: 900 }}>ترجمة داخل الصفحة</div><span data-testid="google-inside-badge" style={{ background: '#dbeafe', color: '#0d4d73', borderRadius: '999px', padding: '2px 10px', fontSize: '12px', fontWeight: 900 }}>داخل التطبيق</span></div>
@@ -1049,7 +1061,7 @@ const HomeViewInner: React.FC = () => {
             <div style={{ fontWeight: 900, marginTop: '12px' }}>ترجمتها في قاموسي</div>
             <textarea data-testid="custom-ar-input" value={customAr} onChange={(e) => setCustomAr(e.target.value)} placeholder="اكتب ترجمتك أو عدّل الترجمة هنا قبل الحفظ" rows={3} style={{ width: '100%', marginTop: '8px', borderRadius: '12px', padding: '10px', boxSizing: 'border-box', fontSize: '16px', direction: 'rtl', letterSpacing: 0 }} />
             <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                <button data-testid="custom-save" onClick={() => { const sv = searchTerm.trim(); const ar = customAr.trim() || suggestedAr358 || serverAr360; if (!sv || !ar) { setCustomSaveNotice361('اكتب الترجمة أو ترجم هنا داخلياً أولاً ثم أضفها لقاموسك.'); showToast('اكتب الترجمة أولاً ثم أضفها لقاموسك', { type: 'error', position: 'bottom' }); return; } saveCustomWords([{ sv, ar }, ...customWords.filter((c: any) => c.sv.toLowerCase() !== sv.toLowerCase())]); setCustomAr(ar); setCustomSaveNotice361('حُفظت في قاموسك المحلي وتظهر في البحث بلا إنترنت ✓'); showToast('حُفظت في قاموسك · Sparat', { type: 'success', position: 'bottom' }); }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>أضفها لقاموسي</button>
+                <button data-testid="custom-save" onClick={() => { const sv = searchTerm.trim(); const ar = customAr.trim() || suggestedAr358 || serverAr360; if (!sv || !ar) { setCustomSaveNotice361('اكتب الترجمة أو ترجم هنا داخلياً أولاً ثم أضفها لقاموسك.'); showToast('اكتب الترجمة أولاً ثم أضفها لقاموسك', { type: 'error', position: 'bottom' }); return; } saveCustomWords([{ sv, ar }, ...customWords.filter((c: any) => c.sv.toLowerCase() !== sv.toLowerCase())]); setCustomAr(ar); setCustomSaveNotice361('حُفظت في قاموسك المحلي وتظهر في البحث بلا إنترنت ✓'); }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>أضفها لقاموسي</button>
                 <button data-testid="custom-edit" onClick={() => { const el = document.querySelector('[data-testid="custom-ar-input"]') as HTMLTextAreaElement; if (el) { el.focus(); el.select(); } }} style={{ flex: 1, minHeight: '44px', borderRadius: '999px', border: '1px solid #1b7fb8', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>عدّلها قبل الحفظ</button>
             </div>
             {customSaveNotice361 && <div data-testid="custom-save-notice" role="status" style={{ marginTop: '10px', background: '#e6f4ea', color: '#14532d', border: '1px solid #4caf7d', borderRadius: '12px', padding: '10px 12px', fontWeight: 900 }}>{customSaveNotice361}</div>}
@@ -1068,6 +1080,33 @@ const HomeViewInner: React.FC = () => {
                     <span dir="ltr" style={{ fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere', textAlign: 'left' }}>{r.swedish}</span><span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{r.arabic}</span><span aria-hidden="true">⭐</span>
                 </div>))}
         </div>}
+    </div>
+)}
+
+{myDictOpen362 && (
+    <div dir="rtl" data-testid="my-dictionary-screen" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 'var(--dock-height,96px)', zIndex: 160, background: 'var(--bg-app)', color: 'var(--text-main)', padding: 'calc(18px + env(safe-area-inset-top, 0px)) 16px 18px', overflowY: 'auto', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <strong style={{ fontSize: '1.15rem', flex: 1 }}>📖 قاموسي <span data-testid="my-dictionary-count" style={{ background: '#1b7fb8', color: '#fff', borderRadius: '999px', padding: '1px 10px', fontSize: '0.9rem' }}>{customWords.length}</span></strong>
+            <button data-testid="my-dictionary-close" onClick={() => setMyDictOpen362(false)} style={{ minHeight: '40px', padding: '6px 16px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>إغلاق</button>
+        </div>
+        <input data-testid="my-dictionary-search" dir="auto" value={myDictQuery362} onChange={(e) => setMyDictQuery362(e.target.value)} placeholder="ابحث في قاموسي بالسويدية أو العربية" aria-label="ابحث في قاموسي" style={{ width: '100%', marginTop: '14px', fontSize: '16px', fontWeight: 700, padding: '12px 14px', borderRadius: '14px', border: '1px solid var(--glass-border)', background: 'var(--bg-glass)', color: 'var(--text-main)', boxSizing: 'border-box' }} />
+        {customWords.length === 0 && <div data-testid="my-dictionary-empty" style={{ marginTop: '14px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '14px', lineHeight: 1.6 }}>قاموسك فارغ بعد. ابحث عن كلمة ثم اضغط «جوجل وذكاء» و«أضفها لقاموسي» فتظهر هنا وفي البحث بلا إنترنت.</div>}
+        {customWords.filter((c: any) => !myDictQuery362.trim() || c.sv.toLowerCase().includes(myDictQuery362.trim().toLowerCase()) || c.ar.includes(myDictQuery362.trim())).map((c: any) => (
+            <div key={c.sv} data-testid="my-dictionary-row" style={{ marginTop: '10px', background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', borderRadius: '14px', padding: '10px 12px' }}>
+                {myDictEdit362?.sv === c.sv ? (<>
+                    <input data-testid="my-dictionary-edit-sv" dir="ltr" value={myDictEdit362.sv} onChange={(e) => setMyDictEdit362({ ...myDictEdit362, sv: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', boxSizing: 'border-box', fontWeight: 800 }} />
+                    <input data-testid="my-dictionary-edit-ar" dir="rtl" value={myDictEdit362.ar} onChange={(e) => setMyDictEdit362({ ...myDictEdit362, ar: e.target.value })} style={{ width: '100%', marginTop: '8px', padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', boxSizing: 'border-box', fontWeight: 800 }} />
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                        <button data-testid="my-dictionary-edit-save" onClick={() => { if (myDictEdit362.sv.trim() && myDictEdit362.ar.trim()) { saveCustomWords(customWords.map((x: any) => x.sv === c.sv ? { sv: myDictEdit362.sv.trim(), ar: myDictEdit362.ar.trim() } : x)); setMyDictEdit362(null); } }} style={{ flex: 1, minHeight: '40px', borderRadius: '999px', border: 'none', background: '#1b7fb8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>حفظ</button>
+                        <button data-testid="my-dictionary-edit-cancel" onClick={() => setMyDictEdit362(null)} style={{ flex: 1, minHeight: '40px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-main)', fontWeight: 900, cursor: 'pointer' }}>إلغاء</button>
+                    </div></>) : (<>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <span dir="ltr" style={{ fontWeight: 900, flex: 1, minWidth: 0, overflowWrap: 'anywhere', textAlign: 'left' }}>{c.sv}</span>
+                        <button data-testid="my-dictionary-edit" onClick={() => setMyDictEdit362({ ...c })} style={{ minHeight: '36px', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>عدّل</button>
+                        <button data-testid="my-dictionary-delete" aria-label={'احذف ' + c.sv} onClick={() => saveCustomWords(customWords.filter((x: any) => x.sv !== c.sv))} style={{ minHeight: '36px', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-main)', fontWeight: 800, cursor: 'pointer' }}>حذف</button>
+                    </div>
+                    <div style={{ marginTop: '4px', lineHeight: 1.6, overflowWrap: 'anywhere' }}>{c.ar}</div></>)}
+            </div>))}
     </div>
 )}
             <div style={styles.dockContainer} className="app-dock-wrap">
