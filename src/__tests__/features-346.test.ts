@@ -19,7 +19,7 @@ describe('3.4.8 sky-white light theme and screenshot defects', () => {
     it('fields label one line, joke complete with punchline', () => {
         expect(home).not.toContain('sky346-fields-label'); // 3.5.0 approved image: icon+count only
         expect(home).toContain("width: '82px'");
-        expect(daily).toContain('daily-joke-punchline');
+        expect(daily).not.toContain('daily-joke-punchline'); // 3.6.3 merged into two lines
         expect(daily).toContain('content.explanation');
     });
     it('details: en once, one example, grammar names the word and its forms', () => {
@@ -40,8 +40,8 @@ describe('3.4.8 sky-white light theme and screenshot defects', () => {
         expect(gate).toContain('sky346');
     });
     it('version 3.6.1 everywhere', () => {
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.2');
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.2'");
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.6.2;');
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.3');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.3'");
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.6.3;');
     });
 });

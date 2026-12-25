@@ -19,7 +19,7 @@ describe('3.5.0 exact badge and long arabic guard, test only', () => {
         expect(gate).toContain('long349.rowH > 118');
     });
     it('version 3.6.1', () => {
-        expect(version).toContain("'3.6.2'");
+        expect(version).toContain("'3.6.3'");
         expect(gate).toContain('sky346.version !== EXPECTED_VERSION');
     });
 });

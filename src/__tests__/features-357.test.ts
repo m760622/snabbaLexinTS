@@ -14,8 +14,8 @@ describe('3.6.1 google-ai on home',()=>{
   expect(gate).toContain('homeGoogleAi357');
  });
  it('version 3.6.1',()=>{
-  expect(readFileSync('src/version.ts','utf8')).toContain("'3.6.2'");
-  expect(JSON.parse(readFileSync('package.json','utf8')).version).toBe('3.6.2');
-  expect(readFileSync('ios/App/App.xcodeproj/project.pbxproj','utf8')).toContain('MARKETING_VERSION = 3.6.2;');
+  expect(readFileSync('src/version.ts','utf8')).toContain("'3.6.3'");
+  expect(JSON.parse(readFileSync('package.json','utf8')).version).toBe('3.6.3');
+  expect(readFileSync('ios/App/App.xcodeproj/project.pbxproj','utf8')).toContain('MARKETING_VERSION = 3.6.3;');
  });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import { compareArabic362 } from '../utils/arabic-search.util';
-describe('3.6.2 initiatives + my initiatives', () => {
+describe('3.6.3 initiatives + my initiatives', () => {
   const home = fs.readFileSync('src/HomeView.tsx', 'utf8');
   const worker = fs.readFileSync('src/workers/search.worker.ts', 'utf8');
   const gate = fs.readFileSync('scripts/quality-gate.mjs', 'utf8');
@@ -46,11 +46,11 @@ describe('3.6.2 initiatives + my initiatives', () => {
     expect(daily).not.toContain('ID: {content.id}');
     expect(daily).toContain('كلمات متقاربة');
   });
-  it('version 3.6.2', () => {
-    expect(fs.readFileSync('src/version.ts','utf8')).toContain("'3.6.2'");
-    expect(JSON.parse(fs.readFileSync('package.json','utf8')).version).toBe('3.6.2');
-    expect(JSON.parse(fs.readFileSync('public/version.json','utf8')).version).toBe('3.6.2');
-    expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj','utf8')).toContain('MARKETING_VERSION = 3.6.2;');
+  it('version 3.6.3', () => {
+    expect(fs.readFileSync('src/version.ts','utf8')).toContain("'3.6.3'");
+    expect(JSON.parse(fs.readFileSync('package.json','utf8')).version).toBe('3.6.3');
+    expect(JSON.parse(fs.readFileSync('public/version.json','utf8')).version).toBe('3.6.3');
+    expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj','utf8')).toContain('MARKETING_VERSION = 3.6.3;');
     expect(fs.readFileSync('src/config.ts','utf8')).toContain("DATA_VERSION: '2026.12.25.1'");
   });
 });

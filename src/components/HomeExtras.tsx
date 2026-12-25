@@ -204,10 +204,11 @@ export const HomeExtras: React.FC<{ onOpenLearn: () => void; onOpenStudy: () => 
                 <button style={card} data-testid="daily-word" data-example-sv={word.exampleSv} onClick={async () => { onSearch(word.swedish); await Promise.race([TTSManager.speak(word.swedish, 'sv'), new Promise(r => setTimeout(r, 2500))]); await Promise.race([TTSManager.speak(word.arabic, 'ar'), new Promise(r => setTimeout(r, 2500))]); if (word.exampleSv) await TTSManager.speak(word.exampleSv, 'sv'); }} aria-label={`Dagens ord ${word.swedish}, lyssna och öppna · كلمة اليوم ${word.swedish}، استمع وافتح`}>
                     <div dir="rtl" style={{ fontSize: '0.95rem', fontWeight: 800, textAlign: 'right' }}>📝 كلمة اليوم</div>
                     <div dir="rtl" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', marginTop: '6px' }}>
-                        <span dir="ltr" style={{ fontSize: '1.35rem', fontWeight: 800 }}>{word.swedish}</span>
-                        <span style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-                            <span data-testid="daily-word-type-ar" style={{ background: 'var(--brand-soft)', color: 'var(--brand-fill)', borderRadius: '999px', padding: '2px 12px', fontSize: '0.82rem', fontWeight: 900 }}>{arabicTypeLabel(word.type)}</span>
-                            <span dir="rtl" style={{ fontSize: '1.25rem', fontWeight: 700 }}>{word.arabic}</span>
+                        <span dir="ltr" style={{ fontSize: word.swedish.length > 12 ? '1.1rem' : '1.35rem', fontWeight: 800, flexShrink: 0 }}>{word.swedish}</span>
+                        <span style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flex: 1, minWidth: 0, justifyContent: 'flex-end' }}>
+                            <span data-testid="daily-word-type-ar" style={{ background: 'var(--brand-soft)', color: 'var(--brand-fill)', borderRadius: '999px', padding: '2px 12px', fontSize: '0.82rem', fontWeight: 900, flexShrink: 0 }}>{arabicTypeLabel(word.type)}</span>
+                            {/* 3.6.3: ترجمة كلمة اليوم سطران كحد أقصى بخط يصغر مع الطول، بلا قص */}
+                            <span dir="rtl" data-testid="daily-word-ar" style={{ fontSize: word.arabic.length > 42 ? '0.88rem' : word.arabic.length > 24 ? '1rem' : '1.25rem', fontWeight: 700, lineHeight: 1.35, minWidth: 0 }}>{word.arabic}</span>
                         </span>
                     </div>
                 </button>

@@ -80,9 +80,9 @@ describe('3.3.9 features', () => {
         expect(worker).toContain('Math.min(900');
     });
     it('version 3.6.1 in shell, package and iOS', () => {
-        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.2'");
-        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.2');
-        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.6.2;');
+        expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.3'");
+        expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.3');
+        expect(fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).toContain('MARKETING_VERSION = 3.6.3;');
         expect(fs.readFileSync('src/views/Settings/changelogData.ts', 'utf8')).toContain("version: 'v3.3.9'");
         expect(fs.existsSync('store/whats-new-3.3.9.md')).toBe(true);
     });

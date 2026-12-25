@@ -31,7 +31,7 @@ describe('3.5.0 exact badge absence and unified version check, test only', () =>
         expect(home).toContain('svFont');
     });
     it('version 3.6.1', () => {
-        expect(version).toContain("'3.6.2'");
+        expect(version).toContain("'3.6.3'");
     });
 });
 

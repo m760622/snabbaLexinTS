@@ -39,7 +39,7 @@ describe('3.4.8 screenshot fixes, test only', () => {
         expect(gate).toContain('legend348');
     });
     it('version 3.6.1', () => {
-        expect(version).toContain("'3.6.2'");
+        expect(version).toContain("'3.6.3'");
         expect(gate).toContain('sky346.version !== EXPECTED_VERSION');
     });
 });

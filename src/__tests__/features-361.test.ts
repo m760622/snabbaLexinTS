@@ -37,7 +37,7 @@ describe('3.6.1 fix four screenshots + save + pronunciation', () => {
     expect(fs.readFileSync('src/utils/ui-enhancements.util.ts', 'utf8')).toContain('this.mediaRecorder?.mimeType');
   });
   it('version 3.6.1', () => {
-    expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.2'");
-    expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.2');
+    expect(fs.readFileSync('src/version.ts', 'utf8')).toContain("'3.6.3'");
+    expect(JSON.parse(fs.readFileSync('package.json', 'utf8')).version).toBe('3.6.3');
   });
 });

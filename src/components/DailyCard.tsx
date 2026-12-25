@@ -160,12 +160,12 @@ export const DailyCard: React.FC<DailyCardProps> = ({ content, onOpenSettings })
                 ) : content.type === 'joke' ? (
                 <button type="button" data-testid="daily-joke" onClick={() => setIsOpen(true)} aria-label={`Skämt: ${content.swedish} · نكتة: ${content.translation}`}
                     style={{ width: 'calc(100% - 8px)', margin: '0 4px 10px', textAlign: 'left', font: 'inherit', background: 'linear-gradient(135deg, var(--brand-deep), var(--brand-fill))', color: '#fff', border: 'none', borderRadius: '20px', padding: '10px 14px', cursor: 'pointer', boxSizing: 'border-box', display: 'block' }}>
-                    <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                        <span dir="ltr" data-testid="daily-joke-sv" style={{ display: 'block', textAlign: 'left', fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.45 }}>{content.swedish.replace(/\.\.\.$/, '')}</span>
+                    {/* 3.6.3: النكتة سطران كحد أقصى: السويدية كاملة بسطر والعربية كاملة بسطر، والنهاية مدمجة فيهما بلا قص */}
+                    <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                        <span dir="ltr" data-testid="daily-joke-sv" style={{ display: 'block', textAlign: 'left', fontWeight: 800, fontSize: '0.94rem', lineHeight: 1.35 }}>{content.swedish.replace(/\.\.\.$/, '')}{content.explanation ? ` ${content.explanation.replace(/\s*\([^)]*\)\s*$/, '')}` : ''}</span>
                         <span dir="ltr" data-testid="daily-joke-badge" style={{ flexShrink: 0, background: '#f3e5c3', color: '#7a5a12', borderRadius: '999px', padding: '3px 12px', fontWeight: 900, fontSize: '0.78rem', letterSpacing: '1px' }}>SKÄMT</span>
                     </span>
-                    <span dir="rtl" data-testid="daily-joke-ar" style={{ display: 'block', textAlign: 'right', fontWeight: 800, fontSize: '1.02rem', lineHeight: 1.6, marginTop: '6px' }}>{content.translation.replace(/\.\.\.$/, '')}</span>
-                    {content.explanation && <span data-testid="daily-joke-punchline" className="sky346-joke-punchline"><span dir="ltr" style={{ display: 'block', textAlign: 'left', fontSize: '1rem', lineHeight: 1.45 }}>{content.explanation.replace(/\s*\([^)]*\)\s*$/, '')}</span>{/\(([^)]*)\)\s*$/.exec(content.explanation) && <span dir="rtl" style={{ display: 'block', textAlign: 'right', fontSize: '1rem', lineHeight: 1.6 }}>{/\(([^)]*)\)\s*$/.exec(content.explanation)![1]}</span>}</span>}
+                    <span dir="rtl" data-testid="daily-joke-ar" style={{ display: 'block', textAlign: 'right', fontWeight: 800, fontSize: '0.94rem', lineHeight: 1.45, marginTop: '4px' }}>{content.translation.replace(/\.\.\.$/, '')}{content.explanation && /\(([^)]*)\)\s*$/.exec(content.explanation) ? ` ${/\(([^)]*)\)\s*$/.exec(content.explanation)![1]}` : ''}</span>
                 </button>
                 ) : (
                 <button type="button" className="ticker-bar" onClick={() => setIsOpen(true)} aria-label={`Dagens innehåll: ${content.swedish} · محتوى اليوم: ${content.translation}`} style={{ width: 'calc(100% - 8px)', textAlign: 'left', font: 'inherit' }}>
